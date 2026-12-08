@@ -1,9 +1,38 @@
+/* تنظيف صوت المايك: قص الضربات الواطئة (لمس وحركة الموبايل) وخفض الضوضاء وقت السكوت */
+window.HACleanVoice||=async function(stream){
+ const raw=stream.getAudioTracks()[0],AC=window.AudioContext||window.webkitAudioContext;
+ if(!raw||!AC)return stream;
+ let ctx;
+ try{
+  ctx=new AC();
+  await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,700))]);
+  if(ctx.state!=='running'){ctx.close();return stream}
+  const filter=(type,f)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=f;return n};
+  const source=ctx.createMediaStreamSource(new MediaStream([raw]));
+  const high1=filter('highpass',170),high2=filter('highpass',170),low=filter('lowpass',7000);
+  const meter=ctx.createAnalyser(),delay=ctx.createDelay(),gate=ctx.createGain(),comp=ctx.createDynamicsCompressor(),out=ctx.createMediaStreamDestination();
+  meter.fftSize=1024;delay.delayTime.value=0.03;
+  comp.threshold.value=-20;comp.knee.value=8;comp.ratio.value=6;comp.attack.value=0.002;comp.release.value=0.2;
+  source.connect(high1);high1.connect(high2);high2.connect(low);low.connect(meter);low.connect(delay);delay.connect(gate);gate.connect(comp);comp.connect(out);
+  const data=new Float32Array(meter.fftSize);let openUntil=0;
+  const timer=setInterval(()=>{
+   meter.getFloatTimeDomainData(data);let sum=0;for(const v of data)sum+=v*v;
+   if(Math.sqrt(sum/data.length)>0.012)openUntil=Date.now()+350;
+   gate.gain.setTargetAtTime(Date.now()<openUntil?1:0.08,ctx.currentTime,0.015);
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  },20);
+  const clean=out.stream.getAudioTracks()[0],stop=clean.stop.bind(clean);
+  clean.stop=()=>{clearInterval(timer);stop();raw.stop();if(ctx.state!=='closed')ctx.close()};
+  stream.removeTrack(raw);stream.addTrack(clean);
+ }catch(e){console.warn(e);if(ctx&&ctx.state!=='closed')ctx.close()}
+ return stream;
+};
 /* HA private two-person calls. No local monitoring or audio recordings. */
 (()=>{'use strict';if(window.__haDirectCallsAudioOwner)return;window.__haDirectCallsAudioOwner=true;const $=id=>document.getElementById(id),db=supabase.createClient('https://ubayrhtshgtgggxprrek.supabase.co','sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll',{auth:{storageKey:'ha-marketing-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});let voiceAdmin=false;let user=null,call=null,busy=false,serial=0,incoming=null,incomingBusy=false,incomingTimer=null,searchSeq=0;
 function status(t){$('status').textContent=t}function lock(on){busy=on;document.querySelectorAll('.person button').forEach(b=>b.disabled=on||!user);$('answer').disabled=on;$('decline').disabled=on}
 function failure(e){const text=e?.message||'';if(['42P01','42883','PGRST202','PGRST205'].includes(e?.code)||/ha_calls|schema cache/.test(text))return 'يلزم تفعيل إعداد الاتصال في Supabase أولاً (RUN-VOICE-VIDEO-CALLS.sql).';if(/already in call|user busy/.test(text))return 'عندك اتصال آخر مفتوح؛ أغلقه أو انتظر دقيقة ونصف بعد خروجه.';if(/too many|slow down/.test(text))return 'محاولات كثيرة؛ انتظر قليلاً وحاول ثانية.';if(/call unavailable/.test(text))return 'الدعوة انتهت أو انضم إلها شخص آخر. اطلب دعوة جديدة.';if(/sign in/.test(text))return 'سجّل الدخول حتى تستخدم الاتصال.';if(e?.name==='NotAllowedError')return 'اسمح بالمايك والكاميرا من أذونات الموقع أو التطبيق، واضغط مرة ثانية.';if(e?.name==='NotFoundError')return 'المايك أو الكاميرا المطلوبة غير متاحة بهذا الجهاز.';if(e?.name==='NotReadableError')return 'تعذّر فتح المايك أو الكاميرا؛ تأكد ماكو تطبيق ثاني يستخدمهن.';return 'تعذّر إكمال الاتصال. تحقق من الإنترنت وحاول ثانية.'}
 async function rpc(action,code='',extra={}){const r=await db.rpc('ha_calls',{p_action:action,p_code:code,p_after:0,p_kind:'',p_payload:{},...extra});if(r.error)throw r.error;return r.data}
-async function capture(mode){if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('unsupported');const constraints={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:{ideal:1}},video:mode==='video'?{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}:false};const stream=await navigator.mediaDevices.getUserMedia(constraints);for(const track of stream.getAudioTracks()){try{await track.applyConstraints({echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:{ideal:1}})}catch{/* Keep browser capture when an optional constraint is unsupported. */}}return stream}
+async function capture(mode){if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('unsupported');const constraints={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:{ideal:1}},video:mode==='video'?{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}:false};const stream=await navigator.mediaDevices.getUserMedia(constraints);for(const track of stream.getAudioTracks()){try{await track.applyConstraints({echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:{ideal:1}})}catch{/* Keep browser capture when an optional constraint is unsupported. */}}return window.HACleanVoice(stream)}
 function dispose(s){if(!s||s.closed)return;s.closed=true;clearTimeout(s.pollTimer);clearTimeout(s.iceTimer);clearTimeout(s.timeout);clearInterval(s.clock);if(s.pc){s.pc.ontrack=null;s.pc.onicecandidate=null;s.pc.onconnectionstatechange=null;s.pc.close()}s.local.getTracks().forEach(t=>t.stop());s.remote.getTracks().forEach(t=>t.stop());for(const id of ['localVideo','remoteVideo']){$(id).pause();$(id).srcObject=null}}
 async function finish(message='انتهى الاتصال',notify=true){const s=call;call=null;++serial;dispose(s);if(s&&notify)rpc('end',s.code).then(()=>dispatch(s.code,'clear')).catch(()=>{});$('call').hidden=true;$('welcome').hidden=!voiceAdmin;$('playAudio').hidden=true;lock(false);status(message)}
 function queue(s,kind,payload){if(s.closed)return Promise.resolve();s.signals=s.signals.then(async()=>{if(s.closed)return;await rpc('send',s.code,{p_kind:kind,p_payload:payload})});return s.signals}

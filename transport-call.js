@@ -1,3 +1,32 @@
+/* تنظيف صوت المايك: قص الضربات الواطئة (لمس وحركة الموبايل) وخفض الضوضاء وقت السكوت */
+window.HACleanVoice||=async function(stream){
+ const raw=stream.getAudioTracks()[0],AC=window.AudioContext||window.webkitAudioContext;
+ if(!raw||!AC)return stream;
+ let ctx;
+ try{
+  ctx=new AC();
+  await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,700))]);
+  if(ctx.state!=='running'){ctx.close();return stream}
+  const filter=(type,f)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=f;return n};
+  const source=ctx.createMediaStreamSource(new MediaStream([raw]));
+  const high1=filter('highpass',170),high2=filter('highpass',170),low=filter('lowpass',7000);
+  const meter=ctx.createAnalyser(),delay=ctx.createDelay(),gate=ctx.createGain(),comp=ctx.createDynamicsCompressor(),out=ctx.createMediaStreamDestination();
+  meter.fftSize=1024;delay.delayTime.value=0.03;
+  comp.threshold.value=-20;comp.knee.value=8;comp.ratio.value=6;comp.attack.value=0.002;comp.release.value=0.2;
+  source.connect(high1);high1.connect(high2);high2.connect(low);low.connect(meter);low.connect(delay);delay.connect(gate);gate.connect(comp);comp.connect(out);
+  const data=new Float32Array(meter.fftSize);let openUntil=0;
+  const timer=setInterval(()=>{
+   meter.getFloatTimeDomainData(data);let sum=0;for(const v of data)sum+=v*v;
+   if(Math.sqrt(sum/data.length)>0.012)openUntil=Date.now()+350;
+   gate.gain.setTargetAtTime(Date.now()<openUntil?1:0.08,ctx.currentTime,0.015);
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  },20);
+  const clean=out.stream.getAudioTracks()[0],stop=clean.stop.bind(clean);
+  clean.stop=()=>{clearInterval(timer);stop();raw.stop();if(ctx.state!=='closed')ctx.close()};
+  stream.removeTrack(raw);stream.addTrack(clean);
+ }catch(e){console.warn(e);if(ctx&&ctx.state!=='closed')ctx.close()}
+ return stream;
+};
 
 // HA Marketing - اتصال صوتي حقيقي بين الزبون والسائق عبر WebRTC + Firebase Realtime Database
 (function(){
@@ -87,6 +116,7 @@
   async function getMic(){
     if(localStream) return localStream;
     localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:{ideal:1}},video:false});
+    await window.HACleanVoice(localStream);
     return localStream;
   }
 
