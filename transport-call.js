@@ -49,6 +49,7 @@
 
     remoteAudio=document.createElement('audio');
     remoteAudio.autoplay=true;
+    remoteAudio.volume=0.6;
     remoteAudio.playsInline=true;
     remoteAudio.style.display='none';
     document.body.appendChild(remoteAudio);
@@ -85,7 +86,7 @@
 
   async function getMic(){
     if(localStream) return localStream;
-    localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+    localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:{ideal:1}},video:false});
     return localStream;
   }
 
