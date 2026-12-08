@@ -51,3 +51,35 @@ html body .ha-main #all#all#all :is(#haGeneratorEntry,#haContactEntry) small{fon
 }
 html body .ha-main #all#all#all :is(#haGeneratorEntry,#haContactEntry)>span{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;width:auto!important}
 html body .ha-main #all#all#all :is(#haGeneratorEntry,#haContactEntry) strong,html body .ha-main #all#all#all :is(#haGeneratorEntry,#haContactEntry) small{position:static!important;inset:auto!important;transform:none!important;height:auto!important;min-height:0!important;max-height:none!important;width:auto!important;background:transparent!important}
+
+/* ===== ترتيب الصفحة الرئيسية على الموبايل ===== */
+@media (max-width:639px){
+ /* الهيدر: الاسم والأزرار بسطر، والموقع بسطر كامل */
+ html body:has(#all.ha-restored-main-cards) .ha-header{height:auto!important;min-height:0!important;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 12px!important;margin:0!important;border-radius:0 0 20px 20px!important}
+ html body:has(#all.ha-restored-main-cards) .ha-header .ha-topline{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;height:auto!important;min-height:0!important;margin:0!important}
+ html body:has(#all.ha-restored-main-cards) .ha-topline .ha-brand{order:0!important;flex:1 1 0!important;min-width:0!important}
+ html body:has(#all.ha-restored-main-cards) .ha-topline .ha-bell{order:1!important}
+ html body:has(#all.ha-restored-main-cards) .ha-topline .ha-menu-btn{order:2!important}
+ html body:has(#all.ha-restored-main-cards) .ha-topline .ha-location{order:3!important;flex:1 0 100%!important;width:100%!important;max-width:none!important;min-height:40px!important;margin:0!important;box-sizing:border-box!important}
+ html body:has(#all.ha-restored-main-cards) .ha-search-wrap{margin:10px 0 0!important;transform:none!important}
+ /* عنوان الأقسام بسطر واحد */
+ html body:has(#all.ha-restored-main-cards) .ha-main{padding-top:0!important}
+ html body:has(#all.ha-restored-main-cards) .ha-section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:16px 0 10px!important}
+ html body:has(#all.ha-restored-main-cards) .ha-section-head h1{font-size:18px!important;line-height:1.5!important;margin:0!important}
+ html body:has(#all.ha-restored-main-cards) .ha-section-head p{display:none!important}
+ html body:has(#all.ha-restored-main-cards) .ha-section-head .ha-more{flex:none!important;padding:6px 12px!important;min-height:0!important;font-size:12px!important;white-space:nowrap!important}
+
+ /* البطاقات: الصورة فوق والكتابة تحتها حتى تنقرأ */
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden]){background:#fff!important;box-shadow:0 4px 14px rgba(15,60,80,.12)!important}
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden]):not(#haHomeMyOrders)::before,
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden]):not(#haHomeMyOrders)>img{content:"";position:absolute!important;inset:0 0 54px 0!important;width:100%!important;height:calc(100% - 54px)!important;object-fit:cover!important}
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden])::after,
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden])>.ha-feature-chevron{display:none!important}
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden])>strong{position:absolute!important;inset:auto 10px 27px 10px!important;max-width:none!important;width:auto!important;margin:0!important;padding:0!important;text-align:right!important;font:800 14px/22px Tahoma,Arial!important;color:#103c46!important;text-shadow:none!important;z-index:3!important}
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden])>small{display:block!important;position:absolute!important;inset:auto 10px 8px 10px!important;margin:0!important;padding:0!important;text-align:right!important;font:11px/18px Tahoma,Arial!important;color:#5b7178!important;text-shadow:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;z-index:3!important}
+ /* بطاقات نصها داخل span (تواصل معنا ومركز الطلبات) */
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden])>span:not(.ico):not(.ha-feature-chevron){position:absolute!important;inset:auto 10px 8px 10px!important;display:block!important;text-align:right!important;z-index:3!important}
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden])>span strong{display:block!important;font:800 14px/22px Tahoma,Arial!important;color:#103c46!important;text-shadow:none!important;margin:0!important}
+ html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden])>span small{display:block!important;font:11px/18px Tahoma,Arial!important;color:#5b7178!important;text-shadow:none!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body .ha-main #all#all#all#all>#haHomeMyOrders[data-ha-uniform]:not([hidden])>.ico{position:absolute!important;inset:0 0 54px 0!important;width:auto!important;height:auto!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#0d6b4f!important;border-radius:0!important}
+}
