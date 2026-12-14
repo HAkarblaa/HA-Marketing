@@ -21,6 +21,7 @@ done
 if [ -d "$DEST/functions-remote" ]; then cp -r "$DEST/functions-remote/." "$DEST/functions/"; fi
 cd "$DEST"
 if [ ! -f .env ]; then echo "ماكو .env. شغّل أول:  bash scripts/setup.sh https://marketing.hakrb.cc"; exit 1; fi
+[ -f functions.env ] || { touch functions.env; chmod 600 functions.env; }
 docker compose up -d --build
 docker compose restart functions > /dev/null
 docker compose ps

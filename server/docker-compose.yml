@@ -41,16 +41,14 @@ services:
     restart: unless-stopped
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     command: ["run", "--allow-all", "/functions/router.ts"]
+    # مفاتيح الدوال (OpenAI و Firebase و WhatsApp ...): تنكتب بـ scripts/set-secrets.sh
+    env_file:
+      - path: functions.env
+        required: false
     environment:
       SUPABASE_URL: http://api:8080
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
-      FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}
-      FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY:-}
-      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
-      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
       DENO_DIR: /deno-cache
     volumes:
       - ./functions:/functions:ro
