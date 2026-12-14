@@ -6,7 +6,10 @@
 # يشتغل يومياً بـ root (cron). تشغيل يدوي:  sudo bash /opt/server-backup/backup-all.sh
 set -euo pipefail
 B=/opt/server-backup
-. "$B/settings"                     # BUCKET و KEEP_DAYS
+BUCKET=""; KEEP_DAYS=30; LOCAL_KEEP=2
+[ -f "$B/settings" ] && . "$B/settings"   # BUCKET و KEEP_DAYS
+# إذا Contabo Object Storage بعده ما مربوط: نخلي النسخ بالسيرفر بس (آخر 7)
+OFFSITE=1; [ -s "$B/rclone/rclone.conf" ] && [ -n "$BUCKET" ] || { OFFSITE=0; LOCAL_KEEP=7; }
 WORK="$B/work"; D="$(date +%F-%H%M)"; OUT="$WORK/$D"
 LOG="$B/backup.log"
 mkdir -p "$OUT"; chmod 700 "$B" "$WORK" "$OUT"
@@ -32,6 +35,10 @@ log "   الملفات: $(du -h "$OUT/files.tar.gz" | cut -f1)"
 chmod 600 "$OUT"/*
 
 # 3) الرفع لـ Contabo
+if [ "$OFFSITE" = 0 ]; then
+  ls -1d "$WORK"/*/ | head -n -"$LOCAL_KEEP" | xargs -r rm -rf
+  log "   ⚠️ Object Storage مو مربوط: النسخة بالسيرفر بس ($OUT)"; log "== خلصت"; exit 0
+fi
 rc() { docker run --rm -v "$B/rclone:/config/rclone" -v "$WORK:/data" rclone/rclone "$@"; }
 rc copy "/data/$D" "contabo:$BUCKET/$D" --s3-no-check-bucket
 log "   ✅ انرفعت لـ contabo:$BUCKET/$D"
@@ -39,5 +46,5 @@ log "   ✅ انرفعت لـ contabo:$BUCKET/$D"
 # 4) التنظيف: بـ Contabo نخلي آخر KEEP_DAYS يوم، وبالسيرفر آخر نسختين بس
 rc delete "contabo:$BUCKET" --min-age "${KEEP_DAYS}d" --s3-no-check-bucket || true
 rc rmdirs "contabo:$BUCKET" --leave-root --s3-no-check-bucket || true
-ls -1d "$WORK"/*/ | head -n -2 | xargs -r rm -rf
+ls -1d "$WORK"/*/ | head -n -"$LOCAL_KEEP" | xargs -r rm -rf
 log "== خلصت"
