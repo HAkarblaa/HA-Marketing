@@ -1,0 +1,5 @@
+.env
+data/
+backup/
+import-*.log
+api/node_modules/

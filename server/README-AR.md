@@ -1,0 +1,72 @@
+# خادم HA-Marketing المستقل
+
+يشتغل بدون Supabase، بنفس أسلوب dar وmahara: قاعدة Postgres خاصة، وPostgREST، وخدمة API صغيرة.
+الموقع يبقى يستعمل مكتبة supabase-js مثل ما هو، وبس يتبدّل العنوان والمفتاح.
+
+## الأجزاء
+
+| الحاوية | شغلها |
+|---|---|
+| `db` | Postgres 17: الجداول والدوال وقواعد الحماية RLS، ويه المستخدمين وكلمات سرهم |
+| `rest` | PostgREST: يخدم الجداول والدوال (`/rest/v1`) |
+| `api` | الدخول (`/auth/v1`)، الملفات (`/storage/v1`)، الوقت الحقيقي (`/realtime/v1`)، وبديل pg_net |
+| `functions` | Deno: الدوال (`/functions/v1`) |
+
+المنفذ المحلي `18007`، وCaddy يربطه بـ `marketing.hakrb.cc`.
+
+## الخطوات على السيرفر (بالترتيب)
+
+كل الأوامر بمستخدم `claude`، والمستودع موجود بـ `~/hakrb/ha-marketing`.
+
+**0. حدّث المستودع:**
+```bash
+cd ~/hakrb/ha-marketing && git pull
+```
+
+**1. نزّل الإضافات من Supabase** (صلاحيات الملفات والـ triggers وجداول الوقت الحقيقي). يطلب الـ host وكلمة سر القاعدة:
+```bash
+bash ~/hakrb/ha-marketing/server/scripts/export-extras.sh
+```
+
+**2. انسخ الخادم وسوّي الأسرار:**
+```bash
+bash ~/hakrb/ha-marketing/server/scripts/deploy.sh
+```
+أول مرة يگلك ماكو `.env`. شغّل:
+```bash
+bash /opt/ha-marketing-independent/scripts/setup.sh https://marketing.hakrb.cc
+```
+وبعدها `deploy.sh` مرة ثانية. يطبعلك **ANON_KEY**، وهذا المفتاح العام اللي ينحط بالموقع.
+
+**3. حمّل البيانات** (مرة وحدة):
+```bash
+bash /opt/ha-marketing-independent/scripts/import.sh
+```
+
+**4. انقل الصور والملفات.** يطلب المفتاح السري القديم من Supabase:
+```bash
+bash /opt/ha-marketing-independent/scripts/pull-storage.sh
+```
+
+**5. أسرار الدوال:** افتح `/opt/ha-marketing-independent/.env` وعبّي `OPENAI_API_KEY` و`FIREBASE_*` و`WHATSAPP_*` من Supabase (Edge Functions ← Secrets)، وبعدها:
+```bash
+cd /opt/ha-marketing-independent && docker compose up -d
+```
+
+**6. النطاق:** ضيف محتوى `scripts/caddy-snippet.txt` لـ `/etc/caddy/Caddyfile`، وسوّي DNS لـ `marketing.hakrb.cc` يأشر على السيرفر، وبعدها:
+```bash
+sudo systemctl reload caddy
+```
+
+**7. افحص:**
+```bash
+curl -s https://marketing.hakrb.cc/health
+```
+
+## ملاحظات
+- الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
+- `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.
+- نسخة احتياطية للقاعدة:
+```bash
+cd /opt/ha-marketing-independent && docker compose exec -T db pg_dump -U postgres postgres | gzip > backup/db-$(date +%F).sql.gz
+```

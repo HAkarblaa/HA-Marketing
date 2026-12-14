@@ -1,0 +1,5 @@
+# ضيف هذا لـ /etc/caddy/Caddyfile وبعدها: sudo systemctl reload caddy
+marketing.hakrb.cc {
+	encode gzip
+	reverse_proxy 127.0.0.1:18007
+}
