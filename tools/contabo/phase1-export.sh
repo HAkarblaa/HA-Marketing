@@ -45,7 +45,7 @@ pg psql -Atc "select extname||' '||extversion from pg_extension order by 1" > "$
 pg psql -Atc "select nspname from pg_namespace where nspname not like 'pg\_%' and nspname <> 'information_schema' order by 1" > "$OUT/schemas.txt"
 pg psql -Atc "select relname||' '||n_live_tup from pg_stat_user_tables where schemaname='public' order by n_live_tup desc" > "$OUT/row-counts.txt"
 pg psql -Atc "select count(*) from auth.users" > "$OUT/users-count.txt"
-pg psql -Atc "select bucket_id||' '||count(*) from storage.objects group by 1 order by 2 desc" > "$OUT/files-per-bucket.txt"
+pg psql -Atc "select bucket_id||' '||count(*) from storage.objects group by bucket_id order by count(*) desc" > "$OUT/files-per-bucket.txt"
 
 chmod 600 "$OUT"/*
 echo
