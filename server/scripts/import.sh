@@ -18,13 +18,22 @@ fi
 
 {
 echo "== 1) المستخدمين والملفات"
-psql_db -v ON_ERROR_STOP=1 <<SQL
-\i /platform/import-helpers.sql
-select pg_temp.load_csv('auth.users', '$B/auth-users.csv');
-select pg_temp.load_csv('auth.identities', '$B/auth-identities.csv');
-select pg_temp.load_csv('storage.buckets', '$B/storage-buckets.csv');
-select pg_temp.load_csv('storage.objects', '$B/storage-objects.csv');
-SQL
+# الملفات تنقرا من جهة psql (مو من السيرفر) حتى تبقى محمية بصلاحيات 600
+stage() {
+  local target="$1" file="$2" header cols
+  header="$(head -1 "backup/$NAME/$file" | tr -d '\r')"
+  cols="$(printf '%s' "$header" | tr ',' '\n' | sed 's/.*/"&" text/' | paste -sd, -)"
+  printf 'create temp table _stage (%s);\n' "$cols"
+  printf "\\copy pg_temp._stage from '%s/%s' with (format csv, header true)\n" "$B" "$file"
+  printf "select pg_temp.insert_staged('%s');\n" "$target"
+}
+{
+  echo '\i /platform/import-helpers.sql'
+  stage auth.users auth-users.csv
+  stage auth.identities auth-identities.csv
+  stage storage.buckets storage-buckets.csv
+  stage storage.objects storage-objects.csv
+} | psql_db -v ON_ERROR_STOP=1 -q
 
 echo "== 2) الهيكل (الأخطاء عن أشياء خاصة بـ Supabase متوقعة وتنقرا بالسجل)"
 psql_db -f "$B/public-schema.sql" 2>&1 | grep -E 'ERROR|FATAL' || true
