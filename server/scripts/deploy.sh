@@ -8,10 +8,17 @@ DEST=/opt/ha-marketing-independent
 [ -d "$DEST" ] || { sudo mkdir -p "$DEST"; sudo chown "$(id -u):$(id -g)" "$DEST"; }
 for item in docker-compose.yml db api functions scripts README-AR.md; do
   [ -e "$SRC/$item" ] || continue
-  rm -rf "${DEST:?}/$item"
-  cp -r "$SRC/$item" "$DEST/$item"
+  if [ -d "$SRC/$item" ]; then
+    # نفرّغ المجلد بدل ما نحذفه، حتى الحاويات اللي رابطته (db و functions) تشوف الملفات الجديدة
+    mkdir -p "$DEST/$item"
+    find "${DEST:?}/$item" -mindepth 1 -delete
+    cp -r "$SRC/$item/." "$DEST/$item/"
+  else
+    cp "$SRC/$item" "$DEST/$item"
+  fi
 done
 cd "$DEST"
 if [ ! -f .env ]; then echo "ماكو .env. شغّل أول:  bash scripts/setup.sh https://marketing.hakrb.cc"; exit 1; fi
 docker compose up -d --build
+docker compose restart functions > /dev/null
 docker compose ps
