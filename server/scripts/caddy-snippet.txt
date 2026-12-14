@@ -1,13 +1,5 @@
-
-# HA-Marketing: السيرفر المستقل، ونسخة تجريبية من الموقع على /app/
+# ضيف هذا لـ /etc/caddy/Caddyfile وبعدها: sudo systemctl reload caddy
 marketing.hakrb.cc {
 	encode gzip
-	redir /app /app/
-	handle_path /app/* {
-		root * /var/www/ha-marketing-test
-		file_server
-	}
-	handle {
-		reverse_proxy 127.0.0.1:18007
-	}
+	reverse_proxy 127.0.0.1:18007
 }

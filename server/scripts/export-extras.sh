@@ -7,8 +7,8 @@ REF=ubayrhtshgtgggxprrek
 OUT="$(ls -td /opt/ha-marketing-independent/backup/*/ | head -1)"
 OUT="${OUT%/}"
 echo "يحفظ بـ: $OUT"
-read -rp "Host (نفس اللي استعملته قبل): " PGHOST
-read -rsp "كلمة سر قاعدة البيانات: " PGPASSWORD; echo
+[ -n "${PGHOST:-}" ] || read -rp "Host (نفس اللي استعملته قبل): " PGHOST
+[ -n "${PGPASSWORD:-}" ] || { read -rsp "كلمة سر قاعدة البيانات: " PGPASSWORD; echo; }
 export PGHOST PGPASSWORD PGUSER="postgres.$REF" PGPORT=5432 PGDATABASE=postgres PGSSLMODE=require
 q() {
   docker run --rm -i --network host --user "$(id -u):$(id -g)" \

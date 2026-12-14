@@ -13,8 +13,8 @@ mkdir -p "$OUT"
 chmod 700 "$BASE/backup" "$OUT"
 
 echo "من لوحة Supabase: اضغط Connect فوگ، اختار Session pooler، وانسخ اسم الـ host (مثل aws-0-eu-central-1.pooler.supabase.com)"
-read -rp "Host: " PGHOST
-read -rsp "كلمة سر قاعدة البيانات: " PGPASSWORD; echo
+[ -n "${PGHOST:-}" ] || read -rp "Host: " PGHOST
+[ -n "${PGPASSWORD:-}" ] || { read -rsp "كلمة سر قاعدة البيانات: " PGPASSWORD; echo; }
 export PGHOST PGPASSWORD PGUSER="postgres.$REF" PGPORT=5432 PGDATABASE=postgres PGSSLMODE=require
 
 pg() {

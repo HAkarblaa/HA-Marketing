@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 NAME="$(basename "$(ls -td backup/*/ | head -1)")"
 echo "من لوحة Supabase: Project Settings > API Keys > secret (أو service_role)"
-read -rsp "المفتاح السري القديم: " OLD_SERVICE_KEY; echo
+[ -n "${OLD_SERVICE_KEY:-}" ] || { read -rsp "المفتاح السري القديم: " OLD_SERVICE_KEY; echo; }
 export OLD_SERVICE_KEY OLD_URL=https://ubayrhtshgtgggxprrek.supabase.co
 CSV="backup/$NAME/storage-objects.csv"
 # نقرا الملف هنا (وبـ sudo إذا محمي) ونمرّره للحاوية، لأن الحاوية تشتغل بمستخدم عادي
