@@ -18,7 +18,7 @@ log() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
 log "== بداية $D"
 # 1) قواعد البيانات
 docker ps --format '{{.Names}} {{.Image}}' | while read -r name image; do
-  case "$image" in postgres*|*/postgres*|postgis/*) ;; *) continue;; esac
+  case "$image" in *postgrest*) continue;; postgres*|*/postgres*|postgis/*) ;; *) continue;; esac
   u="$(docker exec "$name" printenv POSTGRES_USER 2>/dev/null || true)"; u="${u:-postgres}"
   if docker exec "$name" pg_dumpall -U "$u" --clean --if-exists | gzip > "$OUT/db-$name.sql.gz"; then
     log "   قاعدة $name: $(du -h "$OUT/db-$name.sql.gz" | cut -f1)"
