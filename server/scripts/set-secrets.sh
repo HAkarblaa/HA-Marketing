@@ -29,10 +29,15 @@ echo "من Firebase: Project settings > Service accounts > Generate new private 
 echo "افتح الملف اللي ينزل بالـ Notepad، Ctrl+A وبعدين Ctrl+C، والصقه هنا."
 echo "(ما راح يبين وانت تلصق. إذا ما تريد تغيّره: اكتب } ودوس Enter)"
 json=""
-while IFS= read -rs line; do
+# نطفي إظهار الكتابة طول اللصق (read -s لوحده يرجّع الإظهار بين سطر وسطر)
+stty -echo 2>/dev/null || true
+trap 'stty echo 2>/dev/null || true' EXIT
+while IFS= read -r line; do
   json+="$line"$'\n'
   [ "$(printf '%s' "$line" | tr -d '[:space:]')" = "}" ] && break
 done
+stty echo 2>/dev/null || true
+echo
 if [ "$(printf '%s' "$json" | tr -d '[:space:]')" != "}" ]; then
   if out=$(printf '%s' "$json" | python3 -c '
 import json,sys
