@@ -1,7 +1,7 @@
 (function(){
 'use strict';if(window.__haDailyActivity)return;window.__haDailyActivity=true;
 if(/^admin/.test(location.pathname.split('/').pop()||''))return;
-const base='https://ubayrhtshgtgggxprrek.supabase.co',key='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll';
+const base='https://marketing.hakrb.cc',key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 const page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 let db,user=null,auth=null,queue=[],mark=null,visit=null,flushing=false,booting=false,accountGeneration=0;
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));

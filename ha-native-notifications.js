@@ -1,6 +1,6 @@
 (function(){
 'use strict';if(window.__haNativePush)return;window.__haNativePush=true;
-const BASE='https://ubayrhtshgtgggxprrek.supabase.co',KEY='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll';
+const BASE='https://marketing.hakrb.cc',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 const TOKEN='ha_native_push_token',OWNER='ha_native_push_owner',ENABLED='ha_native_push_enabled';
 let db,session=null,sequence=0,busy=false,active=false;
 const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));

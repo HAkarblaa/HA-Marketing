@@ -8,7 +8,7 @@
 <div class="box" id="reportContent"><h2 id="reportTitle"></h2><p class="muted" id="generated"></p><div class="stats" id="stats"></div><h2>تفاصيل المستخدمين</h2><div class="table-wrap"><table><thead><tr><th>الاسم والحساب</th><th>النوع</th><th>الزيارات</th><th>مدة النشاط</th><th>أول دخول</th><th>آخر نشاط</th></tr></thead><tbody id="users"></tbody></table></div><h2>الصفحات الأكثر استخداماً</h2><p class="muted">وقت الصفحة يُجمع لكل حساب. عند فتح أكثر من صفحة بنفس الوقت قد يتجاوز مجموع الصفحات إجمالي الوقت الذي يستبعد التداخل.</p><div class="table-wrap"><table><thead><tr><th>الصفحة</th><th>المستخدمون</th><th>مدة النشاط</th></tr></thead><tbody id="pages"></tbody></table></div></div></div>
 </main><script>
 'use strict';
-const db=supabase.createClient('https://ubayrhtshgtgggxprrek.supabase.co','sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
 const $=id=>document.getElementById(id);let report=null,requestId=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time=v=>v?new Date(v).toLocaleTimeString('ar-IQ',{timeZone:'Asia/Baghdad',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'—';

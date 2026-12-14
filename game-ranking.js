@@ -1,8 +1,8 @@
 (function(){
 'use strict';
 
-const SUPABASE_URL='https://ubayrhtshgtgggxprrek.supabase.co';
-const SUPABASE_KEY='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll';
+const SUPABASE_URL='https://marketing.hakrb.cc';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 const AUTH_OPTIONS={persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'};
 const ALLOWED_GAMES=['snake','penalties','domino','chess','backgammon'];
 let client=null;const plays=new Map();

@@ -1,8 +1,8 @@
 (function(){
 'use strict';
 
-const SUPA_URL='https://ubayrhtshgtgggxprrek.supabase.co';
-const SUPA_KEY='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll';
+const SUPA_URL='https://marketing.hakrb.cc';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 let _db=null;
 let cache={};
 let mounts={};

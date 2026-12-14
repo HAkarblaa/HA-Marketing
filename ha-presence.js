@@ -7,8 +7,8 @@ window.__haRealtimePresenceLoaded=true;
 const currentPage=(location.pathname||'').split('/').pop().toLowerCase()||'index.html';
 if(/^admin/.test(currentPage))return;
 
-const SB_URL='https://ubayrhtshgtgggxprrek.supabase.co';
-const SB_KEY='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll';
+const SB_URL='https://marketing.hakrb.cc';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 const STORAGE_KEY='ha-marketing-auth';
 
 let db=null;

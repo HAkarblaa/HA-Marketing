@@ -1,6 +1,6 @@
 (function(){
  if(window.HA_TransportDriverPush)return;
- const URL='https://ubayrhtshgtgggxprrek.supabase.co',KEY='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll';
+ const URL='https://marketing.hakrb.cc',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
  let db,user,profile,lastPos,watchId=null,available=true,initializing=null,saving=false;let availableRevision=0;
  const client=()=>db||(db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}}));
  function bounded(p){let t;return Promise.race([p,new Promise((_,bad)=>t=setTimeout(()=>bad(new Error('timeout')),20000))]).finally(()=>clearTimeout(t));}

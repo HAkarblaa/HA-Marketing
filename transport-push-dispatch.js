@@ -1,7 +1,7 @@
 // Retry the notification for the saved ride, never create a second ride.
 (function(){
  if(window.HA_TransportPush)return;
- const URL='https://ubayrhtshgtgggxprrek.supabase.co',KEY='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll',QUEUE='ha_transport_push_pending_v2';
+ const URL='https://marketing.hakrb.cc',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',QUEUE='ha_transport_push_pending_v2';
  let db=null,flushing=false,last=null;const active=new Map();
  const client=()=>db||(db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}}));
  function bounded(p,ms=20000){let t;return Promise.race([p,new Promise((_,bad)=>t=setTimeout(()=>bad(new Error('timeout')),ms))]).finally(()=>clearTimeout(t));}

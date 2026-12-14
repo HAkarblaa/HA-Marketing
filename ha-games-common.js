@@ -1,8 +1,8 @@
 
 const HAGame=(()=>{
   const KEY='ha_games_records_v2', mem={};
-  const SB_URL='https://ubayrhtshgtgggxprrek.supabase.co';
-  const SB_KEY='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll';
+  const SB_URL='https://marketing.hakrb.cc';
+  const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
   let client=null;
   const safe={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
   const parse=v=>{try{return JSON.parse(v)}catch(e){return null}};

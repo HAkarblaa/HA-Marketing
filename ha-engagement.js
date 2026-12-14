@@ -28,7 +28,7 @@
   async function loadRemoteConfig(){
     if(!window.supabase||!window.supabase.createClient)return;
     try{
-      var db=window.supabase.createClient('https://ubayrhtshgtgggxprrek.supabase.co','sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
+      var db=window.supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
       var r=await db.from('home_experience_settings').select('title,subtitle,note,enabled').eq('slug','home').maybeSingle();
       if(r.data&&r.data.enabled!==false){if(r.data.title)document.getElementById('haExperienceTitle').textContent=r.data.title;if(r.data.subtitle)document.getElementById('haExperienceText').textContent=r.data.subtitle;if(r.data.note){var n=document.getElementById('haExperienceNote');n.textContent=r.data.note;n.classList.add('show')}}
       var u=await db.auth.getUser();var id=u&&u.data&&u.data.user&&u.data.user.id;if(id){var p=await db.from('profiles').select('account_type').eq('id',id).maybeSingle();if(p.data&&p.data.account_type==='admin')document.getElementById('haAdminExperience').classList.add('show')}

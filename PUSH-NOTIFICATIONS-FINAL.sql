@@ -53,7 +53,7 @@ set search_path = public, extensions
 as $$
 begin
   perform net.http_post(
-    url := 'https://ubayrhtshgtgggxprrek.supabase.co/functions/v1/send-fcm-push',
+    url := 'https://marketing.hakrb.cc/functions/v1/send-fcm-push',
     headers := jsonb_build_object('Content-Type','application/json'),
     body := jsonb_build_object('notification_id', new.id),
     timeout_milliseconds := 10000

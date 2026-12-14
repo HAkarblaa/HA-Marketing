@@ -1,7 +1,7 @@
 (function(){
 'use strict';
-const SB_URL='https://ubayrhtshgtgggxprrek.supabase.co';
-const SB_KEY='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll';
+const SB_URL='https://marketing.hakrb.cc';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 const PAGE=(location.pathname.split('/').pop()||'index.html').split('?')[0];
 const SHADOWS={none:'none',soft:'0 10px 24px rgba(20,58,78,.10)',strong:'0 16px 34px rgba(20,58,78,.20)'};
 const RADII={square:8,soft:16,rounded:24,rounder:32,pill:44};

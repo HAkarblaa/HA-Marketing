@@ -11,7 +11,7 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   // Supabase API/auth/functions must always use network; app code handles offline data.
-  if(url.hostname.endsWith('supabase.co'))return;
+  if(url.hostname.endsWith('supabase.co')||url.hostname==='marketing.hakrb.cc')return;
   if(req.mode==='navigate'){
     event.respondWith(fetch(req).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put('./index.html',copy));return res}).catch(()=>caches.match('./index.html')));
     return;

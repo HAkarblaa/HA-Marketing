@@ -21,7 +21,7 @@
     try{
       const until=Date.now()+6000;while(!window.supabase?.createClient&&Date.now()<until)await new Promise(r=>setTimeout(r,100));
       if(!window.supabase?.createClient)throw Error('sdk');
-      const db=window.supabase.createClient('https://ubayrhtshgtgggxprrek.supabase.co','sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
+      const db=window.supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
       const auth=await bounded(db.auth.getSession()),user=auth.data?.session?.user;
       if(auth.error)throw auth.error;if(!user||user.is_anonymous)return;
       let target=direct,n=null;
@@ -73,7 +73,7 @@
     try{
       const until=Date.now()+6000;while(!window.supabase?.createClient&&Date.now()<until)await new Promise(r=>setTimeout(r,100));
       if(!window.supabase?.createClient||!window.HA_NotificationRoute||!window.HA_HomeMyOrders)return;
-      db=db||window.supabase.createClient('https://ubayrhtshgtgggxprrek.supabase.co','sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
+      db=db||window.supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
       const auth=await bounded(db.auth.getSession()),user=auth.data?.session?.user;
       if(auth.error||!user||user.is_anonymous)return;
       const [inbox,state]=await Promise.all([

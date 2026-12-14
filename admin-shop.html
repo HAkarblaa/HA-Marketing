@@ -40,7 +40,7 @@
 <section id="couponsSec" class="section"><div class="card"><h2>إضافة كوبون</h2><input id="couponCode" placeholder="رمز الكوبون مثال HA10"><select id="couponType"><option value="percent">نسبة مئوية %</option><option value="fixed">مبلغ ثابت</option></select><input id="couponValue" type="number" min="0" placeholder="قيمة الخصم"><input id="couponMin" type="number" min="0" value="0" placeholder="أقل مجموع للطلب"><button onclick="addCoupon()">إضافة الكوبون</button></div><div id="coupons"></div></section></div>
 </div></div><script>
 let editingBusinessId=null;
-const db=supabase.createClient('https://ubayrhtshgtgggxprrek.supabase.co','sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});const businessPicker=HA_LocationPicker.attach({
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});const businessPicker=HA_LocationPicker.attach({
   governorate:'#businessGovernorate',area:'#businessArea',address:'#businessAddress',
   lat:'#businessLat',lng:'#businessLng',map:'#businessPickerMap',
   mapButton:'#businessMapBtn',gpsButton:'#businessGpsBtn',status:'#businessLocationStatus',

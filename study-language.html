@@ -174,8 +174,8 @@ body.file-fullscreen #pages{padding-bottom:40px}
 </div>
 </div></section></main>
 <script>
-const SUPA_URL='https://ubayrhtshgtgggxprrek.supabase.co';
-const SUPA_KEY='sb_publishable_p3108yoDkdJTLqVXhkvmBg_KVqe-1ll';
+const SUPA_URL='https://marketing.hakrb.cc';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 const db=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
 function tab(id,b){if(id==='files'){id='translate';b=document.querySelector(".tabs button[onclick*=\"translate\"]");}document.querySelectorAll('.lesson').forEach(x=>x.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
 const AI_URL=SUPA_URL+'/functions/v1/ai-assistant';
