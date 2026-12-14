@@ -17,6 +17,8 @@ for item in docker-compose.yml db api functions scripts README-AR.md; do
     cp "$SRC/$item" "$DEST/$item"
   fi
 done
+# الدوال اللي نزلت من Supabase بـ pull-functions.sh (مو موجودة بالمستودع)
+if [ -d "$DEST/functions-remote" ]; then cp -r "$DEST/functions-remote/." "$DEST/functions/"; fi
 cd "$DEST"
 if [ ! -f .env ]; then echo "ماكو .env. شغّل أول:  bash scripts/setup.sh https://marketing.hakrb.cc"; exit 1; fi
 docker compose up -d --build
