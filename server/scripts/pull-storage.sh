@@ -7,4 +7,7 @@ NAME="$(basename "$(ls -td backup/*/ | head -1)")"
 echo "من لوحة Supabase: Project Settings > API Keys > secret (أو service_role)"
 read -rsp "المفتاح السري القديم: " OLD_SERVICE_KEY; echo
 export OLD_SERVICE_KEY OLD_URL=https://ubayrhtshgtgggxprrek.supabase.co
-docker compose run --rm -T -e OLD_SERVICE_KEY -e OLD_URL api node scripts/pull-storage.mjs "/backup/$NAME/storage-objects.csv"
+CSV="backup/$NAME/storage-objects.csv"
+# نقرا الملف هنا (وبـ sudo إذا محمي) ونمرّره للحاوية، لأن الحاوية تشتغل بمستخدم عادي
+if [ -r "$CSV" ]; then cat "$CSV"; else sudo cat "$CSV"; fi \
+  | docker compose run --rm -T -e OLD_SERVICE_KEY -e OLD_URL api node scripts/pull-storage.mjs -

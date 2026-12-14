@@ -7,6 +7,11 @@ import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 
 const [file] = process.argv.slice(2);
+async function readStdin() {
+  const chunks = [];
+  for await (const c of process.stdin) chunks.push(c);
+  return Buffer.concat(chunks).toString('utf8');
+}
 const OLD_URL = (process.env.OLD_URL || '').replace(/\/$/, '');
 const KEY = process.env.OLD_SERVICE_KEY || '';
 const ROOT = path.resolve(process.env.STORAGE_DIR || '/data/storage');
@@ -29,7 +34,7 @@ function parseCsv(text) {
   return rows;
 }
 
-const [header, ...rows] = parseCsv(await fsp.readFile(file, 'utf8'));
+const [header, ...rows] = parseCsv(file === '-' ? await readStdin() : await fsp.readFile(file, 'utf8'));
 const bi = header.indexOf('bucket_id'); const ni = header.indexOf('name');
 const headers = { apikey: KEY };
 if (!KEY.startsWith('sb_')) headers.Authorization = `Bearer ${KEY}`;
