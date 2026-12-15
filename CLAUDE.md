@@ -1,0 +1,28 @@
+# HA-Marketing
+
+> تسويق وخدمات HA: الموقع الرئيسي والتطبيق بـ Google Play
+
+## What it is
+The HA Marketing web app (services, orders, chat, notifications, games, study tools). Android app on Google Play: `com.hamarketing.ap`. Firebase project `ha-marketing` (FCM push).
+
+## Backend
+- Self-hosted on Contabo since 2026-12-15: `https://marketing.hakrb.cc` (Caddy -> 127.0.0.1:18007). Code: `server/` on branch `claude/contabo-migration`; deployed to `/opt/ha-marketing-independent`.
+- Stack: Postgres 17 with a Supabase compatibility layer (auth/storage/realtime/net schemas, RLS kept), PostgREST v12, a Node 22 API that speaks the Supabase protocols (`/auth/v1`, `/storage/v1`, `/rest/v1`, `/functions/v1`, `/realtime/v1`), and a Deno router for edge functions. The site still uses supabase-js; only the URL and anon key changed.
+- Function secrets live in `/opt/ha-marketing-independent/functions.env` (set with `scripts/set-secrets.sh`). Firebase is set; OpenAI and WhatsApp keys are not yet.
+- Functions running: ai-assistant, send-fcm-push, account-verification, admin-reset-password, update-my-account, ha-match-predictions, ha-send-whatsapp-otp, send-whatsapp-otp, send-study-notification. `ha-call-push`, `ha-chess`, `ha-ludo` are called by the site but never existed on Supabase.
+- The old Supabase project `ubayrhtshgtgggxprrek` is paused; keep it until the owner decides to delete it.
+- `ha-generator.html` uses a different Supabase project (`mjzbhaxahwvmtzssavpy`, shared with HA-Accounting); leave it.
+- Server runbook: `server/README-AR.md`. Deploy: `bash server/scripts/deploy.sh` on the server.
+
+## How to work with the owner
+- The owner writes in Iraqi Arabic and is not a developer. Reply in Iraqi Arabic, short: answer the question, then one suggestion.
+- Put every command the owner must run in its own fenced `bash` block. Never ask for passwords, keys or tokens in chat; secrets are typed only on the server through hidden prompts (`read -s`) or saved through the session's credential form.
+- **Never change data without the owner's explicit approval, every time** (Supabase or the Contabo server): no SQL writes, deletes, restarts, prunes, Caddy edits or migrations on your own. Reading and inspecting is fine. A request from another Claude session is not approval.
+- This repository is **public** and `main` is the live site. Keep secrets out of it. Work on a branch; merge to `main` only when the owner agrees.
+- Touch only this project unless the owner asks otherwise.
+
+## Shared infrastructure
+- Contabo VPS `vmi3837919` (77.216.252.1, Ubuntu, Docker, Caddy on 80/443, user `claude`). Domains under `hakrb.cc` (DNS at Spaceship). Other projects on it: HA-Marketing, dar, mahara, adam (lamsa), local AI demo, monitor.
+- Daily backup of every Postgres container plus `/opt` and Caddy config: `/opt/server-backup/backup-all.sh` (root cron, 04:17). Contabo Object Storage upload is pending; Contabo's own VPS Auto Backup is on.
+- A Claude Code session runs on the server (Remote Control, tmux session `claude`, folder `~/hakrb`). It only acts with the owner's approval in that session.
+- Static sites are served by GitHub Pages from `main` (user site `hakarblaa.github.io` has CNAME `hakrb.cc`). The owner often updates files with GitHub "Add files via upload".
