@@ -63,6 +63,19 @@ sudo systemctl reload caddy
 curl -s https://marketing.hakrb.cc/health
 ```
 
+## خادم TURN (صوت الألعاب والمكالمات)
+
+يوصّل الصوت لما الاتصال المباشر بين موبايلين ما يمشي (خصوصاً على بيانات الموبايل).
+- الحاوية `turn` (coturn)، الإعداد بـ `turn/turnserver.conf`، والمنافذ 3478 (UDP/TCP) و49160-49260 (UDP).
+- الدالة `turn-credentials` تعطي المستخدم المسجّل كلمة سر مؤقتة (12 ساعة).
+- الرمز السري `TURN_SECRET` يتولّد على السيرفر بـ `.env` وما ينرفع لـ GitHub.
+- ممنوع يوصل لعناوين داخلية (Docker وباقي المشاريع).
+
+يحتاج سجل DNS نوع A: `turn.hakrb.cc` → عنوان السيرفر. بعدها:
+```bash
+bash /opt/ha-marketing-independent/scripts/setup-turn.sh
+```
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.

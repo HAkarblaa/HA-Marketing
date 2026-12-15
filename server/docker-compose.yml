@@ -49,6 +49,7 @@ services:
       SUPABASE_URL: http://api:8080
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      TURN_SECRET: ${TURN_SECRET:-}
       DENO_DIR: /deno-cache
     volumes:
       - ./functions:/functions:ro
@@ -78,3 +79,24 @@ services:
       - ./backup:/backup:ro
     ports:
       - "127.0.0.1:${API_PORT:-18007}:8080"
+
+  # خادم TURN لصوت الألعاب والمكالمات. يتجهّز بـ scripts/setup-turn.sh
+  # المنافذ: 3478 (UDP و TCP) و 49160-49260 (UDP)
+  turn:
+    image: coturn/coturn:4.6.3
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TURN_SECRET: ${TURN_SECRET:-}
+      TURN_PUBLIC_IP: ${TURN_PUBLIC_IP:-}
+    volumes:
+      - ./turn:/etc/coturn:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        if [ -z "$$TURN_SECRET" ] || [ -z "$$TURN_PUBLIC_IP" ]; then
+          echo "TURN not configured yet: run scripts/setup-turn.sh"; exec sleep infinity
+        fi
+        exec turnserver -c /etc/coturn/turnserver.conf \
+          --listening-ip="$$TURN_PUBLIC_IP" --relay-ip="$$TURN_PUBLIC_IP" \
+          --static-auth-secret="$$TURN_SECRET"

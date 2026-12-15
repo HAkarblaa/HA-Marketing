@@ -6,7 +6,7 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DEST=/opt/ha-marketing-independent
 [ -d "$DEST" ] || { sudo mkdir -p "$DEST"; sudo chown "$(id -u):$(id -g)" "$DEST"; }
-for item in docker-compose.yml db api functions scripts README-AR.md; do
+for item in docker-compose.yml db api functions turn scripts README-AR.md; do
   [ -e "$SRC/$item" ] || continue
   if [ -d "$SRC/$item" ]; then
     # نفرّغ المجلد بدل ما نحذفه، حتى الحاويات اللي رابطته (db و functions) تشوف الملفات الجديدة
