@@ -400,7 +400,7 @@ addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',ap
 
 (function(){'use strict';if(window.__haEntertainmentOfflineBoot)return;window.__haEntertainmentOfflineBoot=true;const s=document.createElement('script');s.src=new URL('ha-entertainment-offline.js?v=20261027-lazy1',document.currentScript.src).href;s.defer=true;document.head.append(s);})();
 
-(function(){const s=document.createElement("script");s.src=new URL("ha-uniform-cards.js?v=20261026-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
+(function(){const s=document.createElement("script");s.src=new URL("ha-uniform-cards.js?v=20261217-clean1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
 
 (function(){if(window.HAIdentityReady)return;const path=new URL('ha-identity.js?v=20261215-identity12',document.currentScript.src).href;window.HAIdentityReady=new Promise(resolve=>{if(window.HAIdentity){resolve(window.HAIdentity);return}const s=document.createElement('script');s.src=path;s.onload=()=>resolve(window.HAIdentity||null);s.onerror=()=>resolve(null);document.head.append(s)});})();
 

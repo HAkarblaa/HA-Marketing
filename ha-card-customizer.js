@@ -77,7 +77,7 @@ function applyRow(el,row){if(!row)return;el.classList.add('ha-customizable-card'
  if(row.shape){el.style.setProperty('border-radius',(RADII[row.shape]||Number(row.border_radius)||24)+'px','important')}else if(row.border_radius!=null){el.style.setProperty('border-radius',Number(row.border_radius)+'px','important')}
  if(row.bg_color)el.style.setProperty('background-color',row.bg_color,'important');
  if(row.shadow_style)el.style.setProperty('box-shadow',SHADOWS[row.shadow_style]||SHADOWS.soft,'important');
- if(row.text_color){const t=titleEl(el),s=subtitleEl(el);if(t)t.style.setProperty('color',row.text_color,'important');if(s)s.style.setProperty('color',row.text_color,'important')}
+ if(row.text_color&&!el.closest('#all.ha-restored-main-cards')){const t=titleEl(el),s=subtitleEl(el);if(t)t.style.setProperty('color',row.text_color,'important');if(s)s.style.setProperty('color',row.text_color,'important')}
  if(row.title_text){const t=titleEl(el);if(t)t.textContent=row.title_text}
  if(row.subtitle_text){const s=subtitleEl(el);if(s)s.textContent=row.subtitle_text}
  const bg=ensureBg(el);if(row.image_url){bg.style.backgroundImage='url("'+String(row.image_url).replace(/"/g,'%22')+'")';bg.style.backgroundSize=row.image_fit||'cover';bg.style.backgroundColor=row.bg_color||'transparent';bg.style.opacity='1';bg.style.display='block'}else{bg.style.backgroundImage='none';bg.style.display='none'}
