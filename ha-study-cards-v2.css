@@ -10,13 +10,13 @@ html body.ha-family-study #haStudyToolsGrid>a.ha-cat>strong{font-size:21px!impor
 html body.ha-family-study #haStudyToolsGrid>a.ha-cat>small{font-size:13px!important;line-height:1.6!important;margin:0!important}
 html body.ha-family-study #haStudyToolsGrid>a.ha-cat:focus-visible{outline:3px solid #008f86!important;outline-offset:4px}
 @media(max-width:700px){
-html body.ha-family-study #haStudyToolsGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
-html body.ha-family-study #haStudyToolsGrid>a.ha-cat{height:195px!important;padding:12px!important;border-radius:18px!important}
-html body.ha-family-study #haStudyToolsGrid>a.ha-cat>strong{font-size:16px!important}
-html body.ha-family-study #haStudyToolsGrid>a.ha-cat>small{font-size:11px!important}
+html body.ha-family-study #haStudyToolsGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+html body.ha-family-study #haStudyToolsGrid>a.ha-cat{height:auto!important;aspect-ratio:1/1!important;padding:6px 5px!important;border-radius:16px!important;justify-content:flex-end!important}
+html body.ha-family-study #haStudyToolsGrid>a.ha-cat>strong{font-size:12px!important;line-height:1.35!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important}
+html body.ha-family-study #haStudyToolsGrid>a.ha-cat>small{display:none!important}
 }
 
 html body #haStudyToolsGrid>a.ha-cat{width:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;box-sizing:border-box!important}
-html body #haStudyToolsGrid>a.ha-cat>strong,html body #haStudyToolsGrid>a.ha-cat>small{padding:0!important;text-align:right!important;background:transparent!important}
+html body #haStudyToolsGrid>a.ha-cat>strong,html body #haStudyToolsGrid>a.ha-cat>small{padding:0!important;background:transparent!important}
 html body #haStudyToolsGrid>a.ha-cat>strong:after{display:none!important}
 html body #haStudyToolsGrid>a.ha-cat[hidden]{display:none!important}
