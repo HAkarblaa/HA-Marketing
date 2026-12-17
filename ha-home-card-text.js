@@ -3,8 +3,12 @@
 let pending=0;const cached=new WeakMap(),watched=new WeakSet();
 const resize=new ResizeObserver(()=>schedule());
 function styles(el,values){for(const [k,v] of Object.entries(values))el.style.setProperty(k,String(v),'important')}
+const OWN=['position','display','right','left','top','bottom','width','height','min-height','max-height','max-width','margin','padding','background','color','font-family','text-align','text-shadow','opacity','visibility','transform','z-index','white-space','overflow-wrap','box-sizing','font-size','font-weight','line-height','inset'];
+function clear(el){if(!el)return;for(const k of OWN)if(el.style.getPropertyValue(k))el.style.removeProperty(k)}
 function apply(card){
  const title=card.querySelector('strong'),sub=card.querySelector('small');if(!title)return;
+ /* Phones: ha-uniform-cards.css puts dark text under the picture; this white overlay made it unreadable. */
+ if(innerWidth<640){clear(title);clear(sub);if(title.parentElement!==card)clear(title.parentElement);cached.delete(card);return}
  const width=card.getBoundingClientRect().width;if(width<1)return;
  const wrapper=title.parentElement!==card?title.parentElement:null;
  const signature=[Math.round(width),title.textContent,sub?.textContent||''].join('|'),prior=cached.get(card);

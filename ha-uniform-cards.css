@@ -83,3 +83,21 @@ html body .ha-main #all#all#all :is(#haGeneratorEntry,#haContactEntry) strong,ht
  html body .ha-main #all#all#all#all>a[data-ha-uniform]:not([hidden])>span small{display:block!important;font:11px/18px Tahoma,Arial!important;color:#5b7178!important;text-shadow:none!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
  html body .ha-main #all#all#all#all>#haHomeMyOrders[data-ha-uniform]:not([hidden])>.ico{position:absolute!important;inset:0 0 54px 0!important;width:auto!important;height:auto!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#0d6b4f!important;border-radius:0!important}
 }
+
+/* ===== 2026-12-17: الرئيسية على الموبايل — ثلاث مربعات بالسطر، الصورة تملي المربع =====
+   قواعد index.html القديمة (#all ×5) و12-08 (بياض تحت الصورة) تنغلب هنا بأولوية أعلى. */
+@media (max-width:639px){
+ html body .ha-main #all#all#all#all#all#all.ha-restored-main-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden]){border-radius:16px!important;background:#123a5a!important}
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden]):not(#haHomeMyOrders)::before,
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden])>img{content:""!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;background-size:cover!important;background-position:center!important;border-radius:0!important;z-index:0!important}
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden])#haHomeMyOrders>.ico{inset:0!important}
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden])>:is(.ha-home-card-caption,span:not(.ico):not(.ha-feature-chevron)),
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden])>strong{position:absolute!important;inset:auto 0 0 0!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;max-width:none!important;margin:0!important;padding:16px 5px 6px!important;background:linear-gradient(rgba(8,30,50,0),rgba(8,30,50,.85))!important;transform:none!important;text-align:center!important;z-index:3!important;pointer-events:none!important}
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden])>:is(.ha-home-card-caption,span:not(.ico):not(.ha-feature-chevron)) strong{position:static!important;inset:auto!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;background:none!important;transform:none!important;text-align:center!important}
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden]) strong{font:800 12px/1.35 Tahoma,Arial!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;opacity:1!important;visibility:visible!important}
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden]) small,
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden]) :is(strong,small)::before,
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden]) :is(strong,small)::after,
+ html body .ha-main #all#all#all#all#all#all>a[data-ha-uniform]:not([hidden]) .ha-home-card-arrow{display:none!important;content:none!important}
+}
