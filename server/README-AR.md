@@ -101,6 +101,13 @@ cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -
 cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-21-avatars.sql
 ```
 
+### ميزات الرسائل الجديدة (2026-12-22)
+- `db/migrations/2026-12-22-ha-chat-plus.sql`: علامات «وصلت»، تفاعلات، رسائل تختفي، موقع مباشر، تحدي XO، نقاط ومستويات، نبذة وآخر ظهور، ستوري، قناة `ha_official`، إشعارات مجدولة، كروب لكل صف.
+- دالة `ha-chat-transcribe` (الصوت لنص) تحتاج `OPENAI_API_KEY` بـ `functions.env`.
+```bash
+cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-22-ha-chat-plus.sql
+```
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.
