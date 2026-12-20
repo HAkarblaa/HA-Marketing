@@ -95,6 +95,12 @@ cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -
 cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-21-ha-chat-native-calls.sql
 ```
 
+### الصورة الشخصية (2026-12-21)
+- `db/migrations/2026-12-21-avatars.sql`: مخزن `avatars` (عام للقراءة، كل شخص يرفع بمجلده بس) ودالة `ha_set_my_avatar`.
+```bash
+cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-21-avatars.sql
+```
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.
