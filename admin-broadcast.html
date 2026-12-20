@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إشعار جماعي - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>📢 إشعار جماعي</h1></header>
+<main class="ps-wrap">
+  <div id="denied" class="ps-card" hidden>هاي الصفحة للإدارة بس.</div>
+  <div id="app" hidden>
+    <section class="ps-card">
+      <p style="margin:0 0 6px;color:var(--ps-muted);font-size:13px">يوصل إشعار لكل المستخدمين على تلفوناتهم، وينشر بقناة «HA Marketing الرسمية».</p>
+      <label for="t">العنوان</label><input id="t" maxlength="120" placeholder="مثلاً: عرض جديد 🎉">
+      <label for="m">الرسالة</label><textarea id="m" maxlength="1000" rows="4" style="height:auto;padding:10px 12px"></textarea>
+      <label for="l">رابط عند الضغط (اختياري)</label><input id="l" dir="ltr" placeholder="study.html">
+      <label for="w">وقت الإرسال</label>
+      <select id="mode"><option value="now">هسه</option><option value="later">بوقت معيّن</option></select>
+      <input id="w" type="datetime-local" hidden style="margin-top:8px">
+      <button class="ps-btn block" id="go" type="button">إرسال / جدولة</button>
+      <div id="msg" class="ps-msg" hidden></div>
+    </section>
+    <div class="ps-h">المجدولة والمرسلة</div>
+    <div class="ps-list" id="list"><div class="ps-row">جاري التحميل…</div></div>
+  </div>
+</main>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(t,k){$('msg').hidden=!t;$('msg').textContent=t||'';$('msg').className='ps-msg'+(k?' '+k:'')}
+$('mode').onchange=()=>{$('w').hidden=$('mode').value!=='later'};
+async function load(){
+  const {data,error}=await db.from('ha_scheduled_broadcasts').select('*').order('send_at',{ascending:false}).limit(50);
+  if(error){$('list').innerHTML='<div class="ps-row">تعذر التحميل</div>';return}
+  $('list').innerHTML=data.length?data.map(b=>`<div class="ps-row"><span class="ic">${b.sent_at?'✅':'⏰'}</span><span class="tx"><b>${esc(b.title)}</b><small>${b.sent_at?'انرسل '+new Date(b.sent_at).toLocaleString('ar-IQ'):'يرسل '+new Date(b.send_at).toLocaleString('ar-IQ')}</small></span>${b.sent_at?'':`<button class="ps-btn red" data-del="${b.id}" style="height:34px">إلغاء</button>`}</div>`).join(''):'<div class="ps-row">ماكو بعد</div>';
+}
+$('list').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b||!confirm('تلغي هذا الإشعار؟'))return;const {error}=await db.rpc('ha_broadcast_cancel',{p_id:+b.dataset.del});if(error)alert(error.message);load()};
+$('go').onclick=async()=>{
+  const t=$('t').value.trim(),m=$('m').value.trim();if(t.length<2||m.length<2)return say('اكتب العنوان والرسالة','err');
+  let when=null;if($('mode').value==='later'){if(!$('w').value)return say('اختار الوقت','err');when=new Date($('w').value).toISOString()}
+  if(!confirm(when?'تجدول الإشعار لكل المستخدمين؟':'ترسل الإشعار هسه لكل المستخدمين؟'))return;
+  $('go').disabled=true;say('جاري…');
+  const {error}=await db.rpc('ha_broadcast_schedule',{p_title:t,p_message:m,p_link:$('l').value.trim()||null,p_send_at:when});
+  $('go').disabled=false;
+  if(error)return say('تعذر: '+error.message,'err');
+  say(when?'انجدول ✓':'انرسل ✓','ok');$('t').value='';$('m').value='';load();
+};
+(async()=>{
+  const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html');return}
+  const {data:isAdmin}=await db.rpc('is_super_admin');
+  if(isAdmin!==true){$('denied').hidden=false;return}
+  $('app').hidden=false;load();
+})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1"></script>
+</body></html>

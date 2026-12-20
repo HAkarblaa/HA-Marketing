@@ -49,6 +49,7 @@ function setBadge(n) {
 let lastN = 0, refreshed = false;
 addEventListener('ha:nav-rendered', () => setBadge(lastN));
 async function refresh() {
+  rpc('ha_touch_seen').catch(() => {}); // متصل + «وصلت» للرسائل + نقاط اليوم
   try { const n = await rpc('ha_chat_unread_total'); if (n > lastN && refreshed) bumpHeads(); lastN = n; setBadge(n); refreshed = true; } catch {}
   try { const ring = await rpc('ha_chat_ringing'); if (ring[0]) showCall(ring[0]); else hideCall(); } catch {}
 }

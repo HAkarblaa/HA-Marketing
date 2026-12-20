@@ -1,3 +1,4 @@
+(function(){try{if(localStorage.getItem("ha_dark")==="1")document.documentElement.setAttribute("data-ha-dark","")}catch(e){}})();
 /* HA Marketing - public sections open without a main account; other sections keep the account gate.
    UI gate only: database RLS and existing role checks remain authoritative. */
 (function(){
@@ -459,6 +460,6 @@ addEventListener('pagehide',()=>{setAccess(false);});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
 setAccess(window.HAPrintAccess?.mainAdmin===true);
 })();
-(function(){const s=document.createElement("script");s.src=new URL("ha-chat-notify.js?v=20261221-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
-(function(){const b=document.currentScript.src,d=document;if(!d.querySelector('link[data-ha-ui-unified]')){const l=d.createElement("link");l.rel="stylesheet";l.href=new URL("ha-ui-unified.css?v=20261220-1",b).href;l.dataset.haUiUnified="1";(d.head||d.documentElement).append(l)}if(!d.querySelector('script[src*="ha-role-bottom-nav.js"]')){const s=d.createElement("script");s.src=new URL("ha-role-bottom-nav.js?v=20261220-1",b).href;s.defer=true;s.dataset.auto="1";d.head.append(s)}})();
+(function(){const s=document.createElement("script");s.src=new URL("ha-chat-notify.js?v=20261222-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
+(function(){const b=document.currentScript.src,d=document;if(!d.querySelector('link[data-ha-ui-unified]')){const l=d.createElement("link");l.rel="stylesheet";l.href=new URL("ha-ui-unified.css?v=20261222-1",b).href;l.dataset.haUiUnified="1";(d.head||d.documentElement).append(l)}if(!d.querySelector('script[src*="ha-role-bottom-nav.js"]')){const s=d.createElement("script");s.src=new URL("ha-role-bottom-nav.js?v=20261220-1",b).href;s.defer=true;s.dataset.auto="1";d.head.append(s)}})();
 (function(){if(!/HAAndroid\//.test(navigator.userAgent)||window.__haNativePush)return;const s=document.createElement("script");s.src=new URL("ha-native-notifications.js?v=20261221-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();

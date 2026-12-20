@@ -36,6 +36,10 @@
 .guest h2{margin:8px 0 4px;font-size:20px}
 .guest p{color:var(--ps-muted);margin:0 0 16px}
 .guest .ps-btn{width:100%;margin-top:8px}
+.me .lvl{display:inline-block;margin-top:4px;background:rgba(255,255,255,.22);border-radius:10px;padding:1px 9px;font-size:12px;font-weight:700}
+.sw{appearance:none;-webkit-appearance:none;width:46px!important;height:26px!important;border-radius:13px;background:#cbd5e1;position:relative;flex:0 0 auto;cursor:pointer;border:0!important;padding:0!important;transition:background .2s}
+.sw:before{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw:checked{background:#16a34a}.sw:checked:before{transform:translateX(-20px)}
 .loading{text-align:center;color:var(--ps-muted);padding:30px 0}
 .ver{text-align:center;color:#94a3b8;font-size:12px;margin-top:6px}
 </style>
@@ -57,7 +61,7 @@
     <!-- بطاقة صاحب الحساب -->
     <section class="me">
       <button class="av" id="meAv" type="button" aria-label="تغيير الصورة الشخصية">؟</button><input id="avFile" type="file" accept="image/*" hidden>
-      <div class="who"><b id="meName">—</b><small id="meUser"></small><small id="mePhone"></small></div>
+      <div class="who"><b id="meName">—</b><small id="meUser"></small><small id="mePhone"></small><span class="lvl" id="meLvl" hidden></span></div>
       <button class="edit" type="button" id="editBtn">✏️ تعديل</button>
     </section>
 
@@ -88,6 +92,7 @@
           <label for="username">المعرّف (اليوزر)</label><input id="username" minlength="6" maxlength="40" autocapitalize="none" autocomplete="username" dir="ltr" placeholder="حروف إنكليزية + أرقام + رموز">
           <div id="usernameHint" class="hint">يتغيّر مرة وحدة كل 30 يوم. حروف إنكليزية وأرقام ورموز بدون مسافات.</div>
           <label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="11" dir="ltr" placeholder="07XXXXXXXXX">
+          <label for="bio">نبذة عنك (تطلع ببروفايلك)</label><input id="bio" maxlength="160" placeholder="مثلاً: طالب سادس علمي 📚">
           <button class="ps-btn block" type="button" id="saveBtn">حفظ التغييرات</button>
           <div id="profileMsg" class="ps-msg" hidden></div>
         </div>
@@ -101,6 +106,8 @@
           <div id="passMsg" class="ps-msg" hidden></div>
         </div>
       </details>
+      <label class="ps-row"><span class="ic">👁️</span><span class="tx"><b>إظهار «آخر ظهور»</b><small>إذا طفّيته محد يشوف وكت آخر دخول إلك</small></span><input type="checkbox" id="showSeen" class="sw"></label>
+      <label class="ps-row"><span class="ic">🌙</span><span class="tx"><b>الوضع الليلي</b><small>ألوان غامقة للموقع والتطبيق كله</small></span><input type="checkbox" id="darkSw" class="sw"></label>
       <a class="ps-row" href="account-security.html"><span class="ic">🛡️</span><span class="tx"><b>الحماية والتحقق بخطوتين</b><small>تأمين الدخول لحسابك</small></span><span class="go">‹</span></a>
     </div>
 
@@ -178,6 +185,8 @@ async function ensureProfile(user,fallback={}){
 
 let currentUser=null,currentProfile=null;
 function paintHeader(){
+  const pts=currentProfile?.points||0,lv=Math.min(50,1+Math.floor(Math.sqrt(Math.max(pts,0)/20)));
+  if(currentProfile&&'points' in currentProfile){$('meLvl').hidden=false;$('meLvl').textContent='⭐ المستوى '+lv+' • '+pts+' نقطة'}
   const p=currentProfile||{},m=currentUser?.user_metadata||{};
   const name=p.full_name||m.full_name||p.username||m.username||'حسابي';
   const user=p.username||m.username||'';
@@ -201,6 +210,8 @@ async function init(){
   $('fullName').value=currentProfile?.full_name||currentUser.user_metadata?.full_name||'';
   $('username').value=currentProfile?.username||currentUser.user_metadata?.username||'';
   $('phone').value=localPhone(currentProfile?.phone||currentUser.user_metadata?.phone||'');
+  $('bio').value=currentProfile?.bio||'';
+  $('showSeen').checked=currentProfile?.show_last_seen!==false;
   if(currentProfile?.username_changed_at){const d=new Date(currentProfile.username_changed_at);const next=new Date(d.getTime()+30*86400000);$('usernameHint').textContent=Date.now()<next.getTime()?'تكدر تغيّر المعرّف مرة ثانية بعد: '+next.toLocaleDateString('ar-IQ'):'تكدر تغيّر المعرّف هسه.'}
   await loadLatestServiceOrder();
 }
@@ -245,6 +256,9 @@ $('avDel').addEventListener('click',async()=>{
   const old=avatarPath(currentProfile?.avatar_url);
   try{await setAvatar(null);$('avMenu').hidden=true;if(old&&old.startsWith(currentUser.id+'/'))db.storage.from('avatars').remove([old]).catch(()=>{})}catch(err){alert('تعذر الحذف: '+(err?.message||err))}
 });
+$('showSeen').addEventListener('change',async()=>{const {error}=await db.rpc('ha_set_profile_extra',{p_bio:currentProfile?.bio||'',p_show_last_seen:$('showSeen').checked});if(error){$('showSeen').checked=!$('showSeen').checked;alert('تعذر الحفظ')}else currentProfile={...(currentProfile||{}),show_last_seen:$('showSeen').checked}});
+try{$('darkSw').checked=localStorage.getItem('ha_dark')==='1'}catch(_e){}
+$('darkSw').addEventListener('change',()=>{const on=$('darkSw').checked;try{localStorage.setItem('ha_dark',on?'1':'0')}catch(_e){}if(on)document.documentElement.setAttribute('data-ha-dark','');else document.documentElement.removeAttribute('data-ha-dark')});
 $('editBtn').addEventListener('click',()=>{const d=$('dProfile');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('fullName').focus(),350)});
 
 async function getLiveSession(){
@@ -290,6 +304,7 @@ async function saveProfile(){
     const {data:dupePhone}=await db.from('profiles').select('id').eq('phone',np).neq('id',currentUser.id).limit(1);
     if(dupePhone?.length) throw new Error('هذا الرقم مستخدم بحساب آخر.');
     const changes={username:user,phone:np};if(name)changes.full_name=name;
+    try{await db.rpc('ha_set_profile_extra',{p_bio:$('bio').value,p_show_last_seen:$('showSeen').checked})}catch(_e){}
     const {error:profileErr}=await db.from('profiles').update(changes).eq('id',currentUser.id);
     if(profileErr) throw profileErr;
     const authChanges={data:{...(currentUser.user_metadata||{}),username:user,phone:np,...(name?{full_name:name}:{})}};

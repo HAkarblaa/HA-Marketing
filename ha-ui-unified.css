@@ -54,3 +54,10 @@ html[data-theme=dark] #haNav .ha-unav-a.active,html[data-ha-theme=dark] #haNav .
 html body.ha-home-focus .ha-main #all.ha-cats>a:not([href$="study.html"]):not([href$="entertainment.html"]):not(#haContactEntry){display:none!important}
 html body.ha-home-focus .ha-main>a[href="image-print.html"],html:root body:not(#ha0).ha-home-focus .ha-main .ha-more[href="#all"]{display:none!important}
 html body.ha-home-focus .ha-shortcuts-list a[href$="shop.html"],html:root body:not(#ha0).ha-home-focus .ha-shortcuts-list a[href$="taxi-delivery.html"],html:root body:not(#ha0).ha-home-focus .ha-shortcuts-list a[href$="services.html"],html:root body:not(#ha0).ha-home-focus .ha-shortcuts-list a[href$="sports-center.html"],html:root body:not(#ha0).ha-home-focus .ha-shortcuts-list a[href$="marketplace.html"]{display:none!important}
+
+/* ===== الوضع الليلي (من «حسابي») ===== */
+html[data-ha-dark]{filter:invert(.92) hue-rotate(180deg);background:#fff}
+html[data-ha-dark] img,html[data-ha-dark] video,html[data-ha-dark] canvas,html[data-ha-dark] iframe,html[data-ha-dark] picture,
+html[data-ha-dark] [style*="background-image"],html[data-ha-dark] .ha-home-slide-bg,html[data-ha-dark] .ha-main .ha-cat::before,
+html[data-ha-dark] .hc-av[style*="url"],html[data-ha-dark] .hc-story,html[data-ha-dark] .hc-call video{filter:invert(1) hue-rotate(180deg)}
+html[data-ha-dark] .hc-story img,html[data-ha-dark] .hc-story .hc-av{filter:none}

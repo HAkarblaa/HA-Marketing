@@ -17,7 +17,7 @@ const db = window.HA_CHAT_DB || supabase.createClient(window.HA_CHAT_URL || SUPA
 window.HA_CHAT_DB = db;
 
 const S = { me: null, convs: [], tab: 'chats', filter: 'all', open: null, msgs: new Map(), members: [], oldest: null, hasMore: false,
-  reply: null, online: new Set(), typingTimer: null, lastTyping: 0, urls: new Map(), rec: null, readTimer: null, newKind: 'group', picked: new Map() };
+  reply: null, reacts: new Map(), live: null, online: new Set(), typingTimer: null, lastTyping: 0, urls: new Map(), rec: null, readTimer: null, newKind: 'group', picked: new Map() };
 
 // ---------- أدوات ----------
 const ICON = {
@@ -61,7 +61,7 @@ function preview(m, conv) {
   if (m.deleted) return '🚫 انحذفت هاي الرسالة';
   const who = conv && conv.kind === 'group' && m.sender_name ? m.sender_name.split(' ')[0] + ': ' : '';
   const k = { image: '📷 صورة', voice: '🎤 رسالة صوتية', video: '🎬 فيديو', file: '📄 ' + (m.meta?.name || 'ملف'), location: '📍 موقع',
-    order: '📦 ' + (m.meta?.title || 'طلب'), contact: '👤 ' + (m.meta?.name || 'جهة اتصال'), call: (m.meta?.media === 'video' ? '📹 ' : '📞 ') + (m.body || 'مكالمة') };
+    order: '📦 ' + (m.meta?.title || 'طلب'), contact: '👤 ' + (m.meta?.name || 'جهة اتصال'), call: (m.meta?.media === 'video' ? '📹 ' : '📞 ') + (m.body || 'مكالمة'), game: '❌⭕ تحدي XO' };
   if (m.kind === 'system') return m.body || '';
   return who + (k[m.kind] ? k[m.kind] + (m.kind === 'image' && m.body ? ': ' + m.body : '') : (m.body || ''));
 }
@@ -137,7 +137,7 @@ async function loadList() {
 function convRow(c) {
   const peerOnline = c.kind === 'direct' && c.peer && S.online.has(c.peer.id);
   const last = c.last, mine = last && last.sender === S.me.id && !['system', 'call'].includes(last.kind);
-  const tick = mine && !last.deleted ? (c.kind === 'direct' ? `<span class="hc-tick ${c.peer_read >= last.id ? 'read' : ''}">✓✓</span>` : '<span class="hc-tick">✓</span>') : '';
+  const tick = mine && !last.deleted ? (c.kind === 'direct' ? tickHtml(last.id, c.peer_read || 0, c.peer_delivered || 0) : '<span class="hc-tick">✓</span>') : '';
   const tag = c.kind === 'direct' ? tagOf(c.peer) : c.kind === 'channel' ? 'قناة' : c.kind === 'support' ? '' : '';
   const verified = c.kind === 'support' || (c.peer && c.peer.admin);
   const title = c.kind === 'support' && c.role === 'member' ? 'دعم HA Marketing' : c.title;
@@ -149,6 +149,7 @@ function renderList() {
   if (!S.me) return;
   document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
   $('chips').hidden = S.tab === 'calls';
+  $('stories').hidden = S.tab !== 'chats';
   if (S.tab === 'calls') return renderCalls();
   let rows = S.convs.filter((c) => S.tab === 'groups' ? ['group', 'channel'].includes(c.kind) : true);
   if (S.filter === 'archived') rows = rows.filter((c) => c.archived); else rows = rows.filter((c) => !c.archived);
@@ -267,9 +268,10 @@ function renderHeader() {
   $('chatAv').outerHTML = support ? '<span class="hc-av sm" id="chatAv" style="background:linear-gradient(135deg,#0a72df,#0aa978)">HA</span>' : avatar(title, c.avatar, 'sm" id="chatAv', c.kind === 'direct' && c.peer && S.online.has(c.peer.id));
   $('chatTitle').textContent = title;
   let sub = '';
-  if (c.kind === 'direct') sub = c.peer && S.online.has(c.peer.id) ? 'متصل الآن' : (tagOf(c.peer) || (c.peer?.username ? '@' + c.peer.username : ''));
+  if (c.kind === 'direct') sub = c.peer && S.online.has(c.peer.id) ? 'متصل الآن' : (lastSeen(peerOf(c)?.last_seen || c.peer?.last_seen) || tagOf(c.peer) || (c.peer?.username ? '@' + c.peer.username : ''));
   else if (c.kind === 'support') sub = support ? 'نرد عليك بأقرب وقت' : 'محادثة دعم';
   else sub = (c.members || S.members.length || '') + (c.kind === 'channel' ? ' مشترك' : ' عضو');
+  if (c.disappear) sub = '⏱️ ' + sub;
   if (S.typingName) sub = S.typingName + ' يكتب…';
   $('chatSub').textContent = sub;
 }
@@ -293,6 +295,7 @@ async function loadMessages(before) {
   if (S.open?.id !== id) return;
   if (error) { $('wall').innerHTML = `<div class="hc-empty">${esc(errMsg(error))}</div>`; return; }
   for (const m of data) S.msgs.set(m.id, m);
+  await loadReacts(data.map((m) => m.id)).catch(() => {});
   S.hasMore = data.length === PAGE;
   S.oldest = data.length ? data[data.length - 1].id : S.oldest;
   const wall = $('wall'), h0 = wall.scrollHeight, top0 = wall.scrollTop;
@@ -307,11 +310,66 @@ function peerRead() {
   if (c.kind === 'group' || c.kind === 'support') { const o = S.members.filter((m) => m.id !== S.me.id && m.last_read != null); return o.length ? Math.min(...o.map((m) => m.last_read)) : 0; }
   return Infinity;
 }
+function peerOf(c) { return S.members.find((m) => m.id !== S.me.id) || null; }
+function peerDelivered() {
+  const c = S.open; if (!c) return 0;
+  if (c.kind === 'direct') { const p = peerOf(c); return Math.max(p ? (p.last_delivered || 0) : (c.peer_delivered || 0), peerRead()); }
+  if (c.kind === 'group' || c.kind === 'support') { const o = S.members.filter((m) => m.id !== S.me.id && m.last_delivered != null); return o.length ? Math.max(Math.min(...o.map((m) => m.last_delivered)), peerRead()) : 0; }
+  return Infinity;
+}
+// صح واحد = انرسلت، صحين = وصلت (الشخص متصل)، صحين زرق = شافها
+function tickHtml(id, read, delivered) {
+  if (read >= id) return `<span class="hc-tick read" data-tick="${id}">✓✓</span>`;
+  if (delivered >= id) return `<span class="hc-tick" data-tick="${id}">✓✓</span>`;
+  return `<span class="hc-tick one" data-tick="${id}">✓</span>`;
+}
+function lastSeen(t) {
+  if (!t) return '';
+  const d = new Date(t), mins = (Date.now() - d) / 60000;
+  if (mins < 2) return 'متصل الآن';
+  if (mins < 60) return 'آخر ظهور قبل ' + Math.round(mins) + ' دقيقة';
+  const today = new Date().toDateString() === d.toDateString();
+  return 'آخر ظهور ' + (today ? 'اليوم ' : d.toLocaleDateString('ar-IQ', { day: 'numeric', month: 'short' }) + ' ') + d.toLocaleTimeString('ar-IQ', { hour: 'numeric', minute: '2-digit' });
+}
+const REACTS = ['❤️', '😂', '👍', '😮', '😢', '🙏', '🔥', '👏'];
+function reactsHtml(m) {
+  const list = S.reacts.get(m.id); if (!list || !list.length) return '';
+  const counts = new Map(); for (const r of list) counts.set(r.emoji, (counts.get(r.emoji) || 0) + 1);
+  const mine = list.find((r) => r.user_id === S.me.id)?.emoji;
+  return `<div class="hc-reacts">${[...counts].map(([e, n]) => `<button data-react="${m.id}" data-e="${e}" class="${mine === e ? 'mine' : ''}">${e}${n > 1 ? ' ' + n : ''}</button>`).join('')}</div>`;
+}
+async function loadReacts(ids) {
+  if (!ids.length) return;
+  const { data } = await db.from('ha_chat_reactions').select('message_id,user_id,emoji').in('message_id', ids);
+  for (const id of ids) S.reacts.delete(id);
+  for (const r of data || []) { if (!S.reacts.has(r.message_id)) S.reacts.set(r.message_id, []); S.reacts.get(r.message_id).push(r); }
+}
+async function react(id, e) {
+  const mine = (S.reacts.get(id) || []).find((r) => r.user_id === S.me.id);
+  try { await rpc('ha_chat_react', { p_id: id, p_emoji: mine?.emoji === e ? null : e }); await loadReacts([id]); const m = S.msgs.get(id); if (m) appendMessage(m); } catch (er) { toast(errMsg(er)); }
+}
+function gameHtml(m, me) {
+  const g = m.meta || {}, b = String(g.board || '.........');
+  const iAmX = g.x === S.me.id, iAmO = g.o === S.me.id;
+  const myTurn = !g.winner && (g.turn === S.me.id || (g.turn === 'o' && !iAmX));
+  let st;
+  if (g.winner === 'draw') st = '🤝 تعادل';
+  else if (g.winner) st = '🏆 فاز ' + ((g.winner === 'X' ? g.x : g.o) === S.me.id ? 'أنت' : senderName(g.winner === 'X' ? g.x : g.o));
+  else st = myTurn ? '👉 دورك' : (iAmX || iAmO ? '⏳ دور الثاني' : 'تفرّج');
+  return `<div class="hc-xo"><div class="hc-xo-h">❌⭕ تحدي XO</div><div class="hc-xo-g">${[...b].map((c, i) => `<button data-xo="${m.id}" data-cell="${i + 1}" ${c !== '.' || !myTurn ? 'disabled' : ''} class="${c === 'X' ? 'x' : c === 'O' ? 'o' : ''}">${c === '.' ? '' : c === 'X' ? '❌' : '⭕'}</button>`).join('')}</div><div class="hc-xo-s">${st}</div></div>`;
+}
+function liveHtml(meta, me, id) {
+  const on = meta.live && meta.until && Date.parse(meta.until) > Date.now();
+  const at = meta.at ? new Date(meta.at).toLocaleTimeString('ar-IQ', { hour: 'numeric', minute: '2-digit' }) : '';
+  return `<a class="hc-card" href="https://www.google.com/maps?q=${+meta.lat},${+meta.lng}" target="_blank" rel="noopener"><span class="ci" style="background:linear-gradient(135deg,${on ? '#ef4444,#b91c1c' : '#94a3b8,#64748b'})">📡</span><span><b>${on ? '🔴 موقع مباشر' : 'الموقع المباشر انتهى'}</b><small>${on ? 'يتحدث' + (at ? ' • ' + at : '') : 'آخر موقع'} • افتح بالخريطة</small></span></a>${on && me ? `<button class="hc-btn ghost" data-stoplive="${id}" style="margin-top:6px;padding:6px 12px">⏹️ إيقاف المشاركة</button>` : ''}`;
+}
 function msgHtml(m) {
   const me = m.sender_id === S.me.id;
+  if (m.expires_at && Date.parse(m.expires_at) < Date.now()) return '';
   if (m.kind === 'system') return `<div class="hc-sys" data-id="${m.id}">${esc(m.body)}</div>`;
   const group = ['group', 'support'].includes(S.open.kind) && !me;
-  const nm = group ? `<div class="nm" style="color:${colorOf(m.sender_id)}">${esc(senderName(m.sender_id))}</div>` : '';
+  const lvl = group ? S.members.find((x) => x.id === m.sender_id)?.level : null;
+  const nm = group ? `<div class="nm" style="color:${colorOf(m.sender_id)}">${esc(senderName(m.sender_id))}${lvl ? ` <span class="hc-lvl">⭐${lvl}</span>` : ''}</div>` : '';
   let inner = '';
   if (m.deleted_at) inner = '<div class="txt">🚫 انحذفت هاي الرسالة</div>';
   else {
@@ -322,15 +380,18 @@ function msgHtml(m) {
       case 'video': inner += `<video class="hc-video" data-path="${esc(meta.path)}" controls preload="metadata" playsinline></video>`; break;
       case 'voice': inner += `<div class="hc-voice" data-voice="${esc(meta.path)}"><button class="hc-play" aria-label="تشغيل">▶</button><span class="hc-wave"><i></i></span><small>${fmtDur(meta.dur)}</small></div>`; break;
       case 'file': inner += `<button class="hc-card" data-file="${esc(meta.path)}" data-name="${esc(meta.name)}"><span class="ci" style="background:linear-gradient(135deg,#60a5fa,#2563eb)">📄</span><span><b>${esc(meta.name || 'ملف')}</b><small>${meta.size ? (meta.size / 1048576).toFixed(1) + ' MB • ' : ''}اضغط للتنزيل</small></span></button>`; break;
-      case 'location': inner += `<a class="hc-card" href="https://www.google.com/maps?q=${+meta.lat},${+meta.lng}" target="_blank" rel="noopener"><span class="ci" style="background:linear-gradient(135deg,#34d399,#059669)">📍</span><span><b>${me ? 'موقعي' : 'موقع'}</b><small>افتح بالخريطة</small></span></a>`; break;
+      case 'location': if (meta.live) { inner += liveHtml(meta, me, m.id); break; } inner += `<a class="hc-card" href="https://www.google.com/maps?q=${+meta.lat},${+meta.lng}" target="_blank" rel="noopener"><span class="ci" style="background:linear-gradient(135deg,#34d399,#059669)">📍</span><span><b>${me ? 'موقعي' : 'موقع'}</b><small>افتح بالخريطة</small></span></a>`; break;
       case 'order': inner += `<a class="hc-card" href="${me ? 'orders-center.html' : '#'}" ${me ? '' : 'data-noop'}><span class="ci">${{ shop: '🛒', service: '🛠️' }[meta.src] || '📦'}</span><span><b>${esc(meta.title || 'طلب')} #${esc(String(meta.id || '').slice(0, 8))}</b><small>${esc(meta.status || '')}</small></span></a>`; break;
       case 'contact': inner += `<button class="hc-card" data-contact="${esc(meta.id)}">${avatar(meta.name, meta.avatar, 'xs')}<span><b>${esc(meta.name)}</b><small>${meta.username ? '@' + esc(meta.username) + ' • ' : ''}اضغط للمراسلة</small></span></button>`; break;
+      case 'game': inner += gameHtml(m, me); break;
       case 'call': inner += `<div class="hc-call-row"><i>${meta.media === 'video' ? '📹' : '📞'}</i><span>${esc(m.body || 'مكالمة')}</span></div>`; break;
     }
-    if (m.body && m.kind !== 'call') inner += `<div class="txt">${linkify(m.body)}</div>`;
+    if (m.kind === 'voice') inner += (m._stt || meta.stt) ? `<div class="hc-stt">📝 ${esc(m._stt || meta.stt)}</div>` : `<button class="hc-stt-btn" data-stt="${m.id}">📝 حوّل لنص</button>`;
+    if (m.body && !['call', 'game'].includes(m.kind)) inner += `<div class="txt">${linkify(m.body)}</div>`;
   }
-  const tick = me && !m.deleted_at && S.open.kind !== 'channel' ? `<span class="hc-tick ${peerRead() >= m.id ? 'read' : ''}" data-tick="${m.id}">✓✓</span>` : '';
-  return `<div class="hc-msg ${me ? 'me' : 'th'} ${m.deleted_at ? 'del' : ''}" data-id="${m.id}">${nm}${inner}<div class="hc-meta">${m.edited_at && !m.deleted_at ? 'معدّلة • ' : ''}${fmtTime(m.created_at)} ${tick}</div></div>`;
+  const tick = me && !m.deleted_at && S.open.kind !== 'channel' ? tickHtml(m.id, peerRead(), peerDelivered()) : '';
+  const exp = m.expires_at ? '⏱️ ' : '';
+  return `<div class="hc-msg ${me ? 'me' : 'th'} ${m.deleted_at ? 'del' : ''} ${m.kind === 'game' ? 'game' : ''}" data-id="${m.id}">${nm}${inner}<div class="hc-meta">${exp}${m.edited_at && !m.deleted_at && !['game', 'location'].includes(m.kind) ? 'معدّلة • ' : ''}${fmtTime(m.created_at)} ${tick}</div>${m.deleted_at ? '' : reactsHtml(m)}</div>`;
 }
 function renderMessages() {
   const list = [...S.msgs.values()].sort((a, b) => a.id - b.id);
@@ -350,7 +411,7 @@ function appendMessage(m) {
   const wall = $('wall'), near = wall.scrollHeight - wall.scrollTop - wall.clientHeight < 140;
   const existing = wall.querySelector(`[data-id="${m.id}"]`);
   S.msgs.set(m.id, m);
-  if (existing) { const tmp = document.createElement('div'); tmp.innerHTML = msgHtml(m); existing.replaceWith(tmp.firstElementChild); hydrate(wall); return; }
+  if (existing) { const tmp = document.createElement('div'); tmp.innerHTML = msgHtml(m); const el = tmp.firstElementChild; if (el) existing.replaceWith(el); else existing.remove(); hydrate(wall); return; }
   if (wall.querySelector('.hc-empty')) return renderMessages();
   const last = [...wall.querySelectorAll('[data-id]')].pop();
   const lastMsg = last && S.msgs.get(+last.dataset.id);
@@ -363,8 +424,8 @@ function appendMessage(m) {
   if (near || m.sender_id === S.me.id) wall.scrollTop = wall.scrollHeight;
 }
 function renderTicks() {
-  const r = peerRead();
-  $('wall').querySelectorAll('[data-tick]').forEach((t) => t.classList.toggle('read', r >= +t.dataset.tick));
+  const r = peerRead(), d = peerDelivered();
+  $('wall').querySelectorAll('[data-tick]').forEach((t) => { const tmp = document.createElement('span'); tmp.innerHTML = tickHtml(+t.dataset.tick, r, d); t.replaceWith(tmp.firstChild); });
 }
 async function hydrate(root) {
   for (const img of root.querySelectorAll('img[data-path]:not([src])')) signed(img.dataset.path).then((u) => { if (u) img.src = u; });
@@ -379,6 +440,10 @@ $('wall').addEventListener('click', async (e) => {
   const f = e.target.closest('[data-file]'); if (f) { const u = await signed(f.dataset.file); if (u) window.open(u + (u.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(f.dataset.name || 'file'), '_blank'); return; }
   const c = e.target.closest('[data-contact]'); if (c) { if (c.dataset.contact === S.me.id) return; try { const id = await rpc('ha_chat_open_direct', { other: c.dataset.contact }); go('#c=' + id); } catch (er) { toast(errMsg(er)); } return; }
   if (e.target.closest('[data-noop]')) { e.preventDefault(); return; }
+  const rx = e.target.closest('[data-react]'); if (rx) return react(+rx.dataset.react, rx.dataset.e);
+  const xo = e.target.closest('[data-xo]'); if (xo) { try { await rpc('ha_chat_game_move', { p_id: +xo.dataset.xo, p_cell: +xo.dataset.cell }); } catch (er) { toast(errMsg(er)); } return; }
+  const sl = e.target.closest('[data-stoplive]'); if (sl) return stopLive(+sl.dataset.stoplive);
+  const st = e.target.closest('[data-stt]'); if (st) return transcribe(+st.dataset.stt, st);
   const v = e.target.closest('[data-voice]');
   if (v) {
     const btn = v.querySelector('.hc-play'), bar = v.querySelector('.hc-wave i');
@@ -404,7 +469,12 @@ function msgMenu(id) {
   if (m.body) items.push({ icon: '📋', t: 'نسخ', fn: () => navigator.clipboard?.writeText(m.body).then(() => toast('انسخت')) });
   if (me && m.kind === 'text' && Date.now() - Date.parse(m.created_at) < 48 * 3600e3) items.push({ icon: '✏️', t: 'تعديل', fn: () => editMsg(m) });
   if (me || (admin && S.open.kind !== 'direct')) items.push({ icon: '🗑️', t: 'حذف للجميع', red: true, fn: () => confirmBox('تحذف الرسالة للجميع؟', 'حذف', async () => { try { await rpc('ha_chat_delete', { p_id: id }); } catch (e) { toast(errMsg(e)); } }) });
-  if (items.length) menu(items);
+  if (S.open.kind === 'channel' && !admin && !items.length) return;
+  menu(items);
+  const bar = document.createElement('div'); bar.className = 'hc-react-bar';
+  bar.innerHTML = REACTS.map((e) => `<button data-e="${e}">${e}</button>`).join('');
+  bar.onclick = (ev) => { const b = ev.target.closest('[data-e]'); if (!b) return; closeSheet(); react(id, b.dataset.e); };
+  $('sheet').prepend(bar);
 }
 function editMsg(m) {
   openSheet(`<h3>تعديل الرسالة</h3><label class="hc-field"><textarea id="edT" rows="4" maxlength="4000">${esc(m.body)}</textarea></label><button class="hc-btn block" id="edS">حفظ</button>`);
@@ -422,12 +492,17 @@ $('btnChatMenu').onclick = () => {
   const items = [{ icon: 'ℹ️', t: c.kind === 'direct' ? 'معلومات الشخص' : 'معلومات ' + (c.kind === 'channel' ? 'القناة' : 'المجموعة'), fn: () => go('#info=' + c.id) }];
   items.push(c.muted ? { icon: '🔔', t: 'إلغاء الكتم', fn: () => setPrefs({ muted_until: null }) } : { icon: '🔕', t: 'كتم الإشعارات', fn: muteMenu });
   items.push({ icon: '📌', t: c.pinned ? 'إلغاء التثبيت' : 'تثبيت فوق', fn: () => setPrefs({ pinned: !c.pinned }) });
+  if (c.kind !== 'channel' && (c.kind === 'direct' || ['owner', 'admin'].includes(c.role))) items.push({ icon: '⏱️', t: 'رسائل تختفي' + (c.disappear ? ' (شغّالة)' : ''), fn: disappearMenu });
   items.push({ icon: '🗂️', t: c.archived ? 'إرجاع من الأرشيف' : 'أرشفة', fn: () => setPrefs({ archived: !c.archived }) });
   if (c.kind === 'direct' && c.peer) items.push({ icon: '⛔', t: 'حظر', red: true, fn: () => confirmBox('تحظر ' + c.title + '؟ ما يكدر يراسلك أو يتصل بيك.', 'حظر', async () => { try { await rpc('ha_chat_block', { target: c.peer.id, do_block: true }); toast('انحظر'); } catch (e) { toast(errMsg(e)); } }) });
   if (['group', 'channel'].includes(c.kind)) items.push({ icon: '🚪', t: 'مغادرة', red: true, fn: () => confirmBox('تطلع من ' + c.title + '؟', 'مغادرة', async () => { try { await rpc('ha_chat_leave', { conv: c.id }); await loadList(); go(''); } catch (e) { toast(errMsg(e)); } }) });
   menu(items);
 };
 $('chatWho').onclick = () => { if (S.open) go('#info=' + S.open.id); };
+function disappearMenu() {
+  const c = S.open; const set = async (sec) => { try { await rpc('ha_chat_set_disappear', { conv: c.id, p_seconds: sec }); c.disappear = sec; renderHeader(); toast(sec ? 'الرسائل الجديدة راح تختفي' : 'انطفت'); } catch (e) { toast(errMsg(e)); } };
+  menu([{ t: '24 ساعة', fn: () => set(86400) }, { t: '7 أيام', fn: () => set(604800) }, { t: '90 يوم', fn: () => set(7776000) }, { t: 'إطفاء', fn: () => set(null) }]);
+}
 function muteMenu() {
   const h = (n) => new Date(Date.now() + n * 3600e3).toISOString();
   menu([{ t: '8 ساعات', fn: () => setPrefs({ muted_until: h(8) }) }, { t: 'أسبوع', fn: () => setPrefs({ muted_until: h(168) }) }, { t: 'دائماً', fn: () => setPrefs({ muted_until: '2999-01-01T00:00:00Z' }) }]);
@@ -473,7 +548,7 @@ function closeEmoji() { $('emoji').classList.remove('on'); }
 
 // ---------- المرفقات ----------
 $('btnAttach').onclick = () => {
-  openSheet('<div class="hc-grid3">' + [['img', '🖼️', 'صورة', '#8b5cf6'], ['cam', '📷', 'كاميرا', '#ec4899'], ['file', '📄', 'ملف', '#3b82f6'], ['loc', '📍', 'الموقع', '#16a34a'], ['order', '📦', 'طلب من طلباتي', '#f59e0b'], ['contact', '👤', 'جهة اتصال', '#0ea5e9'], ['video', '🎬', 'فيديو', '#ef4444']]
+  openSheet('<div class="hc-grid3">' + [['img', '🖼️', 'صورة', '#8b5cf6'], ['cam', '📷', 'كاميرا', '#ec4899'], ['file', '📄', 'ملف', '#3b82f6'], ['loc', '📍', 'الموقع', '#16a34a'], ['order', '📦', 'طلب من طلباتي', '#f59e0b'], ['contact', '👤', 'جهة اتصال', '#0ea5e9'], ['video', '🎬', 'فيديو', '#ef4444'], ['live', '📡', 'موقع مباشر', '#dc2626'], ['xo', '❌', 'تحدي XO', '#7c3aed']]
     .map(([k, e, t, c]) => `<button class="hc-op" data-a="${k}"><i style="background:${c}">${e}</i>${t}</button>`).join('') + '</div>');
   $('sheet').querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => { closeSheet(); attach(b.dataset.a); }; });
 };
@@ -486,6 +561,8 @@ function attach(k) {
   else if (k === 'loc') shareLocation();
   else if (k === 'order') shareOrder();
   else if (k === 'contact') shareContact();
+  else if (k === 'live') shareLive();
+  else if (k === 'xo') rpc('ha_chat_game_new', { conv: S.open.id }).then(() => loadMessagesNew()).catch((e) => toast(errMsg(e)));
 }
 for (const id of ['fImage', 'fCamera']) $(id).onchange = async (e) => { for (const f of [...e.target.files].slice(0, 10)) await sendImage(f); e.target.value = ''; };
 $('fFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) await sendFile(f, 'file'); };
@@ -526,6 +603,39 @@ function shareLocation() {
   toast('جاري تحديد موقعك…');
   navigator.geolocation.getCurrentPosition((p) => send('location', '', { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }),
     () => toast('اسمح بالموقع من الإعدادات'), { enableHighAccuracy: true, timeout: 15000 });
+}
+// موقع مباشر لمدة ساعة (يتحدث وانت فاتح التطبيق)
+function shareLive() {
+  if (!navigator.geolocation) return toast('الموقع غير مدعوم');
+  if (S.live) return toast('عندك مشاركة موقع شغّالة');
+  toast('جاري تحديد موقعك…');
+  navigator.geolocation.getCurrentPosition(async (p) => {
+    const until = new Date(Date.now() + 3600e3).toISOString();
+    const { data, error } = await db.rpc('ha_chat_send', { conv: S.open.id, p_kind: 'location', p_body: null, p_meta: { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), live: true, until, at: new Date().toISOString() }, p_reply_to: null });
+    if (error) return toast(errMsg(error));
+    appendMessage(data);
+    let last = 0;
+    const watch = navigator.geolocation.watchPosition((q) => {
+      if (Date.now() - last < 15000) return; last = Date.now();
+      if (Date.now() > Date.parse(until)) return stopLive(data.id);
+      rpc('ha_chat_live_location', { p_id: data.id, p_lat: q.coords.latitude, p_lng: q.coords.longitude, p_stop: false }).catch(() => {});
+    }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+    S.live = { id: data.id, watch };
+  }, () => toast('اسمح بالموقع من الإعدادات'), { enableHighAccuracy: true, timeout: 15000 });
+}
+async function stopLive(id) {
+  if (S.live) { navigator.geolocation.clearWatch(S.live.watch); S.live = null; }
+  await rpc('ha_chat_live_location', { p_id: id, p_lat: 0, p_lng: 0, p_stop: true }).catch(() => {});
+}
+async function loadMessagesNew() { const max = Math.max(0, ...S.msgs.keys()); const { data } = await db.from('ha_chat_messages').select('*').eq('conversation_id', S.open.id).gt('id', max).order('id'); for (const m of data || []) appendMessage(m); }
+// الرسالة الصوتية لنص
+async function transcribe(id, btn) {
+  btn.disabled = true; btn.textContent = '⏳ جاري التحويل…';
+  try {
+    const { data, error } = await db.functions.invoke('ha-chat-transcribe', { body: { message_id: id } });
+    if (error || !data?.text) throw new Error(data?.error || 'ما انحولت');
+    const m = S.msgs.get(id); if (m) { m._stt = data.text; appendMessage(m); }
+  } catch (e) { btn.disabled = false; btn.textContent = '📝 حوّل لنص'; toast(e.message === 'stt_not_configured' ? 'التحويل لنص بعده ما مفعّل بالسيرفر' : errMsg(e)); }
 }
 async function shareOrder() {
   openSheet('<h3>اختار طلب</h3><div class="hc-loading">جاري التحميل…</div>');
@@ -580,6 +690,8 @@ async function stopRecording(sendIt) {
 $('recX').onclick = () => stopRecording(false);
 
 // ---------- علامات القراءة ----------
+let delivT;
+function markDelivered() { clearTimeout(delivT); delivT = setTimeout(() => rpc('ha_chat_mark_delivered').catch(() => {}), 800); }
 function markRead() {
   clearTimeout(S.readTimer);
   S.readTimer = setTimeout(async () => {
@@ -592,6 +704,85 @@ function markRead() {
   }, 400);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { markRead(); loadList(); } });
+
+// ---------- الستوري (الحالات) ----------
+const STORY_BG = ['#0f62c9', '#0b8f7a', '#7c3aed', '#db2777', '#f59e0b', '#0f172a'];
+S.stories = [];
+async function loadStories() {
+  try { S.stories = await rpc('ha_story_feed'); } catch { S.stories = []; }
+  renderStories();
+}
+function renderStories() {
+  const box = $('stories'); if (!box) return;
+  const mine = S.stories.find((u) => u.me);
+  let html = `<button class="hc-st add" data-st="me">${avatar(S.myName || 'أنا', S.myAvatar, '')}<span class="plus">+</span><small>${mine ? 'حالتي' : 'أضف حالة'}</small></button>`;
+  if (mine) html = `<button class="hc-st ${mine.unseen ? 'new' : 'seen'}" data-st="${mine.user.id}">${avatar(mine.user.name, mine.user.avatar, '')}<small>حالتي</small></button><button class="hc-st add only" data-st="add"><span class="hc-av" style="background:#e2e8f0;color:#0f62c9">+</span><small>جديدة</small></button>`;
+  for (const u of S.stories.filter((x) => !x.me)) html += `<button class="hc-st ${u.unseen ? 'new' : 'seen'}" data-st="${u.user.id}">${avatar(u.user.name, u.user.avatar, '')}<small>${esc(String(u.user.name).split(' ')[0])}</small></button>`;
+  box.innerHTML = html;
+}
+$('stories').onclick = (e) => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  const k = b.dataset.st;
+  if (k === 'add' || (k === 'me' && !S.stories.find((u) => u.me))) return storyComposer();
+  if (k === 'me') return storyComposer();
+  viewStories(S.stories.findIndex((u) => u.user.id === k));
+};
+function storyComposer() {
+  let bg = STORY_BG[0];
+  openSheet(`<h3>حالة جديدة (تختفي بعد 24 ساعة)</h3>
+    <div class="hc-stc" id="stPrev" style="background:${bg}"><textarea id="stText" maxlength="300" placeholder="اكتب حالتك…"></textarea></div>
+    <div class="hc-stbg">${STORY_BG.map((c) => `<button data-bg="${c}" style="background:${c}"></button>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="hc-btn" id="stSend" style="flex:1">نشر النص</button><button class="hc-btn ghost" id="stImg" style="flex:1">🖼️ صورة</button></div>
+    <input type="file" id="stFile" accept="image/*" hidden>`);
+  $('sheet').querySelector('.hc-stbg').onclick = (e) => { const b = e.target.closest('[data-bg]'); if (b) { bg = b.dataset.bg; $('stPrev').style.background = bg; } };
+  $('stSend').onclick = async () => { const t = $('stText').value.trim(); if (!t) return toast('اكتب شي'); try { await rpc('ha_story_post', { p_kind: 'text', p_body: t, p_path: null, p_bg: bg }); closeSheet(); toast('انشرت حالتك'); loadStories(); } catch (er) { toast(errMsg(er)); } };
+  $('stImg').onclick = () => $('stFile').click();
+  $('stFile').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      toast('جاري الرفع…');
+      const blob = await compress(f, 1280);
+      const path = `${S.me.id}/${crypto.randomUUID()}.webp`;
+      const { error } = await db.storage.from('ha-stories').upload(path, blob, { contentType: 'image/webp' });
+      if (error) throw error;
+      await rpc('ha_story_post', { p_kind: 'image', p_body: $('stText').value.trim() || null, p_path: path, p_bg: bg });
+      closeSheet(); toast('انشرت حالتك'); loadStories();
+    } catch (er) { toast(errMsg(er)); }
+  };
+}
+function compress(file, max) {
+  return new Promise((ok, bad) => { const img = new Image(); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob((b) => b ? ok(b) : bad(new Error('ما انضغطت الصورة')), 'image/webp', 0.85); URL.revokeObjectURL(img.src); }; img.onerror = () => bad(new Error('الصورة غير صالحة')); img.src = URL.createObjectURL(file); });
+}
+let stTimer = null;
+function viewStories(ui, ii = 0) {
+  const u = S.stories[ui]; if (!u) { closeStories(); return; }
+  if (ii === 0 && !u.me) { const first = u.items.findIndex((x) => !x.seen); if (first > 0) ii = first; }
+  const it = u.items[ii]; if (!it) return viewStories(ui + 1, 0);
+  let el = $('hcStory'); if (!el) { el = document.createElement('div'); el.id = 'hcStory'; el.className = 'hc-story'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="bars">${u.items.map((_, i) => `<i class="${i < ii ? 'done' : i === ii ? 'run' : ''}"></i>`).join('')}</div>
+    <div class="top">${avatar(u.user.name, u.user.avatar, 'sm')}<b>${esc(u.me ? 'حالتي' : u.user.name)}</b><small>${fmtWhen(it.at)}</small><button data-sx="close">✕</button></div>
+    <div class="body" style="background:${esc(it.bg || '#0f172a')}">${it.kind === 'image' ? '<img alt="">' : ''}${it.body ? `<p>${esc(it.body)}</p>` : ''}</div>
+    <button class="nav prev" data-sx="prev" aria-label="السابقة"></button><button class="nav next" data-sx="next" aria-label="التالية"></button>
+    ${u.me ? `<div class="foot"><button data-sx="views">👁️ ${it.views || 0} مشاهدة</button><button data-sx="del">🗑️ حذف</button></div>` : `<div class="foot"><input id="stReply" placeholder="رد على ${esc(String(u.user.name).split(' ')[0])}…" maxlength="500"><button data-sx="reply">➤</button></div>`}`;
+  if (it.kind === 'image') db.storage.from('ha-stories').createSignedUrl(it.path, 3600).then(({ data }) => { const im = el.querySelector('.body img'); if (im && data) im.src = data.signedUrl; });
+  if (!u.me && !it.seen) { it.seen = true; rpc('ha_story_view', { p_id: it.id }).catch(() => {}); }
+  clearTimeout(stTimer); stTimer = setTimeout(() => viewStories(ui, ii + 1), it.kind === 'image' ? 6000 : 5000);
+  el.onclick = async (e) => {
+    const a = e.target.closest('[data-sx]')?.dataset.sx;
+    if (a === 'close') return closeStories();
+    if (a === 'next') return viewStories(ui, ii + 1);
+    if (a === 'prev') return viewStories(ui, Math.max(0, ii - 1));
+    if (a === 'del') { clearTimeout(stTimer); await rpc('ha_story_delete', { p_id: it.id }).catch(() => {}); closeStories(); return loadStories(); }
+    if (a === 'views') { clearTimeout(stTimer); const v = await rpc('ha_story_viewers', { p_id: it.id }).catch(() => []); closeStories(); openSheet(`<h3>👁️ شافوا حالتك (${v.length})</h3>` + (v.length ? v.map((p) => `<div class="hc-row">${avatar(p.name, p.avatar, 'sm')}<span class="hc-rb"><b>${esc(p.name)}</b></span></div>`).join('') : '<div class="hc-empty">بعد محد شافها</div>')); return; }
+    if (a === 'reply') {
+      const t = $('stReply').value.trim(); if (!t) return;
+      clearTimeout(stTimer);
+      try { const id = await rpc('ha_chat_open_direct', { other: u.user.id }); await db.rpc('ha_chat_send', { conv: id, p_kind: 'text', p_body: '↩️ رد على حالتك: ' + t, p_meta: {}, p_reply_to: null }); closeStories(); toast('انرسل الرد'); } catch (er) { toast(errMsg(er)); }
+    }
+  };
+  const inp = $('stReply'); if (inp) inp.onfocus = () => clearTimeout(stTimer);
+}
+function closeStories() { clearTimeout(stTimer); $('hcStory')?.remove(); renderStories(); }
 
 // ---------- معلومات المحادثة ----------
 async function openInfo(id) {
@@ -612,7 +803,12 @@ async function openInfo(id) {
   const support = c.kind === 'support' && c.role === 'member';
   let html = support ? '<span class="hc-av" style="background:linear-gradient(135deg,#0a72df,#0aa978);width:96px;height:96px;font-size:34px;margin:0 auto 10px">HA</span>' : avatar(c.title, c.avatar);
   html += `<h2>${esc(support ? 'دعم HA Marketing' : c.title)}</h2>`;
-  if (c.kind === 'direct' && c.peer) html += `<p dir="ltr">${c.peer.username ? '@' + esc(c.peer.username) : ''}</p><p>${esc(tagOf(c.peer))}</p>`;
+  if (c.kind === 'direct' && c.peer) {
+    const pm = members.find((m) => m.id !== S.me.id) || c.peer;
+    html += `<p dir="ltr">${c.peer.username ? '@' + esc(c.peer.username) : ''}</p><p>${esc(tagOf(c.peer))}</p>`;
+    if (pm.bio) html += `<p class="hc-bio">${esc(pm.bio)}</p>`;
+    html += `<p class="hc-seen">${S.online.has(c.peer.id) ? '🟢 متصل الآن' : esc(lastSeen(pm.last_seen) || '')}${pm.level ? ` • <span class="hc-lvl">⭐ المستوى ${pm.level}</span>` : ''}</p>`;
+  }
   if (c.handle) html += `<p dir="ltr">@${esc(c.handle)}</p>`;
   if (c.about) html += `<p>${esc(c.about)}</p>`;
   html += '<div class="hc-actions">';
@@ -700,6 +896,7 @@ function subscribe() {
   db.channel('ha-chat-' + S.me.id)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ha_chat_messages' }, ({ new: m }) => {
       if (S.open?.id === m.conversation_id) { appendMessage(m); if (m.sender_id !== S.me.id) { markRead(); if (m.kind === 'text') S.typingName = ''; renderHeader(); } }
+      if (m.sender_id !== S.me.id) markDelivered();
       const c = S.convs.find((x) => x.id === m.conversation_id);
       if (!c) return scheduleListRefresh();
       bumpConv(c.id, m);
@@ -708,20 +905,24 @@ function subscribe() {
       updateBadge();
     })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ha_chat_messages' }, ({ new: m }) => {
-      if (S.open?.id === m.conversation_id && S.msgs.has(m.id)) appendMessage(m);
+      if (S.open?.id === m.conversation_id && S.msgs.has(m.id)) { m._stt = S.msgs.get(m.id)._stt; appendMessage(m); }
       scheduleListRefresh();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ha_chat_members' }, ({ new: r, eventType }) => {
       if (eventType === 'INSERT' && r.user_id === S.me.id) return scheduleListRefresh();
       if (S.open && r && r.conversation_id === S.open.id) {
         const m = S.members.find((x) => x.id === r.user_id);
-        if (m) { m.last_read = r.last_read_message_id; renderTicks(); }
-        if (S.open.kind === 'direct' && r.user_id !== S.me.id) { S.open.peer_read = r.last_read_message_id; renderTicks(); }
+        if (m) { m.last_read = r.last_read_message_id; m.last_delivered = r.last_delivered_message_id; renderTicks(); }
+        if (S.open.kind === 'direct' && r.user_id !== S.me.id) { S.open.peer_read = r.last_read_message_id; S.open.peer_delivered = r.last_delivered_message_id; renderTicks(); }
       }
       const c = r && S.convs.find((x) => x.id === r.conversation_id);
-      if (c && c.kind === 'direct' && r.user_id !== S.me.id) c.peer_read = r.last_read_message_id;
+      if (c && c.kind === 'direct' && r.user_id !== S.me.id) { c.peer_read = r.last_read_message_id; c.peer_delivered = r.last_delivered_message_id; if ($('vList').classList.contains('on')) renderList(); }
     })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ha_chat_conversations' }, () => scheduleListRefresh())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ha_chat_reactions' }, async ({ new: r, old: o }) => {
+      const id = (r && r.message_id) || (o && o.message_id); if (!id || !S.msgs.has(id)) return;
+      await loadReacts([id]).catch(() => {}); appendMessage(S.msgs.get(id));
+    })
     .subscribe();
   // من متصل (يبين "متصل الآن")
   const pres = db.channel('ha-online', { config: { presence: { key: S.me.id } } });
@@ -736,12 +937,15 @@ async function boot() {
   const user = session?.user;
   if (!user || user.is_anonymous) { location.replace('login.html?next=' + encodeURIComponent('messages.html' + location.search + location.hash)); return; }
   S.me = user;
-  const { data: prof } = await db.from('profiles').select('full_name,username').eq('id', user.id).maybeSingle();
-  S.myName = prof?.full_name || prof?.username || '';
+  const { data: prof } = await db.from('profiles').select('full_name,username,avatar_url').eq('id', user.id).maybeSingle();
+  S.myName = prof?.full_name || prof?.username || ''; S.myAvatar = prof?.avatar_url || null;
   window.HAChatCall.init({ db, me: user, myName: S.myName, rpc, toast, avatar, esc, getConv: (id) => S.convs.find((c) => c.id === id), loadList });
   setSendIcon();
   subscribe();
   await loadList();
+  markDelivered();
+  loadStories();
+  const seen = () => rpc('ha_touch_seen').catch(() => {}); seen(); setInterval(() => { if (!document.hidden) seen(); }, 60000);
   const sp = new URLSearchParams(location.search);
   if (sp.get('c') && !location.hash) history.replaceState(null, '', location.pathname + '#c=' + sp.get('c'));
   if (sp.get('call')) window.HAChatCall.openIncoming(sp.get('call'), sp.get('answer') === '1');
