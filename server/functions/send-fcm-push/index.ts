@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
     let sent = 0;
     const errors: string[] = [];
     const invalidTokenIds: number[] = [];
-    const siteBase = "https://hakarblaa.github.io/HA-Marketing/";
+    const siteBase = "https://hakrb.cc/HA-Marketing/";
     const rawLink = n.link
       || (n.order_id ? `account.html#order-${n.order_id}` : "notifications-center.html");
     const link = /^https?:\/\//i.test(rawLink)
@@ -136,8 +136,8 @@ Deno.serve(async (req) => {
               notification: {
                 title: n.title,
                 body: n.message,
-                icon: "https://hakarblaa.github.io/HA-Marketing/ha-logo-transparent.png",
-                badge: "https://hakarblaa.github.io/HA-Marketing/notification-icon.png",
+                icon: "https://hakrb.cc/HA-Marketing/ha-logo-transparent.png",
+                badge: "https://hakrb.cc/HA-Marketing/notification-icon.png",
                 tag: `ha-notification-${n.id}`,
               },
             },

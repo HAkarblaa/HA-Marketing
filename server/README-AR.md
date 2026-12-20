@@ -76,6 +76,18 @@ curl -s https://marketing.hakrb.cc/health
 bash /opt/ha-marketing-independent/scripts/setup-turn.sh
 ```
 
+## المراسلة والاتصال (الرسائل)
+
+جداول `ha_chat_*` (محادثات، مجموعات، قنوات، دعم، مكالمات) ودالة الإشعارات `ha-chat-push`.
+- الملف: `db/migrations/2026-12-20-ha-chat.sql` (ينعاد بأمان).
+- ملفات المحادثات بمخزن خاص `ha-chat`، ما يفتحها غير أعضاء المحادثة.
+- إشعار التلفون يطلع تلقائياً من القاعدة لكل رسالة/مكالمة (الدالة ترفض أي طلب من المتصفح).
+
+التطبيق على السيرفر (بعد `deploy.sh`):
+```bash
+cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-20-ha-chat.sql
+```
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.
