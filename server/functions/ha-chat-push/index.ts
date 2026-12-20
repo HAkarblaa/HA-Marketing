@@ -47,15 +47,40 @@ Deno.serve(async (req) => {
   const db = createClient(url, service, { auth: { persistSession: false } });
   const body = await req.json().catch(() => ({}));
 
+  // إيقاف الرنين بتطبيق شخص واحد (ردّ أو رفض أو فاتت أو المتصل لغى)
+  if (body.call_end && body.user_id) {
+    const { data: call } = await db.from("ha_chat_calls").select("id,conversation_id,started_by,media").eq("id", body.call_end).maybeSingle();
+    if (!call) return json({ skipped: "no_call" });
+    const { data: p } = await db.from("profiles").select("full_name,username").eq("id", call.started_by).maybeSingle();
+    const { data: tokens } = await db.from("push_tokens").select("id,token,platform").eq("user_id", body.user_id).eq("enabled", true).eq("platform", "android");
+    if (!tokens?.length) return json({ sent: 0 });
+    const access = await googleAccessToken();
+    let sent = 0;
+    for (const t of tokens) {
+      const r = await fetch(`https://fcm.googleapis.com/v1/projects/${project}/messages:send`, {
+        method: "POST", headers: { Authorization: `Bearer ${access}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: { token: t.token,
+          data: { kind: "call_end", call_id: String(call.id), state: String(body.state || ""), media: call.media || "voice",
+            recipient_user_id: String(body.user_id), caller: p?.full_name || p?.username || "",
+            link: SITE + "messages.html?c=" + call.conversation_id },
+          android: { priority: "HIGH", ttl: "3600s" } } }),
+      });
+      if (r.ok) sent++;
+    }
+    return json({ sent });
+  }
+
   let conversationId: string, senderId: string, title: string, text: string, link: string, kind: string, ttl = "86400s";
+  let caller = "", media = "", convTitle = "";
   if (body.message_id) {
     const { data: m } = await db.from("ha_chat_messages").select("id,conversation_id,sender_id,kind,body,meta,deleted_at").eq("id", body.message_id).maybeSingle();
     if (!m || m.deleted_at || m.kind === "system" || m.kind === "call") return json({ skipped: "not_pushable" });
     const { data: c } = await db.from("ha_chat_conversations").select("id,kind,title").eq("id", m.conversation_id).maybeSingle();
     const { data: p } = await db.from("profiles").select("full_name,username").eq("id", m.sender_id).maybeSingle();
     const who = p?.full_name || p?.username || "رسالة جديدة";
-    conversationId = m.conversation_id; senderId = m.sender_id; kind = "chat";
+    conversationId = m.conversation_id; senderId = m.sender_id; kind = "chat"; caller = who;
     title = c?.kind === "direct" ? who : c?.kind === "support" ? "دعم HA Marketing" : (c?.title || "مجموعة");
+    convTitle = title;
     text = (c?.kind === "group" ? who + ": " : "") + preview(m.kind, m.body);
     link = SITE + "messages.html?c=" + conversationId;
   } else if (body.call_id) {
@@ -64,8 +89,10 @@ Deno.serve(async (req) => {
     const { data: c } = await db.from("ha_chat_conversations").select("kind,title").eq("id", call.conversation_id).maybeSingle();
     const { data: p } = await db.from("profiles").select("full_name,username").eq("id", call.started_by).maybeSingle();
     conversationId = call.conversation_id; senderId = call.started_by; kind = "call"; ttl = "40s";
+    caller = p?.full_name || p?.username || "مكالمة"; media = call.media || "voice";
+    convTitle = c?.kind === "group" ? (c?.title || "مجموعة") : c?.kind === "support" ? "دعم HA Marketing" : "";
     title = (call.media === "video" ? "📹 مكالمة فيديو" : "📞 مكالمة صوتية") + " واردة";
-    text = (p?.full_name || p?.username || "") + (c?.kind === "group" ? " • " + (c?.title || "") : "");
+    text = caller + (convTitle ? " • " + convTitle : "");
     link = SITE + "messages.html?call=" + call.id;
   } else return json({ error: "message_id or call_id required" }, 400);
 
@@ -73,25 +100,27 @@ Deno.serve(async (req) => {
   const now = Date.now();
   const users = (members || []).filter((m) => !m.muted_until || Date.parse(m.muted_until) < now).map((m) => m.user_id);
   if (!users.length) return json({ sent: 0 });
-  const { data: tokens } = await db.from("push_tokens").select("id,token").in("user_id", users.slice(0, 1000)).eq("enabled", true).limit(2000);
+  const { data: tokens } = await db.from("push_tokens").select("id,token,user_id,platform").in("user_id", users.slice(0, 1000)).eq("enabled", true).limit(2000);
   if (!tokens?.length) return json({ sent: 0, reason: "no_devices" });
 
   const access = await googleAccessToken();
   let sent = 0; const dead: number[] = [];
+  const tag = kind === "call" ? "call-" + body.call_id : "chat-" + conversationId;
   for (const t of tokens) {
+    const data = { title, message: text, link, kind, conversation_id: conversationId, call_id: body.call_id ? String(body.call_id) : "",
+      caller, media, conv_title: convTitle, recipient_user_id: String(t.user_id) };
+    // تطبيق الأندرويد: رسالة بيانات فقط حتى التطبيق نفسه يبني الإشعار (رنين بشاشة كاملة للمكالمات)
+    const message = t.platform === "android"
+      ? { token: t.token, data, android: { priority: "HIGH", ttl } }
+      : { token: t.token,
+          notification: { title, body: text }, data,
+          android: { priority: "HIGH", ttl, collapse_key: conversationId, notification: { tag, sound: "default" } },
+          webpush: { headers: { TTL: kind === "call" ? "40" : "86400", Urgency: "high" }, fcm_options: { link },
+            notification: { title, body: text, tag, icon: SITE + "ha-logo-transparent.png", badge: SITE + "notification-icon.png",
+              requireInteraction: kind === "call" } } };
     const r = await fetch(`https://fcm.googleapis.com/v1/projects/${project}/messages:send`, {
       method: "POST", headers: { Authorization: `Bearer ${access}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ message: {
-        token: t.token,
-        notification: { title, body: text },
-        data: { title, message: text, link, kind, conversation_id: conversationId, call_id: body.call_id ? String(body.call_id) : "" },
-        android: { priority: "HIGH", ttl, collapse_key: conversationId,
-          notification: { tag: kind === "call" ? "call-" + body.call_id : "chat-" + conversationId, sound: "default",
-            channel_id: kind === "call" ? "ha_calls" : "ha_messages" } },
-        webpush: { headers: { TTL: kind === "call" ? "40" : "86400", Urgency: "high" }, fcm_options: { link },
-          notification: { title, body: text, tag: kind === "call" ? "call-" + body.call_id : "chat-" + conversationId,
-            icon: SITE + "ha-logo-transparent.png", badge: SITE + "notification-icon.png", requireInteraction: kind === "call" } },
-      } }),
+      body: JSON.stringify({ message }),
     });
     if (r.ok) sent++;
     else if (r.status === 404 || r.status === 400) { const e = await r.text(); if (/UNREGISTERED|INVALID_ARGUMENT/.test(e)) dead.push(t.id); }

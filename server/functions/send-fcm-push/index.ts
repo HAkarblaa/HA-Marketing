@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
 
     const { data: tokens, error: tErr } = await admin
       .from("push_tokens")
-      .select("id,token")
+      .select("id,token,platform")
       .eq("user_id", n.user_id)
       .eq("enabled", true);
     if (tErr) throw tErr;
@@ -120,28 +120,46 @@ Deno.serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          message: {
-            token: row.token,
-            notification: { title: n.title, body: n.message },
-            data: {
-              title: n.title,
-              message: n.message,
-              link,
-              notification_id: String(n.id),
-              kind: n.kind || "general",
-              order_id: n.order_id ? String(n.order_id) : "",
-            },
-            webpush: {
-              fcm_options: { link },
-              notification: {
+          message: row.platform === "android"
+            // تطبيق الأندرويد يبني الإشعار بنفسه (واضح ومنبثق حتى لو التطبيق مسكّر)
+            ? {
+              token: row.token,
+              data: {
                 title: n.title,
-                body: n.message,
-                icon: "https://hakrb.cc/HA-Marketing/ha-logo-transparent.png",
-                badge: "https://hakrb.cc/HA-Marketing/notification-icon.png",
-                tag: `ha-notification-${n.id}`,
+                message: n.message,
+                link,
+                notification_id: String(n.id),
+                kind: n.kind || "general",
+                order_id: n.order_id ? String(n.order_id) : "",
+                recipient_user_id: String(n.user_id),
+              },
+              android: { priority: "HIGH", ttl: "86400s" },
+            }
+            : {
+              token: row.token,
+              notification: { title: n.title, body: n.message },
+              data: {
+                title: n.title,
+                message: n.message,
+                link,
+                notification_id: String(n.id),
+                kind: n.kind || "general",
+                order_id: n.order_id ? String(n.order_id) : "",
+                recipient_user_id: String(n.user_id),
+              },
+              android: { priority: "HIGH" },
+              webpush: {
+                headers: { Urgency: "high" },
+                fcm_options: { link },
+                notification: {
+                  title: n.title,
+                  body: n.message,
+                  icon: "https://hakrb.cc/HA-Marketing/ha-logo-transparent.png",
+                  badge: "https://hakrb.cc/HA-Marketing/notification-icon.png",
+                  tag: `ha-notification-${n.id}`,
+                },
               },
             },
-          },
         }),
       });
 

@@ -88,6 +88,13 @@ bash /opt/ha-marketing-independent/scripts/setup-turn.sh
 cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-20-ha-chat.sql
 ```
 
+### رنين المكالمات بالتطبيق (2026-12-21)
+- `db/migrations/2026-12-21-ha-chat-native-calls.sql`: يبلّغ التطبيق يوقف الرنين لمن الشخص يرد/يرفض/تفوته المكالمة، ويضيف `ha_chat_call_decline_native` (زر الرفض بشاشة المكالمة).
+- `ha-chat-push` و`send-fcm-push`: أجهزة الأندرويد توصلها رسالة بيانات فقط، والتطبيق (نسخة 1.5.3 فما فوق) يبني الإشعار: رنين بشاشة كاملة للمكالمات، وإشعارات منبثقة للرسائل.
+```bash
+cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-21-ha-chat-native-calls.sql
+```
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.
