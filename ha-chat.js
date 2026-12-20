@@ -530,10 +530,7 @@ function shareContact() {
 
 // ---------- الرسائل الصوتية ----------
 async function micPermission() {
-  if (window.HAAndroid?.requestMicrophonePermission) {
-    const r = await window.HAAndroid.requestMicrophonePermission().catch(() => null);
-    if (!r?.granted) { toast('اسمح بالمايك من إعدادات التطبيق'); return false; }
-  }
+  // التطبيق يطلب إذن المايك بنفسه لمن الصفحة تطلبه (getUserMedia)
   return true;
 }
 async function startRecording() {

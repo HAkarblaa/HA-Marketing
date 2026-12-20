@@ -10,6 +10,8 @@ const ICONS = {
   cam: '<svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
   flip: '<svg viewBox="0 0 24 24"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.5 9A9 9 0 0 0 5.6 5.6L1 10m22 4l-4.6 4.4A9 9 0 0 1 3.5 15"/></svg>',
   spk: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM19.1 4.9a10 10 0 0 1 0 14.1M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  chat: '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20l1.1-4.2A8.4 8.4 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/></svg>',
+  camoff: '<svg viewBox="0 0 24 24"><path d="M1 1l22 22M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.7 0H14a2 2 0 0 1 2 2v3.3l1 1L23 7v10"/></svg>',
   lock: '<svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
 };
 const $ = (id) => document.getElementById(id);
@@ -40,11 +42,17 @@ const fmt = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) +
 function renderActive() {
   const el = ui(); el.classList.add('on'); el.classList.toggle('video', C.media === 'video');
   const video = C.media === 'video';
-  el.innerHTML = (video ? '<div class="hc-vgrid" id="hcGrid"></div><video class="hc-self" id="hcSelf" autoplay muted playsinline></video>' : '') +
+  const sending = !!C.local?.getVideoTracks().length;
+  el.innerHTML = (video ? `<div class="hc-vgrid" id="hcGrid"></div><video class="hc-self" id="hcSelf" autoplay muted playsinline ${sending && !C.camOff ? '' : 'hidden'}></video>` : '') +
+    `<button class="hc-min" id="hcMinBtn" aria-label="المراسلة أثناء المكالمة"><i>${ICONS.chat}</i>المراسلة</button>` +
     `${bigAvatar()}<h2>${esc(title())}</h2><div class="st" id="hcSt">${statusText()}</div><div class="lock">${ICONS.lock} المكالمة مشفّرة بين الأطراف</div><div id="hcPeople">${peopleNames()}</div>
     <div id="hcAudio" hidden></div><button id="hcPlay" class="hc-btn" style="margin-top:14px" hidden>🔊 تشغيل الصوت</button>
     <div class="hc-ctl">
-      ${video ? `<button class="hc-cb" id="hcFlip"><i>${ICONS.flip}</i>قلب</button><button class="hc-cb ${C.camOff ? '' : 'on'}" id="hcCam"><i>${ICONS.cam}</i>الكاميرا</button>` : `<button class="hc-cb" id="hcSpk"><i>${ICONS.spk}</i>السماعة</button>`}
+      ${video
+        ? (sending ? `<button class="hc-cb" id="hcFlip"><i>${ICONS.flip}</i>قلب</button>` : '') +
+          `<button class="hc-cb ${sending && !C.camOff ? 'on' : ''}" id="hcCam"><i>${sending && !C.camOff ? ICONS.cam : ICONS.camoff}</i>${sending && !C.camOff ? 'الكاميرا' : 'شغّل الكاميرا'}</button>` +
+          `<button class="hc-cb" id="hcToVoice"><i>${ICONS.spk}</i>صوت فقط</button>`
+        : `<button class="hc-cb" id="hcSpk"><i>${ICONS.spk}</i>السماعة</button><button class="hc-cb" id="hcToVideo"><i>${ICONS.cam}</i>فيديو</button>`}
       <button class="hc-cb ${C.muted ? 'on' : ''}" id="hcMute"><i>${ICONS.mic}</i>كتم</button>
       <button class="hc-cb end" id="hcEnd"><i>${ICONS.end}</i>إنهاء</button>
     </div>`;
@@ -53,11 +61,15 @@ function renderActive() {
   if ($('hcCam')) $('hcCam').onclick = toggleCam;
   if ($('hcFlip')) $('hcFlip').onclick = flipCam;
   if ($('hcSpk')) $('hcSpk').onclick = toggleSpeaker;
+  if ($('hcToVideo')) $('hcToVideo').onclick = () => setVideo(true);
+  if ($('hcToVoice')) $('hcToVoice').onclick = () => setVideo(false);
+  $('hcMinBtn').onclick = minimize;
   $('hcPlay').onclick = () => { for (const a of document.querySelectorAll('#hcAudio audio, #hcGrid video')) a.play().catch(() => {}); $('hcPlay').hidden = true; };
-  if (video && C.local) $('hcSelf').srcObject = C.local;
+  if (video && C.local && $('hcSelf')) { $('hcSelf').srcObject = C.local; $('hcSelf').style.transform = C.facing === 'user' ? 'scaleX(-1)' : 'none'; }
   for (const p of C.peers.values()) attachMedia(p);
   clearInterval(C.timer);
-  C.timer = setInterval(() => { const st = $('hcSt'); if (st) st.textContent = statusText(); }, 1000);
+  C.timer = setInterval(() => { const st = $('hcSt'); if (st) st.textContent = statusText(); const m = $('hcMiniT'); if (m) m.textContent = statusText(); }, 1000);
+  if (el.classList.contains('min')) showMini();
 }
 function renderIncoming(info) {
   const el = ui(); el.classList.add('on'); el.classList.remove('video');
@@ -72,7 +84,23 @@ function renderIncoming(info) {
   el.querySelectorAll('[data-q]').forEach((b) => { b.onclick = async () => { await decline(info); X.rpc('ha_chat_send', { conv: info.conversation_id, p_kind: 'text', p_body: b.dataset.q, p_meta: {}, p_reply_to: null }).catch(() => {}); }; });
   startRing(false);
 }
-function closeUi() { const el = $('hcCall'); if (el) { el.classList.remove('on', 'video'); el.innerHTML = ''; } clearInterval(C.timer); stopRing(); }
+function closeUi() { const el = $('hcCall'); if (el) { el.classList.remove('on', 'video', 'min'); el.innerHTML = ''; } $('hcMini')?.remove(); clearInterval(C.timer); stopRing(); }
+
+// ---------- المراسلة أثناء المكالمة (تصغير) ----------
+function minimize() {
+  const el = $('hcCall'); if (!el || !C.call) return;
+  el.classList.add('min'); showMini();
+  const id = C.conv?.id; if (id && !location.hash.includes('c=' + id)) location.hash = '#c=' + id;
+}
+function showMini() {
+  let m = $('hcMini');
+  if (!m) { m = document.createElement('div'); m.id = 'hcMini'; m.className = 'hc-mini'; document.body.appendChild(m); m.onclick = restore; }
+  const remote = [...C.peers.values()].find((p) => p.stream?.getVideoTracks().length && p.cam !== false);
+  m.innerHTML = (C.media === 'video' && remote ? '<video autoplay playsinline muted></video>' : '') +
+    `<span class="pill"><b>🟢 ${esc(title())}</b><small id="hcMiniT">${statusText()}</small><em>رجوع للمكالمة</em></span>`;
+  const v = m.querySelector('video'); if (v) { v.srcObject = remote.stream; v.play().catch(() => {}); }
+}
+function restore() { $('hcCall')?.classList.remove('min'); $('hcMini')?.remove(); }
 
 // نغمة الرنين (WebAudio) واهتزاز
 function startRing(outgoing) {
@@ -97,10 +125,6 @@ async function iceServers() {
   return [{ urls: 'stun:stun.l.google.com:19302' }];
 }
 async function getMedia(media) {
-  if (window.HAAndroid?.requestMicrophonePermission) {
-    const r = await window.HAAndroid.requestMicrophonePermission().catch(() => null);
-    if (!r?.granted) throw new Error('اسمح بالمايك من إعدادات التطبيق');
-  }
   const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
   try {
     return await navigator.mediaDevices.getUserMedia({ audio, video: media === 'video' ? { facingMode: C.facing, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } } : false });
@@ -115,6 +139,7 @@ function attachMedia(p) {
     const grid = $('hcGrid'); if (!grid) return;
     let tile = grid.querySelector(`[data-peer="${p.id}"]`);
     if (!tile) { tile = document.createElement('div'); tile.className = 'tile'; tile.dataset.peer = p.id; tile.innerHTML = `<video autoplay playsinline></video><span>${esc(p.name)}</span>`; grid.appendChild(tile); }
+    tile.classList.toggle('off', p.cam === false || !p.stream.getVideoTracks().length); tile.dataset.init = (p.name || '؟').trim()[0] || '؟';
     const v = tile.querySelector('video'); if (v.srcObject !== p.stream) { v.srcObject = p.stream; v.play().catch(() => { const b = $('hcPlay'); if (b) b.hidden = false; }); }
     const n = grid.children.length; grid.style.gridTemplateColumns = n <= 1 ? '1fr' : n <= 4 ? '1fr 1fr' : '1fr 1fr 1fr';
   } else {
@@ -130,10 +155,16 @@ function detachMedia(id) { document.querySelectorAll(`[data-peer="${id}"]`).forE
 async function peer(id, name) {
   if (C.peers.has(id)) return C.peers.get(id);
   const pc = new RTCPeerConnection({ iceServers: await iceServers() });
-  const p = { id, name: name || 'عضو', pc, stream: null, queue: [], out: [], flush: null, connected: false };
+  const p = { id, name: name || 'عضو', pc, stream: null, queue: [], out: [], flush: null, connected: false, cam: null };
   C.peers.set(id, p);
   for (const t of C.local.getTracks()) pc.addTrack(t, C.local);
-  pc.ontrack = (e) => { p.stream = e.streams[0] || new MediaStream([e.track]); attachMedia(p); };
+  pc.ontrack = (e) => {
+    if (!p.stream) p.stream = new MediaStream();
+    for (const t of p.stream.getTracks()) if (t.kind === e.track.kind && t !== e.track) p.stream.removeTrack(t);
+    if (!p.stream.getTracks().includes(e.track)) p.stream.addTrack(e.track);
+    if (e.track.kind === 'video' && p.cam !== false) { p.cam = true; if (C.media !== 'video') { C.media = 'video'; renderActive(); return; } }
+    attachMedia(p);
+  };
   pc.onicecandidate = (e) => {
     if (!e.candidate) return;
     p.out.push(e.candidate.toJSON());
@@ -141,7 +172,7 @@ async function peer(id, name) {
   };
   pc.onconnectionstatechange = () => {
     const s = pc.connectionState;
-    if (s === 'connected') { p.connected = true; if (C.state !== 'active') { C.state = 'active'; C.started = C.started || Date.now(); stopRing(); } refreshPeople(); }
+    if (s === 'connected') { p.connected = true; if (C.state !== 'active') { C.state = 'active'; C.started = C.started || Date.now(); stopRing(); } refreshPeople(); sendCam(); }
     if (s === 'failed') { X.toast('انقطع الاتصال مع ' + p.name); try { pc.restartIce(); } catch {} }
     if (s === 'closed') { p.connected = false; refreshPeople(); }
   };
@@ -196,6 +227,9 @@ function listen() {
       if (r.state === 'left' || r.state === 'declined') { closePeer(r.user_id); if (C.conv?.kind === 'direct' && r.state === 'declined') finish('رفض المكالمة'); }
     })
     .subscribe();
+  C.bc = X.db.channel('ha-callcam-' + C.call, { config: { broadcast: { self: false } } })
+    .on('broadcast', { event: 'cam' }, ({ payload: m }) => onCam(m))
+    .subscribe((st) => { if (st === 'SUBSCRIBED') sendCam(); });
   // احتياط: نقرا الإشارات كل شوية إذا الوقت الحقيقي تأخّر
   C.poll = setInterval(async () => {
     if (!C.call) return;
@@ -253,10 +287,60 @@ function cleanup() {
   C.peers.clear();
   if (C.local) C.local.getTracks().forEach((t) => t.stop());
   if (C.sub) X.db.removeChannel(C.sub);
-  Object.assign(C, { call: null, local: null, sub: null, state: 'idle', started: 0, muted: false, camOff: false, seen: new Set() });
+  if (C.bc) X.db.removeChannel(C.bc);
+  $('hcMini')?.remove();
+  Object.assign(C, { call: null, local: null, sub: null, bc: null, state: 'idle', started: 0, muted: false, camOff: false, seen: new Set() });
 }
 function toggleMute() { C.muted = !C.muted; C.local?.getAudioTracks().forEach((t) => { t.enabled = !C.muted; }); $('hcMute').classList.toggle('on', C.muted); }
-function toggleCam() { C.camOff = !C.camOff; C.local?.getVideoTracks().forEach((t) => { t.enabled = !C.camOff; }); $('hcCam').classList.toggle('on', !C.camOff); }
+function toggleCam() {
+  if (!C.local?.getVideoTracks().length) return setVideo(true);
+  C.camOff = !C.camOff; C.local.getVideoTracks().forEach((t) => { t.enabled = !C.camOff; });
+  sendCam(); renderActive();
+}
+
+// ---------- التحويل بين صوت وفيديو أثناء المكالمة ----------
+function videoTransceiver(p) { return p.pc.getTransceivers().find((t) => t.receiver?.track?.kind === 'video' && !t.stopped); }
+async function renegotiate(p) {
+  try { const o = await p.pc.createOffer(); await p.pc.setLocalDescription(o); await signal(p.id, 'offer', { sdp: p.pc.localDescription.toJSON() }); } catch (e) { console.warn('renegotiate', e); }
+}
+async function setVideo(on) {
+  if (!C.call) return;
+  if (on) {
+    let track;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: C.facing, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } } });
+      track = s.getVideoTracks()[0];
+    } catch { return X.toast('ما اشتغلت الكاميرا'); }
+    C.local.getVideoTracks().forEach((t) => { C.local.removeTrack(t); t.stop(); });
+    C.local.addTrack(track); C.camOff = false; C.media = 'video';
+    for (const p of C.peers.values()) {
+      const tr = videoTransceiver(p);
+      if (tr) { await tr.sender.replaceTrack(track).catch(() => {}); try { tr.sender.setStreams?.(C.local); } catch {} if (tr.direction !== 'sendrecv') { tr.direction = 'sendrecv'; await renegotiate(p); } }
+      else { p.pc.addTrack(track, C.local); await renegotiate(p); }
+    }
+  } else {
+    for (const p of C.peers.values()) { const tr = videoTransceiver(p); if (tr) await tr.sender.replaceTrack(null).catch(() => {}); }
+    C.local.getVideoTracks().forEach((t) => { C.local.removeTrack(t); t.stop(); });
+    C.camOff = false;
+    if (![...C.peers.values()].some((p) => p.cam && p.stream?.getVideoTracks().length)) C.media = 'voice';
+  }
+  sendCam(); renderActive();
+}
+function sendCam() {
+  if (!C.bc) return;
+  const on = !!C.local?.getVideoTracks().length && !C.camOff;
+  C.bc.send({ type: 'broadcast', event: 'cam', payload: { from: X.me.id, on, mode: C.media } }).catch(() => {});
+}
+function onCam(m) {
+  if (!m || !C.call || m.from === X.me.id) return;
+  const p = C.peers.get(m.from); if (!p) return;
+  p.cam = !!m.on;
+  if (p.cam && C.media !== 'video' && p.stream?.getVideoTracks().length) { C.media = 'video'; return renderActive(); }
+  p.mode = m.mode;
+  // الطرف الثاني رجع صوت فقط (مو بس طفّى الكاميرا) وإحنا ما نبث فيديو: نرجع لشاشة الصوت
+  if (!p.cam && m.mode === 'voice' && C.media === 'video' && !C.local?.getVideoTracks().length && ![...C.peers.values()].some((x) => x.cam || x.mode === 'video')) { C.media = 'voice'; return renderActive(); }
+  attachMedia(p); if ($('hcCall')?.classList.contains('min')) showMini();
+}
 async function flipCam() {
   C.facing = C.facing === 'user' ? 'environment' : 'user';
   try {
@@ -264,7 +348,7 @@ async function flipCam() {
     const track = s.getVideoTracks()[0];
     for (const p of C.peers.values()) { const sender = p.pc.getSenders().find((x) => x.track?.kind === 'video'); if (sender) await sender.replaceTrack(track); }
     C.local.getVideoTracks().forEach((t) => { C.local.removeTrack(t); t.stop(); }); C.local.addTrack(track);
-    $('hcSelf').srcObject = C.local; $('hcSelf').style.transform = C.facing === 'user' ? 'scaleX(-1)' : 'none';
+    if ($('hcSelf')) { $('hcSelf').srcObject = C.local; $('hcSelf').style.transform = C.facing === 'user' ? 'scaleX(-1)' : 'none'; }
   } catch { X.toast('ما انقلبت الكاميرا'); }
 }
 function toggleSpeaker() {

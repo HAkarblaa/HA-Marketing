@@ -15,8 +15,12 @@
 <link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
 <style>
 .me{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0f62c9,#0b8f7a);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px}
-.me .av{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:28px;font-weight:700;flex:0 0 auto;overflow:hidden;border:2px solid rgba(255,255,255,.5)}
-.me .av img{width:100%;height:100%;object-fit:cover}
+.me .av{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:28px;font-weight:700;flex:0 0 auto;border:2px solid rgba(255,255,255,.5)}
+.me .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.me .av{position:relative;padding:0;color:#fff;font-family:inherit;cursor:pointer}
+.me .av:after{content:"📷";position:absolute;bottom:-2px;left:-2px;width:24px;height:24px;border-radius:50%;background:#fff;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.me .av.busy{opacity:.6}
+.av-menu{display:flex;gap:8px;margin:-4px 0 12px}.av-menu .ps-btn{flex:1;height:40px;font-size:13px}
 .me .who{flex:1;min-width:0}
 .me b{display:block;font-size:19px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me small{display:block;font-size:13px;color:rgba(255,255,255,.88);direction:ltr;text-align:right}
@@ -52,10 +56,15 @@
   <div id="accountBox" hidden>
     <!-- بطاقة صاحب الحساب -->
     <section class="me">
-      <div class="av" id="meAv">؟</div>
+      <button class="av" id="meAv" type="button" aria-label="تغيير الصورة الشخصية">؟</button><input id="avFile" type="file" accept="image/*" hidden>
       <div class="who"><b id="meName">—</b><small id="meUser"></small><small id="mePhone"></small></div>
       <button class="edit" type="button" id="editBtn">✏️ تعديل</button>
     </section>
+
+    <div class="av-menu" id="avMenu" hidden>
+      <button class="ps-btn light" type="button" id="avPick">🖼️ اختيار صورة</button>
+      <button class="ps-btn red" type="button" id="avDel">حذف الصورة</button>
+    </div>
 
     <!-- آخر طلب -->
     <section class="ps-card">
@@ -207,6 +216,35 @@ async function loadLatestServiceOrder(){
   if(order.status==='بالطريق'){stateEl.classList.add('go');trackBtn.hidden=false;trackBtn.dataset.orderId=order.id}
 }
 $('serviceTrackBtn').addEventListener('click',function(){const id=this.dataset.orderId;if(id)location.href='track-service.html?order='+encodeURIComponent(id)});
+// الصورة الشخصية
+function shrinkImage(file,max=512){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const w=Math.round(img.width*k),h=Math.round(img.height*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);c.toBlob(b=>b?ok(b):bad(new Error('تعذر تجهيز الصورة')),'image/webp',.85);URL.revokeObjectURL(img.src)};img.onerror=()=>bad(new Error('الصورة غير صالحة'));img.src=URL.createObjectURL(file)})}
+async function setAvatar(url){
+  const {error}=await db.rpc('ha_set_my_avatar',{p_url:url});if(error)throw error;
+  try{const {data}=await db.auth.updateUser({data:{...(currentUser.user_metadata||{}),avatar_url:url}});if(data?.user)currentUser=data.user}catch(_e){}
+  currentProfile={...(currentProfile||{}),avatar_url:url};paintHeader();
+}
+function avatarPath(url){const m=String(url||'').match(/\/object\/public\/avatars\/(.+)$/);return m?decodeURIComponent(m[1]):null}
+$('meAv').addEventListener('click',()=>{const has=!!(currentProfile?.avatar_url);if(has)$('avMenu').hidden=!$('avMenu').hidden;else $('avFile').click()});
+$('avPick').addEventListener('click',()=>$('avFile').click());
+$('avFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const av=$('meAv');av.classList.add('busy');$('avMenu').hidden=true;
+  try{
+    const blob=await shrinkImage(f);
+    const path=currentUser.id+'/'+Date.now()+'.webp';
+    const {error}=await db.storage.from('avatars').upload(path,blob,{contentType:'image/webp',cacheControl:'31536000'});
+    if(error)throw error;
+    const old=avatarPath(currentProfile?.avatar_url);
+    await setAvatar(db.storage.from('avatars').getPublicUrl(path).data.publicUrl);
+    if(old&&old.startsWith(currentUser.id+'/'))db.storage.from('avatars').remove([old]).catch(()=>{});
+  }catch(err){alert('تعذر رفع الصورة: '+(err?.message||err))}
+  finally{av.classList.remove('busy')}
+});
+$('avDel').addEventListener('click',async()=>{
+  if(!confirm('تحذف صورتك الشخصية؟'))return;
+  const old=avatarPath(currentProfile?.avatar_url);
+  try{await setAvatar(null);$('avMenu').hidden=true;if(old&&old.startsWith(currentUser.id+'/'))db.storage.from('avatars').remove([old]).catch(()=>{})}catch(err){alert('تعذر الحذف: '+(err?.message||err))}
+});
 $('editBtn').addEventListener('click',()=>{const d=$('dProfile');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('fullName').focus(),350)});
 
 async function getLiveSession(){

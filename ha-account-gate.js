@@ -409,7 +409,7 @@ addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',ap
 'use strict';
 if(window.HASectionPrint)return;
 const printBase=new URL('./',document.currentScript.src);
-const excluded=['login.html','register.html','forgot-password.html','delete-account.html'];
+const excluded=['login.html','register.html','forgot-password.html','delete-account.html','messages.html'];
 if(excluded.includes(location.pathname.split('/').pop()))return;
 let button=null,panel=null,verified=false;
 const style=document.createElement('style');style.textContent=`
