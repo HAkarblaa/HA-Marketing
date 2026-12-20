@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a72df">
+<title>الرسائل - HA Marketing</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="ha-chat.css?v=20261220-1">
+<script src="ha-vendor-supabase.js"></script>
+<script src="ha-account-gate.js?v=20261217-chat1"></script>
+</head>
+<body>
+<div class="hc-app" id="hcApp">
+
+  <!-- قائمة المحادثات -->
+  <section class="hc-view on" id="vList">
+    <header class="hc-hd"><h1>الرسائل</h1>
+      <button class="hc-ib" id="btnSearch" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+      <button class="hc-ib" id="btnListMenu" aria-label="المزيد"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+    </header>
+    <div class="hc-tabs"><div>
+      <button class="on" data-tab="chats">المحادثات</button>
+      <button data-tab="calls">المكالمات</button>
+      <button data-tab="groups">المجموعات</button>
+    </div></div>
+    <button class="hc-srch" id="openSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>ابحث باليوزر أو الاسم أو الرقم…</button>
+    <div class="hc-chips" id="chips">
+      <button class="hc-chip on" data-f="all">الكل</button>
+      <button class="hc-chip" data-f="unread">غير مقروءة</button>
+      <button class="hc-chip" data-f="pinned">المثبّتة</button>
+      <button class="hc-chip" data-f="archived">المؤرشفة</button>
+    </div>
+    <div class="hc-scroll"><div class="hc-list" id="list"><div class="hc-loading">جاري التحميل…</div></div></div>
+    <button class="hc-fab" id="fab" aria-label="محادثة جديدة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </section>
+
+  <!-- البحث -->
+  <section class="hc-view" id="vSearch">
+    <header class="hc-hd">
+      <button class="hc-ib plain" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <h1>بحث</h1>
+    </header>
+    <label class="hc-srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" type="search" placeholder="اليوزر أو الاسم أو رقم الموبايل كامل" autocomplete="off"></label>
+    <div class="hc-scroll"><div class="hc-list" id="results"><div class="hc-empty"><b>ابحث عن شخص أو مجموعة</b>باليوزر (@ahmed) أو الاسم، أو رقم الموبايل كامل.<br>والمجموعات والقنوات العامة بمعرّفها.</div></div></div>
+  </section>
+
+  <!-- المحادثة -->
+  <section class="hc-view" id="vChat">
+    <header class="hc-ch">
+      <button class="hc-ib plain" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="who" id="chatWho"><span class="hc-av sm" id="chatAv"></span><span class="t"><b id="chatTitle"></b><small id="chatSub"></small></span></button>
+      <button class="hc-ib" id="btnVideo" aria-label="مكالمة فيديو"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
+      <button class="hc-ib" id="btnVoice" aria-label="مكالمة صوتية"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></button>
+      <button class="hc-ib plain" id="btnChatMenu" aria-label="المزيد"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+    </header>
+    <div class="hc-wall" id="wall"></div>
+    <div class="hc-replybar" id="replyBar"><div class="q" id="replyQ"></div><button id="replyX" aria-label="إلغاء الرد">✕</button></div>
+    <div class="hc-emoji" id="emoji"></div>
+    <div class="hc-bar" id="bar">
+      <div class="hc-inp" id="inp">
+        <button class="b" id="btnEmoji" aria-label="إيموجي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
+        <textarea id="text" rows="1" placeholder="اكتب رسالة" maxlength="4000"></textarea>
+        <button class="b" id="btnAttach" aria-label="إرفاق"><svg viewBox="0 0 24 24"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
+        <button class="b" id="btnCam" aria-label="كاميرا"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      </div>
+      <div class="hc-rec" id="rec"><span class="dot"></span><span id="recT">0:00</span><span style="color:var(--hc-mut);font-size:12px">جاري التسجيل…</span><button class="x" id="recX">إلغاء</button></div>
+      <button class="hc-send" id="btnSend" aria-label="إرسال"></button>
+    </div>
+    <div class="hc-ro" id="readonly" hidden></div>
+  </section>
+
+  <!-- معلومات المحادثة -->
+  <section class="hc-view" id="vInfo">
+    <header class="hc-hd">
+      <button class="hc-ib plain" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <h1>المعلومات</h1>
+    </header>
+    <div class="hc-scroll"><div class="hc-info" id="info"></div></div>
+  </section>
+
+  <!-- مجموعة/قناة جديدة -->
+  <section class="hc-view" id="vNew">
+    <header class="hc-hd">
+      <button class="hc-ib plain" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <h1 id="newTitle">مجموعة جديدة</h1>
+    </header>
+    <div class="hc-scroll"><div style="padding:14px 14px 120px">
+      <label class="hc-field"><span id="newNameL">اسم المجموعة</span><input id="newName" maxlength="80"></label>
+      <label class="hc-field"><span>الوصف (اختياري)</span><textarea id="newAbout" rows="2" maxlength="500"></textarea></label>
+      <label class="hc-switch"><span>عامة: أي واحد يلكاها بالبحث وينضم</span><input type="checkbox" id="newPublic"></label>
+      <label class="hc-field" id="newHandleBox" hidden><span>المعرّف (إنكليزي، مثل ha_news)</span><input id="newHandle" dir="ltr" maxlength="32" placeholder="ha_news"></label>
+      <div class="hc-sec" style="padding:8px 0">الأعضاء</div>
+      <div class="hc-pick" id="newPicked"></div>
+      <label class="hc-srch" style="margin:0 0 6px;width:100%"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="newQ" type="search" placeholder="أضف أعضاء باليوزر أو الاسم أو الرقم"></label>
+      <div class="hc-box" id="newResults"></div>
+      <button class="hc-btn block" id="newCreate" style="margin-top:14px">إنشاء</button>
+    </div></div>
+  </section>
+
+  <nav class="hc-nav" id="nav">
+    <a href="index.html"><span class="i" style="background:#16a34a"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>الرئيسية</a>
+    <a href="orders-center.html"><span class="i" style="background:#2563eb"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>طلباتي</a>
+    <a href="messages.html" class="on"><span class="i" style="background:#0aa978"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20l1.1-4.2A8.4 8.4 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/></svg></span>الرسائل<span class="bd" id="navBadge" hidden></span></a>
+    <a href="notifications-center.html"><span class="i" style="background:#f59e0b"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>الإشعارات</a>
+    <a href="account.html"><span class="i" style="background:#3b82f6"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span>حسابي</a>
+  </nav>
+</div>
+
+<div class="hc-dim" id="dim"></div>
+<div class="hc-sheet" id="sheet"></div>
+<div class="hc-viewer" id="viewer"><img id="viewerImg" alt=""><button id="viewerX" aria-label="إغلاق">✕</button></div>
+<div class="hc-toast" id="toast"></div>
+<input type="file" id="fImage" accept="image/*" multiple hidden>
+<input type="file" id="fCamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="fFile" hidden>
+<input type="file" id="fVideo" accept="video/*" hidden>
+
+<script src="ha-chat-call.js?v=20261220-1"></script>
+<script src="ha-chat.js?v=20261220-1"></script>
+</body>
+</html>

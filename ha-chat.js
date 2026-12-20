@@ -1,0 +1,736 @@
+/* HA Marketing — الرسائل: محادثات، مجموعات، قنوات، دعم، مرفقات، رسائل صوتية، ومكالمات (ha-chat-call.js). */
+(() => {
+'use strict';
+const SUPA_URL = 'https://marketing.hakrb.cc';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+const BUCKET = 'ha-chat';
+const PAGE = 40;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const db = window.HA_CHAT_DB || supabase.createClient(window.HA_CHAT_URL || SUPA_URL, window.HA_CHAT_KEY || SUPA_KEY, {
+  auth: { storageKey: 'ha-marketing-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+});
+window.HA_CHAT_DB = db;
+
+const S = { me: null, convs: [], tab: 'chats', filter: 'all', open: null, msgs: new Map(), members: [], oldest: null, hasMore: false,
+  reply: null, online: new Set(), typingTimer: null, lastTyping: 0, urls: new Map(), rec: null, readTimer: null, newKind: 'group', picked: new Map() };
+
+// ---------- أدوات ----------
+const ICON = {
+  send: '<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>',
+};
+const COLORS = ['#f59e0b', '#ec4899', '#7c3aed', '#0ea5e9', '#16a34a', '#ef4444', '#0f766e', '#2563eb', '#d97706', '#64748b'];
+const colorOf = (s) => { let h = 0; for (const ch of String(s || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+const initials = (t) => { const w = String(t || '؟').trim().split(/\s+/); return (w[0]?.[0] || '؟') + (w.length > 1 && w[0].length < 3 ? (w[1]?.[0] || '') : ''); };
+function avatar(title, url, cls = '', online = false) {
+  const style = url ? `background-image:url('${esc(url)}')` : `background:${colorOf(title)}`;
+  return `<span class="hc-av ${cls}" style="${style}">${url ? '' : esc(initials(title))}${online ? '<span class="dot"></span>' : ''}</span>`;
+}
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+function errMsg(e) { const m = e?.message || String(e || ''); return /fetch|network|Failed/i.test(m) ? 'تحقق من النت وحاول مرة ثانية' : m.replace(/^.*?: /, '') || 'صار خطأ'; }
+async function rpc(name, args) { const { data, error } = await db.rpc(name, args || {}); if (error) throw error; return data; }
+const fmtTime = (iso) => new Date(iso).toLocaleTimeString('ar-IQ', { hour: 'numeric', minute: '2-digit' });
+function fmtWhen(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), now = new Date(), days = Math.floor((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+  if (days === 0) return fmtTime(iso);
+  if (days === 1) return 'أمس';
+  if (days < 7) return d.toLocaleDateString('ar-IQ', { weekday: 'long' });
+  return d.toLocaleDateString('ar-IQ', { day: 'numeric', month: 'numeric', year: '2-digit' });
+}
+function dayLabel(iso) { const w = fmtWhen(iso); return /:/.test(w) ? 'اليوم' : w; }
+const fmtDur = (s) => { s = Math.max(0, Math.round(s || 0)); const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); };
+function tagOf(p) {
+  if (!p) return '';
+  if (p.admin) return 'إدارة';
+  const r = `${p.type || ''} ${p.role || ''}`.toLowerCase();
+  if (/driver|taxi|delivery|tuktuk|stoota|cargo|سائق|مندوب/.test(r)) return 'سائق';
+  if (/seller|store|shop|متجر/.test(r)) return 'متجر';
+  if (/provider|service|خدمة/.test(r)) return 'مقدّم خدمة';
+  if (/teacher|مدرس/.test(r)) return 'مدرّس';
+  if (r.includes('employee')) return 'موظف';
+  return '';
+}
+function preview(m, conv) {
+  if (!m) return conv?.kind === 'channel' ? 'قناة' : conv?.kind === 'group' ? 'مجموعة' : '';
+  if (m.deleted) return '🚫 انحذفت هاي الرسالة';
+  const who = conv && conv.kind === 'group' && m.sender_name ? m.sender_name.split(' ')[0] + ': ' : '';
+  const k = { image: '📷 صورة', voice: '🎤 رسالة صوتية', video: '🎬 فيديو', file: '📄 ' + (m.meta?.name || 'ملف'), location: '📍 موقع',
+    order: '📦 ' + (m.meta?.title || 'طلب'), contact: '👤 ' + (m.meta?.name || 'جهة اتصال'), call: (m.meta?.media === 'video' ? '📹 ' : '📞 ') + (m.body || 'مكالمة') };
+  if (m.kind === 'system') return m.body || '';
+  return who + (k[m.kind] ? k[m.kind] + (m.kind === 'image' && m.body ? ': ' + m.body : '') : (m.body || ''));
+}
+function linkify(t) {
+  return esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+async function signed(path) {
+  if (!path) return '';
+  const c = S.urls.get(path);
+  if (c && c.exp > Date.now()) return c.url;
+  const { data, error } = await db.storage.from(BUCKET).createSignedUrl(path, 3600);
+  if (error) return '';
+  const url = /^https?:/.test(data.signedUrl) ? data.signedUrl : (window.HA_CHAT_URL || SUPA_URL) + '/storage/v1' + data.signedUrl;
+  S.urls.set(path, { url, exp: Date.now() + 3300e3 });
+  return url;
+}
+
+// ---------- التنقّل (زر الرجوع بالتلفون يرجع خطوة) ----------
+const VIEWS = ['vList', 'vSearch', 'vChat', 'vInfo', 'vNew'];
+function show(view) {
+  for (const v of VIEWS) $(v).classList.toggle('on', v === view);
+  $('nav').hidden = view !== 'vList';
+  if (view !== 'vChat') { closeEmoji(); }
+}
+function go(hash) { if (location.hash !== hash) history.pushState(null, '', hash || location.pathname + location.search); route(); }
+function back() { if (history.length > 1 && location.hash) history.back(); else go(''); }
+async function route() {
+  const h = location.hash.slice(1), p = new URLSearchParams(h);
+  closeSheet();
+  if (p.get('c')) return openChat(p.get('c'));
+  S.open = null; unsubscribeTyping();
+  if (h === 'search') { show('vSearch'); setTimeout(() => $('q').focus(), 50); return; }
+  if (p.get('info')) return openInfo(p.get('info'));
+  if (h === 'new-group' || h === 'new-channel') { openNew(h === 'new-channel' ? 'channel' : 'group'); return; }
+  show('vList'); renderList();
+}
+window.addEventListener('popstate', route);
+document.addEventListener('click', (e) => { if (e.target.closest('[data-back]')) { e.preventDefault(); back(); } });
+
+// ---------- الشيت (قوائم منبثقة) ----------
+function openSheet(html) { $('sheet').innerHTML = html; $('sheet').classList.add('on'); $('dim').classList.add('on'); }
+function closeSheet() { $('sheet').classList.remove('on'); $('dim').classList.remove('on'); }
+$('dim').onclick = closeSheet;
+function menu(items) {
+  openSheet('<div class="hc-menu">' + items.map((it, i) => `<button data-i="${i}" class="${it.red ? 'red' : ''}">${it.icon || ''} ${esc(it.t)}</button>`).join('') + '</div>');
+  $('sheet').querySelectorAll('button[data-i]').forEach((b) => { b.onclick = () => { closeSheet(); items[+b.dataset.i].fn(); }; });
+}
+function confirmBox(text, yes, fn) {
+  openSheet(`<h3>${esc(text)}</h3><div style="display:flex;gap:8px"><button class="hc-btn danger" id="cfYes" style="flex:1">${esc(yes)}</button><button class="hc-btn ghost" id="cfNo" style="flex:1">إلغاء</button></div>`);
+  $('cfYes').onclick = () => { closeSheet(); fn(); }; $('cfNo').onclick = closeSheet;
+}
+
+// ---------- قائمة المحادثات ----------
+async function loadList() {
+  try { S.convs = await rpc('ha_chat_list'); renderList(); updateBadge(); }
+  catch (e) { $('list').innerHTML = `<div class="hc-empty"><b>ما انفتحت الرسائل</b>${esc(errMsg(e))}</div>`; }
+}
+function convRow(c) {
+  const peerOnline = c.kind === 'direct' && c.peer && S.online.has(c.peer.id);
+  const last = c.last, mine = last && last.sender === S.me.id && !['system', 'call'].includes(last.kind);
+  const tick = mine && !last.deleted ? (c.kind === 'direct' ? `<span class="hc-tick ${c.peer_read >= last.id ? 'read' : ''}">✓✓</span>` : '<span class="hc-tick">✓</span>') : '';
+  const tag = c.kind === 'direct' ? tagOf(c.peer) : c.kind === 'channel' ? 'قناة' : c.kind === 'support' ? '' : '';
+  const verified = c.kind === 'support' || (c.peer && c.peer.admin);
+  const title = c.kind === 'support' && c.role === 'member' ? 'دعم HA Marketing' : c.title;
+  const av = c.kind === 'support' && c.role === 'member' ? '<span class="hc-av" style="background:linear-gradient(135deg,#0a72df,#0aa978)">HA</span>' : avatar(title, c.avatar, '', peerOnline);
+  return `<button class="hc-row" data-c="${c.id}">${av}<span class="hc-rb"><span class="hc-rt"><b>${esc(title)}${verified ? '<span class="hc-vf">✓</span>' : ''}${tag ? `<span class="hc-tag">${tag}</span>` : ''}${c.muted ? '<span class="hc-ico">🔕</span>' : ''}${c.pinned ? '<span class="hc-ico">📌</span>' : ''}</b><time class="${c.unread ? 'new' : ''}">${fmtWhen(c.last_at)}</time></span>
+    <span class="hc-rs"><p>${tick}${esc(preview(last, c))}</p>${c.unread ? `<span class="hc-cnt ${c.muted ? 'muted' : ''}">${c.unread > 99 ? '99+' : c.unread}</span>` : ''}</span></span></button>`;
+}
+function renderList() {
+  if (!S.me) return;
+  document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
+  $('chips').hidden = S.tab === 'calls';
+  if (S.tab === 'calls') return renderCalls();
+  let rows = S.convs.filter((c) => S.tab === 'groups' ? ['group', 'channel'].includes(c.kind) : true);
+  if (S.filter === 'archived') rows = rows.filter((c) => c.archived); else rows = rows.filter((c) => !c.archived);
+  if (S.filter === 'unread') rows = rows.filter((c) => c.unread > 0);
+  if (S.filter === 'pinned') rows = rows.filter((c) => c.pinned);
+  let html = '';
+  if (S.tab === 'groups') {
+    html += `<div style="display:flex;gap:8px;padding:12px 14px 4px"><button class="hc-btn ghost" data-new="group" style="flex:1">👥 مجموعة جديدة</button><button class="hc-btn ghost" data-new="channel" style="flex:1">📢 قناة جديدة</button></div>`;
+  }
+  if (!rows.length) {
+    html += S.tab === 'groups'
+      ? '<div class="hc-empty"><b>ماكو مجموعات بعد</b>سوّي مجموعة لأصدقائك أو قناة تنشر بيها، أو ابحث عن مجموعة عامة.</div>'
+      : S.filter !== 'all' ? '<div class="hc-empty">ماكو محادثات هنا.</div>'
+      : '<div class="hc-empty"><b>ماكو محادثات بعد</b>دوس زر ➕ أو ابحث عن شخص باليوزر أو الاسم أو الرقم وابدي.<br><br><button class="hc-btn ghost" data-support>💬 راسل دعم HA Marketing</button></div>';
+  }
+  html += rows.map(convRow).join('');
+  $('list').innerHTML = html;
+}
+$('list').addEventListener('click', async (e) => {
+  const row = e.target.closest('[data-c]'); if (row) return go('#c=' + row.dataset.c);
+  const nw = e.target.closest('[data-new]'); if (nw) return go('#new-' + nw.dataset.new);
+  if (e.target.closest('[data-support]')) return openSupport();
+  const call = e.target.closest('[data-recall]'); if (call) { e.stopPropagation(); return window.HAChatCall.start(call.dataset.recall, call.dataset.media); }
+  const open = e.target.closest('[data-open]'); if (open) return go('#c=' + open.dataset.open);
+});
+document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { S.tab = b.dataset.tab; renderList(); }; });
+$('chips').addEventListener('click', (e) => { const c = e.target.closest('[data-f]'); if (!c) return; S.filter = c.dataset.f; $('chips').querySelectorAll('.hc-chip').forEach((x) => x.classList.toggle('on', x === c)); renderList(); });
+$('openSearch').onclick = () => go('#search'); $('btnSearch').onclick = () => go('#search');
+$('fab').onclick = () => menu([
+  { icon: '💬', t: 'محادثة جديدة', fn: () => go('#search') },
+  { icon: '👥', t: 'مجموعة جديدة', fn: () => go('#new-group') },
+  { icon: '📢', t: 'قناة جديدة (مثل التلكرام)', fn: () => go('#new-channel') },
+  { icon: '🛟', t: 'راسل الدعم', fn: openSupport },
+]);
+$('btnListMenu').onclick = () => menu([
+  { icon: '✅', t: 'تعليم الكل كمقروء', fn: async () => { for (const c of S.convs.filter((x) => x.unread && x.last)) await rpc('ha_chat_mark_read', { conv: c.id, upto: c.last.id }).catch(() => {}); loadList(); } },
+  { icon: '🛟', t: 'راسل الدعم', fn: openSupport },
+  { icon: '🗂️', t: 'المحادثات المؤرشفة', fn: () => { S.filter = 'archived'; $('chips').querySelectorAll('.hc-chip').forEach((x) => x.classList.toggle('on', x.dataset.f === 'archived')); renderList(); } },
+]);
+async function openSupport() { try { const id = await rpc('ha_chat_open_support'); await loadList(); go('#c=' + id); } catch (e) { toast(errMsg(e)); } }
+
+async function renderCalls() {
+  $('list').innerHTML = '<div class="hc-loading">جاري التحميل…</div>';
+  try {
+    const log = await rpc('ha_chat_calls_log');
+    if (!log.length) { $('list').innerHTML = '<div class="hc-empty"><b>ماكو مكالمات بعد</b>افتح أي محادثة ودوس 📞 أو 📹 حتى تتصل. تكدر تسوي مكالمة جماعية من المجموعة.</div>'; return; }
+    $('list').innerHTML = log.map((c) => {
+      const missed = !c.outgoing && ['missed', 'ringing'].includes(c.my_state) || (!c.outgoing && c.status === 'missed');
+      const dir = c.outgoing ? '↗ صادرة' : missed ? '↙ فائتة' : c.my_state === 'declined' ? '↙ مرفوضة' : '↙ واردة';
+      const col = missed ? 'var(--hc-red)' : 'var(--hc-green)';
+      return `<div class="hc-row" data-open="${c.conversation_id}" role="button">${avatar(c.title, c.avatar)}<span class="hc-rb"><span class="hc-rt"><b>${esc(c.title || 'مكالمة')}${c.kind === 'group' ? '<span class="hc-tag">جماعية</span>' : ''}</b><time>${c.duration ? fmtDur(c.duration) : ''}</time></span>
+        <span class="hc-rs"><p style="color:${col}">${dir} • ${fmtWhen(c.at)}</p></span></span>
+        <button class="hc-ib" style="background:#eef6f2;color:#0aa978" data-recall="${c.conversation_id}" data-media="${c.media}" aria-label="اتصال">${c.media === 'video' ? '📹' : '📞'}</button></div>`;
+    }).join('');
+  } catch (e) { $('list').innerHTML = `<div class="hc-empty">${esc(errMsg(e))}</div>`; }
+}
+
+// ---------- البحث ----------
+let qTimer;
+$('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(doSearch, 300); });
+async function doSearch() {
+  const q = $('q').value.trim();
+  if (q.length < 2) { $('results').innerHTML = '<div class="hc-empty">اكتب حرفين أو أكثر.</div>'; return; }
+  $('results').innerHTML = '<div class="hc-loading">جاري البحث…</div>';
+  try {
+    const [people, pub] = await Promise.all([rpc('ha_chat_search_people', { q }), rpc('ha_chat_search_public', { q })]);
+    let html = '';
+    if (people.length) html += '<div class="hc-sec">الأشخاص</div>' + people.map((p) => `<button class="hc-row" data-person="${p.id}">${avatar(p.name, p.avatar, '', S.online.has(p.id))}<span class="hc-rb"><span class="hc-rt"><b>${esc(p.name)}${p.admin ? '<span class="hc-vf">✓</span>' : ''}${tagOf(p) ? `<span class="hc-tag">${tagOf(p)}</span>` : ''}</b></span><span class="hc-rs"><p dir="ltr" style="text-align:end">${p.username ? '@' + esc(p.username) : ''}</p></span></span></button>`).join('');
+    if (pub.length) html += '<div class="hc-sec">مجموعات وقنوات عامة</div>' + pub.map((g) => `<button class="hc-row" data-pub="${g.id}" data-joined="${g.joined}">${avatar(g.title, g.avatar)}<span class="hc-rb"><span class="hc-rt"><b>${esc(g.title)}<span class="hc-tag">${g.kind === 'channel' ? 'قناة' : 'مجموعة'}</span></b><time>${g.members} عضو</time></span><span class="hc-rs"><p dir="ltr" style="text-align:end">@${esc(g.handle || '')}</p>${g.joined ? '' : '<span class="hc-cnt" style="background:var(--hc-b1)">انضم</span>'}</span></span></button>`).join('');
+    if (!html) html = /^[+0-9 ()-]{6,}$/.test(q) ? '<div class="hc-empty">ما لكينا أحد بهذا الرقم. لازم تكتب الرقم كامل، مثل 07701234567.</div>' : '<div class="hc-empty">ما لكينا نتائج.</div>';
+    $('results').innerHTML = html;
+  } catch (e) { $('results').innerHTML = `<div class="hc-empty">${esc(errMsg(e))}</div>`; }
+}
+$('results').addEventListener('click', async (e) => {
+  const p = e.target.closest('[data-person]');
+  if (p) { try { const id = await rpc('ha_chat_open_direct', { other: p.dataset.person }); history.replaceState(null, '', '#c=' + id); route(); } catch (er) { toast(errMsg(er)); } return; }
+  const g = e.target.closest('[data-pub]');
+  if (g) {
+    if (g.dataset.joined === 'true') { history.replaceState(null, '', '#c=' + g.dataset.pub); route(); return; }
+    history.replaceState(null, '', '#info=' + g.dataset.pub); route();
+  }
+});
+
+// ---------- المحادثة ----------
+let chatChannel = null;
+function unsubscribeTyping() { if (chatChannel) { db.removeChannel(chatChannel); chatChannel = null; } }
+async function openChat(id) {
+  show('vChat');
+  if (S.open?.id !== id) {
+    S.msgs = new Map(); S.oldest = null; S.hasMore = false; S.reply = null; S.members = []; renderReply();
+    $('wall').innerHTML = '<div class="hc-loading">جاري التحميل…</div>';
+    $('text').value = ''; autosize(); setSendIcon();
+  }
+  let conv = S.convs.find((c) => c.id === id);
+  if (!conv) { await loadList(); conv = S.convs.find((c) => c.id === id); }
+  if (!conv) { $('wall').innerHTML = '<div class="hc-empty"><b>ما تكدر تفتح هاي المحادثة</b>يمكن طلعت منها أو انحذفت.</div>'; return; }
+  S.open = conv;
+  renderHeader();
+  const canPost = conv.kind !== 'channel' || ['owner', 'admin'].includes(conv.role);
+  $('bar').hidden = !canPost; $('readonly').hidden = canPost;
+  if (!canPost) $('readonly').innerHTML = conv.muted ? '🔕 القناة مكتومة • <button class="hc-btn ghost" id="roUnmute" style="padding:5px 10px">إلغاء الكتم</button>' : '📢 قناة: بس المشرفين ينشرون • <button class="hc-btn ghost" id="roMute" style="padding:5px 10px">كتم</button>';
+  if ($('roUnmute')) $('roUnmute').onclick = () => setPrefs({ muted_until: null });
+  if ($('roMute')) $('roMute').onclick = () => setPrefs({ muted_until: '2999-01-01T00:00:00Z' });
+  $('btnVoice').hidden = $('btnVideo').hidden = conv.kind === 'channel';
+  unsubscribeTyping();
+  chatChannel = db.channel('typing:' + id, { config: { broadcast: { self: false } } })
+    .on('broadcast', { event: 'typing' }, ({ payload }) => showTyping(payload)).subscribe();
+  rpc('ha_chat_members_info', { conv: id }).then((m) => { S.members = m; renderHeader(); renderTicks(); }).catch(() => {});
+  if (!S.msgs.size) await loadMessages();
+  markRead();
+}
+function renderHeader() {
+  const c = S.open; if (!c) return;
+  const support = c.kind === 'support' && c.role === 'member';
+  const title = support ? 'دعم HA Marketing' : c.title;
+  $('chatAv').outerHTML = support ? '<span class="hc-av sm" id="chatAv" style="background:linear-gradient(135deg,#0a72df,#0aa978)">HA</span>' : avatar(title, c.avatar, 'sm" id="chatAv', c.kind === 'direct' && c.peer && S.online.has(c.peer.id));
+  $('chatTitle').textContent = title;
+  let sub = '';
+  if (c.kind === 'direct') sub = c.peer && S.online.has(c.peer.id) ? 'متصل الآن' : (tagOf(c.peer) || (c.peer?.username ? '@' + c.peer.username : ''));
+  else if (c.kind === 'support') sub = support ? 'نرد عليك بأقرب وقت' : 'محادثة دعم';
+  else sub = (c.members || S.members.length || '') + (c.kind === 'channel' ? ' مشترك' : ' عضو');
+  if (S.typingName) sub = S.typingName + ' يكتب…';
+  $('chatSub').textContent = sub;
+}
+function showTyping(p) {
+  if (!S.open || !p || p.u === S.me.id) return;
+  S.typingName = S.open.kind === 'direct' ? '' : (p.n || '').split(' ')[0];
+  if (S.open.kind === 'direct') S.typingName = 'هسه';
+  renderHeader(); if (S.open.kind === 'direct') $('chatSub').textContent = 'يكتب…';
+  clearTimeout(S.typingTimer); S.typingTimer = setTimeout(() => { S.typingName = ''; renderHeader(); }, 4000);
+}
+function sendTyping() {
+  if (!chatChannel || Date.now() - S.lastTyping < 2500) return;
+  S.lastTyping = Date.now();
+  chatChannel.send({ type: 'broadcast', event: 'typing', payload: { u: S.me.id, n: S.myName } }).catch(() => {});
+}
+async function loadMessages(before) {
+  const id = S.open.id;
+  let q = db.from('ha_chat_messages').select('*').eq('conversation_id', id).order('id', { ascending: false }).limit(PAGE);
+  if (before) q = q.lt('id', before);
+  const { data, error } = await q;
+  if (S.open?.id !== id) return;
+  if (error) { $('wall').innerHTML = `<div class="hc-empty">${esc(errMsg(error))}</div>`; return; }
+  for (const m of data) S.msgs.set(m.id, m);
+  S.hasMore = data.length === PAGE;
+  S.oldest = data.length ? data[data.length - 1].id : S.oldest;
+  const wall = $('wall'), h0 = wall.scrollHeight, top0 = wall.scrollTop;
+  renderMessages();
+  if (before) wall.scrollTop = wall.scrollHeight - h0 + top0; else wall.scrollTop = wall.scrollHeight;
+}
+$('wall').addEventListener('scroll', () => { const w = $('wall'); if (w.scrollTop < 60 && S.hasMore && !S.loadingMore) { S.loadingMore = true; loadMessages(S.oldest).finally(() => { S.loadingMore = false; }); } });
+function senderName(uid) { if (uid === S.me.id) return 'أنت'; const m = S.members.find((x) => x.id === uid); return m ? m.name : (S.open?.kind === 'direct' ? S.open.title : 'عضو'); }
+function peerRead() {
+  const c = S.open; if (!c) return 0;
+  if (c.kind === 'direct') { const p = S.members.find((m) => m.id !== S.me.id); return p ? p.last_read : (c.peer_read || 0); }
+  if (c.kind === 'group' || c.kind === 'support') { const o = S.members.filter((m) => m.id !== S.me.id && m.last_read != null); return o.length ? Math.min(...o.map((m) => m.last_read)) : 0; }
+  return Infinity;
+}
+function msgHtml(m) {
+  const me = m.sender_id === S.me.id;
+  if (m.kind === 'system') return `<div class="hc-sys" data-id="${m.id}">${esc(m.body)}</div>`;
+  const group = ['group', 'support'].includes(S.open.kind) && !me;
+  const nm = group ? `<div class="nm" style="color:${colorOf(m.sender_id)}">${esc(senderName(m.sender_id))}</div>` : '';
+  let inner = '';
+  if (m.deleted_at) inner = '<div class="txt">🚫 انحذفت هاي الرسالة</div>';
+  else {
+    if (m.reply_to) { const r = S.msgs.get(m.reply_to); inner += `<button class="hc-rep" data-jump="${m.reply_to}"><b>${esc(r ? senderName(r.sender_id) : 'رسالة')}</b>${esc(r ? preview({ ...r, deleted: !!r.deleted_at }) : '…')}</button>`; }
+    const meta = m.meta || {};
+    switch (m.kind) {
+      case 'image': inner += `<img class="hc-img" data-path="${esc(meta.path)}" data-view alt="صورة" ${meta.w ? `style="aspect-ratio:${meta.w}/${meta.h}"` : ''}>`; break;
+      case 'video': inner += `<video class="hc-video" data-path="${esc(meta.path)}" controls preload="metadata" playsinline></video>`; break;
+      case 'voice': inner += `<div class="hc-voice" data-voice="${esc(meta.path)}"><button class="hc-play" aria-label="تشغيل">▶</button><span class="hc-wave"><i></i></span><small>${fmtDur(meta.dur)}</small></div>`; break;
+      case 'file': inner += `<button class="hc-card" data-file="${esc(meta.path)}" data-name="${esc(meta.name)}"><span class="ci" style="background:linear-gradient(135deg,#60a5fa,#2563eb)">📄</span><span><b>${esc(meta.name || 'ملف')}</b><small>${meta.size ? (meta.size / 1048576).toFixed(1) + ' MB • ' : ''}اضغط للتنزيل</small></span></button>`; break;
+      case 'location': inner += `<a class="hc-card" href="https://www.google.com/maps?q=${+meta.lat},${+meta.lng}" target="_blank" rel="noopener"><span class="ci" style="background:linear-gradient(135deg,#34d399,#059669)">📍</span><span><b>${me ? 'موقعي' : 'موقع'}</b><small>افتح بالخريطة</small></span></a>`; break;
+      case 'order': inner += `<a class="hc-card" href="${me ? 'orders-center.html' : '#'}" ${me ? '' : 'data-noop'}><span class="ci">${{ shop: '🛒', service: '🛠️' }[meta.src] || '📦'}</span><span><b>${esc(meta.title || 'طلب')} #${esc(String(meta.id || '').slice(0, 8))}</b><small>${esc(meta.status || '')}</small></span></a>`; break;
+      case 'contact': inner += `<button class="hc-card" data-contact="${esc(meta.id)}">${avatar(meta.name, meta.avatar, 'xs')}<span><b>${esc(meta.name)}</b><small>${meta.username ? '@' + esc(meta.username) + ' • ' : ''}اضغط للمراسلة</small></span></button>`; break;
+      case 'call': inner += `<div class="hc-call-row"><i>${meta.media === 'video' ? '📹' : '📞'}</i><span>${esc(m.body || 'مكالمة')}</span></div>`; break;
+    }
+    if (m.body && m.kind !== 'call') inner += `<div class="txt">${linkify(m.body)}</div>`;
+  }
+  const tick = me && !m.deleted_at && S.open.kind !== 'channel' ? `<span class="hc-tick ${peerRead() >= m.id ? 'read' : ''}" data-tick="${m.id}">✓✓</span>` : '';
+  return `<div class="hc-msg ${me ? 'me' : 'th'} ${m.deleted_at ? 'del' : ''}" data-id="${m.id}">${nm}${inner}<div class="hc-meta">${m.edited_at && !m.deleted_at ? 'معدّلة • ' : ''}${fmtTime(m.created_at)} ${tick}</div></div>`;
+}
+function renderMessages() {
+  const list = [...S.msgs.values()].sort((a, b) => a.id - b.id);
+  let html = S.hasMore ? '<div class="hc-more">⬆ اسحب لفوق للرسائل الأقدم</div>' : '';
+  let lastDay = '';
+  if (!list.length) html += `<div class="hc-empty">${S.open.kind === 'channel' ? 'ماكو منشورات بعد.' : 'ابدي المحادثة 👋'}</div>`;
+  for (const m of list) {
+    const d = new Date(m.created_at).toDateString();
+    if (d !== lastDay) { html += `<div class="hc-day">${dayLabel(m.created_at)}</div>`; lastDay = d; }
+    html += msgHtml(m);
+  }
+  html += '<div class="hc-typing" id="typingEl"></div>';
+  $('wall').innerHTML = html;
+  hydrate($('wall'));
+}
+function appendMessage(m) {
+  const wall = $('wall'), near = wall.scrollHeight - wall.scrollTop - wall.clientHeight < 140;
+  const existing = wall.querySelector(`[data-id="${m.id}"]`);
+  S.msgs.set(m.id, m);
+  if (existing) { const tmp = document.createElement('div'); tmp.innerHTML = msgHtml(m); existing.replaceWith(tmp.firstElementChild); hydrate(wall); return; }
+  if (wall.querySelector('.hc-empty')) return renderMessages();
+  const last = [...wall.querySelectorAll('[data-id]')].pop();
+  const lastMsg = last && S.msgs.get(+last.dataset.id);
+  const tmp = document.createElement('div');
+  if (!lastMsg || new Date(lastMsg.created_at).toDateString() !== new Date(m.created_at).toDateString()) tmp.innerHTML += `<div class="hc-day">${dayLabel(m.created_at)}</div>`;
+  tmp.innerHTML += msgHtml(m);
+  const typing = $('typingEl');
+  while (tmp.firstChild) wall.insertBefore(tmp.firstChild, typing);
+  hydrate(wall);
+  if (near || m.sender_id === S.me.id) wall.scrollTop = wall.scrollHeight;
+}
+function renderTicks() {
+  const r = peerRead();
+  $('wall').querySelectorAll('[data-tick]').forEach((t) => t.classList.toggle('read', r >= +t.dataset.tick));
+}
+async function hydrate(root) {
+  for (const img of root.querySelectorAll('img[data-path]:not([src])')) signed(img.dataset.path).then((u) => { if (u) img.src = u; });
+  for (const v of root.querySelectorAll('video[data-path]:not([src])')) signed(v.dataset.path).then((u) => { if (u) v.src = u; });
+}
+
+// النقر داخل الرسائل
+let audio = null, audioBtn = null;
+$('wall').addEventListener('click', async (e) => {
+  const img = e.target.closest('[data-view]'); if (img && img.src) { $('viewerImg').src = img.src; $('viewer').classList.add('on'); return; }
+  const j = e.target.closest('[data-jump]'); if (j) { const el = $('wall').querySelector(`.hc-msg[data-id="${j.dataset.jump}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } return; }
+  const f = e.target.closest('[data-file]'); if (f) { const u = await signed(f.dataset.file); if (u) window.open(u + (u.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(f.dataset.name || 'file'), '_blank'); return; }
+  const c = e.target.closest('[data-contact]'); if (c) { if (c.dataset.contact === S.me.id) return; try { const id = await rpc('ha_chat_open_direct', { other: c.dataset.contact }); go('#c=' + id); } catch (er) { toast(errMsg(er)); } return; }
+  if (e.target.closest('[data-noop]')) { e.preventDefault(); return; }
+  const v = e.target.closest('[data-voice]');
+  if (v) {
+    const btn = v.querySelector('.hc-play'), bar = v.querySelector('.hc-wave i');
+    if (audioBtn === btn && audio) { if (audio.paused) { audio.play(); btn.textContent = '❚❚'; } else { audio.pause(); btn.textContent = '▶'; } return; }
+    if (audio) { audio.pause(); if (audioBtn) audioBtn.textContent = '▶'; }
+    const u = await signed(v.dataset.voice); if (!u) return toast('ما انفتح الملف');
+    audio = new Audio(u); audioBtn = btn; btn.textContent = '❚❚';
+    audio.ontimeupdate = () => { if (audio.duration) bar.style.width = (audio.currentTime / audio.duration * 100) + '%'; };
+    audio.onended = () => { btn.textContent = '▶'; bar.style.width = '0'; };
+    audio.play().catch(() => { btn.textContent = '▶'; toast('ما اشتغل الصوت'); });
+    return;
+  }
+  if (e.target.closest('a,button,video')) return;
+  const msg = e.target.closest('.hc-msg'); if (msg) msgMenu(+msg.dataset.id);
+});
+$('wall').addEventListener('contextmenu', (e) => { const msg = e.target.closest('.hc-msg'); if (msg) { e.preventDefault(); msgMenu(+msg.dataset.id); } });
+$('viewerX').onclick = () => $('viewer').classList.remove('on');
+function msgMenu(id) {
+  const m = S.msgs.get(id); if (!m || m.deleted_at) return;
+  const me = m.sender_id === S.me.id, admin = ['owner', 'admin'].includes(S.open.role);
+  const items = [];
+  if (!(S.open.kind === 'channel' && !admin)) items.push({ icon: '↩️', t: 'رد', fn: () => { S.reply = m; renderReply(); $('text').focus(); } });
+  if (m.body) items.push({ icon: '📋', t: 'نسخ', fn: () => navigator.clipboard?.writeText(m.body).then(() => toast('انسخت')) });
+  if (me && m.kind === 'text' && Date.now() - Date.parse(m.created_at) < 48 * 3600e3) items.push({ icon: '✏️', t: 'تعديل', fn: () => editMsg(m) });
+  if (me || (admin && S.open.kind !== 'direct')) items.push({ icon: '🗑️', t: 'حذف للجميع', red: true, fn: () => confirmBox('تحذف الرسالة للجميع؟', 'حذف', async () => { try { await rpc('ha_chat_delete', { p_id: id }); } catch (e) { toast(errMsg(e)); } }) });
+  if (items.length) menu(items);
+}
+function editMsg(m) {
+  openSheet(`<h3>تعديل الرسالة</h3><label class="hc-field"><textarea id="edT" rows="4" maxlength="4000">${esc(m.body)}</textarea></label><button class="hc-btn block" id="edS">حفظ</button>`);
+  $('edS').onclick = async () => { try { await rpc('ha_chat_edit', { p_id: m.id, p_body: $('edT').value }); closeSheet(); } catch (e) { toast(errMsg(e)); } };
+}
+function renderReply() {
+  const r = S.reply; $('replyBar').classList.toggle('on', !!r);
+  if (r) $('replyQ').innerHTML = `<b>${esc(senderName(r.sender_id))}</b>${esc(preview({ ...r, deleted: false }))}`;
+}
+$('replyX').onclick = () => { S.reply = null; renderReply(); };
+
+// قائمة المحادثة (⋮)
+$('btnChatMenu').onclick = () => {
+  const c = S.open; if (!c) return;
+  const items = [{ icon: 'ℹ️', t: c.kind === 'direct' ? 'معلومات الشخص' : 'معلومات ' + (c.kind === 'channel' ? 'القناة' : 'المجموعة'), fn: () => go('#info=' + c.id) }];
+  items.push(c.muted ? { icon: '🔔', t: 'إلغاء الكتم', fn: () => setPrefs({ muted_until: null }) } : { icon: '🔕', t: 'كتم الإشعارات', fn: muteMenu });
+  items.push({ icon: '📌', t: c.pinned ? 'إلغاء التثبيت' : 'تثبيت فوق', fn: () => setPrefs({ pinned: !c.pinned }) });
+  items.push({ icon: '🗂️', t: c.archived ? 'إرجاع من الأرشيف' : 'أرشفة', fn: () => setPrefs({ archived: !c.archived }) });
+  if (c.kind === 'direct' && c.peer) items.push({ icon: '⛔', t: 'حظر', red: true, fn: () => confirmBox('تحظر ' + c.title + '؟ ما يكدر يراسلك أو يتصل بيك.', 'حظر', async () => { try { await rpc('ha_chat_block', { target: c.peer.id, do_block: true }); toast('انحظر'); } catch (e) { toast(errMsg(e)); } }) });
+  if (['group', 'channel'].includes(c.kind)) items.push({ icon: '🚪', t: 'مغادرة', red: true, fn: () => confirmBox('تطلع من ' + c.title + '؟', 'مغادرة', async () => { try { await rpc('ha_chat_leave', { conv: c.id }); await loadList(); go(''); } catch (e) { toast(errMsg(e)); } }) });
+  menu(items);
+};
+$('chatWho').onclick = () => { if (S.open) go('#info=' + S.open.id); };
+function muteMenu() {
+  const h = (n) => new Date(Date.now() + n * 3600e3).toISOString();
+  menu([{ t: '8 ساعات', fn: () => setPrefs({ muted_until: h(8) }) }, { t: 'أسبوع', fn: () => setPrefs({ muted_until: h(168) }) }, { t: 'دائماً', fn: () => setPrefs({ muted_until: '2999-01-01T00:00:00Z' }) }]);
+}
+async function setPrefs(p) {
+  const c = S.open || {}; const muted = 'muted_until' in p ? p.muted_until : (c.muted ? '2999-01-01T00:00:00Z' : null);
+  try { await rpc('ha_chat_set_prefs', { conv: c.id, p_muted_until: muted, p_archived: p.archived ?? null, p_pinned: p.pinned ?? null }); await loadList(); S.open = S.convs.find((x) => x.id === c.id) || S.open; if (location.hash.includes('c=')) openChat(c.id); toast('تم'); }
+  catch (e) { toast(errMsg(e)); }
+}
+
+// ---------- الكتابة والإرسال ----------
+const text = $('text');
+function autosize() { text.style.height = 'auto'; text.style.height = Math.min(text.scrollHeight, 130) + 'px'; }
+function setSendIcon() { $('btnSend').innerHTML = text.value.trim() ? ICON.send : ICON.mic; $('btnSend').setAttribute('aria-label', text.value.trim() ? 'إرسال' : 'رسالة صوتية'); }
+text.addEventListener('input', () => { autosize(); setSendIcon(); if (text.value.trim()) sendTyping(); });
+text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); sendText(); } });
+$('btnSend').onclick = () => { if (S.rec) return stopRecording(true); if (text.value.trim()) sendText(); else startRecording(); };
+async function send(kind, body, meta) {
+  const conv = S.open; if (!conv) return;
+  const reply = S.reply; S.reply = null; renderReply();
+  try {
+    const { data, error } = await db.rpc('ha_chat_send', { conv: conv.id, p_kind: kind, p_body: body || null, p_meta: meta || {}, p_reply_to: reply?.id || null });
+    if (error) throw error;
+    if (S.open?.id === conv.id) appendMessage(data);
+    bumpConv(conv.id, data);
+  } catch (e) { toast(errMsg(e)); if (kind === 'text' && !text.value) { text.value = body; autosize(); setSendIcon(); } }
+}
+function sendText() { const t = text.value.trim(); if (!t) return; text.value = ''; autosize(); setSendIcon(); closeEmoji(); send('text', t); }
+function bumpConv(id, m) {
+  const c = S.convs.find((x) => x.id === id); if (!c) return;
+  c.last = { id: m.id, kind: m.kind, body: m.body, sender: m.sender_id, deleted: !!m.deleted_at, meta: m.meta, at: m.created_at, sender_name: m.sender_id === S.me.id ? null : senderNameFor(c, m.sender_id) };
+  c.last_at = m.created_at;
+  S.convs.sort((a, b) => (b.pinned - a.pinned) || (b.last_at > a.last_at ? 1 : -1));
+}
+function senderNameFor(c, uid) { if (S.open?.id === c.id) return senderName(uid); return c.kind === 'direct' ? c.title : ''; }
+
+// إيموجي
+const EMOJI = '😀 😂 🤣 😊 😍 😘 😎 🤩 🥳 😇 🙂 😉 😅 😢 😭 😡 😱 🤔 🙄 😴 🤝 👍 👎 👏 🙏 💪 👌 ✌️ 👋 ❤️ 💚 💙 🔥 ✨ 🎉 🌹 ⭐ ✅ ❌ ⚽ 🚕 🛒 📦 📚 🎮 ☕ 🍕 🏠 📍 📞 ⏰ 💰'.split(' ');
+$('emoji').innerHTML = EMOJI.map((e) => `<button>${e}</button>`).join('');
+$('emoji').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const s = text.selectionStart ?? text.value.length; text.value = text.value.slice(0, s) + b.textContent + text.value.slice(text.selectionEnd ?? s); autosize(); setSendIcon(); };
+$('btnEmoji').onclick = () => $('emoji').classList.toggle('on');
+function closeEmoji() { $('emoji').classList.remove('on'); }
+
+// ---------- المرفقات ----------
+$('btnAttach').onclick = () => {
+  openSheet('<div class="hc-grid3">' + [['img', '🖼️', 'صورة', '#8b5cf6'], ['cam', '📷', 'كاميرا', '#ec4899'], ['file', '📄', 'ملف', '#3b82f6'], ['loc', '📍', 'الموقع', '#16a34a'], ['order', '📦', 'طلب من طلباتي', '#f59e0b'], ['contact', '👤', 'جهة اتصال', '#0ea5e9'], ['video', '🎬', 'فيديو', '#ef4444']]
+    .map(([k, e, t, c]) => `<button class="hc-op" data-a="${k}"><i style="background:${c}">${e}</i>${t}</button>`).join('') + '</div>');
+  $('sheet').querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => { closeSheet(); attach(b.dataset.a); }; });
+};
+$('btnCam').onclick = () => $('fCamera').click();
+function attach(k) {
+  if (k === 'img') $('fImage').click();
+  else if (k === 'cam') $('fCamera').click();
+  else if (k === 'file') $('fFile').click();
+  else if (k === 'video') $('fVideo').click();
+  else if (k === 'loc') shareLocation();
+  else if (k === 'order') shareOrder();
+  else if (k === 'contact') shareContact();
+}
+for (const id of ['fImage', 'fCamera']) $(id).onchange = async (e) => { for (const f of [...e.target.files].slice(0, 10)) await sendImage(f); e.target.value = ''; };
+$('fFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) await sendFile(f, 'file'); };
+$('fVideo').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) await sendFile(f, 'video'); };
+async function upload(blob, ext, type) {
+  const path = `${S.open.id}/${S.me.id}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await db.storage.from(BUCKET).upload(path, blob, { contentType: type, upsert: false });
+  if (error) throw error;
+  return path;
+}
+async function sendImage(file) {
+  if (!/^image\//.test(file.type)) return toast('هذا مو صورة');
+  toast('جاري إرسال الصورة…');
+  try {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    let blob = file, w = 0, h = 0, type = file.type, ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    if (bmp && file.type !== 'image/gif') {
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)); w = Math.round(bmp.width * k); h = Math.round(bmp.height * k);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(bmp, 0, 0, w, h);
+      blob = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.82)); type = 'image/jpeg'; ext = 'jpg';
+    }
+    if (blob.size > 25 * 1048576) return toast('الصورة كبيرة');
+    const path = await upload(blob, ext, type);
+    await send('image', '', { path, w, h });
+  } catch (e) { toast(errMsg(e)); }
+}
+async function sendFile(file, kind) {
+  if (file.size > 25 * 1048576) return toast('الملف أكبر من 25 MB');
+  toast('جاري الإرسال…');
+  try {
+    const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'bin';
+    const path = await upload(file, ext, file.type || 'application/octet-stream');
+    await send(kind, '', { path, name: file.name.slice(0, 120), size: file.size });
+  } catch (e) { toast(/mime|type/i.test(e?.message || '') ? 'نوع الملف غير مسموح' : errMsg(e)); }
+}
+function shareLocation() {
+  if (!navigator.geolocation) return toast('الموقع غير مدعوم');
+  toast('جاري تحديد موقعك…');
+  navigator.geolocation.getCurrentPosition((p) => send('location', '', { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }),
+    () => toast('اسمح بالموقع من الإعدادات'), { enableHighAccuracy: true, timeout: 15000 });
+}
+async function shareOrder() {
+  openSheet('<h3>اختار طلب</h3><div class="hc-loading">جاري التحميل…</div>');
+  try {
+    const orders = await rpc('ha_chat_my_orders');
+    if (!orders.length) { openSheet('<h3>طلباتي</h3><div class="hc-empty">ماكو طلبات بعد.</div>'); return; }
+    openSheet('<h3>اختار طلب</h3><div class="hc-menu">' + orders.map((o, i) => `<button data-o="${i}">${{ shop: '🛒', service: '🛠️' }[o.src] || '📦'} ${esc(o.title)} <small style="color:var(--hc-mut);margin-inline-start:auto">${esc(o.status || '')} • ${fmtWhen(o.at)}</small></button>`).join('') + '</div>');
+    $('sheet').querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => { const o = orders[+b.dataset.o]; closeSheet(); send('order', '', { src: o.src, id: o.id, title: o.title, status: o.status }); }; });
+  } catch (e) { closeSheet(); toast(errMsg(e)); }
+}
+function shareContact() {
+  openSheet('<h3>شارك جهة اتصال</h3><label class="hc-srch" style="margin:0 0 8px;width:100%"><input id="ctQ" type="search" placeholder="اليوزر أو الاسم أو الرقم"></label><div class="hc-box" id="ctR"></div>');
+  let t; $('ctQ').oninput = () => { clearTimeout(t); t = setTimeout(async () => {
+    const q = $('ctQ').value.trim(); if (q.length < 2) return;
+    const people = await rpc('ha_chat_search_people', { q }).catch(() => []);
+    $('ctR').innerHTML = people.map((p, i) => `<button class="hc-row" data-p="${i}">${avatar(p.name, p.avatar, 'sm')}<span class="hc-rb"><b>${esc(p.name)}</b></span></button>`).join('') || '<div class="hc-empty">ماكو نتائج</div>';
+    $('ctR').querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { const p = people[+b.dataset.p]; closeSheet(); send('contact', '', { id: p.id, name: p.name, username: p.username, avatar: p.avatar }); }; });
+  }, 300); };
+  setTimeout(() => $('ctQ').focus(), 50);
+}
+
+// ---------- الرسائل الصوتية ----------
+async function micPermission() {
+  if (window.HAAndroid?.requestMicrophonePermission) {
+    const r = await window.HAAndroid.requestMicrophonePermission().catch(() => null);
+    if (!r?.granted) { toast('اسمح بالمايك من إعدادات التطبيق'); return false; }
+  }
+  return true;
+}
+async function startRecording() {
+  if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return toast('التسجيل غير مدعوم هنا');
+  if (!(await micPermission())) return;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { return toast('اسمح بالمايك حتى تسجّل'); }
+  const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : undefined);
+  const chunks = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  S.rec = { rec, stream, chunks, start: Date.now(), timer: setInterval(() => { $('recT').textContent = fmtDur((Date.now() - S.rec.start) / 1000); if (Date.now() - S.rec.start > 300e3) stopRecording(true); }, 300) };
+  rec.start(250);
+  $('inp').hidden = true; $('rec').classList.add('on'); $('btnSend').innerHTML = ICON.send;
+}
+async function stopRecording(sendIt) {
+  const r = S.rec; if (!r) return; S.rec = null;
+  clearInterval(r.timer); $('inp').hidden = false; $('rec').classList.remove('on'); setSendIcon(); $('recT').textContent = '0:00';
+  await new Promise((res) => { r.rec.onstop = res; try { r.rec.stop(); } catch { res(); } });
+  r.stream.getTracks().forEach((t) => t.stop());
+  const dur = (Date.now() - r.start) / 1000;
+  if (!sendIt || dur < 1) return;
+  const type = (r.rec.mimeType || 'audio/webm').split(';')[0];
+  const blob = new Blob(r.chunks, { type });
+  try { const path = await upload(blob, type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm', type); await send('voice', '', { path, dur: Math.round(dur) }); }
+  catch (e) { toast(errMsg(e)); }
+}
+$('recX').onclick = () => stopRecording(false);
+
+// ---------- علامات القراءة ----------
+function markRead() {
+  clearTimeout(S.readTimer);
+  S.readTimer = setTimeout(async () => {
+    const c = S.open; if (!c || document.hidden || !$('vChat').classList.contains('on')) return;
+    const ids = [...S.msgs.keys()]; if (!ids.length) return;
+    const max = Math.max(...ids);
+    const conv = S.convs.find((x) => x.id === c.id);
+    if (conv && conv.unread === 0 && (conv.last?.id || 0) <= max && conv._read >= max) return;
+    try { await rpc('ha_chat_mark_read', { conv: c.id, upto: max }); if (conv) { conv.unread = 0; conv._read = max; } updateBadge(); } catch {}
+  }, 400);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { markRead(); loadList(); } });
+
+// ---------- معلومات المحادثة ----------
+async function openInfo(id) {
+  show('vInfo');
+  $('info').innerHTML = '<div class="hc-loading">جاري التحميل…</div>';
+  let c = S.convs.find((x) => x.id === id);
+  if (!c) {
+    const { data } = await db.from('ha_chat_conversations').select('*').eq('id', id).maybeSingle();
+    if (!data) { $('info').innerHTML = '<div class="hc-empty">ما انلكت.</div>'; return; }
+    const members = (await rpc('ha_chat_search_public', { q: data.handle || data.title }).catch(() => [])).find((g) => g.id === id)?.members || '';
+    $('info').innerHTML = `${avatar(data.title, data.avatar_url)}<h2>${esc(data.title)}</h2><p dir="ltr">@${esc(data.handle || '')}</p><p>${esc(data.about || '')}</p><p>${members} ${data.kind === 'channel' ? 'مشترك' : 'عضو'}</p><div class="hc-actions"><button class="hc-btn" id="joinBtn">${data.kind === 'channel' ? 'اشترك بالقناة' : 'انضم للمجموعة'}</button></div>`;
+    $('joinBtn').onclick = async () => { try { await rpc('ha_chat_join', { conv: id }); await loadList(); history.replaceState(null, '', '#c=' + id); route(); } catch (e) { toast(errMsg(e)); } };
+    return;
+  }
+  const admin = ['owner', 'admin'].includes(c.role);
+  let members = [];
+  try { members = await rpc('ha_chat_members_info', { conv: id }); } catch {}
+  const support = c.kind === 'support' && c.role === 'member';
+  let html = support ? '<span class="hc-av" style="background:linear-gradient(135deg,#0a72df,#0aa978);width:96px;height:96px;font-size:34px;margin:0 auto 10px">HA</span>' : avatar(c.title, c.avatar);
+  html += `<h2>${esc(support ? 'دعم HA Marketing' : c.title)}</h2>`;
+  if (c.kind === 'direct' && c.peer) html += `<p dir="ltr">${c.peer.username ? '@' + esc(c.peer.username) : ''}</p><p>${esc(tagOf(c.peer))}</p>`;
+  if (c.handle) html += `<p dir="ltr">@${esc(c.handle)}</p>`;
+  if (c.about) html += `<p>${esc(c.about)}</p>`;
+  html += '<div class="hc-actions">';
+  if (c.kind !== 'channel') html += `<button class="hc-btn ghost" data-act="voice">📞 اتصال</button><button class="hc-btn ghost" data-act="video">📹 فيديو</button>`;
+  html += `<button class="hc-btn ghost" data-act="chat">💬 مراسلة</button>`;
+  if (admin && ['group', 'channel'].includes(c.kind)) html += `<button class="hc-btn ghost" data-act="edit">✏️ تعديل</button><button class="hc-btn ghost" data-act="add">➕ إضافة أعضاء</button>`;
+  if (c.handle) html += `<button class="hc-btn ghost" data-act="link">🔗 نسخ الرابط</button>`;
+  html += '</div>';
+  if (['group', 'channel', 'support'].includes(c.kind) && members.length) {
+    html += `<div class="hc-sec" style="text-align:start">${c.kind === 'channel' && !admin ? 'المشرفين' : members.length + ' عضو'}</div><div class="hc-box">` + members.map((m) => `<div class="hc-row" data-mem="${m.id}" role="button">${avatar(m.name, m.avatar, 'sm', S.online.has(m.id))}<span class="hc-rb"><span class="hc-rt"><b>${esc(m.id === S.me.id ? 'أنت' : m.name)}</b><time>${m.member_role === 'owner' ? 'المالك' : m.member_role === 'admin' ? 'مشرف' : ''}</time></span><span class="hc-rs"><p dir="ltr" style="text-align:end">${m.username ? '@' + esc(m.username) : ''}</p></span></span></div>`).join('') + '</div>';
+  }
+  if (c.kind === 'direct' && c.peer) html += `<div class="hc-box"><button class="hc-row" data-act="block" style="color:#c81e1e">⛔ حظر ${esc(c.title)}</button></div>`;
+  if (['group', 'channel'].includes(c.kind)) html += `<div class="hc-box"><button class="hc-row" data-act="leave" style="color:#c81e1e">🚪 مغادرة</button></div>`;
+  $('info').innerHTML = html;
+  $('info').onclick = async (e) => {
+    const a = e.target.closest('[data-act]')?.dataset.act;
+    if (a === 'voice' || a === 'video') return window.HAChatCall.start(c.id, a);
+    if (a === 'chat') return go('#c=' + c.id);
+    if (a === 'edit') return editInfo(c);
+    if (a === 'add') return addMembers(c);
+    if (a === 'link') { navigator.clipboard?.writeText('@' + c.handle).then(() => toast('انسخ: @' + c.handle)); return; }
+    if (a === 'block') return confirmBox('تحظر ' + c.title + '؟', 'حظر', async () => { try { await rpc('ha_chat_block', { target: c.peer.id, do_block: true }); toast('انحظر'); } catch (er) { toast(errMsg(er)); } });
+    if (a === 'leave') return confirmBox('تطلع من ' + c.title + '؟', 'مغادرة', async () => { try { await rpc('ha_chat_leave', { conv: c.id }); await loadList(); go(''); } catch (er) { toast(errMsg(er)); } });
+    const mem = e.target.closest('[data-mem]');
+    if (mem && mem.dataset.mem !== S.me.id) {
+      const m = members.find((x) => x.id === mem.dataset.mem); const items = [{ icon: '💬', t: 'مراسلة ' + m.name, fn: async () => { try { go('#c=' + await rpc('ha_chat_open_direct', { other: m.id })); } catch (er) { toast(errMsg(er)); } } }];
+      if (c.role === 'owner' && m.member_role !== 'owner') items.push({ icon: '⭐', t: m.member_role === 'admin' ? 'شيل الإشراف' : 'خلّيه مشرف', fn: async () => { try { await rpc('ha_chat_set_admin', { conv: c.id, target: m.id, make_admin: m.member_role !== 'admin' }); openInfo(c.id); } catch (er) { toast(errMsg(er)); } } });
+      if (admin && m.member_role === 'member' || c.role === 'owner' && m.member_role === 'admin') items.push({ icon: '🚫', t: 'إزالة من المجموعة', red: true, fn: async () => { try { await rpc('ha_chat_remove_member', { conv: c.id, target: m.id }); openInfo(c.id); } catch (er) { toast(errMsg(er)); } } });
+      menu(items);
+    }
+  };
+}
+function editInfo(c) {
+  openSheet(`<h3>تعديل</h3><label class="hc-field"><span>الاسم</span><input id="eiT" value="${esc(c.title)}" maxlength="80"></label><label class="hc-field"><span>الوصف</span><textarea id="eiA" rows="2" maxlength="500">${esc(c.about || '')}</textarea></label>
+    <label class="hc-switch"><span>عامة (تنلكى بالبحث)</span><input type="checkbox" id="eiP" ${c.is_public ? 'checked' : ''}></label><label class="hc-field"><span>المعرّف</span><input id="eiH" dir="ltr" value="${esc(c.handle || '')}" maxlength="32"></label><button class="hc-btn block" id="eiS">حفظ</button>`);
+  $('eiS').onclick = async () => { try { await rpc('ha_chat_update_info', { conv: c.id, p_title: $('eiT').value, p_about: $('eiA').value, p_avatar: c.avatar || '', p_public: $('eiP').checked, p_handle: $('eiH').value }); closeSheet(); await loadList(); openInfo(c.id); toast('انحفظ'); } catch (e) { toast(errMsg(e)); } };
+}
+function addMembers(c) {
+  const picked = new Map();
+  openSheet('<h3>إضافة أعضاء</h3><div class="hc-pick" id="amP"></div><label class="hc-srch" style="margin:0 0 8px;width:100%"><input id="amQ" type="search" placeholder="اليوزر أو الاسم أو الرقم"></label><div class="hc-box" id="amR"></div><button class="hc-btn block" id="amS">إضافة</button>');
+  let t; $('amQ').oninput = () => { clearTimeout(t); t = setTimeout(async () => {
+    const people = await rpc('ha_chat_search_people', { q: $('amQ').value.trim() }).catch(() => []);
+    $('amR').innerHTML = people.map((p, i) => `<button class="hc-row" data-p="${i}">${avatar(p.name, p.avatar, 'sm')}<span class="hc-rb"><b>${esc(p.name)}</b></span></button>`).join('');
+    $('amR').querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { const p = people[+b.dataset.p]; picked.set(p.id, p); $('amP').innerHTML = [...picked.values()].map((x) => `<span>${esc(x.name)}</span>`).join(''); }; });
+  }, 300); };
+  $('amS').onclick = async () => { if (!picked.size) return; try { const n = await rpc('ha_chat_add_members', { conv: c.id, p_members: [...picked.keys()] }); closeSheet(); toast('انضاف ' + n); openInfo(c.id); } catch (e) { toast(errMsg(e)); } };
+}
+
+// ---------- مجموعة / قناة جديدة ----------
+function openNew(kind) {
+  S.newKind = kind; S.picked = new Map();
+  show('vNew');
+  $('newTitle').textContent = kind === 'channel' ? 'قناة جديدة' : 'مجموعة جديدة';
+  $('newNameL').textContent = kind === 'channel' ? 'اسم القناة' : 'اسم المجموعة';
+  $('newName').value = ''; $('newAbout').value = ''; $('newHandle').value = ''; $('newPublic').checked = kind === 'channel'; $('newHandleBox').hidden = !$('newPublic').checked;
+  $('newPicked').innerHTML = ''; $('newResults').innerHTML = ''; $('newQ').value = '';
+  setTimeout(() => $('newName').focus(), 50);
+}
+$('newPublic').onchange = () => { $('newHandleBox').hidden = !$('newPublic').checked; };
+let nTimer; $('newQ').oninput = () => { clearTimeout(nTimer); nTimer = setTimeout(async () => {
+  const q = $('newQ').value.trim(); if (q.length < 2) { $('newResults').innerHTML = ''; return; }
+  const people = await rpc('ha_chat_search_people', { q }).catch(() => []);
+  $('newResults').innerHTML = people.map((p, i) => `<button class="hc-row" data-p="${i}">${avatar(p.name, p.avatar, 'sm')}<span class="hc-rb"><span class="hc-rt"><b>${esc(p.name)}</b><time>${S.picked.has(p.id) ? '✅' : '➕'}</time></span></span></button>`).join('') || '<div class="hc-empty">ماكو نتائج</div>';
+  $('newResults').querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { const p = people[+b.dataset.p]; if (S.picked.has(p.id)) S.picked.delete(p.id); else S.picked.set(p.id, p); b.querySelector('time').textContent = S.picked.has(p.id) ? '✅' : '➕'; $('newPicked').innerHTML = [...S.picked.values()].map((x) => `<span>${esc(x.name)}</span>`).join(''); }; });
+}, 300); };
+$('newCreate').onclick = async () => {
+  const b = $('newCreate'); b.disabled = true;
+  try {
+    const id = await rpc('ha_chat_create', { p_kind: S.newKind, p_title: $('newName').value, p_about: $('newAbout').value, p_members: [...S.picked.keys()], p_public: $('newPublic').checked, p_handle: $('newHandle').value });
+    await loadList(); history.replaceState(null, '', '#c=' + id); route();
+  } catch (e) { toast(errMsg(e)); } finally { b.disabled = false; }
+};
+
+// ---------- الشارة (عدد غير المقروءة) ----------
+function updateBadge() {
+  const n = S.convs.filter((c) => !c.muted).reduce((s, c) => s + (c.unread || 0), 0);
+  $('navBadge').hidden = !n; $('navBadge').textContent = n > 99 ? '99+' : n;
+  document.title = (n ? `(${n}) ` : '') + 'الرسائل - HA Marketing';
+}
+
+// ---------- الوقت الحقيقي ----------
+let refreshTimer;
+function scheduleListRefresh() { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => { loadList(); }, 350); }
+function subscribe() {
+  db.channel('ha-chat-' + S.me.id)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ha_chat_messages' }, ({ new: m }) => {
+      if (S.open?.id === m.conversation_id) { appendMessage(m); if (m.sender_id !== S.me.id) { markRead(); if (m.kind === 'text') S.typingName = ''; renderHeader(); } }
+      const c = S.convs.find((x) => x.id === m.conversation_id);
+      if (!c) return scheduleListRefresh();
+      bumpConv(c.id, m);
+      if (m.sender_id !== S.me.id && m.kind !== 'system' && S.open?.id !== c.id) c.unread = (c.unread || 0) + 1;
+      if ($('vList').classList.contains('on') && S.tab !== 'calls') renderList();
+      updateBadge();
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ha_chat_messages' }, ({ new: m }) => {
+      if (S.open?.id === m.conversation_id && S.msgs.has(m.id)) appendMessage(m);
+      scheduleListRefresh();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ha_chat_members' }, ({ new: r, eventType }) => {
+      if (eventType === 'INSERT' && r.user_id === S.me.id) return scheduleListRefresh();
+      if (S.open && r && r.conversation_id === S.open.id) {
+        const m = S.members.find((x) => x.id === r.user_id);
+        if (m) { m.last_read = r.last_read_message_id; renderTicks(); }
+        if (S.open.kind === 'direct' && r.user_id !== S.me.id) { S.open.peer_read = r.last_read_message_id; renderTicks(); }
+      }
+      const c = r && S.convs.find((x) => x.id === r.conversation_id);
+      if (c && c.kind === 'direct' && r.user_id !== S.me.id) c.peer_read = r.last_read_message_id;
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ha_chat_conversations' }, () => scheduleListRefresh())
+    .subscribe();
+  // من متصل (يبين "متصل الآن")
+  const pres = db.channel('ha-online', { config: { presence: { key: S.me.id } } });
+  const sync = () => { S.online = new Set(Object.keys(pres.presenceState())); if ($('vList').classList.contains('on')) renderList(); renderHeader(); };
+  pres.on('presence', { event: 'sync' }, sync).on('presence', { event: 'join' }, sync).on('presence', { event: 'leave' }, sync)
+    .subscribe((st) => { if (st === 'SUBSCRIBED') pres.track({ at: Date.now() }).catch(() => {}); });
+}
+
+// ---------- البداية ----------
+async function boot() {
+  const { data: { session } } = await db.auth.getSession();
+  const user = session?.user;
+  if (!user || user.is_anonymous) { location.replace('login.html?next=' + encodeURIComponent('messages.html' + location.search + location.hash)); return; }
+  S.me = user;
+  const { data: prof } = await db.from('profiles').select('full_name,username').eq('id', user.id).maybeSingle();
+  S.myName = prof?.full_name || prof?.username || '';
+  window.HAChatCall.init({ db, me: user, myName: S.myName, rpc, toast, avatar, esc, getConv: (id) => S.convs.find((c) => c.id === id), loadList });
+  setSendIcon();
+  subscribe();
+  await loadList();
+  const sp = new URLSearchParams(location.search);
+  if (sp.get('c') && !location.hash) history.replaceState(null, '', location.pathname + '#c=' + sp.get('c'));
+  if (sp.get('call')) window.HAChatCall.openIncoming(sp.get('call'), sp.get('answer') === '1');
+  history.replaceState(null, '', location.pathname + location.hash);
+  route();
+}
+boot().catch((e) => { $('list').innerHTML = `<div class="hc-empty"><b>ما انفتحت الرسائل</b>${esc(errMsg(e))}</div>`; });
+})();

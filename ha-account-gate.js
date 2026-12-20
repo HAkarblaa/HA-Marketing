@@ -459,3 +459,4 @@ addEventListener('pagehide',()=>{setAccess(false);});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
 setAccess(window.HAPrintAccess?.mainAdmin===true);
 })();
+(function(){const s=document.createElement("script");s.src=new URL("ha-chat-notify.js?v=20261220-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();

@@ -393,7 +393,8 @@
       courier:'<svg viewBox="0 0 24 24"><path d="M3 9h11v7H3zM14 11h4l3 3v2h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
       student:'<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="2"/></svg>',
       gyms:'<svg viewBox="0 0 24 24"><path d="M3 9h3v6H3zM18 9h3v6h-3zM6 7h3v10H6zM15 7h3v10h-3zM9 11h6v2H9z"/></svg>',
-      football:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>'
+      football:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>',
+      messages:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20l1.1-4.2A8.4 8.4 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/></svg>'
     };
     return map[key]||map.section;
   }
@@ -407,6 +408,11 @@
       const label=String(x.label||'').trim();
       return x.key!=='chat' && href!=='chat.html' && label!=='المحادثات' && label!=='الدردشة';
     }).slice(0,5);
+    // الرسائل (مثل الواتساب) قبل «حسابي» بكل الأقسام
+    if(!items.some(x=>x.key==='messages')){
+      const at=items.findIndex(x=>x.key==='account');
+      items.splice(at>=0?at:items.length,0,{key:'messages',icon:'💬',label:'الرسائل',href:'messages.html'});
+    }
 
     const el=document.createElement('nav');
     el.id='haRoleBottomNav';
@@ -416,7 +422,7 @@
 
     el.innerHTML='<div class="ha-rbn-inner">'+items.map(x=>
       `<a class="ha-rbn-item ${x.key===active?'active':''}" href="${x.href}">
-        <span class="ha-rbn-icon" data-key="${x.key}">${iconSvg(x.key)}</span>
+        <span class="ha-rbn-icon" data-key="${x.key}">${iconSvg(x.key)}${x.key==='messages'?'<span class="ha-chat-badge" hidden></span>':''}</span>
         <span class="ha-rbn-label">${x.label}</span>
       </a>`
     ).join('')+'</div>';
