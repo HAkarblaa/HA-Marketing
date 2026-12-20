@@ -26,8 +26,10 @@ async function changed(s){
   localStorage.removeItem(TOKEN);localStorage.removeItem(OWNER);localStorage.setItem(ENABLED,'0');
  }
  if(ticket!==sequence)return;
- if(s?.user&&!s.user.is_anonymous&&localStorage.getItem(ENABLED)==='1'){
-  try{await register(s,ticket,false)}catch(e){active=false;draw();}
+ // التطبيق يشغّل إشعارات الموبايل تلقائياً بعد تسجيل الدخول (يطلب الإذن مرة وحدة)، إلا إذا المستخدم طفّاها بنفسه
+ const pref=localStorage.getItem(ENABLED);
+ if(s?.user&&!s.user.is_anonymous&&pref!=='0'){
+  try{await register(s,ticket,pref!=='1')}catch(e){active=false;draw();if(pref!=='1')localStorage.setItem(ENABLED,'0');}
  }
 }
 async function toggle(){if(busy)return;busy=true;draw();try{
@@ -35,6 +37,8 @@ async function toggle(){if(busy)return;busy=true;draw();try{
  else{const r=await db.auth.getSession();if(r.error)throw r.error;session=r.data.session;if(localStorage.getItem(OWNER)&&localStorage.getItem(OWNER)!==session?.user?.id)await changed(session);await register(session,++sequence,true);}
  }catch(e){alert('تعذر تغيير الإشعارات: '+(e.message||''))}finally{busy=false;draw();}}
 (async()=>{try{
+ for(let n=0;n<50&&!window.HAAndroid;n++)await sleep(100);
+ if(window.HAAndroid&&!window.supabase?.createClient){const v=document.createElement('script');v.src=new URL('ha-vendor-supabase.js',document.currentScript?.src||location.href).href;document.head.appendChild(v);}
  for(let n=0;n<200&&(!window.HAAndroid||!window.supabase?.createClient);n++)await sleep(100);
  if(!window.HAAndroid||!window.supabase?.createClient)throw Error('Native bridge unavailable');
  db=supabase.createClient(BASE,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
