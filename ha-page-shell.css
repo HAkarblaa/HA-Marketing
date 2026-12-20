@@ -1,0 +1,38 @@
+/* HA Marketing — شكل موحّد للصفحات الداخلية البسيطة (حسابي، تواصل معنا) */
+:root{--ps-bg:#f2f6fb;--ps-card:#fff;--ps-text:#10243e;--ps-muted:#64748b;--ps-line:#e6edf5;--ps-pri:#0f62c9;--ps-pri-soft:#e8f1fd;--ps-green:#16a34a;--ps-red:#dc2626;--ps-red-soft:#fdecec}
+*{box-sizing:border-box}
+html,body{margin:0}
+body.ps{background:var(--ps-bg);color:var(--ps-text);font:15px/1.7 Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.ps [hidden]{display:none!important}
+.ps-top{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#0f62c9,#0b8f7a);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(15,60,120,.15)}
+.ps-top h1{flex:1;margin:0;font-size:17px;font-weight:700;color:#fff}
+.ps-top a,.ps-top button{width:36px;height:36px;border-radius:11px;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;font-size:18px;text-decoration:none;cursor:pointer}
+.ps-wrap{max-width:640px;margin:0 auto;padding:14px 12px 24px}
+.ps-card{background:var(--ps-card);border:1px solid var(--ps-line);border-radius:18px;padding:14px;margin-bottom:12px}
+.ps-h{font-size:13px;color:var(--ps-muted);font-weight:700;margin:16px 6px 6px}
+.ps-list{background:var(--ps-card);border:1px solid var(--ps-line);border-radius:18px;overflow:hidden;margin-bottom:12px}
+.ps-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;border-top:1px solid var(--ps-line);color:inherit;text-decoration:none;font:inherit;text-align:start;cursor:pointer}
+.ps-list>.ps-row:first-child,.ps-list>details:first-child>.ps-row{border-top:0}
+.ps-list>details+details>summary.ps-row,.ps-list>details+.ps-row,.ps-list>.ps-row+details>summary.ps-row{border-top:1px solid var(--ps-line)}
+.ps-row .ic{position:relative;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:var(--ps-pri-soft);flex:0 0 auto}
+.ps-row .tx{flex:1;min-width:0}
+.ps-row .tx b{display:block;font-size:15px;font-weight:600}
+.ps-row .tx small{display:block;color:var(--ps-muted);font-size:12px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-row .go{color:#94a3b8;font-size:20px;transition:transform .2s}
+.ps-row.danger{color:var(--ps-red)}.ps-row.danger .ic{background:var(--ps-red-soft)}
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+details[open]>summary .go{transform:rotate(-90deg)}
+.ps-pane{padding:4px 14px 14px;border-top:1px dashed var(--ps-line)}
+.ps label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.ps input,.ps select,.ps textarea{width:100%;height:44px;border:1px solid #d5e0ec;border-radius:12px;padding:0 12px;font:inherit;background:#fff;color:inherit}
+.ps input:focus{outline:2px solid #9cc3f5;border-color:#5b9be8}
+.ps .hint{font-size:12px;color:var(--ps-muted);margin-top:4px}
+.ps-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;border:0;font:700 14px Tahoma,Arial;cursor:pointer;text-decoration:none;background:var(--ps-pri);color:#fff}
+.ps-btn.block{width:100%;margin-top:12px}
+.ps-btn.light{background:var(--ps-pri-soft);color:var(--ps-pri)}
+.ps-btn.red{background:var(--ps-red-soft);color:var(--ps-red)}
+.ps-btn:disabled{opacity:.6}
+.ps-msg{font-size:13px;margin-top:8px;padding:8px 10px;border-radius:10px;background:#f1f5f9}
+.ps-msg.ok{background:#e8f8ee;color:#166534}.ps-msg.err{background:var(--ps-red-soft);color:#991b1b}
+.ps-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#10243e;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:9999;max-width:90vw}
+@media(min-width:900px){.ps-wrap{padding-top:22px}}

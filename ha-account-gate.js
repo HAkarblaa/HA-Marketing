@@ -400,7 +400,7 @@ addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',ap
 
 (function(){'use strict';if(window.__haEntertainmentOfflineBoot)return;window.__haEntertainmentOfflineBoot=true;const s=document.createElement('script');s.src=new URL('ha-entertainment-offline.js?v=20261027-lazy1',document.currentScript.src).href;s.defer=true;document.head.append(s);})();
 
-(function(){const s=document.createElement("script");s.src=new URL("ha-uniform-cards.js?v=20261217-clean3",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
+(function(){const s=document.createElement("script");s.src=new URL("ha-uniform-cards.js?v=20261220-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
 
 (function(){if(window.HAIdentityReady)return;const path=new URL('ha-identity.js?v=20261215-identity12',document.currentScript.src).href;window.HAIdentityReady=new Promise(resolve=>{if(window.HAIdentity){resolve(window.HAIdentity);return}const s=document.createElement('script');s.src=path;s.onload=()=>resolve(window.HAIdentity||null);s.onerror=()=>resolve(null);document.head.append(s)});})();
 
@@ -459,4 +459,5 @@ addEventListener('pagehide',()=>{setAccess(false);});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
 setAccess(window.HAPrintAccess?.mainAdmin===true);
 })();
-(function(){const s=document.createElement("script");s.src=new URL("ha-chat-notify.js?v=20261220-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
+(function(){const s=document.createElement("script");s.src=new URL("ha-chat-notify.js?v=20261220-3",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
+(function(){const b=document.currentScript.src,d=document;if(!d.querySelector('link[data-ha-ui-unified]')){const l=d.createElement("link");l.rel="stylesheet";l.href=new URL("ha-ui-unified.css?v=20261220-1",b).href;l.dataset.haUiUnified="1";(d.head||d.documentElement).append(l)}if(!d.querySelector('script[src*="ha-role-bottom-nav.js"]')){const s=d.createElement("script");s.src=new URL("ha-role-bottom-nav.js?v=20261220-1",b).href;s.defer=true;s.dataset.auto="1";d.head.append(s)}})();

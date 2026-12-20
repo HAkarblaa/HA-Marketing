@@ -39,14 +39,15 @@ function ensureLinks() {
 }
 function setBadge(n) {
   ensureLinks();
-  for (const a of document.querySelectorAll('a[href*="messages.html"]')) {
-    const host = a.querySelector('.ha-rbn-icon, .nicon, .ico, .i') || a;
+  for (const a of document.querySelectorAll('a[href*="messages.html"]:not([href*="support="])')) {
+    const host = a.querySelector('.ha-unav-ic, .ha-rbn-icon, .nicon, .ico, .ic, .i') || a;
     let b = host.querySelector('.ha-chat-badge');
     if (!b) { b = document.createElement('span'); b.className = 'ha-chat-badge'; host.appendChild(b); }
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
   }
 }
 let lastN = 0;
+addEventListener('ha:nav-rendered', () => setBadge(lastN));
 async function refresh() {
   try { const n = await rpc('ha_chat_unread_total'); lastN = n; setBadge(n); } catch {}
   try { const ring = await rpc('ha_chat_ringing'); if (ring[0]) showCall(ring[0]); else hideCall(); } catch {}

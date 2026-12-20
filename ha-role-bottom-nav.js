@@ -1,29 +1,31 @@
+/* HA Marketing — شريط سفلي واحد موحّد لكل الصفحات.
+   خمس أزرار دائماً: الرئيسية | القسم | زر حسب الدور | الرسائل | حسابي
+   (والصفحات العامة: الرئيسية | طلباتي | الرسائل | الإشعارات | حسابي). */
 (function(){
   'use strict';
+  if(window.__haUnifiedNav)return; window.__haUnifiedNav=true;
 
   const SB_URL='https://marketing.hakrb.cc';
   const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
   const STORAGE_KEY='ha-marketing-auth';
+  const me=document.currentScript;
+  const base=new URL('./',me?.src||location.href);
+  const auto=me?.dataset.auto==='1';
 
   const file=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-  const hash=(location.hash||'').toLowerCase();
-  const params=new URLSearchParams(location.search);
+
+  const SKIP=new Set(['messages.html','chat.html','login.html','register.html','ha-generator.html','ha-accounting.html']);
+  if(SKIP.has(file))return;
 
   const GROUPS={
-    shop:new Set(['shop.html','shop-section.html','shop-business.html','cart.html','shop-orders.html','order-receipt.html','seller-dashboard.html','shop-store-suggestion.html']),
-    services:new Set(['services.html','add-service.html','service-orders.html','track-service.html','provider-dashboard.html','service-provider.html','employee-orders.html']),
+    shop:new Set(['shop.html','shop-section.html','shop-business.html','cart.html','shop-orders.html','order-receipt.html','seller-dashboard.html','shop-store-suggestion.html','seller-registration.html','seller-store-request.html']),
+    services:new Set(['services.html','add-service.html','service-orders.html','track-service.html','provider-dashboard.html','service-provider.html','employee-orders.html','service-provider-registration.html']),
     transport:new Set(['taxi-delivery.html','taxi.html','delivery.html','tuktuk.html','cargo.html','driver.html','transport-registration.html','transport-my-rides.html','transport-directory.html','student-transport.html','employee-student-transport.html','shop-courier.html']),
-    sports:new Set(['sports.html','sports-owner.html','gym.html','football.html','football-news.html']),
-    entertainment:new Set(['entertainment.html','games.html','games-hub.html','games-ranking.html']),
+    sports:new Set(['sports.html','sports-owner.html','sports-registration.html','gym.html','football.html','football-news.html']),
+    entertainment:new Set(['entertainment.html','games.html','games-hub.html','games-ranking.html','games-manager-registration.html']),
     news:new Set(['news.html']),
-    religious:new Set(['religious.html']),
-    chat:new Set(['chat.html'])
+    religious:new Set(['religious.html'])
   };
-
-  const SHOP_CUSTOMER_VIEWS=new Set([
-    'shop-section.html','shop-business.html','cart.html',
-    'shop-orders.html','order-receipt.html','shop-store-suggestion.html'
-  ]);
 
   function sectionOf(){
     if(file.startsWith('study-')||file.startsWith('teacher-')||file.startsWith('student-my-')||file==='study.html'||file==='courses.html') return 'study';
@@ -32,328 +34,92 @@
   }
 
   function loadSupabase(){
-    if(window.supabase)return Promise.resolve();
+    if(window.supabase?.createClient)return Promise.resolve();
     return new Promise((resolve,reject)=>{
-      const old=document.querySelector('script[data-ha-role-supabase]');
-      if(old){
-        old.addEventListener('load',resolve,{once:true});
-        old.addEventListener('error',reject,{once:true});
-        return;
-      }
       const s=document.createElement('script');
-      s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-      s.async=true;
-      s.dataset.haRoleSupabase='1';
-      s.onload=resolve;
-      s.onerror=reject;
+      s.src=new URL('ha-vendor-supabase.js',base).href;
+      s.onload=resolve; s.onerror=reject;
       document.head.appendChild(s);
     });
   }
-
-  const safe=async(fn,def=null)=>{
-    try{
-      const v=await fn();
-      return v??def;
-    }catch(_e){return def}
-  };
-
-  function roleApp(apps,role){
-    return apps.some(x=>x.role_type===role && x.status==='approved');
-  }
+  const safe=async(fn,def=null)=>{try{const v=await fn();return v??def}catch(_e){return def}};
+  const roleApp=(apps,role)=>apps.some(x=>x.role_type===role&&x.status==='approved');
+  function hasSession(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');return !!(s?.access_token&&s.user&&!s.user.is_anonymous)}catch(_e){return false}}
 
   async function context(){
+    if(!hasSession())return {guest:true,apps:[]};
     await loadSupabase();
-    const db=window.supabase.createClient(SB_URL,SB_KEY,{
-      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:STORAGE_KEY}
-    });
-
+    const db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false,storageKey:STORAGE_KEY}});
     const {data:{session}}=await db.auth.getSession();
-    if(!session)return {db,user:null,guest:true,apps:[],profile:null,transport:null,teacher:null,isAdmin:false,canSports:false};
-
+    if(!session)return {guest:true,apps:[]};
     const uid=session.user.id;
-
     const [profileR,appsR,transportR,teacherR,adminR,sportsR]=await Promise.all([
-      safe(()=>db.from('profiles').select('account_type,employee_status,employee_role,employee_role_id').eq('id',uid).maybeSingle(),{}),
-      safe(()=>db.from('marketplace_applications').select('role_type,status,details').eq('user_id',uid),{}),
-      safe(()=>db.from('transport_profiles').select('role_type,status,vehicle_type').eq('user_id',uid).maybeSingle(),{}),
+      safe(()=>db.from('profiles').select('account_type,employee_status').eq('id',uid).maybeSingle(),{}),
+      safe(()=>db.from('marketplace_applications').select('role_type,status').eq('user_id',uid),{}),
+      safe(()=>db.from('transport_profiles').select('role_type,status').eq('user_id',uid).maybeSingle(),{}),
       safe(()=>db.from('study_teachers').select('is_approved,is_active').eq('user_id',uid).maybeSingle(),{}),
       safe(()=>db.rpc('is_super_admin'),{}),
       safe(()=>db.rpc('can_manage_sports'),{})
     ]);
-
-    return {
-      db,
-      user:session.user,
-      guest:false,
-      profile:profileR?.data||null,
-      apps:appsR?.data||[],
-      transport:transportR?.data||null,
-      teacher:teacherR?.data||null,
-      isAdmin:adminR?.data===true,
-      canSports:sportsR?.data===true
-    };
+    return {profile:profileR?.data||null,apps:appsR?.data||[],transport:transportR?.data||null,teacher:teacherR?.data||null,isAdmin:adminR?.data===true,canSports:sportsR?.data===true};
   }
 
-  function it(key,icon,label,href){return {key,icon,label,href}}
+  const it=(key,label,href)=>({key,label,href});
+  const SECTION={
+    shop:it('shop','التسوق','shop.html'),
+    services:it('services','الخدمات','services.html'),
+    study:it('study','الدراسة','study.html'),
+    transport:it('transport','النقل','taxi-delivery.html'),
+    sports:it('sports','الرياضة','sports.html'),
+    entertainment:it('fun','الترفيه','entertainment.html'),
+    news:it('news','الأخبار','news.html'),
+    religious:it('religious','الدينية','religious.html')
+  };
+  const ADMIN_MANAGE={shop:'admin-shop.html',services:'admin-services.html',study:'admin-study.html',transport:'admin-transport.html',sports:'sports-owner.html',entertainment:'admin-content.html?section=entertainment',news:'admin-content.html?section=news',religious:'admin-content.html?section=religious'};
 
-  function customerShopNav(){
-    return {role:'الزبون',items:[
-      it('home','🏠','الرئيسية','index.html'),
-      it('shop','🛍️','التسوق','shop.html'),
-      it('cart','🛒','السلة','cart.html'),
-      it('orders','📦','طلباتي','shop-orders.html'),
-      it('join','🏪','انضم كبائع','seller-registration.html')
-    ]};
-  }
-
-  function adminNav(section){
-    const sectionData={
-      shop:['🛍️','التسوق','shop.html','admin-shop.html'],
-      services:['🛠️','الخدمات','services.html','admin-services.html'],
-      study:['🎓','الدراسة','study.html','admin-study.html'],
-      transport:['🚕','النقل','taxi-delivery.html','admin-transport.html'],
-      sports:['⚽','الرياضة','sports.html','sports-owner.html'],
-      entertainment:['🎮','الترفيه','entertainment.html','admin-content.html?section=entertainment'],
-      news:['📰','الأخبار','news.html','admin-content.html?section=news'],
-      religious:['🕌','الدينية','religious.html','admin-content.html?section=religious'],
-      chat:['💬','الدردشة','chat.html','admin-panel.html'],
-      general:['📂','القسم','index.html','admin-panel.html']
-    }[section]||['📂','القسم','index.html','admin-panel.html'];
-
-    return {
-      role:'الأدمن الرئيسي',
-      items:[
-        it('home','🏠','الرئيسية','index.html'),
-        it('section',sectionData[0],sectionData[1],sectionData[2]),
-        it('manage','🛡️','إدارة القسم',sectionData[3]),
-        it('notify','🔔','الإشعارات','notifications-center.html'),
-        it('account','👤','حسابي','account.html')
-      ]
-    };
+  function roleItem(section,c){
+    const apps=c.apps||[];
+    const employee=c.profile?.account_type==='employee'&&c.profile?.employee_status==='approved';
+    if(c.isAdmin)return it('manage','إدارة القسم',ADMIN_MANAGE[section]||'admin-panel.html');
+    if(section==='shop')return roleApp(apps,'seller')?it('store','متجري','seller-dashboard.html#store'):it('cart','السلة','cart.html');
+    if(section==='services'){
+      if(roleApp(apps,'service_provider'))return it('requests','الطلبات','provider-dashboard.html?view=requests');
+      if(employee)return it('jobs','مهامي','employee-orders.html');
+      return it('orders','طلباتي','service-orders.html');
+    }
+    if(section==='study'){
+      const teacher=!!(c.teacher?.is_approved&&c.teacher?.is_active!==false);
+      return it('classes','صفوفي',teacher?'teacher-my-classes.html':'student-my-classes.html');
+    }
+    if(section==='transport'){
+      let role=c.transport?.status==='approved'?(c.transport.role_type||''):'';
+      if(!role)role=apps.find(x=>x.status==='approved'&&/_driver$/.test(x.role_type||''))?.role_type||'';
+      if(role)return it('driver',role==='delivery_driver'?'واجهة المندوب':'واجهة السائق','driver.html');
+      if(employee&&file==='employee-student-transport.html')return it('student','نقل الطلاب','employee-student-transport.html');
+      return it('rides','رحلاتي','transport-my-rides.html');
+    }
+    if(section==='sports')return (roleApp(apps,'sports_manager')||c.canSports)?it('manage','إدارتي','sports-owner.html'):it('gyms','الملاعب','gym.html');
+    if(section==='entertainment')return roleApp(apps,'games_manager')?it('manage','إدارة الألعاب','work-center.html'):it('games','الألعاب','games-hub.html');
+    if(section==='religious')return it('quran','القرآن','quran.html');
+    return it('notify','الإشعارات','notifications-center.html');
   }
 
   function choose(section,c){
-    const apps=c.apps||[];
-    const employee=c.profile?.account_type==='employee' && c.profile?.employee_status==='approved';
-    const seller=roleApp(apps,'seller');
-    const provider=roleApp(apps,'service_provider');
-    const sportsManager=roleApp(apps,'sports_manager') || c.canSports;
-    const gamesManager=roleApp(apps,'games_manager');
-    const teacher=!!(c.teacher?.is_approved && c.teacher?.is_active!==false);
-
-    let transportRole='';
-    if(c.transport?.status==='approved')transportRole=c.transport.role_type||'';
-    if(!transportRole){
-      const a=apps.find(x=>x.status==='approved' && ['taxi_driver','delivery_driver','stoota_driver','cargo_driver','tuktuk_driver'].includes(x.role_type));
-      transportRole=a?.role_type||'';
+    const home=it('home','الرئيسية','index.html'),msg=it('messages','الرسائل','messages.html'),acc=it('account','حسابي','account.html');
+    if(section==='general'){
+      if(c.isAdmin)return [home,it('manage','الإدارة','admin-panel.html'),msg,it('notify','الإشعارات','notifications-center.html'),acc];
+      return [home,it('orders','طلباتي','orders-center.html'),msg,it('notify','الإشعارات','notifications-center.html'),acc];
     }
-
-    // Browsing stores and checking out uses the customer navigation for all buyers.
-    if(section==='shop' && SHOP_CUSTOMER_VIEWS.has(file))return customerShopNav();
-    if(c.isAdmin)return adminNav(section);
-
-    if(section==='shop'){
-      if(seller){
-        return {role:'صاحب متجر',items:[
-          it('home','🏠','الرئيسية','index.html'),
-          it('store','🏪','متجري','seller-dashboard.html#store'),
-          it('add','➕','إضافة منتج','seller-dashboard.html#add-product'),
-          it('orders','📋','الطلبات','seller-dashboard.html#orders'),
-          it('courier','🛵','طلب مندوب','seller-dashboard.html#orders')
-        ]};
-      }
-      return customerShopNav();
-    }
-
-    if(section==='services'){
-      if(provider){
-        return {role:'مقدم الخدمة',items:[
-          it('home','🏠','الرئيسية','index.html'),
-          it('services','🛠️','الخدمات','services.html'),
-          it('requests','📥','الطلبات','provider-dashboard.html?view=requests'),
-          it('add','➕','إضافة خدمة','add-service.html'),
-          it('profile','🧰','ملفي المهني','provider-dashboard.html')
-        ]};
-      }
-      if(employee){
-        return {role:'الموظف',items:[
-          it('home','🏠','الرئيسية','index.html'),
-          it('services','🛠️','الخدمات','services.html'),
-          it('jobs','📋','مهامي','employee-orders.html'),
-          it('notify','🔔','الإشعارات','notifications-center.html'),
-          it('account','👤','حسابي','account.html')
-        ]};
-      }
-      return {role:'الزبون',items:[
-        it('home','🏠','الرئيسية','index.html'),
-        it('services','🛠️','طلب خدمة','services.html'),
-        it('orders','📋','طلباتي','service-orders.html'),
-        it('track','📍','التتبع','track-service.html'),
-        it('join','➕','انضم كمقدم','service-provider-registration.html')
-      ]};
-    }
-
-    if(section==='study'){
-      if(teacher){
-        return {role:'المدرس',items:[
-          it('home','🏠','الرئيسية','index.html'),
-          it('study','🎓','الدراسة','study.html'),
-          it('classes','📚','صفوفي','teacher-my-classes.html'),
-          it('manage','➕','إنشاء صف','teacher-classes.html'),
-          it('account','👤','حسابي','account.html')
-        ]};
-      }
-      return {role:'الطالب',items:[
-        it('home','🏠','الرئيسية','index.html'),
-        it('study','🎓','الدراسة','study.html'),
-        it('classes','📚','صفوفي','student-my-classes.html'),
-        it('profile','🪪','ملفي الدراسي','study-profile.html'),
-        it('library','📖','المكتبة','study-library.html')
-      ]};
-    }
-
-    if(section==='transport'){
-      if(transportRole){
-        const deliveryDriver=transportRole==='delivery_driver';
-        return {role:deliveryDriver?'مندوب التوصيل':'السائق',items:[
-          it('home','🏠','الرئيسية','index.html'),
-          it('transport','🚕','النقل','taxi-delivery.html'),
-          it('driver',deliveryDriver?'🛵':'🚘',deliveryDriver?'واجهة المندوب':'واجهة السائق','driver.html'),
-          it('requests','📥','الطلبات',deliveryDriver?'shop-courier.html':'driver.html#requestsSection'),
-          it('rides','🧾','رحلاتي','transport-my-rides.html')
-        ]};
-      }
-      if(employee && file==='employee-student-transport.html'){
-        return {role:'موظف نقل الطلاب',items:[
-          it('home','🏠','الرئيسية','index.html'),
-          it('transport','🚕','النقل','taxi-delivery.html'),
-          it('student','🚌','نقل الطلاب','employee-student-transport.html'),
-          it('jobs','📋','مهامي','employee-orders.html'),
-          it('account','👤','حسابي','account.html')
-        ]};
-      }
-      return {role:'الزبون / الراكب',items:[
-        it('home','🏠','الرئيسية','index.html'),
-        it('transport','🚕','النقل','taxi-delivery.html'),
-        it('rides','🧾','رحلاتي','transport-my-rides.html'),
-        it('taxi','🚖','طلب تكسي','taxi.html'),
-        it('delivery','🛵','طلب مندوب','delivery.html')
-      ]};
-    }
-
-    if(section==='sports'){
-      if(sportsManager){
-        return {role:'صاحب ملعب / جم',items:[
-          it('home','🏠','الرئيسية','index.html'),
-          it('sports','⚽','الرياضة','sports.html'),
-          it('manage','🏟️','إدارتي','sports-owner.html'),
-          it('bookings','📋','الحجوزات','sports-owner.html#bookings'),
-          it('account','👤','حسابي','account.html')
-        ]};
-      }
-      return {role:'المستخدم',items:[
-        it('home','🏠','الرئيسية','index.html'),
-        it('sports','⚽','الرياضة','sports.html'),
-        it('gyms','🏟️','الملاعب والجم','gym.html'),
-        it('football','⚽','كرة القدم','football.html'),
-        it('account','👤','حسابي','account.html')
-      ]};
-    }
-
-    if(section==='entertainment'){
-      if(gamesManager){
-        return {role:'إدارة الألعاب',items:[
-          it('home','🏠','الرئيسية','index.html'),
-          it('fun','🎮','الترفيه','entertainment.html'),
-          it('games','🕹️','الألعاب','games.html'),
-          it('manage','⚙️','إدارة الألعاب','work-center.html'),
-          it('account','👤','حسابي','account.html')
-        ]};
-      }
-      return {role:'المستخدم',items:[
-        it('home','🏠','الرئيسية','index.html'),
-        it('fun','🎮','الترفيه','entertainment.html'),
-        it('games','🕹️','الألعاب','games-hub.html'),
-        it('rank','🏆','التصنيف','games-ranking.html'),
-        it('account','👤','حسابي','account.html')
-      ]};
-    }
-
-    if(section==='news'){
-      return {role:'المستخدم',items:[
-        it('home','🏠','الرئيسية','index.html'),
-        it('news','📰','الأخبار','news.html'),
-        it('notify','🔔','الإشعارات','notifications-center.html'),
-        it('chat','💬','المحادثات','chat.html'),
-        it('account','👤','حسابي','account.html')
-      ]};
-    }
-
-    if(section==='religious'){
-      return {role:'المستخدم',items:[
-        it('home','🏠','الرئيسية','index.html'),
-        it('religious','🕌','الدينية','religious.html'),
-        it('quran','📖','القرآن','quran.html'),
-        it('duas','🤲','الأدعية','duas.html'),
-        it('account','👤','حسابي','account.html')
-      ]};
-    }
-
-    if(section==='chat'){
-      return {role:'المستخدم',items:[
-        it('home','🏠','الرئيسية','index.html'),
-        it('chat','💬','المحادثات','chat.html'),
-        it('notify','🔔','الإشعارات','notifications-center.html'),
-        it('orders','📦','طلباتي','orders-center.html'),
-        it('account','👤','حسابي','account.html')
-      ]};
-    }
-
-    return {role:employee?'الموظف':'المستخدم',items:[
-      it('home','🏠','الرئيسية','index.html'),
-      it('orders','📦','طلباتي','orders-center.html'),
-      it('chat','💬','المحادثات','chat.html'),
-      it('notify','🔔','الإشعارات','notifications-center.html'),
-      it('account','👤','حسابي','account.html')
-    ]};
+    return [home,SECTION[section],roleItem(section,c),msg,acc];
   }
 
-  function activeKey(section,nav){
-    const hrefFile=(h)=>String(h||'').split('#')[0].split('?')[0].toLowerCase();
-
-    if(file==='seller-dashboard.html'){
-      if(hash.includes('add-product'))return 'add';
-      if(hash.includes('orders'))return hash.includes('orders')?'orders':'store';
-      return 'store';
-    }
-    if(file==='provider-dashboard.html'){
-      return params.get('view')==='requests'?'requests':'profile';
-    }
-    if(file==='teacher-classes.html')return 'manage';
-    if(file==='teacher-my-classes.html')return 'classes';
-    if(file==='student-my-classes.html')return 'classes';
-    if(file==='study-profile.html')return 'profile';
-    if(file==='study-library.html')return 'library';
-    if(file==='driver.html')return hash.includes('requests')?'requests':'driver';
-    if(file==='shop-courier.html')return 'requests';
-    if(file==='order-receipt.html')return 'orders';
-    if(file==='transport-my-rides.html')return 'rides';
-    if(file==='sports-owner.html')return hash.includes('bookings')?'bookings':'manage';
-    if(file==='games-ranking.html')return 'rank';
-    if(file==='games.html'||file==='games-hub.html')return 'games';
-
-    const exact=nav.items.find(x=>hrefFile(x.href)===file);
-    return exact?.key||(
-      section==='shop'?'shop':
-      section==='services'?'services':
-      section==='study'?'study':
-      section==='transport'?'transport':
-      section==='sports'?'sports':
-      section==='entertainment'?'fun':
-      section==='news'?'news':
-      section==='religious'?'religious':
-      section==='chat'?'chat':'home'
-    );
+  function activeKey(section,items){
+    const hf=h=>String(h||'').split('#')[0].split('?')[0].toLowerCase();
+    const loose=items.find(x=>hf(x.href)===file);
+    if(loose)return loose.key;
+    if(file==='personal-center.html'||file==='account-security.html')return 'account';
+    if(section!=='general')return SECTION[section].key;
+    return 'home';
   }
 
   function iconSvg(key){
@@ -399,55 +165,46 @@
     return map[key]||map.section;
   }
 
-  function render(nav,section){
-    document.getElementById('haRoleBottomNav')?.remove();
-
-    const active=activeKey(section,nav);
-    const items=(nav.items||[]).filter(x=>{
-      const href=String(x.href||'').split('?')[0].split('#')[0].toLowerCase();
-      const label=String(x.label||'').trim();
-      return x.key!=='chat' && href!=='chat.html' && label!=='المحادثات' && label!=='الدردشة';
-    }).slice(0,5);
-    // الرسائل (مثل الواتساب) قبل «حسابي» بكل الأقسام
-    if(!items.some(x=>x.key==='messages')){
-      const at=items.findIndex(x=>x.key==='account');
-      items.splice(at>=0?at:items.length,0,{key:'messages',icon:'💬',label:'الرسائل',href:'messages.html'});
-    }
-
-    const el=document.createElement('nav');
-    el.id='haRoleBottomNav';
-    el.dataset.section=section||'general';
-    el.setAttribute('aria-label','الشريط السفلي');
-    el.style.setProperty('--ha-nav-count',String(Math.max(1,items.length)));
-
-    el.innerHTML='<div class="ha-rbn-inner">'+items.map(x=>
-      `<a class="ha-rbn-item ${x.key===active?'active':''}" href="${x.href}">
-        <span class="ha-rbn-icon" data-key="${x.key}">${iconSvg(x.key)}${x.key==='messages'?'<span class="ha-chat-badge" hidden></span>':''}</span>
-        <span class="ha-rbn-label">${x.label}</span>
-      </a>`
+  let last='';
+  function render(items,section){
+    const sig=items.map(x=>x.key+x.href).join('|');
+    let el=document.getElementById('haNav');
+    if(el&&sig===last)return;
+    last=sig;
+    const active=activeKey(section,items);
+    if(!el){el=document.createElement('nav');el.id='haNav';el.setAttribute('aria-label','الشريط السفلي');document.body.appendChild(el);}
+    el.dataset.section=section;
+    el.innerHTML='<div class="ha-unav-in">'+items.map(x=>
+      `<a class="ha-unav-a${x.key===active?' active':''}" href="${new URL(x.href,base).href}"${x.key===active?' aria-current="page"':''}><span class="ha-unav-ic">${iconSvg(x.key)}</span><span class="ha-unav-t">${x.label}</span></a>`
     ).join('')+'</div>';
-
-    document.body.appendChild(el);
+    document.documentElement.classList.add('ha-unav');
     document.body.classList.add('ha-role-bottom-active');
+    dispatchEvent(new CustomEvent('ha:nav-rendered'));
   }
+
+  const NAV_SEL='nav.ha-bottom,.ha-modern-bottomnav,nav.bottom,nav.bottom-nav,.ha-bottom-nav';
+  function wanted(){return !auto||!!document.querySelector(NAV_SEL)||!!document.querySelector('script[src*="ha-role-bottom-nav.js"]:not([data-auto])')}
 
   async function start(){
-    try{
-      const sec=sectionOf();
-      if(sec==='shop' && SHOP_CUSTOMER_VIEWS.has(file))render(customerShopNav(),sec);
-      const c=await context();
-      render(choose(sec,c),sec);
-    }catch(_e){
-      render(choose(sectionOf(),{
-        apps:[],profile:null,transport:null,teacher:null,isAdmin:false,canSports:false,guest:true
-      }),sectionOf());
-    }
+    const sec=sectionOf();
+    if(!wanted())return;
+    render(choose(sec,{guest:true,apps:[]}),sec);
+    try{render(choose(sec,await context()),sec)}catch(_e){}
   }
-
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
-  else start();
+  function boot(){
+    if(wanted())return start();
+    if(!auto)return;
+    // بعض الصفحات تبني شريطها بالجافاسكربت بعد التحميل
+    const mo=new MutationObserver(()=>{if(document.querySelector(NAV_SEL)){mo.disconnect();start();}});
+    mo.observe(document.body,{childList:true,subtree:true});
+    setTimeout(()=>mo.disconnect(),4000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+  else boot();
 })();
 
+/* اللودرات التالية كانت تشتغل بس بالصفحات اللي تحمّل هذا الملف مباشرة */
+if(!(document.currentScript&&document.currentScript.dataset.auto==='1')){
 /* HA Marketing multilingual loader */
 (function(){
   if(window.__haI18nRequested||window.__haI18nLoaded)return;
@@ -460,3 +217,4 @@
 
 /* Daily activity reporting */
 (function(){if(document.querySelector('script[data-ha-daily-activity]'))return;var s=document.createElement('script');s.src='ha-daily-activity.js?v=20261012-daily1';s.defer=true;s.dataset.haDailyActivity='1';document.head.appendChild(s);})();
+}

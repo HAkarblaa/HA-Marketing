@@ -16,14 +16,6 @@ html body .ha-main #all#all#all [href="sports-center.html"]::before{background-i
 
 /* ===== ترتيب الصفحة الرئيسية على الموبايل ===== */
 @media (max-width:639px){
- /* الهيدر: الاسم والأزرار بسطر، والموقع بسطر كامل */
- html body:has(#all.ha-restored-main-cards) .ha-header{height:auto!important;min-height:0!important;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 12px!important;margin:0!important;border-radius:0 0 20px 20px!important}
- html body:has(#all.ha-restored-main-cards) .ha-header .ha-topline{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;height:auto!important;min-height:0!important;margin:0!important}
- html body:has(#all.ha-restored-main-cards) .ha-topline .ha-brand{order:0!important;flex:1 1 0!important;min-width:0!important}
- html body:has(#all.ha-restored-main-cards) .ha-topline .ha-bell{order:1!important}
- html body:has(#all.ha-restored-main-cards) .ha-topline .ha-menu-btn{order:2!important}
- html body:has(#all.ha-restored-main-cards) .ha-topline .ha-location{order:3!important;flex:1 0 100%!important;width:100%!important;max-width:none!important;min-height:40px!important;margin:0!important;box-sizing:border-box!important}
- html body:has(#all.ha-restored-main-cards) .ha-search-wrap{margin:10px 0 0!important;transform:none!important}
  /* عنوان الأقسام بسطر واحد */
  html body:has(#all.ha-restored-main-cards) .ha-main{padding-top:0!important}
  html body:has(#all.ha-restored-main-cards) .ha-section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:16px 0 10px!important}

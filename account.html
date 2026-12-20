@@ -6,83 +6,123 @@
 <style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate strong{font-size:24px}#haAccountGate p{max-width:420px;line-height:1.8}#haAccountGate button,#haAccountGate a{border:0;border-radius:12px;padding:12px 22px;background:#111;color:#fff;text-decoration:none;font:inherit;cursor:pointer}#haAccountGate [hidden]{display:none!important}</style>
 <script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
 <noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
-<script src="ha-account-gate.js?v=20261008-required1"></script>
-<script id="ha-modern-boot">document.documentElement.setAttribute('data-ha-modern','1');document.documentElement.setAttribute('data-ha-theme','light');document.documentElement.style.colorScheme='light';</script>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الحساب الشخصي - HA Marketing</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ha-account-gate.js?v=20261220-1"></script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f62c9">
+<title>حسابي - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f5f5f5;color:#111}
-.wrap{width:94%;max-width:760px;margin:35px auto}h1{text-align:center}
-.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px #0001;margin:14px 0}
-label{display:block;font-weight:bold;margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid #ccc;border-radius:9px;font-size:16px}
-button,a.btn{width:100%;display:block;padding:13px;border:0;border-radius:9px;margin-top:10px;text-align:center;text-decoration:none;font-size:16px;cursor:pointer}
-.primary{background:#111;color:#fff}.light{background:#eee;color:#111}.danger{background:#b00020;color:#fff}
-.status{padding:12px;text-align:center;border-radius:10px;background:#fff;margin-bottom:14px}
-.order-row{border:1px solid #ddd;border-radius:12px;padding:14px;margin-top:12px}
-.order-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.order-state{font-weight:bold}
-.order-meta{color:#666;font-size:14px;margin-top:8px;line-height:1.7}
-.track-btn{background:#111;color:#fff;display:none}
-</style><link rel="stylesheet" href="ha-premium-theme.css"><script src="ha-theme.js"></script>
-<link rel="stylesheet" href="ha-theme.css">
-<link rel="stylesheet" href="ha-modern-blue.css?v=20260926-1"><script src="ha-modern-blue.js?v=20260926-1" defer></script><link rel="stylesheet" href="ha-lux-icons.css?v=20260930-1"></head>
-<body><div class="wrap">
-<h1>👤 الحساب الشخصي</h1>
-<div id="status" class="status">جاري التحقق من الحساب...</div>
+.me{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0f62c9,#0b8f7a);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px}
+.me .av{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:28px;font-weight:700;flex:0 0 auto;overflow:hidden;border:2px solid rgba(255,255,255,.5)}
+.me .av img{width:100%;height:100%;object-fit:cover}
+.me .who{flex:1;min-width:0}
+.me b{display:block;font-size:19px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me small{display:block;font-size:13px;color:rgba(255,255,255,.88);direction:ltr;text-align:right}
+.me .edit{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:12px;height:38px;padding:0 12px;font:700 13px Tahoma;cursor:pointer;flex:0 0 auto}
+.order{display:flex;align-items:center;gap:12px}
+.order .ic{width:44px;height:44px;border-radius:14px;background:#fff4e5;display:grid;place-items:center;font-size:22px;flex:0 0 auto}
+.order .tx{flex:1;min-width:0}.order .tx b{display:block;font-size:15px}.order .tx small{display:block;color:var(--ps-muted);font-size:12px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#eef2f7;color:#334155}
+.pill.go{background:#e8f8ee;color:#166534}
+.order-actions{display:flex;gap:8px;margin-top:10px}.order-actions .ps-btn{flex:1;height:40px;font-size:13px}
+.guest{text-align:center;padding:30px 16px}
+.guest .big{font-size:54px}
+.guest h2{margin:8px 0 4px;font-size:20px}
+.guest p{color:var(--ps-muted);margin:0 0 16px}
+.guest .ps-btn{width:100%;margin-top:8px}
+.loading{text-align:center;color:var(--ps-muted);padding:30px 0}
+.ver{text-align:center;color:#94a3b8;font-size:12px;margin-top:6px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>حسابي</h1><a href="notifications-center.html" aria-label="الإشعارات">🔔</a></header>
+<main class="ps-wrap">
+  <div id="status" class="loading">جاري التحقق من الحساب...</div>
 
-<div id="guestBox" class="card" style="display:none">
-  <h2>لا يوجد حساب مسجل</h2>
-  <a class="btn primary" href="login.html">تسجيل الدخول</a>
-  <a class="btn light" href="register.html">إنشاء حساب جديد</a>
-</div>
+  <section id="guestBox" class="ps-card guest" hidden>
+    <div class="big">👤</div>
+    <h2>ما مسجّل دخول</h2>
+    <p>سجّل دخولك حتى تشوف حسابك وطلباتك ورسائلك.</p>
+    <a class="ps-btn" href="login.html">تسجيل الدخول</a>
+    <a class="ps-btn light" href="register.html">إنشاء حساب جديد</a>
+  </section>
 
-<div id="accountBox" style="display:none">
-  <div class="card">
-    <h2>بيانات الحساب</h2>
-    <label>المعرف</label><input id="username" minlength="6" maxlength="40" autocapitalize="none" autocomplete="username" placeholder="حروف إنكليزية + أرقام + رموز"><div id="usernameHint" style="font-size:13px;color:#666;margin-top:5px">يمكن تغيير المعرف مرة واحدة كل 30 يوم. يقبل الرموز الإنكليزية وبدون مسافات.</div>
-    <label>رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="07XXXXXXXXX">
-    <button class="primary" onclick="saveProfile()">حفظ التغييرات</button>
-  </div>
+  <div id="accountBox" hidden>
+    <!-- بطاقة صاحب الحساب -->
+    <section class="me">
+      <div class="av" id="meAv">؟</div>
+      <div class="who"><b id="meName">—</b><small id="meUser"></small><small id="mePhone"></small></div>
+      <button class="edit" type="button" id="editBtn">✏️ تعديل</button>
+    </section>
 
-  <div class="card">
-    <h2>تغيير الرقم السري</h2>
-    <label>الرقم السري الجديد</label><input id="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="حروف إنكليزية + أرقام + رموز"><label>تأكيد الرقم السري</label><input id="password2" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="أعد كتابة الرقم السري"><div style="font-size:13px;color:#666;margin-top:5px">8 خانات على الأقل، بدون مسافات أو حروف عربية.</div>
-    <button class="primary" onclick="changePassword()">تغيير الرقم السري</button>
-  </div>
-
-  <div class="card">
-    <h2>📦 طلباتي</h2>
-
-    <div id="serviceOrderBox" class="order-row">
-      <div class="order-head">
-        <strong>طلب خدمة</strong>
-        <span id="serviceOrderState" class="order-state">جاري تحميل الطلب...</span>
+    <!-- آخر طلب -->
+    <section class="ps-card">
+      <div class="order">
+        <span class="ic">📦</span>
+        <div class="tx"><b>آخر طلب خدمة</b><small id="serviceOrderMeta">جاري التحميل...</small></div>
+        <span id="serviceOrderState" class="pill">…</span>
       </div>
+      <div class="order-actions">
+        <button id="serviceTrackBtn" class="ps-btn" type="button" hidden>📍 تتبع الموظف</button>
+        <a class="ps-btn light" href="orders-center.html">كل طلباتي</a>
+      </div>
+    </section>
 
-      <div id="serviceOrderMeta" class="order-meta"></div>
-
-      <button id="serviceTrackBtn" class="track-btn" type="button">
-        📍 تتبع الموظف
-      </button>
+    <!-- الحساب -->
+    <div class="ps-h">الحساب</div>
+    <div class="ps-list">
+      <details id="dProfile"><summary class="ps-row"><span class="ic">🪪</span><span class="tx"><b>الاسم والمعرّف والرقم</b><small>تعديل بيانات حسابك</small></span><span class="go">‹</span></summary>
+        <div class="ps-pane">
+          <label for="fullName">الاسم</label><input id="fullName" maxlength="60" autocomplete="name" placeholder="اسمك الظاهر للناس">
+          <label for="username">المعرّف (اليوزر)</label><input id="username" minlength="6" maxlength="40" autocapitalize="none" autocomplete="username" dir="ltr" placeholder="حروف إنكليزية + أرقام + رموز">
+          <div id="usernameHint" class="hint">يتغيّر مرة وحدة كل 30 يوم. حروف إنكليزية وأرقام ورموز بدون مسافات.</div>
+          <label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="11" dir="ltr" placeholder="07XXXXXXXXX">
+          <button class="ps-btn block" type="button" id="saveBtn">حفظ التغييرات</button>
+          <div id="profileMsg" class="ps-msg" hidden></div>
+        </div>
+      </details>
+      <details id="dPass"><summary class="ps-row"><span class="ic">🔑</span><span class="tx"><b>تغيير الرقم السري</b></span><span class="go">‹</span></summary>
+        <div class="ps-pane">
+          <label for="password">الرقم السري الجديد</label><input id="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" dir="ltr">
+          <label for="password2">تأكيد الرقم السري</label><input id="password2" type="password" minlength="8" maxlength="72" autocomplete="new-password" dir="ltr">
+          <div class="hint">8 خانات على الأقل، بدون مسافات أو حروف عربية.</div>
+          <button class="ps-btn block" type="button" id="passBtn">تغيير الرقم السري</button>
+          <div id="passMsg" class="ps-msg" hidden></div>
+        </div>
+      </details>
+      <a class="ps-row" href="account-security.html"><span class="ic">🛡️</span><span class="tx"><b>الحماية والتحقق بخطوتين</b><small>تأمين الدخول لحسابك</small></span><span class="go">‹</span></a>
     </div>
+
+    <!-- طلباتي والتواصل -->
+    <div class="ps-h">طلباتي والتواصل</div>
+    <div class="ps-list">
+      <a class="ps-row" href="orders-center.html"><span class="ic">📦</span><span class="tx"><b>طلباتي</b></span><span class="go">‹</span></a>
+      <a class="ps-row" href="messages.html"><span class="ic">💬</span><span class="tx"><b>الرسائل</b></span><span class="go">‹</span></a>
+      <a class="ps-row" href="notifications-center.html"><span class="ic">🔔</span><span class="tx"><b>الإشعارات</b></span><span class="go">‹</span></a>
+      <a class="ps-row" href="ha-contact.html"><span class="ic">🎧</span><span class="tx"><b>تواصل معنا</b><small>مراسلة أو اتصال بالدعم من داخل التطبيق</small></span><span class="go">‹</span></a>
+    </div>
+
+    <!-- الخصوصية -->
+    <div class="ps-h">الخصوصية</div>
+    <div class="ps-list">
+      <a class="ps-row" href="privacy-policy.html"><span class="ic">📄</span><span class="tx"><b>سياسة الخصوصية</b></span><span class="go">‹</span></a>
+      <a class="ps-row danger" href="delete-account.html"><span class="ic">🗑️</span><span class="tx"><b>طلب حذف الحساب</b></span><span class="go">‹</span></a>
+    </div>
+
+    <div class="ps-list">
+      <button class="ps-row" type="button" id="switchBtn"><span class="ic">🔄</span><span class="tx"><b>تبديل الحساب</b></span></button>
+      <button class="ps-row danger" type="button" id="logoutBtn"><span class="ic">🚪</span><span class="tx"><b>تسجيل الخروج</b></span></button>
+    </div>
+    <div class="ver">HA Marketing</div>
   </div>
+</main>
 
-  <div class="card"><h2>🔐 الحماية</h2><a class="btn primary" href="account-security.html">إعدادات الأمان و2FA</a></div>
-
-  <div class="card"><h2>🛡️ الخصوصية والحساب</h2><a class="btn light" href="privacy-policy.html">سياسة الخصوصية</a><a class="btn danger" href="delete-account.html">طلب حذف الحساب</a></div>
-
-  <div class="card">
-    <button class="light" onclick="switchAccount()">🔄 تبديل الحساب</button>
-    <button class="danger" onclick="logout()">تسجيل الخروج</button>
-  </div>
-</div>
-
-<a class="btn light" href="index.html">← الرجوع إلى الرئيسية</a>
-</div>
 <script>
 const SB_URL='https://marketing.hakrb.cc';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+const $=id=>document.getElementById(id);
 
 function migrateLegacyAuth(){
   try{
@@ -90,12 +130,9 @@ function migrateLegacyAuth(){
     if(localStorage.getItem(target)) return;
     for(let i=0;i<localStorage.length;i++){
       const k=localStorage.key(i)||'';
-      if(/^sb-.*-auth-token$/.test(k)){
-        const v=localStorage.getItem(k);
-        if(v){ localStorage.setItem(target,v); break; }
-      }
+      if(/^sb-.*-auth-token$/.test(k)){const v=localStorage.getItem(k);if(v){localStorage.setItem(target,v);break;}}
     }
-  }catch(e){ console.warn('auth migration',e); }
+  }catch(e){console.warn('auth migration',e)}
 }
 migrateLegacyAuth();
 const db=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
@@ -103,8 +140,9 @@ function normalizePhone(v){let p=String(v||'').replace(/\D/g,'');if(p.startsWith
 function localPhone(v){const d=String(v||'').replace(/\D/g,'');if(d.startsWith('964'))return '0'+d.slice(3);return d}
 function authEmail(p){return 'u'+p+'@ha.local'}
 function validUsername(v){return /^[\x21-\x7E]{6,40}$/.test(v)}
-async function persistLoginFlag(){const {data}=await db.auth.getSession();if(data.session){localStorage.setItem('ha_logged_in','1');return data.session}localStorage.removeItem('ha_logged_in');return null}
-async function ensureProfile(user, fallback={}){
+function say(el,text,kind){el.hidden=!text;el.textContent=text||'';el.className='ps-msg'+(kind?' '+kind:'')}
+
+async function ensureProfile(user,fallback={}){
   if(!user||user.is_anonymous)return;
   const m=user.user_metadata||{};
   const row={
@@ -118,109 +156,93 @@ async function ensureProfile(user, fallback={}){
     employee_role:fallback.employee_role??m.employee_role_key??m.employee_role??null,
     employee_status:(fallback.account_type??m.account_type)==='employee'?'pending':'not_applicable'
   };
-  const {data:existing}=await db.from('profiles').select('id').eq('id',user.id).maybeSingle();
+  const {data:existing}=await db.from('profiles').select('id,full_name,phone,username,avatar_url,governorate').eq('id',user.id).maybeSingle();
   if(existing){
-    await db.from('profiles').update({full_name:row.full_name,phone:row.phone,username:row.username,avatar_url:row.avatar_url,governorate:row.governorate}).eq('id',user.id);
+    // نكمّل الحقول الفارغة فقط، حتى ما نرجّع بيانات قديمة فوق تعديلات المستخدم
+    const patch={};
+    for(const k of ['full_name','phone','username','avatar_url','governorate'])if(!existing[k]&&row[k])patch[k]=row[k];
+    if(Object.keys(patch).length)await db.from('profiles').update(patch).eq('id',user.id);
   }else{
     await db.from('profiles').insert(row);
   }
 }
 
 let currentUser=null,currentProfile=null;
-async function init(){
- const {data:s}=await db.auth.getSession();currentUser=s.session?.user||null;
- if(!currentUser){localStorage.removeItem('ha_logged_in');status.textContent='سجل الدخول حتى تستخدم إعدادات الحساب.';guestBox.style.display='block';return}
- localStorage.setItem('ha_logged_in','1');
- await ensureProfile(currentUser);
- const {data:p}=await db.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();currentProfile=p||null;
- status.textContent='تم تسجيل الدخول';accountBox.style.display='block';
- username.value=currentProfile?.username||currentUser.user_metadata?.username||'';
- phone.value=localPhone(currentProfile?.phone||currentUser.user_metadata?.phone||'');
- if(currentProfile?.username_changed_at){const d=new Date(currentProfile.username_changed_at);const next=new Date(d.getTime()+30*86400000);usernameHint.textContent=Date.now()<next.getTime()?'يمكن تغيير المعرف مرة أخرى بعد: '+next.toLocaleDateString('ar-IQ'):'يمكنك تغيير المعرف الآن.'}
- await loadLatestServiceOrder();
+function paintHeader(){
+  const p=currentProfile||{},m=currentUser?.user_metadata||{};
+  const name=p.full_name||m.full_name||p.username||m.username||'حسابي';
+  const user=p.username||m.username||'';
+  $('meName').textContent=name;
+  $('meUser').textContent=user?'@'+user:'';
+  $('mePhone').textContent=localPhone(p.phone||m.phone||'');
+  const av=$('meAv'),url=p.avatar_url||m.avatar_url;
+  av.textContent='';
+  if(url&&/^https?:/i.test(url)){const img=new Image();img.alt='';img.src=url;img.onerror=()=>{av.textContent=(name.trim()[0]||'؟')};av.appendChild(img)}
+  else av.textContent=name.trim()[0]||'؟';
 }
-async function loadLatestServiceOrder(){const stateEl=document.getElementById('serviceOrderState'),metaEl=document.getElementById('serviceOrderMeta'),trackBtn=document.getElementById('serviceTrackBtn');stateEl.textContent='جاري تحميل الطلب...';metaEl.textContent='';trackBtn.style.display='none';const {data,error}=await db.from('service_orders').select('id,status,customer_lat,customer_lng,employee_lat,employee_lng,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(1);if(error){stateEl.textContent='تعذر تحميل الطلب';metaEl.textContent=error.message;return}if(!data||!data.length){stateEl.textContent='لا يوجد طلب خدمة حالياً';return}const order=data[0];stateEl.textContent=order.status||'جديد';metaEl.textContent='تاريخ الطلب: '+new Date(order.created_at).toLocaleString('ar-IQ');if(order.status==='بالطريق'){trackBtn.style.display='block';trackBtn.dataset.orderId=order.id}}
-document.getElementById('serviceTrackBtn')?.addEventListener('click',function(){const orderId=this.dataset.orderId;if(orderId)location.href='track-service.html?order='+encodeURIComponent(orderId)});
+async function init(){
+  const {data:s}=await db.auth.getSession();currentUser=s.session?.user||null;
+  $('status').hidden=true;
+  if(!currentUser){localStorage.removeItem('ha_logged_in');$('guestBox').hidden=false;return}
+  localStorage.setItem('ha_logged_in','1');
+  try{await ensureProfile(currentUser)}catch(_e){}
+  const {data:p}=await db.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();currentProfile=p||null;
+  $('accountBox').hidden=false;
+  paintHeader();
+  $('fullName').value=currentProfile?.full_name||currentUser.user_metadata?.full_name||'';
+  $('username').value=currentProfile?.username||currentUser.user_metadata?.username||'';
+  $('phone').value=localPhone(currentProfile?.phone||currentUser.user_metadata?.phone||'');
+  if(currentProfile?.username_changed_at){const d=new Date(currentProfile.username_changed_at);const next=new Date(d.getTime()+30*86400000);$('usernameHint').textContent=Date.now()<next.getTime()?'تكدر تغيّر المعرّف مرة ثانية بعد: '+next.toLocaleDateString('ar-IQ'):'تكدر تغيّر المعرّف هسه.'}
+  await loadLatestServiceOrder();
+}
+async function loadLatestServiceOrder(){
+  const stateEl=$('serviceOrderState'),metaEl=$('serviceOrderMeta'),trackBtn=$('serviceTrackBtn');
+  trackBtn.hidden=true;
+  const {data,error}=await db.from('service_orders').select('id,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(1);
+  if(error){stateEl.textContent='—';metaEl.textContent='تعذر تحميل الطلب';return}
+  if(!data||!data.length){stateEl.textContent='لا يوجد';metaEl.textContent='ما عندك طلب خدمة حالياً';return}
+  const order=data[0];
+  stateEl.textContent=order.status||'جديد';
+  metaEl.textContent=new Date(order.created_at).toLocaleString('ar-IQ',{dateStyle:'medium',timeStyle:'short'});
+  if(order.status==='بالطريق'){stateEl.classList.add('go');trackBtn.hidden=false;trackBtn.dataset.orderId=order.id}
+}
+$('serviceTrackBtn').addEventListener('click',function(){const id=this.dataset.orderId;if(id)location.href='track-service.html?order='+encodeURIComponent(id)});
+$('editBtn').addEventListener('click',()=>{const d=$('dProfile');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('fullName').focus(),350)});
+
 async function getLiveSession(){
   let {data,error}=await db.auth.getSession();
   if(error) throw error;
   if(!data.session) return null;
   const now=Math.floor(Date.now()/1000);
-  if(data.session.expires_at && data.session.expires_at < now+60){
-    const r=await db.auth.refreshSession();
-    if(r.error) throw r.error;
-    data.session=r.data.session;
-  }
+  if(data.session.expires_at&&data.session.expires_at<now+60){const r=await db.auth.refreshSession();if(r.error) throw r.error;data.session=r.data.session}
   return data.session;
 }
 async function fetchWithRetry(url,options={},tries=3){
   let lastErr=null;
   for(let i=0;i<tries;i++){
-    try{
-      const c=new AbortController();
-      const t=setTimeout(()=>c.abort(),12000);
-      const r=await fetch(url,{...options,cache:'no-store',signal:c.signal});
-      clearTimeout(t);
-      return r;
-    }catch(e){
-      lastErr=e;
-      if(i<tries-1) await new Promise(x=>setTimeout(x,700*(i+1)));
-    }
+    try{const c=new AbortController();const t=setTimeout(()=>c.abort(),12000);const r=await fetch(url,{...options,cache:'no-store',signal:c.signal});clearTimeout(t);return r}
+    catch(e){lastErr=e;if(i<tries-1)await new Promise(x=>setTimeout(x,700*(i+1)))}
   }
   throw lastErr||new Error('تعذر الاتصال بالخادم');
 }
 async function authUpdateDirect(changes){
   let sess=await getLiveSession();
   if(!sess) throw new Error('جلسة الحساب غير فعالة');
-  const run=async()=>fetchWithRetry(SB_URL+'/auth/v1/user',{
-    method:'PUT',
-    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+sess.access_token,'Content-Type':'application/json'},
-    body:JSON.stringify(changes)
-  });
+  const run=async()=>fetchWithRetry(SB_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+sess.access_token,'Content-Type':'application/json'},body:JSON.stringify(changes)});
   let r=await run();
-  if(r.status===401){
-    const rr=await db.auth.refreshSession();
-    if(rr.error||!rr.data.session) throw rr.error||new Error('تعذر تحديث جلسة الحساب');
-    sess=rr.data.session;
-    r=await run();
-  }
-  let body={}; try{body=await r.json()}catch(_e){}
+  if(r.status===401){const rr=await db.auth.refreshSession();if(rr.error||!rr.data.session) throw rr.error||new Error('تعذر تحديث جلسة الحساب');sess=rr.data.session;r=await run()}
+  let body={};try{body=await r.json()}catch(_e){}
   if(!r.ok) throw new Error(body?.msg||body?.message||body?.error_description||('HTTP '+r.status));
   return body;
 }
-async function invokeAccountUpdate(payload){
-  let session=await getLiveSession();
-  if(!session) throw new Error('جلسة الحساب غير فعالة. سجل الدخول من جديد.');
-
-  // إرسال Simple Request بدون Authorization/apikey headers حتى لا ينفذ المتصفح CORS preflight.
-  // التحقق من الجلسة يتم داخل Edge Function بواسطة access_token الموجود في جسم الطلب.
-  const endpoint=SB_URL+'/functions/v1/update-my-account';
-  const send=async()=>fetchWithRetry(endpoint,{
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=UTF-8'},
-    body:JSON.stringify({...payload,access_token:session.access_token})
-  },3);
-
-  let r=await send();
-  let data={};
-  try{ data=await r.json(); }catch(_e){}
-
-  if(r.status===401){
-    const rr=await db.auth.refreshSession();
-    if(rr.error||!rr.data.session) throw rr.error||new Error('انتهت جلسة الحساب. سجل الدخول من جديد.');
-    session=rr.data.session;
-    r=await send();
-    try{ data=await r.json(); }catch(_e){ data={}; }
-  }
-
-  if(!r.ok||!data?.ok) throw new Error(data?.error||data?.message||('خطأ الخادم HTTP '+r.status));
-  return data;
-}
 
 async function saveProfile(){
-  const user=username.value.trim(),lp=localPhone(phone.value.trim());
-  if(!validUsername(user)){alert('المعرّف لازم يكون 6 إلى 40 خانة، حروف إنكليزية أو أرقام أو رموز، وبدون مسافات.');return}
-  if(!/^07\d{9}$/.test(lp)){alert('رقم الموبايل يجب أن يبدأ بـ 07 ويتكون من 11 رقم حصراً.');return}
+  const msg=$('profileMsg'),btn=$('saveBtn');
+  const name=$('fullName').value.trim().replace(/\s+/g,' '),user=$('username').value.trim(),lp=localPhone($('phone').value.trim());
+  if(name&&name.length<2)return say(msg,'الاسم قصير.','err');
+  if(!validUsername(user))return say(msg,'المعرّف لازم يكون 6 إلى 40 خانة، حروف إنكليزية أو أرقام أو رموز، بدون مسافات.','err');
+  if(!/^07\d{9}$/.test(lp))return say(msg,'رقم الموبايل لازم يبدي بـ 07 ويكون 11 رقم.','err');
+  btn.disabled=true;say(msg,'جاري الحفظ...');
   try{
     const session=await getLiveSession();
     if(!session) throw new Error('جلسة الحساب غير فعالة. سجل الدخول من جديد.');
@@ -229,47 +251,51 @@ async function saveProfile(){
     if(dupeUser?.length) throw new Error('هذا المعرّف مستخدم بحساب آخر.');
     const {data:dupePhone}=await db.from('profiles').select('id').eq('phone',np).neq('id',currentUser.id).limit(1);
     if(dupePhone?.length) throw new Error('هذا الرقم مستخدم بحساب آخر.');
-    const {error:profileErr}=await db.from('profiles').update({username:user,phone:np}).eq('id',currentUser.id);
+    const changes={username:user,phone:np};if(name)changes.full_name=name;
+    const {error:profileErr}=await db.from('profiles').update(changes).eq('id',currentUser.id);
     if(profileErr) throw profileErr;
-    const authChanges={data:{...(currentUser.user_metadata||{}),username:user,phone:np}};
+    const authChanges={data:{...(currentUser.user_metadata||{}),username:user,phone:np,...(name?{full_name:name}:{})}};
     const oldPhone=normalizePhone(currentProfile?.phone||currentUser.user_metadata?.phone||'');
     if(oldPhone!==np) authChanges.email=authEmail(np);
     const {data:authData,error:authErr}=await db.auth.updateUser(authChanges);
     if(authErr) throw authErr;
     currentUser=authData.user||currentUser;
-    currentProfile={...(currentProfile||{}),username:user,phone:np};
-    username.value=user; phone.value=lp;
-    alert('تم حفظ المعرّف وبيانات الحساب بنجاح.');
+    currentProfile={...(currentProfile||{}),...changes};
+    $('username').value=user;$('phone').value=lp;
+    paintHeader();
+    say(msg,'تم الحفظ ✓','ok');
   }catch(e){
     const m=e?.message||String(e);
-    if(/username.*used|اسم المستخدم|المعر/i.test(m)) alert('هذا المعرّف مستخدم بحساب آخر.');
-    else if(/phone.*used|رقم الموبايل|الهاتف/i.test(m)) alert('هذا الرقم مستخدم بحساب آخر.');
-    else alert('تعذر حفظ البيانات: '+m);
-  }
+    if(/username.*used|اسم المستخدم|المعر/i.test(m)) say(msg,'هذا المعرّف مستخدم بحساب آخر.','err');
+    else if(/phone.*used|رقم الموبايل|الهاتف|الرقم مستخدم/i.test(m)) say(msg,'هذا الرقم مستخدم بحساب آخر.','err');
+    else say(msg,'تعذر حفظ البيانات: '+m,'err');
+  }finally{btn.disabled=false}
 }
 async function changePassword(){
-  const p=password.value,p2=password2.value;if(p!==p2){alert('تأكيد الرقم السري غير مطابق.');return}
-  if(!/^[\x21-\x7E]{8,72}$/.test(p)){alert('الرقم السري لازم يكون من 8 إلى 72 خانة، ويقبل الحروف الإنكليزية والأرقام والرموز، بدون مسافات أو حروف عربية.');return}
+  const msg=$('passMsg'),btn=$('passBtn');
+  const p=$('password').value,p2=$('password2').value;
+  if(p!==p2)return say(msg,'تأكيد الرقم السري غير مطابق.','err');
+  if(!/^[\x21-\x7E]{8,72}$/.test(p))return say(msg,'الرقم السري لازم يكون 8 إلى 72 خانة، حروف إنكليزية وأرقام ورموز، بدون مسافات أو حروف عربية.','err');
+  btn.disabled=true;say(msg,'جاري التغيير...');
   try{
     const session=await getLiveSession();
     if(!session) throw new Error('جلسة الحساب غير فعالة. سجل الدخول من جديد.');
     let {error}=await db.auth.updateUser({password:p});
-    if(error){try{await authUpdateDirect({password:p});error=null}catch(e){throw error}}
-    password.value='';password2.value='';
-    alert('تم تغيير الرقم السري بنجاح.');
-  }catch(e){ alert('تعذر تغيير الرقم السري: '+(e?.message||e)); }
+    if(error){try{await authUpdateDirect({password:p});error=null}catch(_e){throw error}}
+    $('password').value='';$('password2').value='';
+    say(msg,'تم تغيير الرقم السري ✓','ok');
+  }catch(e){say(msg,'تعذر تغيير الرقم السري: '+(e?.message||e),'err')}
+  finally{btn.disabled=false}
 }
-async function logout(){localStorage.removeItem('ha_logged_in');await db.auth.signOut();location.replace('login.html')}
+async function logout(){if(!confirm('تريد تسجّل خروج؟'))return;localStorage.removeItem('ha_logged_in');await db.auth.signOut();location.replace('login.html')}
 async function switchAccount(){localStorage.removeItem('ha_logged_in');await db.auth.signOut();location.replace('login.html')}
-init();
-
-</script><script src="ha-lux-icons.js?v=20260930-1" defer></script><style id="ha-hide-messages-ui">
-/* Hide messaging entry points, including links added after page load. */
-html body :is(#haMessagingHiddenOverride#haMessagingHiddenOverride,
-a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-premium,
-#driverChatBtn,#deliveryChatBtn,#chatDriverBtn,#driverChatSheet,#deliveryChatSheet,#chatSheet,
-[data-ha-messaging-hidden],[data-filter="chat"],.item[data-type="chat"]){display:none!important;visibility:hidden!important;pointer-events:none!important}
-html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
-html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
-</style>
+$('saveBtn').addEventListener('click',saveProfile);
+$('passBtn').addEventListener('click',changePassword);
+$('logoutBtn').addEventListener('click',logout);
+$('switchBtn').addEventListener('click',switchAccount);
+// فتح قسم واحد بكل مرة
+for(const d of document.querySelectorAll('.ps-list details'))d.addEventListener('toggle',()=>{if(d.open)for(const o of document.querySelectorAll('.ps-list details'))if(o!==d)o.open=false});
+init().catch(e=>{$('status').hidden=false;$('status').textContent='تعذر تحميل الحساب: '+(e?.message||e)});
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1"></script>
 </body></html>

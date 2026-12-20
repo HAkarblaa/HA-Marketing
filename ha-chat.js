@@ -729,6 +729,15 @@ async function boot() {
   const sp = new URLSearchParams(location.search);
   if (sp.get('c') && !location.hash) history.replaceState(null, '', location.pathname + '#c=' + sp.get('c'));
   if (sp.get('call')) window.HAChatCall.openIncoming(sp.get('call'), sp.get('answer') === '1');
+  // من صفحة «تواصل معنا»: ?support=chat|voice|video
+  const sup = sp.get('support');
+  if (sup) {
+    try {
+      const id = await rpc('ha_chat_open_support'); await loadList();
+      history.replaceState(null, '', location.pathname + '#c=' + id);
+      if (sup === 'voice' || sup === 'video') setTimeout(() => window.HAChatCall.start(id, sup), 400);
+    } catch (e) { toast(errMsg(e)); }
+  }
   history.replaceState(null, '', location.pathname + location.hash);
   route();
 }
