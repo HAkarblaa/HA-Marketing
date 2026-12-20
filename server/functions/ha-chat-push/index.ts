@@ -71,13 +71,14 @@ Deno.serve(async (req) => {
   }
 
   let conversationId: string, senderId: string, title: string, text: string, link: string, kind: string, ttl = "86400s";
-  let caller = "", media = "", convTitle = "";
+  let caller = "", media = "", convTitle = "", avatar = "", convKind = "";
   if (body.message_id) {
     const { data: m } = await db.from("ha_chat_messages").select("id,conversation_id,sender_id,kind,body,meta,deleted_at").eq("id", body.message_id).maybeSingle();
     if (!m || m.deleted_at || m.kind === "system" || m.kind === "call") return json({ skipped: "not_pushable" });
     const { data: c } = await db.from("ha_chat_conversations").select("id,kind,title").eq("id", m.conversation_id).maybeSingle();
-    const { data: p } = await db.from("profiles").select("full_name,username").eq("id", m.sender_id).maybeSingle();
+    const { data: p } = await db.from("profiles").select("full_name,username,avatar_url").eq("id", m.sender_id).maybeSingle();
     const who = p?.full_name || p?.username || "رسالة جديدة";
+    avatar = /^https:\/\//.test(p?.avatar_url || "") ? p!.avatar_url : ""; convKind = c?.kind || "";
     conversationId = m.conversation_id; senderId = m.sender_id; kind = "chat"; caller = who;
     title = c?.kind === "direct" ? who : c?.kind === "support" ? "دعم HA Marketing" : (c?.title || "مجموعة");
     convTitle = title;
@@ -87,7 +88,8 @@ Deno.serve(async (req) => {
     const { data: call } = await db.from("ha_chat_calls").select("id,conversation_id,started_by,media,status").eq("id", body.call_id).maybeSingle();
     if (!call || call.status !== "ringing") return json({ skipped: "not_ringing" });
     const { data: c } = await db.from("ha_chat_conversations").select("kind,title").eq("id", call.conversation_id).maybeSingle();
-    const { data: p } = await db.from("profiles").select("full_name,username").eq("id", call.started_by).maybeSingle();
+    const { data: p } = await db.from("profiles").select("full_name,username,avatar_url").eq("id", call.started_by).maybeSingle();
+    avatar = /^https:\/\//.test(p?.avatar_url || "") ? p!.avatar_url : ""; convKind = c?.kind || "";
     conversationId = call.conversation_id; senderId = call.started_by; kind = "call"; ttl = "40s";
     caller = p?.full_name || p?.username || "مكالمة"; media = call.media || "voice";
     convTitle = c?.kind === "group" ? (c?.title || "مجموعة") : c?.kind === "support" ? "دعم HA Marketing" : "";
@@ -108,7 +110,7 @@ Deno.serve(async (req) => {
   const tag = kind === "call" ? "call-" + body.call_id : "chat-" + conversationId;
   for (const t of tokens) {
     const data = { title, message: text, link, kind, conversation_id: conversationId, call_id: body.call_id ? String(body.call_id) : "",
-      caller, media, conv_title: convTitle, recipient_user_id: String(t.user_id) };
+      caller, media, conv_title: convTitle, recipient_user_id: String(t.user_id), avatar, sender_id: String(senderId), conv_kind: convKind };
     // تطبيق الأندرويد: رسالة بيانات فقط حتى التطبيق نفسه يبني الإشعار (رنين بشاشة كاملة للمكالمات)
     const message = t.platform === "android"
       ? { token: t.token, data, android: { priority: "HIGH", ttl } }
