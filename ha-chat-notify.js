@@ -46,10 +46,10 @@ function setBadge(n) {
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
   }
 }
-let lastN = 0;
+let lastN = 0, refreshed = false;
 addEventListener('ha:nav-rendered', () => setBadge(lastN));
 async function refresh() {
-  try { const n = await rpc('ha_chat_unread_total'); lastN = n; setBadge(n); } catch {}
+  try { const n = await rpc('ha_chat_unread_total'); if (n > lastN && refreshed) bumpHeads(); lastN = n; setBadge(n); refreshed = true; } catch {}
   try { const ring = await rpc('ha_chat_ringing'); if (ring[0]) showCall(ring[0]); else hideCall(); } catch {}
 }
 
@@ -78,14 +78,98 @@ function realtime() {
     // نربط الوقت الحقيقي بحساب المستخدم قبل الاشتراك (وإلا ما توصل التغييرات)
     try { db.realtime.setAuth(session().access_token); } catch {}
     db.channel('ha-notify-' + me)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ha_chat_messages' }, ({ new: m }) => { if (m.sender_id !== me && m.kind !== 'system') { lastN++; setBadge(lastN); } })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ha_chat_messages' }, ({ new: m }) => { if (m.sender_id !== me && m.kind !== 'system') { lastN++; setBadge(lastN); if (m.kind !== 'call') bumpHeads(); } })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ha_chat_call_participants', filter: 'user_id=eq.' + me }, () => refresh())
       .subscribe();
     return true;
   } catch { return false; }
 }
+// ---------- فقاعات المحادثات (مثل الماسنجر): 3 أشخاص + ⚙️ ----------
+const HK = 'ha_chat_heads', SK = 'ha_chat_heads_seen', OFF = 'ha_chat_heads_off';
+const ss = { get(k, d) { try { return JSON.parse(sessionStorage.getItem(k) || 'null') ?? d; } catch { return d; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const headsOff = () => { try { return localStorage.getItem(OFF) === '1'; } catch { return false; } };
+let heads = ss.get(HK, []), convs = {}, pullT = null;
+const hcss = document.createElement('style');
+hcss.textContent = `#hcHeads{position:fixed;right:10px;top:34%;z-index:2147482000;display:flex;flex-direction:column;gap:10px;direction:rtl}
+#hcHeads button{position:relative;width:56px;height:56px;border-radius:50%;border:3px solid #fff;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)!important;background:#0f62c9!important;color:#fff!important;font:bold 22px Tahoma,Arial!important;display:grid!important;place-items:center;animation:hcPop .25s ease-out;overflow:visible!important}
+#hcHeads button img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#hcHeads .gear{background:#fff!important;color:#334155!important;font-size:22px;width:46px;height:46px;margin-inline-start:5px}
+#hcHeads .n{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;border-radius:10px;background:#ef4444;color:#fff;font:bold 11px/20px Tahoma;padding:0 5px;border:2px solid #fff}
+@keyframes hcPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+#hcHeadMenu{position:fixed;right:76px;z-index:2147482001;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;min-width:210px;font:14px Tahoma,Arial;direction:rtl}
+#hcHeadMenu button{display:block;width:100%;text-align:start;border:0;background:none;padding:11px 12px;border-radius:10px;font:inherit;color:#10243e;cursor:pointer}
+#hcHeadMenu button:hover{background:#f1f5f9}
+#hcPanel{position:fixed;inset:auto 0 0 0;height:min(86vh,760px);z-index:2147482002;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden;max-width:560px;margin:0 auto}
+#hcPanel .bar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#0f62c9;color:#fff;font:bold 13px Tahoma;direction:rtl}
+#hcPanel .bar button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:10px;height:30px;padding:0 10px;font:inherit;cursor:pointer}
+#hcPanel iframe{flex:1;border:0;width:100%}
+#hcDim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:2147482001}`;
+document.head.appendChild(hcss);
+const convTitle = (c) => (c.kind === 'support' && c.role === 'member') ? 'دعم HA Marketing' : (c.title || 'محادثة');
+function drawHeads() {
+  let box = document.getElementById('hcHeads');
+  if (headsOff() || !heads.length || document.getElementById('hcPanel')) { box?.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'hcHeads'; document.body.appendChild(box); }
+  box.innerHTML = '';
+  for (const id of heads.slice(0, 3)) {
+    const c = convs[id] || { id, title: 'محادثة' }, t = convTitle(c);
+    const b = document.createElement('button'); b.type = 'button'; b.title = t;
+    const col = ['#0f62c9', '#0b8f7a', '#f59e0b', '#7c3aed', '#db2777', '#0891b2'][[...String(id)].reduce((h, ch) => h + ch.charCodeAt(0), 0) % 6]; b.style.setProperty('background', col, 'important'); b.setAttribute('aria-label', 'محادثة ' + t);
+    if (c.avatar && /^https:\/\//.test(c.avatar)) { const im = new Image(); im.alt = ''; im.src = c.avatar; im.onerror = () => { b.textContent = t.trim()[0] || '؟'; }; b.appendChild(im); } else b.textContent = t.trim()[0] || '؟';
+    if (c.unread) { const n = document.createElement('span'); n.className = 'n'; n.textContent = c.unread > 99 ? '99+' : c.unread; b.appendChild(n); }
+    b.onclick = () => openPanel(id);
+    box.appendChild(b);
+  }
+  const g = document.createElement('button'); g.type = 'button'; g.className = 'gear'; g.textContent = '⚙️'; g.setAttribute('aria-label', 'إعدادات الفقاعات');
+  g.onclick = (e) => headMenu(e.currentTarget); box.appendChild(g);
+}
+function headMenu(anchor) {
+  document.getElementById('hcHeadMenu')?.remove();
+  const m = document.createElement('div'); m.id = 'hcHeadMenu';
+  m.style.top = Math.max(10, anchor.getBoundingClientRect().top - 60) + 'px';
+  m.innerHTML = '<button data-a="all">💬 فتح كل الرسائل</button><button data-a="hide">✕ إخفاء الفقاعات هسه</button><button data-a="off">🔕 إيقاف الفقاعات نهائياً</button>';
+  m.onclick = (e) => {
+    const a = e.target.closest('[data-a]')?.dataset.a; m.remove(); if (!a) return;
+    if (a === 'all') location.href = new URL('messages.html', base).href;
+    if (a === 'hide') { heads = []; ss.set(HK, heads); drawHeads(); }
+    if (a === 'off') { try { localStorage.setItem(OFF, '1'); } catch {} heads = []; ss.set(HK, heads); drawHeads(); }
+  };
+  document.body.appendChild(m);
+  setTimeout(() => document.addEventListener('click', function close(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', close, true); } }, true), 0);
+}
+function openPanel(id) {
+  closePanel();
+  const c = convs[id] || {}; c.unread = 0;
+  const dim = document.createElement('div'); dim.id = 'hcDim'; dim.onclick = closePanel;
+  const p = document.createElement('div'); p.id = 'hcPanel';
+  p.innerHTML = '<div class="bar"><span></span><span><button data-x="full">فتح بالكامل ⤢</button> <button data-x="close">تصغير ⌄</button></span></div>';
+  p.querySelector('.bar span').textContent = convTitle(c);
+  const f = document.createElement('iframe'); f.allow = 'microphone; camera; autoplay; clipboard-write';
+  f.src = new URL('messages.html?embed=1&c=' + encodeURIComponent(id), base).href; p.appendChild(f);
+  p.querySelector('[data-x="close"]').onclick = closePanel;
+  p.querySelector('[data-x="full"]').onclick = () => { location.href = new URL('messages.html?c=' + encodeURIComponent(id), base).href; };
+  document.body.append(dim, p); drawHeads();
+}
+function closePanel() { document.getElementById('hcPanel')?.remove(); document.getElementById('hcDim')?.remove(); drawHeads(); refresh(); }
+async function pullHeads(first) {
+  let list; try { list = await rpc('ha_chat_list'); } catch { return; }
+  const seen = ss.get(SK, null), next = {};
+  convs = {}; for (const c of list || []) { convs[c.id] = c; if (c.last) next[c.id] = c.last.id; }
+  if (seen && !first) {
+    const fresh = (list || []).filter((c) => c.unread > 0 && !c.muted && c.kind !== 'channel' && c.last && c.last.id !== seen[c.id] && c.last.sender !== session().user.id)
+      .sort((a, b) => String(b.last_at).localeCompare(String(a.last_at)));
+    for (const c of fresh.reverse()) { heads = [c.id, ...heads.filter((x) => x !== c.id)]; }
+    heads = heads.slice(0, 3);
+  }
+  // اللي انقرت كلها تبقى فقاعة بدون رقم؛ اللي انحذفت من القائمة تنشال
+  heads = heads.filter((id) => convs[id]);
+  ss.set(SK, next); ss.set(HK, heads); drawHeads();
+}
+function bumpHeads() { if (headsOff()) return; clearTimeout(pullT); pullT = setTimeout(() => pullHeads(false), 700); }
+
 function startAll() {
   refresh();
+  pullHeads(!ss.get(SK, null));
   const live = realtime();
   setInterval(() => { if (!document.hidden) refresh(); }, live ? 60000 : 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

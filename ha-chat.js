@@ -4,6 +4,10 @@
 const SUPA_URL = 'https://marketing.hakrb.cc';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 const BUCKET = 'ha-chat';
+// وضع الفقاعة (فقاعة أندرويد أو نافذة المحادثة الصغيرة بالموقع): بدون الشريط السفلي
+const SP0 = new URLSearchParams(location.search);
+const BUBBLE = SP0.get('bubble') === '1' || SP0.get('embed') === '1';
+if (BUBBLE) document.documentElement.classList.add('hc-bubble');
 const PAGE = 40;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -104,6 +108,21 @@ $('dim').onclick = closeSheet;
 function menu(items) {
   openSheet('<div class="hc-menu">' + items.map((it, i) => `<button data-i="${i}" class="${it.red ? 'red' : ''}">${it.icon || ''} ${esc(it.t)}</button>`).join('') + '</div>');
   $('sheet').querySelectorAll('button[data-i]').forEach((b) => { b.onclick = () => { closeSheet(); items[+b.dataset.i].fn(); }; });
+}
+// ⚙️ إعدادات الفقاعات (داخل فقاعة أندرويد)
+function bubbleSettings() {
+  const B = window.HABubble; if (!B) return;
+  const on = (() => { try { return B.enabled(); } catch { return true; } })();
+  menu([
+    { icon: on ? '🔕' : '💬', t: on ? 'إيقاف فقاعات المحادثات' : 'تشغيل فقاعات المحادثات', fn: () => { try { B.setEnabled(!on); } catch {} toast(on ? 'وقفت الفقاعات' : 'اشتغلت الفقاعات'); } },
+    { icon: '⚙️', t: 'إعدادات الفقاعات بالتلفون (منو يطلع بفقاعة)', fn: () => { try { B.settings(); } catch {} } },
+    { icon: '📱', t: 'فتح التطبيق', fn: () => { try { B.openApp(); } catch {} } },
+  ]);
+}
+if (window.HABubble) {
+  for (const h of document.querySelectorAll('#vList .hc-hd, #vChat .hc-ch')) {
+    const g = document.createElement('button'); g.className = 'hc-ib plain hc-gear'; g.setAttribute('aria-label', 'إعدادات الفقاعات'); g.textContent = '⚙️'; g.onclick = bubbleSettings; h.appendChild(g);
+  }
 }
 function confirmBox(text, yes, fn) {
   openSheet(`<h3>${esc(text)}</h3><div style="display:flex;gap:8px"><button class="hc-btn danger" id="cfYes" style="flex:1">${esc(yes)}</button><button class="hc-btn ghost" id="cfNo" style="flex:1">إلغاء</button></div>`);

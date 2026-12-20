@@ -194,3 +194,7 @@ html[dir=rtl] .hc-wave i{inset:0 0 0 auto}
 .hc-vgrid .tile.off video{opacity:0}
 .hc-vgrid .tile.off:before{content:attr(data-init);position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:#f59e0b;color:#fff;display:grid;place-items:center;font-size:34px;font-weight:bold}
 .hc-call.video .hc-ctl{background:rgba(0,0,0,.45)}
+/* وضع الفقاعة / النافذة الصغيرة */
+.hc-bubble .hc-nav{display:none!important}
+.hc-bubble .hc-list{padding-bottom:20px}
+.hc-gear{font-size:18px}
