@@ -386,7 +386,6 @@ function msgHtml(m) {
       case 'game': inner += gameHtml(m, me); break;
       case 'call': inner += `<div class="hc-call-row"><i>${meta.media === 'video' ? '📹' : '📞'}</i><span>${esc(m.body || 'مكالمة')}</span></div>`; break;
     }
-    if (m.kind === 'voice') inner += (m._stt || meta.stt) ? `<div class="hc-stt">📝 ${esc(m._stt || meta.stt)}</div>` : `<button class="hc-stt-btn" data-stt="${m.id}">📝 حوّل لنص</button>`;
     if (m.body && !['call', 'game'].includes(m.kind)) inner += `<div class="txt">${linkify(m.body)}</div>`;
   }
   const tick = me && !m.deleted_at && S.open.kind !== 'channel' ? tickHtml(m.id, peerRead(), peerDelivered()) : '';
