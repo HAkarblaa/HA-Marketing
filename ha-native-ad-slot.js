@@ -1,6 +1,9 @@
 (function(){
 'use strict';let installed=false,frame=0;
+// إعلانات الصفحات متوقفة حالياً بطلب صاحب التطبيق (رجّعها بحذف السطر الجاي)
+const HA_ADS_PAUSED=true;
 function install(){
+ if(HA_ADS_PAUSED)return;
  const api=window.HAAndroid;if(installed||!api||api.adsApiVersion<2||!api.setNativeAdSlot)return;
  if(!new Set(['','index.html','shop.html','services.html','study.html','entertainment.html','sports-center.html','file-tools.html','football-matches.html','football-statistics.html','football-teams.html']).has(location.pathname.split('/').pop()))return;
  const main=document.querySelector('main');if(!main)return;installed=true;

@@ -102,7 +102,7 @@ window.addEventListener('popstate', route);
 document.addEventListener('click', (e) => { if (e.target.closest('[data-back]')) { e.preventDefault(); back(); } });
 
 // ---------- الشيت (قوائم منبثقة) ----------
-function openSheet(html) { $('sheet').innerHTML = html; $('sheet').classList.add('on'); $('dim').classList.add('on'); }
+function openSheet(html) { $('sheet').onclick = null; $('sheet').innerHTML = html; $('sheet').classList.add('on'); $('dim').classList.add('on'); }
 function closeSheet() { $('sheet').classList.remove('on'); $('dim').classList.remove('on'); }
 $('dim').onclick = closeSheet;
 function menu(items) {
@@ -151,11 +151,16 @@ function renderList() {
   $('chips').hidden = S.tab === 'calls';
   $('stories').hidden = S.tab !== 'chats';
   if (S.tab === 'calls') return renderCalls();
+  const reqs = S.convs.filter((c) => c.request);
   let rows = S.convs.filter((c) => S.tab === 'groups' ? ['group', 'channel'].includes(c.kind) : true);
-  if (S.filter === 'archived') rows = rows.filter((c) => c.archived); else rows = rows.filter((c) => !c.archived);
+  if (S.filter === 'requests') rows = reqs; else rows = rows.filter((c) => !c.request);
+  if (S.filter === 'requests') {}
+  else if (S.filter === 'archived') rows = rows.filter((c) => c.archived); else rows = rows.filter((c) => !c.archived);
   if (S.filter === 'unread') rows = rows.filter((c) => c.unread > 0);
   if (S.filter === 'pinned') rows = rows.filter((c) => c.pinned);
   let html = '';
+  if (S.tab === 'chats' && S.filter === 'requests') html += `<button class="hc-reqbar" data-reqback>→ رجوع • طلبات المراسلة (${reqs.length})</button>`;
+  else if (S.tab === 'chats' && reqs.length) html += `<button class="hc-reqbar" data-reqs>📩 طلبات المراسلة <b>${reqs.length}</b></button>`;
   if (S.tab === 'groups') {
     html += `<div style="display:flex;gap:8px;padding:12px 14px 4px"><button class="hc-btn ghost" data-new="group" style="flex:1">👥 مجموعة جديدة</button><button class="hc-btn ghost" data-new="channel" style="flex:1">📢 قناة جديدة</button></div>`;
   }
@@ -169,7 +174,9 @@ function renderList() {
   $('list').innerHTML = html;
 }
 $('list').addEventListener('click', async (e) => {
-  const row = e.target.closest('[data-c]'); if (row) return go('#c=' + row.dataset.c);
+  if (e.target.closest('[data-reqs]')) { S.filter = 'requests'; return renderList(); }
+  if (e.target.closest('[data-reqback]')) { S.filter = 'all'; $('chips').querySelectorAll('.hc-chip').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all')); return renderList(); }
+  const row = e.target.closest('[data-c]'); if (row) { if (Date.now() - (S.lpAt || 0) < 700) return; return go('#c=' + row.dataset.c); }
   const nw = e.target.closest('[data-new]'); if (nw) return go('#new-' + nw.dataset.new);
   if (e.target.closest('[data-support]')) return openSupport();
   const call = e.target.closest('[data-recall]'); if (call) { e.stopPropagation(); return window.HAChatCall.start(call.dataset.recall, call.dataset.media); }
@@ -184,7 +191,74 @@ $('fab').onclick = () => menu([
   { icon: '📢', t: 'قناة جديدة (مثل التلكرام)', fn: () => go('#new-channel') },
   { icon: '🛟', t: 'راسل الدعم', fn: openSupport },
 ]);
+// ضغطة مطوّلة على المحادثة: الخيارات (كتم، تثبيت، أرشفة، حظر…)
+(() => {
+  let t = null;
+  const start = (e) => { const row = e.target.closest('[data-c]'); if (!row) return; t = setTimeout(() => { S.lpAt = Date.now(); rowMenu(row.dataset.c); }, 550); };
+  const stop = () => clearTimeout(t);
+  $('list').addEventListener('touchstart', start, { passive: true }); $('list').addEventListener('touchend', stop); $('list').addEventListener('touchmove', stop, { passive: true });
+  $('list').addEventListener('contextmenu', (e) => { const row = e.target.closest('[data-c]'); if (!row) return; e.preventDefault(); S.lpAt = Date.now(); rowMenu(row.dataset.c); });
+})();
+function rowMenu(id) {
+  const c = S.convs.find((x) => x.id === id); if (!c) return;
+  const prefs = async (p) => { const muted = 'muted_until' in p ? p.muted_until : (c.muted ? '2999-01-01T00:00:00Z' : null); try { await rpc('ha_chat_set_prefs', { conv: c.id, p_muted_until: muted, p_archived: p.archived ?? null, p_pinned: p.pinned ?? null }); await loadList(); toast('تم'); } catch (e) { toast(errMsg(e)); } };
+  const items = [{ icon: '💬', t: 'فتح المحادثة', fn: () => go('#c=' + c.id) }];
+  if (c.kind === 'direct' && c.peer) items.push({ icon: '👤', t: 'الملف الشخصي', fn: () => showProfile(c.peer.id) });
+  items.push(c.muted ? { icon: '🔔', t: 'إلغاء الكتم', fn: () => prefs({ muted_until: null }) } : { icon: '🔕', t: 'كتم الإشعارات', fn: () => prefs({ muted_until: '2999-01-01T00:00:00Z' }) });
+  items.push({ icon: '📌', t: c.pinned ? 'إلغاء التثبيت' : 'تثبيت فوق', fn: () => prefs({ pinned: !c.pinned }) });
+  items.push({ icon: '🗂️', t: c.archived ? 'إرجاع من الأرشيف' : 'أرشفة', fn: () => prefs({ archived: !c.archived }) });
+  if (c.unread && c.last) items.push({ icon: '✅', t: 'تعليم كمقروءة', fn: async () => { await rpc('ha_chat_mark_read', { conv: c.id, upto: c.last.id }).catch(() => {}); loadList(); } });
+  if (c.kind === 'direct' && c.peer) items.push(c.peer.blocked
+    ? { icon: '✅', t: 'إلغاء الحظر', fn: () => setBlock(c.peer.id, false) }
+    : { icon: '⛔', t: 'حظر ' + c.title, red: true, fn: () => confirmBox('تحظر ' + c.title + '؟ ما يكدر يراسلك أو يتصل بيك أو يتابعك.', 'حظر', () => setBlock(c.peer.id, true)) });
+  if (['group', 'channel'].includes(c.kind)) items.push({ icon: '🚪', t: 'مغادرة', red: true, fn: () => confirmBox('تطلع من ' + c.title + '؟', 'مغادرة', async () => { try { await rpc('ha_chat_leave', { conv: c.id }); await loadList(); } catch (e) { toast(errMsg(e)); } }) });
+  menu(items);
+}
+async function setBlock(uid, on) { try { await rpc('ha_chat_block', { target: uid, do_block: on }); toast(on ? 'انحظر' : 'انلغى الحظر'); await loadList(); } catch (e) { toast(errMsg(e)); } }
+
+// الملف الشخصي (متابعة، مراسلة، حظر)
+async function showProfile(uid) {
+  if (!uid) return;
+  openSheet('<div class="hc-loading">جاري التحميل…</div>');
+  let p; try { p = await rpc('ha_chat_profile', { uid }); } catch (e) { return openSheet(`<div class="hc-empty">${esc(errMsg(e))}</div>`); }
+  if (!p) return openSheet('<div class="hc-empty">ما انلكى الحساب</div>');
+  const me = uid === S.me.id;
+  openSheet(`<div class="hc-prof">${avatar(p.name, p.avatar, '', S.online.has(uid))}<h3>${esc(p.name)}${p.admin ? ' <span class="hc-vf">✓</span>' : ''}</h3>
+    <p dir="ltr">${p.username ? '@' + esc(p.username) : ''}</p>${p.bio ? `<p class="hc-bio">${esc(p.bio)}</p>` : ''}
+    <div class="hc-fstats"><button data-fl="followers"><b>${p.followers || 0}</b>متابِع</button><button data-fl="following"><b>${p.following || 0}</b>يتابع</button><div><b>⭐${p.level || 1}</b>المستوى</div></div>
+    <p class="hc-seen">${S.online.has(uid) ? '🟢 متصل الآن' : esc(lastSeen(p.last_seen) || '')}${p.follows_me && !me ? ' • يتابعك' : ''}</p>
+    ${me ? '<a class="hc-btn block" href="account.html">✏️ تعديل ملفي</a>' : `<div class="hc-actions">
+      ${p.blocked ? '' : `<button class="hc-btn ${p.i_follow ? 'ghost' : ''}" data-pa="follow">${p.i_follow ? '✓ تتابعه' : '➕ متابعة'}</button><button class="hc-btn ghost" data-pa="msg">💬 مراسلة</button>`}
+      <button class="hc-btn ghost" data-pa="block" style="color:#c81e1e">${p.blocked ? '✅ إلغاء الحظر' : '⛔ حظر'}</button></div>`}</div>`);
+  $('sheet').onclick = async (e) => {
+    const a = e.target.closest('[data-pa]')?.dataset.pa, fl = e.target.closest('[data-fl]')?.dataset.fl;
+    if (fl) { const list = await rpc('ha_follow_list', { target: uid, p_kind: fl }).catch(() => []); openSheet(`<h3>${fl === 'followers' ? 'المتابعين' : 'يتابع'} (${list.length})</h3>` + (list.length ? list.map((x) => `<button class="hc-row" data-prof="${x.id}">${avatar(x.name, x.avatar, 'sm')}<span class="hc-rb"><b>${esc(x.name)}</b><span class="hc-rs"><p dir="ltr" style="text-align:end">${x.username ? '@' + esc(x.username) : ''}</p></span></span></button>`).join('') : '<div class="hc-empty">ماكو بعد</div>')); $('sheet').onclick = (ev) => { const r = ev.target.closest('[data-prof]'); if (r) showProfile(r.dataset.prof); }; return; }
+    if (a === 'follow') { try { await rpc('ha_follow', { target: uid, do_follow: !p.i_follow }); showProfile(uid); } catch (er) { toast(errMsg(er)); } }
+    if (a === 'msg') { closeSheet(); try { go('#c=' + await rpc('ha_chat_open_direct', { other: uid })); } catch (er) { toast(errMsg(er)); } }
+    if (a === 'block') { if (p.blocked) { await setBlock(uid, false); showProfile(uid); } else confirmBox('تحظر ' + p.name + '؟', 'حظر', async () => { await setBlock(uid, true); }); }
+  };
+}
+
+// الخصوصية: إخفاء الرقم، منو يراسلني، المحظورين
+async function privacySheet() {
+  let me = {}; try { const { data } = await db.from('profiles').select('hide_phone,dm_policy').eq('id', S.me.id).maybeSingle(); me = data || {}; } catch {}
+  openSheet(`<h3>🔒 الخصوصية</h3>
+    <label class="hc-switch"><span>إخفاء رقمي (محد يلكاني بالبحث برقمي)</span><input type="checkbox" id="pvPhone" ${me.hide_phone ? 'checked' : ''}></label>
+    <div class="hc-sec" style="text-align:start">منو يكدر يراسلني مباشرة؟</div>
+    <label class="hc-switch"><span>الكل يراسلني مباشرة</span><input type="radio" name="pvDm" value="everyone" ${me.dm_policy !== 'requests' ? 'checked' : ''}></label>
+    <label class="hc-switch"><span>اللي أتابعهم بس، والباقي يوصلني «طلب مراسلة»</span><input type="radio" name="pvDm" value="requests" ${me.dm_policy === 'requests' ? 'checked' : ''}></label>
+    <button class="hc-btn block" id="pvSave">حفظ</button>
+    <button class="hc-btn ghost block" id="pvBlocked" style="margin-top:8px">⛔ المحظورين</button>`);
+  $('pvSave').onclick = async () => { try { await rpc('ha_set_privacy', { p_hide_phone: $('pvPhone').checked, p_dm_policy: document.querySelector('[name="pvDm"]:checked').value }); closeSheet(); toast('انحفظت الخصوصية'); } catch (e) { toast(errMsg(e)); } };
+  $('pvBlocked').onclick = async () => {
+    const list = await rpc('ha_chat_blocked_list').catch(() => []);
+    openSheet(`<h3>⛔ المحظورين (${list.length})</h3>` + (list.length ? list.map((x) => `<div class="hc-row">${avatar(x.name, x.avatar, 'sm')}<span class="hc-rb"><b>${esc(x.name)}</b></span><button class="hc-btn ghost" data-unb="${x.id}" style="padding:6px 10px">إلغاء الحظر</button></div>`).join('') : '<div class="hc-empty">ماكو محظورين</div>'));
+    $('sheet').onclick = async (e) => { const b = e.target.closest('[data-unb]'); if (b) { await setBlock(b.dataset.unb, false); b.closest('.hc-row').remove(); } };
+  };
+}
 $('btnListMenu').onclick = () => menu([
+  { icon: '🔒', t: 'الخصوصية والمحظورين', fn: privacySheet },
+  { icon: '👤', t: 'ملفي الشخصي', fn: () => showProfile(S.me.id) },
   { icon: '✅', t: 'تعليم الكل كمقروء', fn: async () => { for (const c of S.convs.filter((x) => x.unread && x.last)) await rpc('ha_chat_mark_read', { conv: c.id, upto: c.last.id }).catch(() => {}); loadList(); } },
   { icon: '🛟', t: 'راسل الدعم', fn: openSupport },
   { icon: '🗂️', t: 'المحادثات المؤرشفة', fn: () => { S.filter = 'archived'; $('chips').querySelectorAll('.hc-chip').forEach((x) => x.classList.toggle('on', x.dataset.f === 'archived')); renderList(); } },
@@ -254,6 +328,17 @@ async function openChat(id) {
   if ($('roUnmute')) $('roUnmute').onclick = () => setPrefs({ muted_until: null });
   if ($('roMute')) $('roMute').onclick = () => setPrefs({ muted_until: '2999-01-01T00:00:00Z' });
   $('btnVoice').hidden = $('btnVideo').hidden = conv.kind === 'channel';
+  let rq = $('reqBanner'); if (rq) rq.remove();
+  if (conv.request) {
+    rq = document.createElement('div'); rq.id = 'reqBanner'; rq.className = 'hc-reqban';
+    rq.innerHTML = `<b>📩 ${esc(conv.title)} يريد يراسلك</b><small>ما يعرف إذا شفت الرسالة لحد ما تقبل.</small><div><button class="hc-btn" data-rq="ok">قبول</button><button class="hc-btn ghost" data-rq="no">حذف</button><button class="hc-btn ghost" data-rq="block" style="color:#c81e1e">حظر</button></div>`;
+    $('bar').before(rq);
+    rq.onclick = async (e) => {
+      const a = e.target.closest('[data-rq]')?.dataset.rq; if (!a) return;
+      if (a === 'block') return confirmBox('تحظر ' + conv.title + '؟', 'حظر', async () => { await rpc('ha_chat_request_answer', { conv: conv.id, p_accept: false }).catch(() => {}); await setBlock(conv.peer.id, true); go(''); });
+      try { await rpc('ha_chat_request_answer', { conv: conv.id, p_accept: a === 'ok' }); await loadList(); if (a === 'ok') { conv.request = false; rq.remove(); markRead(); } else go(''); } catch (er) { toast(errMsg(er)); }
+    };
+  }
   unsubscribeTyping();
   chatChannel = db.channel('typing:' + id, { config: { broadcast: { self: false } } })
     .on('broadcast', { event: 'typing' }, ({ payload }) => showTyping(payload)).subscribe();
@@ -694,7 +779,7 @@ function markDelivered() { clearTimeout(delivT); delivT = setTimeout(() => rpc('
 function markRead() {
   clearTimeout(S.readTimer);
   S.readTimer = setTimeout(async () => {
-    const c = S.open; if (!c || document.hidden || !$('vChat').classList.contains('on')) return;
+    const c = S.open; if (!c || c.request || document.hidden || !$('vChat').classList.contains('on')) return;
     const ids = [...S.msgs.keys()]; if (!ids.length) return;
     const max = Math.max(...ids);
     const conv = S.convs.find((x) => x.id === c.id);
@@ -807,6 +892,7 @@ async function openInfo(id) {
     html += `<p dir="ltr">${c.peer.username ? '@' + esc(c.peer.username) : ''}</p><p>${esc(tagOf(c.peer))}</p>`;
     if (pm.bio) html += `<p class="hc-bio">${esc(pm.bio)}</p>`;
     html += `<p class="hc-seen">${S.online.has(c.peer.id) ? '🟢 متصل الآن' : esc(lastSeen(pm.last_seen) || '')}${pm.level ? ` • <span class="hc-lvl">⭐ المستوى ${pm.level}</span>` : ''}</p>`;
+    html += `<div class="hc-fstats"><div><b>${pm.followers || 0}</b>متابِع</div><div><b>${pm.following || 0}</b>يتابع</div></div><div class="hc-actions"><button class="hc-btn ${pm.i_follow ? 'ghost' : ''}" data-act="follow">${pm.i_follow ? '✓ تتابعه' : '➕ متابعة'}</button><button class="hc-btn ghost" data-act="profile">👤 الملف الشخصي</button></div>`;
   }
   if (c.handle) html += `<p dir="ltr">@${esc(c.handle)}</p>`;
   if (c.about) html += `<p>${esc(c.about)}</p>`;
@@ -819,21 +905,23 @@ async function openInfo(id) {
   if (['group', 'channel', 'support'].includes(c.kind) && members.length) {
     html += `<div class="hc-sec" style="text-align:start">${c.kind === 'channel' && !admin ? 'المشرفين' : members.length + ' عضو'}</div><div class="hc-box">` + members.map((m) => `<div class="hc-row" data-mem="${m.id}" role="button">${avatar(m.name, m.avatar, 'sm', S.online.has(m.id))}<span class="hc-rb"><span class="hc-rt"><b>${esc(m.id === S.me.id ? 'أنت' : m.name)}</b><time>${m.member_role === 'owner' ? 'المالك' : m.member_role === 'admin' ? 'مشرف' : ''}</time></span><span class="hc-rs"><p dir="ltr" style="text-align:end">${m.username ? '@' + esc(m.username) : ''}</p></span></span></div>`).join('') + '</div>';
   }
-  if (c.kind === 'direct' && c.peer) html += `<div class="hc-box"><button class="hc-row" data-act="block" style="color:#c81e1e">⛔ حظر ${esc(c.title)}</button></div>`;
+  if (c.kind === 'direct' && c.peer) html += `<div class="hc-box"><button class="hc-row" data-act="block" style="color:#c81e1e">${c.peer.blocked ? '✅ إلغاء حظر ' : '⛔ حظر '}${esc(c.title)}</button></div>`;
   if (['group', 'channel'].includes(c.kind)) html += `<div class="hc-box"><button class="hc-row" data-act="leave" style="color:#c81e1e">🚪 مغادرة</button></div>`;
   $('info').innerHTML = html;
   $('info').onclick = async (e) => {
     const a = e.target.closest('[data-act]')?.dataset.act;
     if (a === 'voice' || a === 'video') return window.HAChatCall.start(c.id, a);
     if (a === 'chat') return go('#c=' + c.id);
+    if (a === 'profile') return showProfile(c.peer.id);
+    if (a === 'follow') { const pm = members.find((m) => m.id !== S.me.id) || c.peer; try { await rpc('ha_follow', { target: c.peer.id, do_follow: !pm.i_follow }); openInfo(c.id); } catch (er) { toast(errMsg(er)); } return; }
     if (a === 'edit') return editInfo(c);
     if (a === 'add') return addMembers(c);
     if (a === 'link') { navigator.clipboard?.writeText('@' + c.handle).then(() => toast('انسخ: @' + c.handle)); return; }
-    if (a === 'block') return confirmBox('تحظر ' + c.title + '؟', 'حظر', async () => { try { await rpc('ha_chat_block', { target: c.peer.id, do_block: true }); toast('انحظر'); } catch (er) { toast(errMsg(er)); } });
+    if (a === 'block') return c.peer.blocked ? setBlock(c.peer.id, false).then(() => openInfo(c.id)) : confirmBox('تحظر ' + c.title + '؟', 'حظر', async () => { await setBlock(c.peer.id, true); openInfo(c.id); });
     if (a === 'leave') return confirmBox('تطلع من ' + c.title + '؟', 'مغادرة', async () => { try { await rpc('ha_chat_leave', { conv: c.id }); await loadList(); go(''); } catch (er) { toast(errMsg(er)); } });
     const mem = e.target.closest('[data-mem]');
     if (mem && mem.dataset.mem !== S.me.id) {
-      const m = members.find((x) => x.id === mem.dataset.mem); const items = [{ icon: '💬', t: 'مراسلة ' + m.name, fn: async () => { try { go('#c=' + await rpc('ha_chat_open_direct', { other: m.id })); } catch (er) { toast(errMsg(er)); } } }];
+      const m = members.find((x) => x.id === mem.dataset.mem); const items = [{ icon: '👤', t: 'الملف الشخصي', fn: () => showProfile(m.id) }, { icon: '💬', t: 'مراسلة ' + m.name, fn: async () => { try { go('#c=' + await rpc('ha_chat_open_direct', { other: m.id })); } catch (er) { toast(errMsg(er)); } } }];
       if (c.role === 'owner' && m.member_role !== 'owner') items.push({ icon: '⭐', t: m.member_role === 'admin' ? 'شيل الإشراف' : 'خلّيه مشرف', fn: async () => { try { await rpc('ha_chat_set_admin', { conv: c.id, target: m.id, make_admin: m.member_role !== 'admin' }); openInfo(c.id); } catch (er) { toast(errMsg(er)); } } });
       if (admin && m.member_role === 'member' || c.role === 'owner' && m.member_role === 'admin') items.push({ icon: '🚫', t: 'إزالة من المجموعة', red: true, fn: async () => { try { await rpc('ha_chat_remove_member', { conv: c.id, target: m.id }); openInfo(c.id); } catch (er) { toast(errMsg(er)); } } });
       menu(items);
@@ -947,6 +1035,8 @@ async function boot() {
   const seen = () => rpc('ha_touch_seen').catch(() => {}); seen(); setInterval(() => { if (!document.hidden) seen(); }, 60000);
   const sp = new URLSearchParams(location.search);
   if (sp.get('c') && !location.hash) history.replaceState(null, '', location.pathname + '#c=' + sp.get('c'));
+  if (/^[0-9a-f-]{36}$/i.test(sp.get('profile') || '')) setTimeout(() => showProfile(sp.get('profile')), 300);
+  if (sp.get('privacy') === '1') setTimeout(privacySheet, 300);
   if (sp.get('call')) window.HAChatCall.openIncoming(sp.get('call'), sp.get('answer') === '1');
   // من صفحة «تواصل معنا»: ?support=chat|voice|video
   const sup = sp.get('support');

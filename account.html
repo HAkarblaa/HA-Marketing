@@ -107,6 +107,9 @@
         </div>
       </details>
       <label class="ps-row"><span class="ic">👁️</span><span class="tx"><b>إظهار «آخر ظهور»</b><small>إذا طفّيته محد يشوف وكت آخر دخول إلك</small></span><input type="checkbox" id="showSeen" class="sw"></label>
+      <label class="ps-row"><span class="ic">📵</span><span class="tx"><b>إخفاء رقمي</b><small>محد يكدر يلكاك بالبحث برقم موبايلك</small></span><input type="checkbox" id="hidePhone" class="sw"></label>
+      <label class="ps-row"><span class="ic">📩</span><span class="tx"><b>طلبات المراسلة</b><small>اللي ما تتابعهم يوصلك منهم طلب بدل رسالة مباشرة</small></span><input type="checkbox" id="dmReq" class="sw"></label>
+      <a class="ps-row" href="messages.html?privacy=1"><span class="ic">⛔</span><span class="tx"><b>المحظورين</b><small>تشوفهم وتلغي حظرهم</small></span><span class="go">‹</span></a>
       <label class="ps-row"><span class="ic">🌙</span><span class="tx"><b>الوضع الليلي</b><small>ألوان غامقة للموقع والتطبيق كله</small></span><input type="checkbox" id="darkSw" class="sw"></label>
       <a class="ps-row" href="account-security.html"><span class="ic">🛡️</span><span class="tx"><b>الحماية والتحقق بخطوتين</b><small>تأمين الدخول لحسابك</small></span><span class="go">‹</span></a>
     </div>
@@ -212,6 +215,8 @@ async function init(){
   $('phone').value=localPhone(currentProfile?.phone||currentUser.user_metadata?.phone||'');
   $('bio').value=currentProfile?.bio||'';
   $('showSeen').checked=currentProfile?.show_last_seen!==false;
+  $('hidePhone').checked=!!currentProfile?.hide_phone;
+  $('dmReq').checked=currentProfile?.dm_policy==='requests';
   if(currentProfile?.username_changed_at){const d=new Date(currentProfile.username_changed_at);const next=new Date(d.getTime()+30*86400000);$('usernameHint').textContent=Date.now()<next.getTime()?'تكدر تغيّر المعرّف مرة ثانية بعد: '+next.toLocaleDateString('ar-IQ'):'تكدر تغيّر المعرّف هسه.'}
   await loadLatestServiceOrder();
 }
@@ -257,6 +262,7 @@ $('avDel').addEventListener('click',async()=>{
   try{await setAvatar(null);$('avMenu').hidden=true;if(old&&old.startsWith(currentUser.id+'/'))db.storage.from('avatars').remove([old]).catch(()=>{})}catch(err){alert('تعذر الحذف: '+(err?.message||err))}
 });
 $('showSeen').addEventListener('change',async()=>{const {error}=await db.rpc('ha_set_profile_extra',{p_bio:currentProfile?.bio||'',p_show_last_seen:$('showSeen').checked});if(error){$('showSeen').checked=!$('showSeen').checked;alert('تعذر الحفظ')}else currentProfile={...(currentProfile||{}),show_last_seen:$('showSeen').checked}});
+for(const id of ['hidePhone','dmReq'])$(id).addEventListener('change',async()=>{const {error}=await db.rpc('ha_set_privacy',{p_hide_phone:$('hidePhone').checked,p_dm_policy:$('dmReq').checked?'requests':'everyone'});if(error){alert('تعذر الحفظ: '+error.message);$(id).checked=!$(id).checked}});
 try{$('darkSw').checked=localStorage.getItem('ha_dark')==='1'}catch(_e){}
 $('darkSw').addEventListener('change',()=>{const on=$('darkSw').checked;try{localStorage.setItem('ha_dark',on?'1':'0')}catch(_e){}if(on)document.documentElement.setAttribute('data-ha-dark','');else document.documentElement.removeAttribute('data-ha-dark')});
 $('editBtn').addEventListener('click',()=>{const d=$('dProfile');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('fullName').focus(),350)});
