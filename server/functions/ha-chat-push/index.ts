@@ -98,9 +98,10 @@ Deno.serve(async (req) => {
     link = SITE + "messages.html?call=" + call.id;
   } else return json({ error: "message_id or call_id required" }, 400);
 
-  const { data: members } = await db.from("ha_chat_members").select("user_id,muted_until").eq("conversation_id", conversationId).neq("user_id", senderId);
+  const { data: members } = await db.from("ha_chat_members").select("user_id,muted_until,is_request").eq("conversation_id", conversationId).neq("user_id", senderId);
   const now = Date.now();
   const users = (members || []).filter((m) => !m.muted_until || Date.parse(m.muted_until) < now).map((m) => m.user_id);
+  const reqUsers = new Set((members || []).filter((m) => m.is_request).map((m) => m.user_id));
   if (!users.length) return json({ sent: 0 });
   const { data: tokens } = await db.from("push_tokens").select("id,token,user_id,platform").in("user_id", users.slice(0, 1000)).eq("enabled", true).limit(2000);
   if (!tokens?.length) return json({ sent: 0, reason: "no_devices" });
@@ -109,7 +110,8 @@ Deno.serve(async (req) => {
   let sent = 0; const dead: number[] = [];
   const tag = kind === "call" ? "call-" + body.call_id : "chat-" + conversationId;
   for (const t of tokens) {
-    const data = { title, message: text, link, kind, conversation_id: conversationId, call_id: body.call_id ? String(body.call_id) : "",
+    const t_title = kind === "chat" && reqUsers.has(t.user_id) ? "📩 طلب مراسلة من " + caller : title;
+    const data = { title: t_title, message: text, link, kind, conversation_id: conversationId, call_id: body.call_id ? String(body.call_id) : "",
       caller, media, conv_title: convTitle, recipient_user_id: String(t.user_id), avatar, sender_id: String(senderId), conv_kind: convKind };
     // تطبيق الأندرويد: رسالة بيانات فقط حتى التطبيق نفسه يبني الإشعار (رنين بشاشة كاملة للمكالمات)
     const message = t.platform === "android"

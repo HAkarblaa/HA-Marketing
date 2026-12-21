@@ -108,6 +108,12 @@ cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -
 cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-22-ha-chat-plus.sql
 ```
 
+### المتابعة والخصوصية (2026-12-23)
+- `db/migrations/2026-12-23-social.sql`: المتابعة، إخفاء الرقم، طلبات المراسلة، قائمة المحظورين.
+```bash
+cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-23-social.sql
+```
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.
