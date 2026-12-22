@@ -114,6 +114,10 @@ cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -
 cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /platform/migrations/2026-12-23-social.sql
 ```
 
+### ساحة الألعاب ولودو/شطرنج أونلاين (2026-12-24)
+- `db/migrations/2026-12-24-games-lobby.sql`: لعب سريع (`ha_game_queue`) وأفضل اللاعبين.
+- دالتين `ha-ludo` و`ha-chess`: يتأكدن من الحركة بقواعد اللعبة (النرد من السيرفر) ويحفظن عن طريق `ha_ludo_server` / `ha_chess_server` (أمر `commit`).
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.
