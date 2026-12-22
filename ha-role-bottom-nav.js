@@ -22,7 +22,7 @@
     services:new Set(['services.html','add-service.html','service-orders.html','track-service.html','provider-dashboard.html','service-provider.html','employee-orders.html','service-provider-registration.html']),
     transport:new Set(['taxi-delivery.html','taxi.html','delivery.html','tuktuk.html','cargo.html','driver.html','transport-registration.html','transport-my-rides.html','transport-directory.html','student-transport.html','employee-student-transport.html','shop-courier.html']),
     sports:new Set(['sports.html','sports-owner.html','sports-registration.html','gym.html','football.html','football-news.html']),
-    entertainment:new Set(['entertainment.html','games.html','games-hub.html','games-ranking.html','games-manager-registration.html']),
+    entertainment:new Set(['entertainment.html','games.html','games-hub.html','games-lobby.html','games-ranking.html','games-manager-registration.html']),
     news:new Set(['news.html']),
     religious:new Set(['religious.html'])
   };
@@ -99,7 +99,7 @@
       return it('rides','رحلاتي','transport-my-rides.html');
     }
     if(section==='sports')return (roleApp(apps,'sports_manager')||c.canSports)?it('manage','إدارتي','sports-owner.html'):it('gyms','الملاعب','gym.html');
-    if(section==='entertainment')return roleApp(apps,'games_manager')?it('manage','إدارة الألعاب','work-center.html'):it('games','الألعاب','games-hub.html');
+    if(section==='entertainment')return roleApp(apps,'games_manager')?it('manage','إدارة الألعاب','work-center.html'):it('games','ساحة الألعاب','games-lobby.html');
     if(section==='religious')return it('quran','القرآن','quran.html');
     return it('notify','الإشعارات','notifications-center.html');
   }

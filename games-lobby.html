@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0f5c">
+<title>ساحة الألعاب - HA Marketing</title>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<script src="ha-vendor-supabase.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.6 Tahoma,Arial,sans-serif;color:#fff;background:#1e0b3d radial-gradient(1200px 700px at 50% -10%,#6d28d9 0%,#3b0f7a 45%,#1e0b3d 100%) no-repeat;min-height:100vh}
+html{background:#1e0b3d}
+.me b,.pl b,.hero b,.sec span{color:#fff!important}.pl small,.coins{color:#fde68a!important}.g h3{color:#1e0b3d!important}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+.top a.back{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;text-decoration:none;font-size:18px}
+.me{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.av{width:48px;height:48px;border-radius:50%;background:#f59e0b;display:grid;place-items:center;font-weight:bold;font-size:20px;border:3px solid #fbbf24;overflow:hidden;flex:0 0 auto}
+.av img{width:100%;height:100%;object-fit:cover}
+.me b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{display:block;font-size:12px;opacity:.85}
+.coins{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1px solid rgba(251,191,36,.5);border-radius:20px;padding:5px 12px;font-weight:bold;color:#fde68a}
+.wrap{max-width:720px;margin:0 auto;padding:4px 14px 110px}
+.hero{border-radius:22px;padding:16px;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.hero .big{font-size:44px}
+.hero b{font-size:18px;display:block}.hero small{opacity:.85}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g{border-radius:20px;overflow:hidden;background:#fff;color:#1e0b3d;box-shadow:0 10px 26px rgba(0,0,0,.3);display:flex;flex-direction:column}
+.g .art{height:110px;background-size:cover;background-position:center;position:relative}
+.g .art span{position:absolute;bottom:6px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:10px;padding:1px 8px}
+.g .body{padding:10px}
+.g h3{margin:0;font-size:16px}
+.g .btns{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.g .btns a{display:block;text-align:center;text-decoration:none;border-radius:12px;padding:9px;font-weight:bold;font-size:13px}
+.q{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff}
+.f{background:#f3e8ff;color:#6d28d9}
+.s{background:#f1f5f9;color:#334155}
+.sec{margin:20px 4px 8px;font-weight:bold;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.board{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;overflow:hidden}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.08)}
+.pl:first-child{border-top:0}
+.pl .n{width:26px;text-align:center;font-weight:bold;color:#fde68a}
+.pl .av{width:38px;height:38px;font-size:15px;border-width:2px}
+.pl b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl small{color:#fde68a;font-weight:bold}
+.empty{padding:16px;text-align:center;opacity:.8}
+.tip{font-size:12px;opacity:.8;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="entertainment.html" aria-label="رجوع">→</a>
+  <div class="me"><span class="av" id="meAv">؟</span><span style="min-width:0"><b id="meName">ضيف</b><small id="meLvl">العب وارفع مستواك</small></span></div>
+  <span class="coins" title="نقاطك">⭐ <span id="mePts">0</span></span>
+</header>
+<main class="wrap">
+  <section class="hero"><span class="big">🎮</span><div><b>ساحة الألعاب</b><small>العب أونلاين ويا الناس أو صديقك، بالمايك والإيموجي، وكل فوز يرفع مستواك.</small></div></section>
+  <div class="games" id="games"></div>
+  <div class="sec"><span>🏆 أفضل اللاعبين</span><small id="boardNote"></small></div>
+  <div class="board" id="board"><div class="empty">جاري التحميل…</div></div>
+  <p class="tip">«لعب سريع» يلكالك خصم تلقائياً. «ويا صديق» تسوي غرفة وترسله دعوة بالرسائل.</p>
+</main>
+<script>
+const GAMES=[
+  {id:'ludo',file:'ludo.html',name:'لودو',art:'ha-game-ludo.svg',tag:'2 لاعبين'},
+  {id:'chess',file:'chess.html',name:'شطرنج',art:'ha-game-chess-v2.webp',tag:'ذكاء'},
+  {id:'domino',file:'domino.html',name:'دومينو',art:'ha-game-domino-v2.webp',tag:'سحب'},
+  {id:'dama',file:'dama.html',name:'دامة',art:'ha-game-dama-v2.webp',tag:'كلاسيك'},
+  {id:'xo',file:'tic-tac-toe.html',name:'XO',art:'ha-game-xo-v2.webp',tag:'سريعة'}
+];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+function av(name,url){return url&&/^https:/.test(url)?`<img src="${esc(url)}" alt="">`:esc((name||'؟').trim()[0])}
+function renderGames(waiting){
+  $('games').innerHTML=GAMES.map(g=>`<article class="g"><div class="art" style="background-image:url('${g.art}')"><span>${g.tag}${waiting[g.id]?' • '+waiting[g.id]+' ينتظر':''}</span></div><div class="body"><h3>${g.name}</h3><div class="btns"><a class="q" href="${g.file}?quick=1">⚡ لعب سريع</a><a class="f" href="${g.file}?friend=1">👥 ويا صديق</a><a class="s" href="${g.file}">🤖 ضد الجهاز</a></div></div></article>`).join('');
+}
+renderGames({});
+(async()=>{
+  const {data:{session}}=await db.auth.getSession();
+  if(!session||session.user.is_anonymous){$('board').innerHTML='<div class="empty">سجّل دخولك حتى تشوف الترتيب وتجمع نقاط</div>';return}
+  const uid=session.user.id;
+  const [me,waiting,top]=await Promise.all([
+    db.rpc('ha_chat_profile',{uid}).then(r=>r.data).catch(()=>null),
+    db.rpc('ha_match_waiting').then(r=>r.data||{}).catch(()=>({})),
+    db.rpc('ha_top_players',{p_limit:20}).then(r=>r.data||[]).catch(()=>[])
+  ]);
+  if(me){$('meAv').innerHTML=av(me.name,me.avatar);$('meName').textContent=me.name;$('meLvl').textContent='⭐ المستوى '+(me.level||1);$('mePts').textContent=me.points||0}
+  renderGames(waiting||{});
+  $('board').innerHTML=top.length?top.map((p,i)=>`<div class="pl"><span class="n">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="av">${av(p.name,p.avatar)}</span><b>${esc(p.name)}${p.id===uid?' (أنت)':''}</b><small>⭐${p.level} • ${p.points}</small></div>`).join(''):'<div class="empty">بعد محد جمع نقاط. كن الأول!</div>';
+})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1"></script>
+</body></html>
