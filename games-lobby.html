@@ -47,6 +47,14 @@ html{background:#1e0b3d}
 .pl b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl small{color:#fde68a;font-weight:bold}
 .empty{padding:16px;text-align:center;opacity:.8}
+.hub3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.hub3 a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#fff!important;border-radius:18px;padding:12px 6px;min-height:92px;box-shadow:0 8px 20px rgba(0,0,0,.3);text-align:center}
+.hub3 a .e{font-size:30px;line-height:1}.hub3 a b{font-size:13px;color:#fff!important}.hub3 a small{font-size:10px;opacity:.9}
+.hub3 .h1{background:linear-gradient(135deg,#f59e0b,#b45309)}.hub3 .h2{background:linear-gradient(135deg,#22c55e,#15803d)}.hub3 .h3{background:linear-gradient(135deg,#9b1b4a,#5b0a2e);border:1px solid #f5c542}
+.hub3 .bd{position:absolute;top:-6px;left:-4px;min-width:22px;height:22px;border-radius:11px;background:#ef4444;color:#fff;font:bold 12px/22px Tahoma;padding:0 6px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.resume{display:flex;align-items:center;gap:10px;border-radius:18px;padding:12px;margin:0 0 12px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff!important;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:rp 2s infinite}
+.resume b{display:block;color:#fff!important}.resume .e{font-size:28px}.resume .go{margin-inline-start:auto;background:#fff;color:#1d4ed8;border-radius:12px;padding:6px 12px;font-weight:bold;font-size:13px}
+@keyframes rp{50%{box-shadow:0 0 0 4px rgba(56,189,248,.35)}}
 .tip{font-size:12px;opacity:.8;text-align:center;margin-top:10px}
 </style>
 </head>
@@ -58,6 +66,10 @@ html{background:#1e0b3d}
 </header>
 <main class="wrap">
   <section class="hero"><span class="big">🎮</span><div><b>ساحة الألعاب</b><small>العب أونلاين ويا الناس أو صديقك، بالمايك والإيموجي، وكل فوز يرفع مستواك.</small></div></section>
+  <a class="resume" id="resume" hidden><span class="e">🔄</span><span><b id="resumeT">عندك لعبة ما خلصت</b><small id="resumeS"></small></span><span class="go">ارجع ←</span></a>
+  <div class="hub3"><a class="h1" href="games-daily.html"><span class="bd" id="bdDaily" hidden></span><span class="e">🎯</span><b>المهام والعجلة</b><small>جوائز كل يوم</small></a>
+  <a class="h2" href="games-league.html"><span class="e">🏆</span><b>الدوري الأسبوعي</b><small id="lgRank">جوائز كل سبت</small></a>
+  <a class="h3" href="tournaments.html"><span class="bd" id="bdTm" hidden></span><span class="e">🏟️</span><b>البطولات</b><small>مثل كأس العالم</small></a></div>
   <div class="games" id="games"></div>
   <div class="sec"><span>🏆 أفضل اللاعبين</span><small id="boardNote"></small></div>
   <div class="board" id="board"><div class="empty">جاري التحميل…</div></div>
@@ -91,6 +103,11 @@ renderGames({});
   ]);
   if(me){$('meAv').innerHTML=av(me.name,me.avatar);$('meAv').className='av '+frameOf(me.level);$('meName').textContent=me.name;$('meLvl').textContent='⭐ المستوى '+(me.level||1);$('mePts').textContent=me.points||0}
   renderGames(waiting||{});
+  const GF={ludo:'ludo.html',chess:'chess.html',domino:'domino.html',dama:'dama.html',xo:'tic-tac-toe.html'},GN={ludo:'لودو',chess:'شطرنج',domino:'دومينو',dama:'دامة',xo:'XO'};
+  db.rpc('ha_my_active_game').then(({data:g})=>{if(!g)return;$('resume').href=GF[g.game]+'?join='+g.code;$('resumeT').textContent='عندك '+GN[g.game]+' ما خلصت';$('resumeS').textContent=g.opponent?'ضد '+g.opponent:'';$('resume').hidden=false}).catch(()=>{});
+  db.rpc('ha_daily_state').then(({data:d})=>{if(!d)return;const n=d.missions.filter(m=>!m.claimed&&m.progress>=m.goal).length+(d.spun?0:1);if(n){$('bdDaily').textContent=n;$('bdDaily').hidden=false}}).catch(()=>{});
+  db.rpc('ha_league',{p_offset:0}).then(({data:l})=>{if(l?.me)$('lgRank').textContent='ترتيبك #'+l.me.rnk}).catch(()=>{});
+  db.rpc('ha_tm_list').then(({data:t})=>{const n=(t||[]).filter(x=>x.status==='registering'&&!x.joined).length;if(n){$('bdTm').textContent=n;$('bdTm').hidden=false}}).catch(()=>{});
   $('board').innerHTML=top.length?top.map((p,i)=>`<div class="pl"><span class="n">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="av ${frameOf(p.level)}">${av(p.name,p.avatar)}</span><b>${esc(p.name)}${p.id===uid?' (أنت)':''}</b><small>⭐${p.level} • ${p.points}</small></div>`).join(''):'<div class="empty">بعد محد جمع نقاط. كن الأول!</div>';
 })();
 </script>

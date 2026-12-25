@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b0a2e">
+<title>البطولات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
+html{background:#2a0414}
+body{font:15px/1.6 Tahoma,Arial,sans-serif;color:#fff;background:#2a0414 radial-gradient(1100px 650px at 50% -10%,#9b1b4a 0%,#5b0a2e 45%,#2a0414 100%) no-repeat;min-height:100vh}
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(42,4,20,.6);backdrop-filter:blur(8px)}
+.top a.back{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;text-decoration:none;font-size:18px;flex:0 0 auto}
+.top h1{flex:1;margin:0;font-size:18px;color:#fff}
+.coins{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1px solid rgba(251,191,36,.5);border-radius:20px;padding:5px 12px;font-weight:bold;color:#fde68a!important}
+.wrap{max-width:760px;margin:0 auto;padding:6px 14px 110px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px;margin-bottom:12px}
+.sec{margin:18px 4px 8px;font-weight:bold;font-size:15px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.muted{opacity:.8;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:10px 16px;font:bold 14px Tahoma,Arial;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d)}
+.btn.gold{background:linear-gradient(135deg,#fbbf24,#d97706);color:#3b0a1e}.btn.ghost{background:rgba(255,255,255,.14)}.btn:disabled{opacity:.5;cursor:default}
+.av{width:40px;height:40px;border-radius:50%;background:#f59e0b;display:grid;place-items:center;font-weight:bold;color:#fff;border:2px solid #fbbf24;overflow:hidden;flex:0 0 auto}
+.av img{width:100%;height:100%;object-fit:cover}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;z-index:9999;border:1px solid rgba(255,255,255,.2)}
+.empty{padding:16px;text-align:center;opacity:.8}
+body{--gold:#f5c542;--gold2:#d4a017;--wine:#5b0a2e}
+.tc{display:block;text-decoration:none;color:#fff;border-radius:20px;overflow:hidden;margin-bottom:12px;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(245,197,66,.35);box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.tc .hd{display:flex;align-items:center;gap:12px;padding:14px}.tc .tr{font-size:40px}.tc b{display:block;font-size:16px}.tc small{opacity:.85;font-size:12px}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:bold;background:rgba(255,255,255,.16)}.chip.live{background:#ef4444;animation:pl 1.6s infinite}.chip.reg{background:#22c55e}.chip.done{background:var(--gold);color:#3b0a1e}
+@keyframes pl{50%{opacity:.6}}
+.tc .ft{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(0,0,0,.22);font-size:12px}
+.prog{height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#fde68a)}
+.banner{border-radius:24px;padding:18px 16px;text-align:center;background:linear-gradient(160deg,#8a1538,#5b0a2e 60%,#3a0620);border:2px solid var(--gold);box-shadow:0 14px 36px rgba(0,0,0,.4),inset 0 0 40px rgba(245,197,66,.12);margin:6px 0 12px;position:relative;overflow:hidden}
+.banner:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 18px,rgba(245,197,66,.05) 18px 20px)}
+.banner .tr{font-size:58px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));position:relative}.banner h2{margin:4px 0;font-size:21px;color:var(--gold);position:relative}.banner p{margin:2px 0;font-size:13px;opacity:.9;position:relative}
+.champ{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;position:relative}.champ .av{width:56px;height:56px;border:3px solid var(--gold);font-size:22px;box-shadow:0 0 18px var(--gold)}
+.mymatch{border:2px solid var(--gold);background:linear-gradient(135deg,rgba(245,197,66,.18),rgba(255,255,255,.04))}
+.vs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.vs .pl{flex:1;text-align:center;min-width:0}.vs .pl .av{margin:0 auto 4px;width:48px;height:48px}.vs .pl b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vs .x{font:900 20px Tahoma;color:var(--gold)}
+.tabs{display:flex;gap:6px;margin:4px 0 12px;position:sticky;top:58px;z-index:40}.tabs button{flex:1;border:0;border-radius:12px;padding:10px 4px;font:bold 13px Tahoma;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}.tabs button.on{background:var(--gold);color:#3b0a1e}
+.grp{border-radius:18px;overflow:hidden;margin-bottom:12px;background:#fff;color:#1f2937;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.grp .gh{background:linear-gradient(90deg,#8a1538,#5b0a2e);color:var(--gold);font-weight:900;padding:9px 14px;font-size:15px;display:flex;justify-content:space-between}
+.grp table{width:100%;border-collapse:collapse;font-size:13px}.grp th{font-size:11px;color:#6b7280;font-weight:bold;padding:6px 4px;background:#f9fafb}.grp td{padding:8px 4px;text-align:center;border-top:1px solid #f1f5f9}
+.grp td.nm{text-align:start;display:flex;align-items:center;gap:8px;max-width:150px}.grp td.nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:bold}.grp td.nm .av{width:28px;height:28px;font-size:12px;border-width:1px}
+.grp tr.q td:first-child{box-shadow:inset -4px 0 0 #16a34a}.grp tr.q{background:#f0fdf4}.grp td.pts{font-weight:900;color:#5b0a2e}.grp tr.mine td.nm span{color:#b45309}
+.rd{margin:14px 4px 6px;font-weight:bold;color:var(--gold);font-size:14px}
+.mt{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px;margin-bottom:6px}
+.mt .s{flex:1;display:flex;align-items:center;gap:6px;min-width:0}.mt .s b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:normal}.mt .s.w b{font-weight:bold;color:var(--gold)}.mt .s.r{flex-direction:row-reverse;text-align:left}
+.mt .av{width:30px;height:30px;font-size:12px;border-width:1px}.mt .sc{min-width:64px;text-align:center;font:bold 14px Tahoma;background:rgba(0,0,0,.3);border-radius:10px;padding:4px 6px}.mt .sc small{display:block;font:10px Tahoma;opacity:.8}
+.mt.mine{border-color:var(--gold)}.note{font-size:11px;opacity:.75;margin:-2px 6px 8px}
+.brk{overflow-x:auto;padding:6px 2px 14px;-webkit-overflow-scrolling:touch}
+.brk .in{display:flex;gap:18px;min-width:max-content;align-items:stretch}
+.col{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:150px}.col h4{margin:0 0 4px;text-align:center;color:var(--gold);font-size:13px}
+.bx{background:#fff;color:#1f2937;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.3);position:relative;font-size:12px}
+.bx .ln{display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid #eef2f7}.bx .ln:first-child{border-top:0}.bx .ln span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx .ln.w{background:#fef3c7;font-weight:bold}.bx .ln.l{opacity:.55}.bx .ln i{font-style:normal;font-weight:bold;color:#5b0a2e}
+.bx.mine{outline:3px solid var(--gold)}.bx .ph{color:#9ca3af}
+.final{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:170px}.final .cup{font-size:60px;filter:drop-shadow(0 0 16px rgba(245,197,66,.6))}
+.final .bx{width:170px;border:2px solid var(--gold)}.final small{color:var(--gold);font-weight:bold}
+</style>
+</head>
+<body>
+<header class="top"><a class="back" href="games-lobby.html" aria-label="رجوع">→</a><h1>🏟️ البطولات</h1><span class="coins">⭐ <span id="mePts">0</span></span></header>
+<main class="wrap">
+<div id="vList">
+  <section class="banner"><div class="tr">🏆</div><h2>البطولات</h2><p>مجموعات من 4 لاعبين، أول اثنين يتأهلون لخروج المغلوب لحد النهائي</p><p>🥇 300 ⭐ • 🥈 150 ⭐ • 🥉 75 ⭐</p></section>
+  <div id="list"><div class="empty">جاري التحميل…</div></div>
+</div>
+<div id="vOne" hidden>
+  <section class="banner" id="tBanner"></section>
+  <div id="actions"></div>
+  <div class="tabs" id="tabs"><button data-t="groups" class="on">المجموعات</button><button data-t="matches">المباريات</button><button data-t="ko">خروج المغلوب</button></div>
+  <div id="pGroups"></div><div id="pMatches" hidden></div><div id="pKo" hidden></div>
+</div>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2800)}
+const errMsg=e=>String(e?.message||e||'صار خطأ');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()+location.search));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+const av=(name,url)=>url&&/^https:/.test(url)?`<img src="${esc(url)}" alt="">`:esc((name||'؟').trim()[0]||'؟');
+const GN={ludo:'لودو 🎲',chess:'شطرنج ♟️',domino:'دومينو',dama:'دامة ⛀',xo:'XO ❌⭕'},GP={ludo:'ludo.html',chess:'chess.html',domino:'domino.html',dama:'dama.html',xo:'tic-tac-toe.html'};
+function left(ts){const s=Math.max(0,Math.round((new Date(ts)-Date.now())/1000));if(!s)return 'هسه';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d} يوم و${h} ساعة`:h?`${h} ساعة و${m} دقيقة`:`${m} دقيقة`}
+let U,T=null,cur=null,tab='groups',timer;
+const ST={registering:['التسجيل مفتوح','reg'],groups:['دور المجموعات','live'],knockout:['خروج المغلوب','live'],finished:['انتهت','done'],cancelled:['ملغية','']};
+const SL={group:'دور المجموعات',r16:'دور الـ16',qf:'ربع النهائي',sf:'نصف النهائي',third:'المركز الثالث',final:'النهائي'};
+const P=id=>cur?.players?.[id]||{name:'؟'};
+async function loadList(){try{const l=await rpc('ha_tm_list');$('list').innerHTML=l.length?l.map(t=>{const s=ST[t.status]||['',''];return `<a class="tc" href="?id=${t.id}"><div class="hd"><span class="tr">${t.status==='finished'?'🏆':'🏟️'}</span><div style="flex:1;min-width:0"><b>${esc(t.title)}</b><small>${GN[t.game]||t.game} • ${t.size} لاعب${t.prize?' • 🎁 '+esc(t.prize):''}</small>
+  ${t.status==='registering'?`<div class="prog"><i style="width:${t.players/t.size*100}%"></i></div>`:''}</div><span class="chip ${s[1]}">${s[0]}</span></div>
+  <div class="ft"><span>${t.status==='registering'?`👥 ${t.players}/${t.size} • تبدي بعد ${left(t.starts_at)}`:t.status==='finished'&&t.winner?`🥇 ${esc(t.winner.name)}`:`👥 ${t.players} لاعب`}</span><span>${t.joined?'✅ مشترك':'التفاصيل ←'}</span></div></a>`}).join(''):'<div class="card empty">ماكو بطولات هسه. ترقبوا البطولة الجاية 🏆</div>'}catch(e){$('list').innerHTML='<div class="empty">'+esc(errMsg(e))+'</div>'}}
+async function loadOne(id){try{cur=await rpc('ha_tm_get',{p_id:id});T=cur.t;if(!T)throw new Error('البطولة مو موجودة');render()}catch(e){$('tBanner').innerHTML='<p>'+esc(errMsg(e))+'</p>'}}
+function myMatch(){return (cur.matches||[]).filter(m=>m.status!=='done'&&(m.p1===U.id||m.p2===U.id)).sort((a,b)=>new Date(a.deadline)-new Date(b.deadline))[0]}
+function render(){const s=ST[T.status]||['',''];
+  $('tBanner').innerHTML=`<div class="tr">🏆</div><h2>${esc(T.title)}</h2><p>${GN[T.game]} • ${T.size} لاعب • <span class="chip ${s[1]}">${s[0]}</span></p>${T.prize?`<p>🎁 ${esc(T.prize)}</p>`:''}
+    ${T.status==='registering'?`<p>👥 ${cur.count}/${T.size} • تبدي بعد ${left(T.starts_at)}</p>`:''}
+    ${T.status==='finished'&&T.winner?`<div class="champ"><span class="av">${av(P(T.winner).name,P(T.winner).avatar)}</span><div style="text-align:start"><small style="color:var(--gold)">البطل 🥇</small><b style="display:block;font-size:18px">${esc(P(T.winner).name)}</b></div></div>`:''}`;
+  let a='';
+  if(T.status==='registering')a=`<section class="card" style="text-align:center">${cur.joined?'<b>✅ انت مشترك</b><div class="muted">نبلغك بإشعار لمن تبدي البطولة وبكل مباراة</div><button class="btn ghost" id="leaveBtn" style="margin-top:8px">إلغاء الاشتراك</button>':`<button class="btn gold" id="joinBtn" style="min-width:200px" ${cur.count>=T.size?'disabled':''}>${cur.count>=T.size?'اكتملت':'🏆 اشترك بالبطولة'}</button>`}<div class="muted" style="margin-top:8px">⏱️ وقت كل جولة: ${T.round_minutes>=1440?Math.round(T.round_minutes/1440)+' يوم':T.round_minutes>=60?Math.round(T.round_minutes/60)+' ساعة':T.round_minutes+' دقيقة'}. إذا ما لعبت مباراتك بوقتها تخسرها.</div></section>`;
+  const mm=['groups','knockout'].includes(T.status)&&myMatch();
+  if(mm){const op=mm.p1===U.id?mm.p2:mm.p1;a+=`<section class="card mymatch"><b>⚔️ مباراتك الجاية • ${SL[mm.stage]}${mm.grp?' • المجموعة '+mm.grp:''}</b><div class="vs"><div class="pl"><span class="av">${av(P(U.id).name,P(U.id).avatar)}</span><b>انت</b></div><span class="x">VS</span><div class="pl"><span class="av">${av(P(op).name,P(op).avatar)}</span><b>${esc(P(op).name)}</b></div></div>
+    ${mm.note?`<div class="note" style="text-align:center">${esc(mm.note)}</div>`:''}<button class="btn" id="playBtn" data-m="${mm.id}" style="width:100%">🎮 العب مباراتك</button><div class="muted" style="text-align:center;margin-top:6px">⏳ آخر وقت: بعد ${left(mm.deadline)}${mm.room_code?' • الغرفة جاهزة':''}</div></section>`}
+  $('actions').innerHTML=a;
+  $('joinBtn')&&($('joinBtn').onclick=()=>join(true));$('leaveBtn')&&($('leaveBtn').onclick=()=>join(false));$('playBtn')&&($('playBtn').onclick=()=>play(+$('playBtn').dataset.m));
+  $('tabs').hidden=T.status==='registering';
+  renderGroups();renderMatches();renderKo();showTab(T.status==='knockout'||T.status==='finished'?(tab==='groups'&&!showTab.set?'ko':tab):tab)}
+function showTab(t){tab=t;showTab.set=1;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('pGroups').hidden=t!=='groups';$('pMatches').hidden=t!=='matches';$('pKo').hidden=t!=='ko'}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)};
+function renderGroups(){if(T.status==='registering'){$('pGroups').innerHTML=`<div class="sec"><span>👥 المشتركين (${cur.count})</span></div><section class="card">${Object.entries(cur.players).map(([id,p])=>`<span style="display:inline-flex;align-items:center;gap:6px;margin:4px 8px 4px 0"><span class="av" style="width:30px;height:30px;font-size:12px">${av(p.name,p.avatar)}</span>${esc(p.name)}</span>`).join('')||'<div class="empty">بعد محد مشترك</div>'}</section>`;return}
+  const g={};(cur.standings||[]).forEach(r=>(g[r.grp]=g[r.grp]||[]).push(r));
+  $('pGroups').innerHTML=Object.keys(g).sort().map(k=>`<div class="grp"><div class="gh"><span>المجموعة ${k}</span><span style="font-size:11px;opacity:.85">أول اثنين يتأهلون</span></div><table><tr><th>#</th><th style="text-align:start">اللاعب</th><th>لعب</th><th>فوز</th><th>تعادل</th><th>خسارة</th><th>نقاط</th></tr>
+    ${g[k].map(r=>`<tr class="${r.rnk<=2?'q':''} ${r.user_id===U.id?'mine':''}"><td>${r.rnk}</td><td class="nm"><span class="av">${av(P(r.user_id).name,P(r.user_id).avatar)}</span><span>${esc(P(r.user_id).name)}</span></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td class="pts">${r.pts}</td></tr>`).join('')}</table></div>`).join('')}
+function score(m){if(m.status!=='done')return m.room_code?'<span>🔴 تلعب</span>':`<span>VS</span><small>${left(m.deadline)}</small>`;if(m.is_draw)return '<span>1 - 1</span><small>تعادل</small>';if(!m.winner)return '<span>0 - 0</span><small>ما لعبوا</small>';return m.winner===m.p1?'<span>1 - 0</span>':'<span>0 - 1</span>'}
+function mrow(m){const mine=m.p1===U.id||m.p2===U.id;return `<div class="mt ${mine?'mine':''}"><span class="s ${m.winner===m.p1?'w':''}"><span class="av">${av(P(m.p1).name,P(m.p1).avatar)}</span><b>${esc(P(m.p1).name)}</b></span><span class="sc">${score(m)}</span><span class="s r ${m.winner===m.p2?'w':''}"><span class="av">${av(P(m.p2).name,P(m.p2).avatar)}</span><b>${esc(P(m.p2).name)}</b></span></div>${m.note&&m.status==='done'?`<div class="note">${esc(m.note)}</div>`:''}`}
+function renderMatches(){const ms=cur.matches||[];if(!ms.length){$('pMatches').innerHTML='<div class="empty">المباريات تطلع لمن تبدي البطولة</div>';return}
+  let h='';['group','r16','qf','sf','third','final'].forEach(st=>{const l=ms.filter(m=>m.stage===st);if(!l.length)return;h+=`<div class="sec"><span>${SL[st]}</span></div>`;
+    if(st==='group'){[1,2,3].forEach(r=>{const rl=l.filter(m=>m.round===r);if(rl.length)h+=`<div class="rd">الجولة ${r}</div>`+rl.sort((a,b)=>a.grp.localeCompare(b.grp)).map(m=>`<div class="muted" style="margin:0 6px 2px;font-size:11px">المجموعة ${m.grp}</div>`+mrow(m)).join('')})}
+    else h+=l.sort((a,b)=>a.slot-b.slot).map(mrow).join('')});$('pMatches').innerHTML=h}
+function bx(m,ph1,ph2){if(!m)return `<div class="bx"><div class="ln ph"><span>${ph1||'؟'}</span></div><div class="ln ph"><span>${ph2||'؟'}</span></div></div>`;
+  const c=w=>m.status==='done'?(m.winner===w?'w':'l'):'';return `<div class="bx ${m.p1===U.id||m.p2===U.id?'mine':''}"><div class="ln ${c(m.p1)}"><span>${esc(P(m.p1).name)}</span>${m.status==='done'?`<i>${m.winner===m.p1?1:0}</i>`:''}</div><div class="ln ${c(m.p2)}"><span>${esc(P(m.p2).name)}</span>${m.status==='done'?`<i>${m.winner===m.p2?1:0}</i>`:''}</div></div>`}
+function renderKo(){const ng=T.size/4,first=ng===8?'r16':ng===4?'qf':'sf',order=['r16','qf','sf'].slice(['r16','qf','sf'].indexOf(first)),ms=cur.matches||[];
+  const L='ABCDEFGH'.slice(0,ng).split('');const ph=[];for(let i=0;i<ng/2;i++)ph.push(['أول '+L[2*i],'ثاني '+L[2*i+1]]);for(let i=0;i<ng/2;i++)ph.push(['أول '+L[2*i+1],'ثاني '+L[2*i]]);
+  let h='<div class="brk"><div class="in">',n=ng;
+  order.forEach((st,ci)=>{const l=ms.filter(m=>m.stage===st);h+=`<div class="col"><h4>${SL[st]}</h4>`;for(let k=1;k<=n;k++){const m=l.find(x=>x.slot===k);h+=ci===0&&!m?bx(null,ph[k-1][0],ph[k-1][1]):bx(m)}h+='</div>';n=n/2});
+  const f=ms.find(m=>m.stage==='final'),t3=ms.find(m=>m.stage==='third');
+  h+=`<div class="final"><span class="cup">🏆</span><small>النهائي</small>${bx(f)}${T.winner?`<b style="color:var(--gold)">🥇 ${esc(P(T.winner).name)}</b>`:''}<small style="margin-top:10px">المركز الثالث</small>${bx(t3)}</div>`;
+  h+='</div></div><p class="muted" style="text-align:center">اسحب يمين ويسار حتى تشوف الشجرة كاملة</p>';$('pKo').innerHTML=h}
+async function join(on){try{cur=await rpc('ha_tm_join',{p_id:T.id,p_join:on});T=cur.t;render();toast(on?'✅ اشتركت! نبلغك لمن تبدي':'انلغى اشتراكك')}catch(e){toast(errMsg(e))}}
+async function play(mid){try{const i=await rpc('ha_tm_my_match',{p_match:mid});if(!i)throw new Error('مو مباراتك');const g=GP[i.game];
+  if(i.room_code&&['waiting','playing'].includes(i.room_status)&&!(i.room_host_me&&i.room_status==='waiting'))location.href=`${g}?join=${i.room_code}&tm=${mid}`;
+  else if(i.room_code&&i.room_host_me&&i.room_status==='waiting')location.href=`${g}?join=${i.room_code}&tm=${mid}`;
+  else location.href=`${g}?tm=${mid}`}catch(e){toast(errMsg(e))}}
+(async()=>{U=await me();if(!U)return;const sp=new URLSearchParams(location.search),id=+sp.get('id');
+  if(id){document.querySelector('.top a.back').href='tournaments.html';$('vList').hidden=true;$('vOne').hidden=false;await loadOne(id);if(sp.get('play'))play(+sp.get('play'));timer=setInterval(()=>loadOne(id),20000)}else{loadList();timer=setInterval(loadList,30000)}
+  const pr=await db.from('profiles').select('points').eq('id',U.id).single();$('mePts').textContent=pr.data?.points||0})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>

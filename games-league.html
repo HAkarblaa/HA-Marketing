@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b0f7a">
+<title>الدوري الأسبوعي - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
+html{background:#1e0b3d}
+body{font:15px/1.6 Tahoma,Arial,sans-serif;color:#fff;background:#1e0b3d radial-gradient(1200px 700px at 50% -10%,#6d28d9 0%,#3b0f7a 45%,#1e0b3d 100%) no-repeat;min-height:100vh}
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(30,11,61,.55);backdrop-filter:blur(8px)}
+.top a.back{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;text-decoration:none;font-size:18px;flex:0 0 auto}
+.top h1{flex:1;margin:0;font-size:18px;color:#fff}
+.coins{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1px solid rgba(251,191,36,.5);border-radius:20px;padding:5px 12px;font-weight:bold;color:#fde68a!important}
+.wrap{max-width:760px;margin:0 auto;padding:6px 14px 110px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px;margin-bottom:12px}
+.sec{margin:18px 4px 8px;font-weight:bold;font-size:15px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.muted{opacity:.8;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:10px 16px;font:bold 14px Tahoma,Arial;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d)}
+.btn.gold{background:linear-gradient(135deg,#fbbf24,#d97706);color:#3b0a1e}.btn.ghost{background:rgba(255,255,255,.14)}.btn:disabled{opacity:.5;cursor:default}
+.av{width:40px;height:40px;border-radius:50%;background:#f59e0b;display:grid;place-items:center;font-weight:bold;color:#fff;border:2px solid #fbbf24;overflow:hidden;flex:0 0 auto}
+.av img{width:100%;height:100%;object-fit:cover}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;z-index:9999;border:1px solid rgba(255,255,255,.2)}
+.empty{padding:16px;text-align:center;opacity:.8}
+.hero{border-radius:22px;padding:16px;background:linear-gradient(135deg,#f59e0b,#b45309);display:flex;align-items:center;gap:12px;margin:6px 0 12px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.hero .big{font-size:46px}.hero b{display:block;font-size:18px}.hero small{display:block;opacity:.95}
+.mecard{display:flex;align-items:center;gap:12px}.mecard .rk{font-size:30px;font-weight:bold;color:#fde68a;min-width:56px;text-align:center}
+.mecard .st{display:flex;gap:12px;font-size:13px;opacity:.9}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:8px 0 4px}
+.pod .p{flex:1;max-width:120px;text-align:center}.pod .av{width:56px;height:56px;margin:0 auto 4px;font-size:20px}
+.pod .stand{border-radius:12px 12px 0 0;background:rgba(255,255,255,.14);padding:6px 4px;font-weight:bold}
+.pod .p1 .stand{height:86px;background:linear-gradient(#fbbf24,#b45309)}.pod .p2 .stand{height:64px;background:linear-gradient(#e5e7eb,#9ca3af);color:#1f2937}.pod .p3 .stand{height:48px;background:linear-gradient(#f0a868,#9a5b2a)}
+.pod b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.08)}.row:first-child{border-top:0}
+.row .n{width:28px;text-align:center;font-weight:bold;color:#fde68a}.row .nm{flex:1;min-width:0}.row .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{opacity:.75;font-size:12px}.row .pts{font-weight:bold;color:#fde68a}.row.mine{background:rgba(34,197,94,.18)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;border:0;border-radius:12px;padding:9px;font:bold 13px Tahoma;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}.tabs button.on{background:#fbbf24;color:#3b0a1e}
+</style>
+</head>
+<body>
+<header class="top"><a class="back" href="games-lobby.html" aria-label="رجوع">→</a><h1>🏆 الدوري الأسبوعي</h1><span class="coins">⭐ <span id="mePts">0</span></span></header>
+<main class="wrap">
+<section class="hero"><span class="big">🏆</span><div><b>الدوري الأسبوعي</b><small id="ends">…</small><small>فوز أونلاين = 3 • تعادل = 1 • فوز ضد الجهاز = 1</small></div></section>
+<div class="tabs"><button data-o="0" class="on">هذا الأسبوع</button><button data-o="1">الأسبوع الماضي</button></div>
+<section class="card mecard" id="meCard"><span class="rk" id="myRank">—</span><div><b>ترتيبك</b><div class="st" id="myStats">العب واجمع نقاط حتى يطلع اسمك</div></div></section>
+<div id="champsBox" hidden><div class="sec"><span>👑 أبطال الأسبوع الماضي</span><small class="muted">أخذوا 100 و60 و30 نقطة</small></div><div class="pod" id="pod"></div></div>
+<div class="sec"><span>📊 الترتيب</span><small class="muted">أول 3 ياخذون جوائز كل سبت</small></div>
+<section class="card" style="padding:0;overflow:hidden" id="list"><div class="empty">جاري التحميل…</div></section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2800)}
+const errMsg=e=>String(e?.message||e||'صار خطأ');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()+location.search));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+const av=(name,url)=>url&&/^https:/.test(url)?`<img src="${esc(url)}" alt="">`:esc((name||'؟').trim()[0]||'؟');
+const GN={ludo:'لودو 🎲',chess:'شطرنج ♟️',domino:'دومينو',dama:'دامة ⛀',xo:'XO ❌⭕'},GP={ludo:'ludo.html',chess:'chess.html',domino:'domino.html',dama:'dama.html',xo:'tic-tac-toe.html'};
+function left(ts){const s=Math.max(0,Math.round((new Date(ts)-Date.now())/1000));if(!s)return 'هسه';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d} يوم و${h} ساعة`:h?`${h} ساعة و${m} دقيقة`:`${m} دقيقة`}
+let U,off=0;
+function podium(arr,cls){const o=[arr[1],arr[0],arr[2]];return o.map((c,i)=>c?`<div class="p ${['p2','p1','p3'][i]}"><span class="av">${av(c.p?.name,c.p?.avatar)}</span><b>${esc(c.p?.name||'')}</b><div class="stand">${['🥈','🥇','🥉'][i]}<br>${c.pts}</div></div>`:'<div class="p"></div>').join('')}
+async function load(){try{const r=await rpc('ha_league',{p_offset:off});
+  $('ends').textContent=off?'الأسبوع الماضي':'ينتهي بعد '+left(r.ends_at);
+  $('myRank').textContent=r.me?'#'+r.me.rnk:'—';$('myStats').innerHTML=r.me?`<span>⭐ ${r.me.pts} نقطة</span><span>✅ ${r.me.w}</span><span>🤝 ${r.me.d}</span><span>❌ ${r.me.l}</span>`:'العب واجمع نقاط حتى يطلع اسمك';
+  $('champsBox').hidden=off||!r.champions.length;if(r.champions.length)$('pod').innerHTML=podium(r.champions);
+  $('list').innerHTML=r.top.length?r.top.map(x=>`<div class="row ${x.p?.id===U.id?'mine':''}"><span class="n">${x.rnk<=3?['🥇','🥈','🥉'][x.rnk-1]:x.rnk}</span><span class="av">${av(x.p?.name,x.p?.avatar)}</span><span class="nm"><b>${esc(x.p?.name||'')}</b><small>✅ ${x.w} • 🤝 ${x.d} • ❌ ${x.l}</small></span><span class="pts">${x.pts} ⭐</span></div>`).join(''):'<div class="empty">بعد محد لعب هالأسبوع. كن الأول! 🎮</div>';
+  const pr=await db.from('profiles').select('points').eq('id',U.id).single();$('mePts').textContent=pr.data?.points||0}catch(e){$('list').innerHTML='<div class="empty">'+esc(errMsg(e))+'</div>'}}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;off=+b.dataset.o;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));load()};
+(async()=>{U=await me();if(U)load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>
