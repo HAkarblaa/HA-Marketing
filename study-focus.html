@@ -11,11 +11,11 @@
 <script src="ha-vendor-supabase.js"></script>
 <link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
 <style>
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#0f62c9;border-color:#0f62c9;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
 .muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
 .timer{position:relative;width:230px;height:230px;margin:8px auto}.timer svg{width:100%;height:100%;transform:rotate(-90deg)}.timer .t{position:absolute;inset:0;display:grid;place-items:center;text-align:center}.timer b{font:700 46px Tahoma;color:#10243e;direction:ltr}.timer small{display:block;color:var(--ps-muted);font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st{background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:10px;text-align:center}.st b{display:block;font-size:22px;color:#10243e}.st small{color:var(--ps-muted);font-size:12px}.st.fire b{color:#ea580c}
-.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:6px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.bars i{display:block;width:70%;background:#0f62c9;border-radius:5px 5px 0 0;min-height:3px}.bars small{font-size:10px;color:var(--ps-muted)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:6px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.bars i{display:block;width:70%;background:#078a63;border-radius:5px 5px 0 0;min-height:3px}.bars small{font-size:10px;color:var(--ps-muted)}
 .done{background:linear-gradient(135deg,#16a34a,#0f766e);color:#fff;border-radius:16px;padding:14px;text-align:center;margin-bottom:10px}.done b{font-size:18px}
 </style>
 </head>
@@ -25,7 +25,7 @@
 <div id="doneBox" class="done" hidden></div>
 <section class="ps-card center">
   <div class="chips" id="presets" style="justify-content:center"><button data-m="25" class="on">25 دقيقة</button><button data-m="45">45 دقيقة</button><button data-m="60">ساعة</button><button data-m="5">☕ استراحة 5</button></div>
-  <div class="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10"/><circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#0f62c9" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="t"><div><b id="clock">25:00</b><small id="phase">جاهز تبدي؟</small></div></div></div>
+  <div class="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10"/><circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#078a63" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="t"><div><b id="clock">25:00</b><small id="phase">جاهز تبدي؟</small></div></div></div>
   <input id="subject" placeholder="المادة (اختياري) مثلاً: رياضيات" maxlength="60">
   <div class="row2" style="margin-top:10px"><button class="ps-btn" id="go">▶️ ابدأ</button><button class="ps-btn light" id="stop" hidden>⏹️ إنهاء</button></div>
   <p class="muted">كل 5 دقايق دراسة = نقطة ⭐ (لحد 60 باليوم). خلي التطبيق مفتوح أو ارجعله، الوقت يستمر.</p>
