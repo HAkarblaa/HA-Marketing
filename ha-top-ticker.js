@@ -8,7 +8,7 @@
   var CACHE = 'ha_ticker_v1';
   var css = document.createElement('style');
   css.textContent =
-    '#haTicker{position:relative;z-index:40;display:flex;align-items:stretch;height:36px;margin:8px 12px 10px;border-radius:12px;overflow:hidden;background:#0b1f33;box-shadow:0 6px 16px rgba(11,31,51,.22);direction:rtl;font:600 14px/36px Tahoma,Arial,sans-serif;max-width:1180px}' +
+    '#haTicker{position:relative;z-index:40;display:flex;align-items:stretch;height:36px;margin:8px 12px 10px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#087b59,#06946a 55%,#08a974);box-shadow:0 6px 16px rgba(8,120,85,.22);direction:rtl;font:600 14px/36px Tahoma,Arial,sans-serif;max-width:1180px}' +
     '@media(min-width:901px){#haTicker{margin:10px auto 12px;width:calc(100% - 56px)}}' +
     '#haTicker .lbl{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 12px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;font-weight:800;font-size:13px;position:relative;z-index:2;box-shadow:-6px 0 12px rgba(0,0,0,.25)}' +
     '#haTicker .lbl i{width:8px;height:8px;border-radius:50%;background:#fff;animation:haTkBlink 1.2s infinite}' +
