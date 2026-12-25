@@ -18,7 +18,7 @@
 <header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>📊 الإحصائيات</h1></header>
 <main class="ps-wrap">
   <div id="denied" class="ps-card" hidden>هاي الصفحة للإدارة بس.</div>
-  <div id="app" hidden><div class="grid" id="kpi"></div><div class="ps-h">آخر 14 يوم</div><div class="ps-card"><div class="lg"><span><i style="background:#0f62c9"></i>الرسائل</span><span><i style="background:#16a34a"></i>مستخدمين جدد</span></div><div id="chart" class="chart"></div></div><p class="hint" style="text-align:center" id="upd"></p></div>
+  <div id="app" hidden><div class="grid" id="kpi"></div><div class="ps-h">آخر 14 يوم</div><div class="ps-card"><div class="lg"><span><i style="background:#078a63"></i>الرسائل</span><span><i style="background:#f59e0b"></i>مستخدمين جدد</span></div><div id="chart" class="chart"></div></div><p class="hint" style="text-align:center" id="upd"></p></div>
 </main>
 <script>
 const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
@@ -28,7 +28,7 @@ const L=[['online_now','🟢 متصل هسه'],['active_today','👥 نشطين 
 async function load(){const {data,error}=await db.rpc('ha_admin_stats');if(error){$('kpi').innerHTML='<div class="ps-card">'+esc(error.message)+'</div>';return}
 $('kpi').innerHTML=L.filter(([k])=>k in data).map(([k,t])=>`<div class="k ${k==='open_reports'&&data[k]>0?'hot':''}" ${k==='open_reports'?'onclick="location.href=\'admin-reports.html\'" style="cursor:pointer"':''}><small>${t}</small><b>${Number(data[k]).toLocaleString('ar-IQ')}</b></div>`).join('');
 const d=data.daily||[],mx=Math.max(1,...d.map(x=>x.messages)),mu=Math.max(1,...d.map(x=>x.new_users));
-$('chart').innerHTML=d.map(x=>`<div class="d" title="${x.day}: ${x.messages} رسالة، ${x.new_users} جديد"><div class="bars"><i style="height:${x.messages/mx*100}%;background:#0f62c9"></i><i style="height:${x.new_users/mu*100}%;background:#16a34a"></i></div><small>${new Date(x.day).getDate()}</small></div>`).join('');
+$('chart').innerHTML=d.map(x=>`<div class="d" title="${x.day}: ${x.messages} رسالة، ${x.new_users} جديد"><div class="bars"><i style="height:${x.messages/mx*100}%;background:#078a63"></i><i style="height:${x.new_users/mu*100}%;background:#f59e0b"></i></div><small>${new Date(x.day).getDate()}</small></div>`).join('');
 $('upd').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-IQ')}
 guard().then(ok=>{if(ok){load();setInterval(load,60000)}});
 </script>
