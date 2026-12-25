@@ -18,7 +18,7 @@ for item in docker-compose.yml db api functions turn scripts README-AR.md; do
   fi
 done
 # الدوال اللي نزلت من Supabase بـ pull-functions.sh (مو موجودة بالمستودع)
-if [ -d "$DEST/functions-remote" ]; then cp -r "$DEST/functions-remote/." "$DEST/functions/"; fi
+if [ -d "$DEST/functions-remote" ]; then cp -rn "$DEST/functions-remote/." "$DEST/functions/"; fi  # -n: ما نغطي على دوال المستودع
 cd "$DEST"
 if [ ! -f .env ]; then echo "ماكو .env. شغّل أول:  bash scripts/setup.sh https://marketing.hakrb.cc"; exit 1; fi
 [ -f functions.env ] || { touch functions.env; chmod 600 functions.env; }
