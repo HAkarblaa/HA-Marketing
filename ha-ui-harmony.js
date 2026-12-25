@@ -6,7 +6,7 @@
   if (window.__haHm) return; window.__haHm = 1;
   var file = (location.pathname.split('/').pop() || 'index.html').toLowerCase().replace(/\.html$/, '');
   var NOBAR = /^(login|register|forgot-password|coming-soon)$/.test(file);
-  var SKIP = /^(index|index-.*|messages|chat|ha-calls|ha-entertainment-offline|games-lobby|game-center|games|games-hub|games-ranking|game-leaderboard|backgammon|bird-game|brick-breaker|car-dodge|car-racing|chess|coin-runner|dama|domino|jumper|level-devil|ludo|penaltie|penalties|piano|snake|sniper-battle|sniper-lobby|stoota|tic-tac-toe|tower-builder|war-game|yugioh|ha-generator)$/;
+  var SKIP = /^(index|index-.*|messages|chat|ha-calls|ha-entertainment-offline|games-lobby|games-daily|games-league|tournaments|game-center|games|games-hub|games-ranking|game-leaderboard|backgammon|bird-game|brick-breaker|car-dodge|car-racing|chess|coin-runner|dama|domino|jumper|level-devil|ludo|penaltie|penalties|piano|snake|sniper-battle|sniper-lobby|stoota|tic-tac-toe|tower-builder|war-game|yugioh|ha-generator)$/;
   if (SKIP.test(file)) return;
   var root = document.documentElement;
   root.classList.add('ha-hm');

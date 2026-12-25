@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إدارة البطولات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.ti{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px;margin-bottom:10px}.ti .h{display:flex;justify-content:space-between;gap:8px}.ti .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ti .acts .ps-btn{height:36px;font-size:12px;padding:0 12px}
+.mrow{display:flex;align-items:center;gap:6px;border-top:1px solid var(--ps-line);padding:6px 0;font-size:13px}.mrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow select{height:34px!important;min-height:34px!important;width:auto;font-size:12px!important}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🏆 إدارة البطولات</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للإدارة بس.</div>
+<div id="app" hidden>
+<section class="ps-card"><b>🏆 بطولة جديدة</b>
+  <label>اسم البطولة</label><input id="tTitle" maxlength="80" placeholder="مثلاً: بطولة لودو الشتوية">
+  <div class="row2"><div><label>اللعبة</label><select id="tGame"><option value="ludo">لودو</option><option value="domino">دومينو</option><option value="chess">شطرنج</option><option value="dama">دامة</option><option value="xo">XO</option></select></div>
+  <div><label>عدد اللاعبين</label><select id="tSize"><option value="8">8 (مجموعتين)</option><option value="16" selected>16 (4 مجموعات)</option><option value="32">32 (8 مجموعات)</option></select></div></div>
+  <div class="row2"><div><label>موعد البداية</label><input id="tStart" type="datetime-local"></div>
+  <div><label>وقت كل جولة</label><select id="tRound"><option value="30">30 دقيقة</option><option value="60">ساعة</option><option value="180">3 ساعات</option><option value="720">12 ساعة</option><option value="1440" selected>يوم</option></select></div></div>
+  <label>الجائزة (اختياري، غير النقاط)</label><input id="tPrize" maxlength="120" placeholder="مثلاً: إطار البطل لشهر">
+  <button class="ps-btn block" id="tCreate">إنشاء البطولة</button>
+  <p class="muted">النظام: مجموعات من 4 (كل واحد يلعب ضد الثلاثة)، أول اثنين يتأهلون، وبعدها خروج المغلوب لحد النهائي ومباراة المركز الثالث. الجوائز التلقائية: 300 و150 و75 نقطة. إذا ما اكتمل العدد بالموعد تبدي بأقرب عدد (8 أو 16)، وإذا أقل من 8 تتأجل يوم.</p>
+</section>
+<div class="ps-h">البطولات</div><div id="list"></div>
+</div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+const GN={ludo:'لودو',chess:'شطرنج',domino:'دومينو',dama:'دامة',xo:'XO'},ST={registering:'التسجيل مفتوح',groups:'المجموعات',knockout:'خروج المغلوب',finished:'انتهت',cancelled:'ملغية'};
+const d=new Date(Date.now()+864e5);d.setMinutes(0,0,0);$('tStart').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+$('tCreate').onclick=async()=>{try{if(!$('tTitle').value.trim())throw new Error('اكتب اسم');await rpc('ha_tm_create',{p_title:$('tTitle').value,p_game:$('tGame').value,p_size:+$('tSize').value,p_starts:new Date($('tStart').value).toISOString(),p_round_minutes:+$('tRound').value,p_prize:$('tPrize').value});toast('✅ انسوت البطولة');$('tTitle').value='';load()}catch(e){toast(errMsg(e))}};
+async function load(){const l=await rpc('ha_tm_list');$('list').innerHTML=l.map(t=>`<div class="ti"><div class="h"><b>${esc(t.title)}</b><span class="muted">${ST[t.status]}</span></div><div class="muted">${GN[t.game]} • ${t.players}/${t.size} • ${new Date(t.starts_at).toLocaleString('ar-IQ')}</div>
+  <div class="acts"><a class="ps-btn light" href="tournaments.html?id=${t.id}">فتح</a>${t.status==='registering'?`<button class="ps-btn" data-a="start" data-id="${t.id}">ابدأ هسه</button>`:''}${['registering','groups','knockout'].includes(t.status)?`<button class="ps-btn light" data-m="${t.id}">المباريات</button><button class="ps-btn red" data-a="cancel" data-id="${t.id}">إلغاء</button>`:''}<button class="ps-btn red" data-a="delete" data-id="${t.id}">حذف</button></div><div id="m${t.id}"></div></div>`).join('')||'<div class="ps-card muted">ماكو بطولات</div>'}
+$('list').onclick=async e=>{const a=e.target.closest('[data-a]'),m=e.target.closest('[data-m]'),r=e.target.closest('[data-res]');
+  if(a){if(!confirm('متأكد؟'))return;try{const res=await rpc('ha_tm_admin',{p_id:+a.dataset.id,p_action:a.dataset.a});toast(res==='postponed'?'المشتركين أقل من 8، تأجلت يوم':res==='cancelled'?'انلغت':'✅ تم');load()}catch(er){toast(errMsg(er))}}
+  if(m){const c=await rpc('ha_tm_get',{p_id:+m.dataset.m}),P=id=>c.players[id]?.name||'؟';$('m'+m.dataset.m).innerHTML=(c.matches||[]).filter(x=>x.status!=='done').map(x=>`<div class="mrow"><span>${x.grp?'م'+x.grp+' ':''}${P(x.p1)} ضد ${P(x.p2)}</span><select data-sel="${x.id}"><option value="">النتيجة…</option><option value="${x.p1}">فاز ${esc(P(x.p1))}</option><option value="${x.p2}">فاز ${esc(P(x.p2))}</option>${x.stage==='group'?'<option value="draw">تعادل</option>':''}</select><button class="ps-btn" data-res="${x.id}" style="height:34px">حفظ</button></div>`).join('')||'<p class="muted">ماكو مباريات مفتوحة</p>'}
+  if(r){const v=document.querySelector(`[data-sel="${r.dataset.res}"]`).value;if(!v)return;try{await rpc('ha_tm_set_result',{p_match:+r.dataset.res,p_winner:v==='draw'?null:v});toast('✅ انحفظت');r.closest('.mrow').remove()}catch(er){toast(errMsg(er))}}};
+(async()=>{if(!await me())return;const a=await rpc('ha_is_admin').catch(()=>false);if(a!==true){$('denied').hidden=false;return}$('app').hidden=false;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>

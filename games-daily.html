@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b0f7a">
+<title>المهام اليومية - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
+html{background:#1e0b3d}
+body{font:15px/1.6 Tahoma,Arial,sans-serif;color:#fff;background:#1e0b3d radial-gradient(1200px 700px at 50% -10%,#6d28d9 0%,#3b0f7a 45%,#1e0b3d 100%) no-repeat;min-height:100vh}
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(30,11,61,.55);backdrop-filter:blur(8px)}
+.top a.back{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;text-decoration:none;font-size:18px;flex:0 0 auto}
+.top h1{flex:1;margin:0;font-size:18px;color:#fff}
+.coins{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1px solid rgba(251,191,36,.5);border-radius:20px;padding:5px 12px;font-weight:bold;color:#fde68a!important}
+.wrap{max-width:760px;margin:0 auto;padding:6px 14px 110px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px;margin-bottom:12px}
+.sec{margin:18px 4px 8px;font-weight:bold;font-size:15px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.muted{opacity:.8;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:10px 16px;font:bold 14px Tahoma,Arial;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d)}
+.btn.gold{background:linear-gradient(135deg,#fbbf24,#d97706);color:#3b0a1e}.btn.ghost{background:rgba(255,255,255,.14)}.btn:disabled{opacity:.5;cursor:default}
+.av{width:40px;height:40px;border-radius:50%;background:#f59e0b;display:grid;place-items:center;font-weight:bold;color:#fff;border:2px solid #fbbf24;overflow:hidden;flex:0 0 auto}
+.av img{width:100%;height:100%;object-fit:cover}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;z-index:9999;border:1px solid rgba(255,255,255,.2)}
+.empty{padding:16px;text-align:center;opacity:.8}
+.wheelbox{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:6px auto 10px}
+.wheel{width:100%;height:100%;border-radius:50%;border:8px solid #fbbf24;box-shadow:0 0 0 4px #7c2d12,0 14px 40px rgba(0,0,0,.45),inset 0 0 20px rgba(0,0,0,.3);transition:transform 4.2s cubic-bezier(.17,.67,.15,1);position:relative;overflow:hidden}
+.wheel .lbl{position:absolute;left:50%;top:50%;width:50%;height:28px;margin-top:-14px;transform-origin:0 50%;display:flex;align-items:center;justify-content:flex-end;padding-inline-end:12px;font:bold 15px Tahoma;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);direction:ltr}
+.pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #fff;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));z-index:3}
+.hub{position:absolute;inset:38%;border-radius:50%;background:radial-gradient(circle,#fde68a,#d97706);border:4px solid #fff;display:grid;place-items:center;font-size:26px;z-index:2;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.ms{display:flex;align-items:center;gap:12px;padding:12px;border-top:1px solid rgba(255,255,255,.1)}.ms:first-child{border-top:0}
+.ms .ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:22px;flex:0 0 auto}
+.ms .tx{flex:1;min-width:0}.ms b{display:block;font-size:14px}.ms small{color:#fde68a;font-weight:bold}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:99px}
+.ms .btn{padding:8px 12px;font-size:13px}.ms .ok{color:#86efac;font-weight:bold;font-size:13px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:rgba(255,255,255,.08);border-radius:16px;padding:10px;text-align:center}.stat b{display:block;font-size:24px;color:#fde68a}
+</style>
+</head>
+<body>
+<header class="top"><a class="back" href="games-lobby.html" aria-label="رجوع">→</a><h1>🎯 المهام والعجلة</h1><span class="coins">⭐ <span id="mePts">0</span></span></header>
+<main class="wrap">
+<section class="card" style="text-align:center"><b style="font-size:17px">🎡 عجلة الحظ</b><div class="muted">لفّة مجانية كل يوم</div>
+  <div class="wheelbox"><div class="pin"></div><div class="wheel" id="wheel"></div><div class="hub">⭐</div></div>
+  <button class="btn gold" id="spin" style="min-width:180px">🎡 لف العجلة</button><div class="muted" id="spinNote" style="margin-top:6px"></div></section>
+<div class="sec"><span>🎯 مهام اليوم</span><small class="muted">تتجدد كل يوم</small></div>
+<section class="card" style="padding:4px 12px" id="missions"><div class="empty">جاري التحميل…</div></section>
+<div class="stat"><div><b id="tPlayed">0</b><span class="muted">جولة لعبتها اليوم</span></div><div><b id="tWins">0</b><span class="muted">فوز اليوم</span></div></div>
+<p class="muted" style="text-align:center;margin-top:14px">المهام تنحسب من كل الألعاب: الأونلاين، ضد الجهاز، والألعاب الثانية.</p>
+<a class="btn" href="games-lobby.html" style="width:100%;margin-top:6px">🎮 روح العب</a>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2800)}
+const errMsg=e=>String(e?.message||e||'صار خطأ');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()+location.search));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+const av=(name,url)=>url&&/^https:/.test(url)?`<img src="${esc(url)}" alt="">`:esc((name||'؟').trim()[0]||'؟');
+const GN={ludo:'لودو 🎲',chess:'شطرنج ♟️',domino:'دومينو',dama:'دامة ⛀',xo:'XO ❌⭕'},GP={ludo:'ludo.html',chess:'chess.html',domino:'domino.html',dama:'dama.html',xo:'tic-tac-toe.html'};
+function left(ts){const s=Math.max(0,Math.round((new Date(ts)-Date.now())/1000));if(!s)return 'هسه';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d} يوم و${h} ساعة`:h?`${h} ساعة و${m} دقيقة`:`${m} دقيقة`}
+const COLORS=['#ef4444','#f59e0b','#22c55e','#06b6d4','#6366f1','#a855f7','#ec4899','#14b8a6'];let st=null,turning=false,rot=0;
+function drawWheel(p){const n=p.length,seg=360/n;$('wheel').style.background=`conic-gradient(${p.map((_,i)=>`${COLORS[i%8]} ${i*seg}deg ${(i+1)*seg}deg`).join(',')})`;
+  $('wheel').innerHTML=p.map((v,i)=>`<div class="lbl" style="transform:rotate(${i*seg+seg/2-90}deg)">${v}⭐</div>`).join('')}
+function render(){$('mePts').textContent=st.points||0;$('tPlayed').textContent=st.today.played;$('tWins').textContent=st.today.wins;
+  $('missions').innerHTML=st.missions.map(m=>`<div class="ms"><span class="ic">${m.icon}</span><span class="tx"><b>${esc(m.title)}</b><small>+${m.reward} ⭐</small> <span class="muted">${m.progress}/${m.goal}</span><div class="bar"><i style="width:${m.progress/m.goal*100}%"></i></div></span>${m.claimed?'<span class="ok">✓ أخذتها</span>':m.progress>=m.goal?`<button class="btn" data-c="${m.id}">استلم</button>`:''}</div>`).join('');
+  $('spin').disabled=st.spun;$('spinNote').textContent=st.spun?`ربحت اليوم ${st.spin_prize} ⭐ • ارجع باچر للفة جديدة`:''}
+$('missions').onclick=async e=>{const b=e.target.closest('[data-c]');if(!b)return;b.disabled=true;try{st=await rpc('ha_mission_claim',{p_id:b.dataset.c});render();toast('🎉 أخذت الجائزة')}catch(er){toast(errMsg(er));b.disabled=false}};
+$('spin').onclick=async()=>{if(turning)return;turning=true;$('spin').disabled=true;try{const r=await rpc('ha_wheel_spin');const n=st.wheel.length,seg=360/n;
+  // نخلي القطعة الرابحة تحت المؤشر (فوك)
+  rot+=360*6+(360-(r.idx*seg+seg/2))-(rot%360);$('wheel').style.transform=`rotate(${rot}deg)`;
+  setTimeout(()=>{st.spun=true;st.spin_prize=r.prize;st.points=r.points;render();toast(`🎉 ربحت ${r.prize} نقطة!`);navigator.vibrate?.([80,40,80]);turning=false},4300)}catch(er){toast(errMsg(er));turning=false;$('spin').disabled=false}};
+(async()=>{if(!await me())return;try{st=await rpc('ha_daily_state');drawWheel(st.wheel);if(st.spun){const seg=360/st.wheel.length;rot=360-(st.spin_idx*seg+seg/2);$('wheel').style.transition='none';$('wheel').style.transform=`rotate(${rot}deg)`;setTimeout(()=>$('wheel').style.transition='',50)}render()}catch(e){$('missions').innerHTML='<div class="empty">'+esc(errMsg(e))+'</div>'}})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>
