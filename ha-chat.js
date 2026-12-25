@@ -141,7 +141,7 @@ function convRow(c) {
   const tag = c.kind === 'direct' ? tagOf(c.peer) : c.kind === 'channel' ? 'قناة' : c.kind === 'support' ? '' : '';
   const verified = c.kind === 'support' || (c.peer && c.peer.admin);
   const title = c.kind === 'support' && c.role === 'member' ? 'دعم HA Marketing' : c.title;
-  const av = c.kind === 'support' && c.role === 'member' ? '<span class="hc-av" style="background:linear-gradient(135deg,#0a72df,#0aa978)">HA</span>' : avatar(title, c.avatar, '', peerOnline);
+  const av = c.kind === 'support' && c.role === 'member' ? '<span class="hc-av" style="background:linear-gradient(135deg,#078a63,#08a974)">HA</span>' : avatar(title, c.avatar, '', peerOnline);
   return `<button class="hc-row" data-c="${c.id}">${av}<span class="hc-rb"><span class="hc-rt"><b>${esc(title)}${verified ? '<span class="hc-vf">✓</span>' : ''}${tag ? `<span class="hc-tag">${tag}</span>` : ''}${c.muted ? '<span class="hc-ico">🔕</span>' : ''}${c.pinned ? '<span class="hc-ico">📌</span>' : ''}</b><time class="${c.unread ? 'new' : ''}">${fmtWhen(c.last_at)}</time></span>
     <span class="hc-rs"><p>${tick}${esc(preview(last, c))}</p>${c.unread ? `<span class="hc-cnt ${c.muted ? 'muted' : ''}">${c.unread > 99 ? '99+' : c.unread}</span>` : ''}</span></span></button>`;
 }
@@ -170,8 +170,12 @@ function renderList() {
       : S.filter !== 'all' ? '<div class="hc-empty">ماكو محادثات هنا.</div>'
       : '<div class="hc-empty"><b>ماكو محادثات بعد</b>دوس زر ➕ أو ابحث عن شخص باليوزر أو الاسم أو الرقم وابدي.<br><br><button class="hc-btn ghost" data-support>💬 راسل دعم HA Marketing</button></div>';
   }
-  html += rows.map(convRow).join('');
+  const pins = S.filter === 'all' ? rows.filter((c) => c.pinned) : [];
+  if (pins.length && pins.length < rows.length) html += '<div class="hc-sec2">📌 المثبّتة</div>' + pins.map(convRow).join('') + '<div class="hc-sec2">الكل</div>' + rows.filter((c) => !c.pinned).map(convRow).join('');
+  else html += rows.map(convRow).join('');
   $('list').innerHTML = html;
+  const tb = document.querySelector('[data-tab="chats"]');
+  if (tb) { const n = S.convs.filter((c) => !c.archived && !c.request && c.unread > 0).length; tb.innerHTML = 'المحادثات' + (n ? `<i class="hc-tbn">${n > 99 ? '99+' : n}</i>` : ''); }
 }
 $('list').addEventListener('click', async (e) => {
   if (e.target.closest('[data-reqs]')) { S.filter = 'requests'; return renderList(); }
@@ -184,7 +188,7 @@ $('list').addEventListener('click', async (e) => {
 });
 document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { S.tab = b.dataset.tab; renderList(); }; });
 $('chips').addEventListener('click', (e) => { const c = e.target.closest('[data-f]'); if (!c) return; S.filter = c.dataset.f; $('chips').querySelectorAll('.hc-chip').forEach((x) => x.classList.toggle('on', x === c)); renderList(); });
-$('openSearch').onclick = () => go('#search'); $('btnSearch').onclick = () => go('#search');
+$('openSearch').onclick = () => go('#search'); $('btnSearch').onclick = () => storyComposer();
 $('fab').onclick = () => menu([
   { icon: '💬', t: 'محادثة جديدة', fn: () => go('#search') },
   { icon: '👥', t: 'مجموعة جديدة', fn: () => go('#new-group') },
@@ -374,7 +378,7 @@ function renderHeader() {
   const c = S.open; if (!c) return;
   const support = c.kind === 'support' && c.role === 'member';
   const title = support ? 'دعم HA Marketing' : c.title;
-  $('chatAv').outerHTML = support ? '<span class="hc-av sm" id="chatAv" style="background:linear-gradient(135deg,#0a72df,#0aa978)">HA</span>' : avatar(title, c.avatar, 'sm" id="chatAv', c.kind === 'direct' && c.peer && S.online.has(c.peer.id));
+  $('chatAv').outerHTML = support ? '<span class="hc-av sm" id="chatAv" style="background:linear-gradient(135deg,#078a63,#08a974)">HA</span>' : avatar(title, c.avatar, 'sm" id="chatAv', c.kind === 'direct' && c.peer && S.online.has(c.peer.id));
   $('chatTitle').textContent = title;
   let sub = '';
   if (c.kind === 'direct') sub = c.peer && S.online.has(c.peer.id) ? 'متصل الآن' : (lastSeen(peerOf(c)?.last_seen || c.peer?.last_seen) || tagOf(c.peer) || (c.peer?.username ? '@' + c.peer.username : ''));
@@ -389,7 +393,8 @@ function showTyping(p) {
   S.typingName = S.open.kind === 'direct' ? '' : (p.n || '').split(' ')[0];
   if (S.open.kind === 'direct') S.typingName = 'هسه';
   renderHeader(); if (S.open.kind === 'direct') $('chatSub').textContent = 'يكتب…';
-  clearTimeout(S.typingTimer); S.typingTimer = setTimeout(() => { S.typingName = ''; renderHeader(); }, 4000);
+  const te = $('typingEl'); if (te) { const w = $('wall'), atEnd = w.scrollHeight - w.scrollTop - w.clientHeight < 80; te.innerHTML = (S.open.kind === 'direct' ? '' : `<b>${esc(S.typingName)}</b>`) + '<i></i><i></i><i></i>'; te.classList.add('on'); if (atEnd) w.scrollTop = w.scrollHeight; }
+  clearTimeout(S.typingTimer); S.typingTimer = setTimeout(() => { S.typingName = ''; renderHeader(); $('typingEl')?.classList.remove('on'); }, 4000);
 }
 function sendTyping() {
   if (!chatChannel || Date.now() - S.lastTyping < 2500) return;
@@ -629,6 +634,9 @@ function autosize() { text.style.height = 'auto'; text.style.height = Math.min(t
 function setSendIcon() { $('btnSend').innerHTML = text.value.trim() ? ICON.send : ICON.mic; $('btnSend').setAttribute('aria-label', text.value.trim() ? 'إرسال' : 'رسالة صوتية'); }
 text.addEventListener('input', () => { autosize(); setSendIcon(); if (text.value.trim()) sendTyping(); });
 text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); sendText(); } });
+$('qr').onclick = (e) => { const b = e.target.closest('button'); if (!b || !S.open) return; text.value = b.textContent; sendText(); };
+function syncQr() { const q = $('qr'); if (!q) return; q.hidden = !!(text.value.trim() || S.rec || !S.open || ($('readonly') && !$('readonly').hidden) || S.open.kind === 'channel'); }
+text.addEventListener('input', syncQr); setInterval(syncQr, 800);
 $('btnSend').onclick = () => { if (S.rec) return stopRecording(true); if (text.value.trim()) sendText(); else startRecording(); };
 async function send(kind, body, meta) {
   const conv = S.open; if (!conv) return;
@@ -913,7 +921,7 @@ async function openInfo(id) {
   let members = [];
   try { members = await rpc('ha_chat_members_info', { conv: id }); } catch {}
   const support = c.kind === 'support' && c.role === 'member';
-  let html = support ? '<span class="hc-av" style="background:linear-gradient(135deg,#0a72df,#0aa978);width:96px;height:96px;font-size:34px;margin:0 auto 10px">HA</span>' : avatar(c.title, c.avatar);
+  let html = support ? '<span class="hc-av" style="background:linear-gradient(135deg,#078a63,#08a974);width:96px;height:96px;font-size:34px;margin:0 auto 10px">HA</span>' : avatar(c.title, c.avatar);
   html += `<h2>${esc(support ? 'دعم HA Marketing' : c.title)}</h2>`;
   if (c.kind === 'direct' && c.peer) {
     const pm = members.find((m) => m.id !== S.me.id) || c.peer;

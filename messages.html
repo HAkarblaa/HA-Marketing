@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0a72df">
+<meta name="theme-color" content="#078a63">
 <title>الرسائل - HA Marketing</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="ha-chat.css?v=20261225-1">
+<link rel="stylesheet" href="ha-chat.css?v=20261228-1">
 <script src="ha-vendor-supabase.js"></script>
 <script src="ha-account-gate.js?v=20261217-chat1"></script>
 </head>
@@ -15,17 +15,18 @@
 
   <!-- قائمة المحادثات -->
   <section class="hc-view on" id="vList">
-    <header class="hc-hd"><h1>الرسائل</h1>
-      <button class="hc-ib" id="btnSearch" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+    <div class="hc-top"><header class="hc-hd"><h1>الرسائل</h1>
+      <button class="hc-ib" id="btnSearch" aria-label="حالة جديدة"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button class="hc-ib" id="btnListMenu" aria-label="المزيد"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
     </header>
+    <button class="hc-srch" id="openSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>ابحث عن شخص أو محادثة…</button>
     <div class="hc-tabs"><div>
       <button class="on" data-tab="chats">المحادثات</button>
       <button data-tab="calls">المكالمات</button>
       <button data-tab="groups">المجموعات</button>
     </div></div>
+    </div>
     <div class="hc-stories" id="stories"></div>
-    <button class="hc-srch" id="openSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>ابحث باليوزر أو الاسم أو الرقم…</button>
     <div class="hc-chips" id="chips">
       <button class="hc-chip on" data-f="all">الكل</button>
       <button class="hc-chip" data-f="unread">غير مقروءة</button>
@@ -58,6 +59,7 @@
     <div class="hc-wall" id="wall"></div>
     <div class="hc-replybar" id="replyBar"><div class="q" id="replyQ"></div><button id="replyX" aria-label="إلغاء الرد">✕</button></div>
     <div class="hc-emoji" id="emoji"></div>
+    <div class="hc-qr" id="qr"><button>👍 تمام</button><button>😂😂</button><button>جاي هسه</button><button>شكراً 🌹</button><button>🎲 نلعب؟</button></div>
     <div class="hc-bar" id="bar">
       <div class="hc-inp" id="inp">
         <button class="b" id="btnEmoji" aria-label="إيموجي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
@@ -118,6 +120,6 @@
 <input type="file" id="fVideo" accept="video/*" hidden>
 
 <script src="ha-chat-call.js?v=20261221-1"></script>
-<script src="ha-chat.js?v=20261225-1"></script>
+<script src="ha-chat.js?v=20261228-1"></script>
 </body>
 </html>
