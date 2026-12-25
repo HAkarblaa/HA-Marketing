@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إدارة الوزاري - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#0f62c9;border-color:#0f62c9;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.ex{display:flex;gap:6px;margin-bottom:6px}.ex input{flex:1}.ex button{flex:0 0 auto;height:44px}
+.qi{background:#fff;border:1px solid var(--ps-line);border-radius:12px;padding:10px;margin-bottom:6px;font-size:14px}.qi .c{color:var(--ps-muted);font-size:13px}.qi .c b{color:#16a34a}
+textarea.mono{font-family:Tahoma;line-height:1.7}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🎓 الوزاري والعدّاد</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للإدارة بس.</div>
+<div id="app" hidden>
+<div class="ps-h">⏳ مواعيد الامتحانات الوزارية (عدّاد صفحة الدراسة)</div>
+<section class="ps-card"><div id="exams"></div><div class="row2"><button class="ps-btn light" id="exAdd">➕ موعد</button><button class="ps-btn" id="exSave">حفظ المواعيد</button></div>
+<p class="muted">يطلع للطلاب «باقي كذا يوم على وزاري …» بأعلى صفحة الدراسة. احذف الموعد بعد ما يفوت أو حدّثه للسنة الجاية.</p></section>
+<div class="ps-h">📝 إضافة أسئلة وزارية</div>
+<section class="ps-card">
+  <div class="row2"><div><label>الصف</label><input id="qG" list="grades" placeholder="السادس الإعدادي"></div><div><label>المادة</label><input id="qS" list="subjects" placeholder="الكيمياء"></div></div>
+  <div class="row2"><div><label>السنة</label><input id="qY" type="number" placeholder="2024"></div><div><label>الدور</label><input id="qR" placeholder="الدور الأول"></div></div>
+  <datalist id="grades"><option>السادس الإعدادي - علمي</option><option>السادس الإعدادي - أدبي</option><option>الثالث المتوسط</option><option>السادس الابتدائي</option></datalist><datalist id="subjects"></datalist>
+  <div class="chips" id="mode" style="margin-top:10px"><button data-m="one" class="on">سؤال واحد</button><button data-m="bulk">لصق مجموعة أسئلة</button></div>
+  <div id="one"><label>السؤال</label><textarea id="qQ" rows="2"></textarea>
+    <label>الاختيارات (علّم الصحيح ●)</label><div id="chs"></div>
+    <label>الشرح (اختياري)</label><textarea id="qE" rows="2"></textarea>
+    <button class="ps-btn block" id="qAdd">إضافة السؤال</button></div>
+  <div id="bulk" hidden><p class="muted">اكتب كل سؤال بهذا الشكل، وبين سؤال وسؤال سطر فارغ:</p>
+    <pre class="muted" style="background:#f8fafc;padding:8px;border-radius:10px;white-space:pre-wrap">س: ما رمز الصوديوم؟
+أ) Na
+ب) S
+ج) So
+د) Sd
+الجواب: أ
+الشرح: من الاسم اللاتيني Natrium</pre>
+    <textarea id="qBulk" rows="8" class="mono"></textarea><button class="ps-btn block" id="bulkAdd">إضافة كل الأسئلة</button></div>
+  <div id="msg" class="ps-msg" hidden></div>
+</section>
+<div class="ps-h">الأسئلة الموجودة</div>
+<div class="row2"><select id="fSel"><option value="">اختار صف ومادة…</option></select></div>
+<div id="list" style="margin-top:8px"></div>
+</div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+const L=['أ','ب','ج','د','هـ','و'];
+function say(t,k){$('msg').hidden=!t;$('msg').textContent=t||'';$('msg').className='ps-msg'+(k?' '+k:'')}
+function exRow(x={}){const d=document.createElement('div');d.className='ex';d.innerHTML=`<input placeholder="السادس الإعدادي" value="${esc(x.label||'')}"><input type="date" value="${esc(x.date||'')}"><button class="ps-btn red" type="button">✕</button>`;d.querySelector('button').onclick=()=>d.remove();$('exams').append(d)}
+$('exAdd').onclick=()=>exRow();
+$('exSave').onclick=async()=>{const v=[...$('exams').children].map(d=>{const [a,b]=d.querySelectorAll('input');return {label:a.value.trim(),date:b.value}}).filter(x=>x.label&&x.date);
+  const {error}=await db.from('ha_study_settings').upsert({key:'exam_dates',value:v,updated_at:new Date().toISOString()});toast(error?errMsg(error):'✅ انحفظت المواعيد')};
+$('chs').innerHTML=[0,1,2,3].map(i=>`<div class="ex"><input type="radio" name="ok" value="${i}" ${i?'':'checked'} style="flex:0 0 22px"><input class="chv" placeholder="${L[i]})"></div>`).join('');
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));$('one').hidden=b.dataset.m!=='one';$('bulk').hidden=b.dataset.m!=='bulk'};
+function base(){const g=$('qG').value.trim(),s=$('qS').value.trim();if(!g||!s)throw new Error('اكتب الصف والمادة');return {grade:g,subject:s,year:+$('qY').value||null,round:$('qR').value.trim()||null}}
+$('qAdd').onclick=async()=>{try{const b=base(),vals=[...document.querySelectorAll('.chv')].map(x=>x.value.trim());const okI=+document.querySelector('[name=ok]:checked').value;
+  const ch=[],ans=[];vals.forEach((v,i)=>{if(v){if(i===okI)ans.push(ch.length);ch.push(v)}});if(!$('qQ').value.trim())throw new Error('اكتب السؤال');if(ch.length<2)throw new Error('اكتب اختيارين على الأقل');if(!ans.length)throw new Error('الاختيار الصحيح فارغ');
+  const {error}=await db.from('ha_quiz_questions').insert({...b,question:$('qQ').value.trim(),choices:ch,answer:ans[0],explanation:$('qE').value.trim()||null});if(error)throw error;
+  $('qQ').value='';$('qE').value='';document.querySelectorAll('.chv').forEach(x=>x.value='');say('✅ انضاف السؤال','ok');loadFilter()}catch(e){say(errMsg(e),'err')}};
+function parseBulk(t){const out=[],bad=[];t.trim().split(/\n\s*\n/).forEach((blk,n)=>{const q={ch:[],ans:-1,exp:''};let cur='';blk.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{let m;
+    if(m=l.match(/^(?:س|سؤال)\s*\d*\s*[:：\-]\s*(.*)$/)){q.q=m[1];cur='q'}
+    else if(m=l.match(/^(أ|ا|ب|ج|د|هـ|ه|و)\s*[)\-.:]\s*(.*)$/)){q.ch.push(m[2]);cur='c'}
+    else if(m=l.match(/^(?:الجواب|الإجابة|الاجابة)\s*[:：]\s*(.*)$/)){const k=m[1].trim().replace(/[)\.]/g,'');const i=['أ','ب','ج','د','هـ','و'].indexOf(k.replace(/^ا$/,'أ').replace(/^ه$/,'هـ'));q.ans=i>=0?i:q.ch.indexOf(m[1].trim());cur=''}
+    else if(m=l.match(/^الشرح\s*[:：]\s*(.*)$/)){q.exp=m[1];cur='e'}
+    else if(cur==='q')q.q+='\n'+l;else if(cur==='e')q.exp+='\n'+l;else if(!q.q){q.q=l;cur='q'}});
+  if(q.q&&q.ch.length>=2&&q.ans>=0&&q.ans<q.ch.length)out.push(q);else bad.push(n+1)});return {out,bad}}
+$('bulkAdd').onclick=async()=>{try{const b=base(),{out,bad}=parseBulk($('qBulk').value);if(!out.length)throw new Error('ما فهمت ولا سؤال. تأكد من الشكل');
+  const {error}=await db.from('ha_quiz_questions').insert(out.map(q=>({...b,question:q.q,choices:q.ch,answer:q.ans,explanation:q.exp||null})));if(error)throw error;
+  say(`✅ انضاف ${out.length} سؤال`+(bad.length?` • ما فهمت الأسئلة رقم: ${bad.join('، ')}`:''),bad.length?'':'ok');if(!bad.length)$('qBulk').value='';loadFilter()}catch(e){say(errMsg(e),'err')}};
+async function loadFilter(){const c=await rpc('ha_quiz_catalog').catch(()=>[]);const v=$('fSel').value;$('fSel').innerHTML='<option value="">اختار صف ومادة…</option>'+c.map(x=>`<option value="${esc(x.grade)}|${esc(x.subject)}">${esc(x.grade)} • ${esc(x.subject)} (${x.n})</option>`).join('');$('fSel').value=v;
+  $('subjects').innerHTML=[...new Set(c.map(x=>x.subject))].map(s=>`<option>${esc(s)}</option>`).join('');if(v)loadList()}
+$('fSel').onchange=loadList;
+async function loadList(){const v=$('fSel').value;if(!v)return $('list').innerHTML='';const [g,s]=v.split('|');const {data}=await db.from('ha_quiz_questions').select('*').eq('grade',g).eq('subject',s).order('id',{ascending:false}).limit(200);
+  $('list').innerHTML=(data||[]).map(q=>`<div class="qi"><b>${esc(q.question)}</b>${q.year?` <span class="muted">(${q.year})</span>`:''}<div class="c">${q.choices.map((c,i)=>i===q.answer?`<b>✓ ${esc(c)}</b>`:esc(c)).join(' • ')}</div><button class="ps-btn red" data-del="${q.id}" style="height:30px;margin-top:6px">حذف</button></div>`).join('')}
+$('list').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b||!confirm('تحذف السؤال؟'))return;await db.from('ha_quiz_questions').delete().eq('id',b.dataset.del);loadFilter()};
+(async()=>{if(!await me())return;const a=await rpc('ha_is_admin').catch(()=>false);if(a!==true){$('denied').hidden=false;return}$('app').hidden=false;
+  const {data}=await db.from('ha_study_settings').select('value').eq('key','exam_dates').maybeSingle();(data?.value||[]).forEach(exRow);if(!$('exams').children.length)exRow();loadFilter()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>

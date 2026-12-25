@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مؤقت الدراسة - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#0f62c9;border-color:#0f62c9;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.timer{position:relative;width:230px;height:230px;margin:8px auto}.timer svg{width:100%;height:100%;transform:rotate(-90deg)}.timer .t{position:absolute;inset:0;display:grid;place-items:center;text-align:center}.timer b{font:700 46px Tahoma;color:#10243e;direction:ltr}.timer small{display:block;color:var(--ps-muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st{background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:10px;text-align:center}.st b{display:block;font-size:22px;color:#10243e}.st small{color:var(--ps-muted);font-size:12px}.st.fire b{color:#ea580c}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:6px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.bars i{display:block;width:70%;background:#0f62c9;border-radius:5px 5px 0 0;min-height:3px}.bars small{font-size:10px;color:var(--ps-muted)}
+.done{background:linear-gradient(135deg,#16a34a,#0f766e);color:#fff;border-radius:16px;padding:14px;text-align:center;margin-bottom:10px}.done b{font-size:18px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="study.html" aria-label="رجوع">→</a><h1>⏱️ مؤقت الدراسة</h1></header>
+<main class="ps-wrap">
+<div id="doneBox" class="done" hidden></div>
+<section class="ps-card center">
+  <div class="chips" id="presets" style="justify-content:center"><button data-m="25" class="on">25 دقيقة</button><button data-m="45">45 دقيقة</button><button data-m="60">ساعة</button><button data-m="5">☕ استراحة 5</button></div>
+  <div class="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10"/><circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#0f62c9" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="t"><div><b id="clock">25:00</b><small id="phase">جاهز تبدي؟</small></div></div></div>
+  <input id="subject" placeholder="المادة (اختياري) مثلاً: رياضيات" maxlength="60">
+  <div class="row2" style="margin-top:10px"><button class="ps-btn" id="go">▶️ ابدأ</button><button class="ps-btn light" id="stop" hidden>⏹️ إنهاء</button></div>
+  <p class="muted">كل 5 دقايق دراسة = نقطة ⭐ (لحد 60 باليوم). خلي التطبيق مفتوح أو ارجعله، الوقت يستمر.</p>
+</section>
+<div class="ps-h">إنجازك</div>
+<div class="stats"><div class="st fire"><b id="sStreak">0</b><small>🔥 أيام متتالية</small></div><div class="st"><b id="sToday">0</b><small>⏱️ دقيقة اليوم</small></div><div class="st"><b id="sWeek">0</b><small>📅 دقيقة بالأسبوع</small></div></div>
+<section class="ps-card"><b>آخر 7 أيام</b><div class="bars" id="bars"></div></section>
+<div class="ps-h">⏰ التذكير اليومي</div>
+<section class="ps-card">
+  <label class="row2" style="justify-content:space-between"><span>ذكّرني أدرس</span><input type="checkbox" id="rOn" style="flex:0 0 auto;width:22px;height:22px"></label>
+  <label for="rTime">الوقت</label><input type="time" id="rTime" value="19:00">
+  <label>الأيام</label><div class="chips" id="rDays"></div>
+  <button class="ps-btn block" id="rSave">حفظ التذكير</button>
+  <p class="muted">يوصلك إشعار على التلفون بهذا الوقت إذا بعدك ما دارس ذاك اليوم.</p>
+</section>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],K='ha_focus_v1',C=326.7;
+let mins=25,st=JSON.parse(localStorage.getItem(K)||'null'),tm;
+$('rDays').innerHTML=DN.map((d,i)=>`<button data-d="${i}" class="on">${d}</button>`).join('');
+$('rDays').onclick=e=>{const b=e.target.closest('[data-d]');if(b)b.classList.toggle('on')};
+$('presets').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||st)return;mins=+b.dataset.m;document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on',x===b));paint(mins*60,mins*60)};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function paint(left,total){$('clock').textContent=fmt(Math.max(0,left));$('ring').style.strokeDashoffset=String(C*(1-left/total))}
+function beep(){try{const a=new AudioContext();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.2)})}catch{}navigator.vibrate?.([300,150,300])}
+function tick(){if(!st)return;const total=st.m*60,left=Math.round((st.end-Date.now())/1000);paint(left,total);$('phase').textContent=st.m===5?'☕ استراحة':'📖 وقت الدراسة';if(left<=0)finish(st.m,true)}
+function run(){$('go').hidden=true;$('stop').hidden=false;document.querySelectorAll('#presets button').forEach(b=>b.disabled=true);clearInterval(tm);tm=setInterval(tick,500);tick()}
+function reset(){st=null;localStorage.removeItem(K);clearInterval(tm);$('go').hidden=false;$('stop').hidden=true;document.querySelectorAll('#presets button').forEach(b=>b.disabled=false);$('phase').textContent='جاهز تبدي؟';paint(mins*60,mins*60)}
+$('go').onclick=()=>{st={m:mins,start:Date.now(),end:Date.now()+mins*60000,sub:$('subject').value.trim()};localStorage.setItem(K,JSON.stringify(st));$('doneBox').hidden=true;run()};
+$('stop').onclick=()=>{const done=Math.floor((Date.now()-st.start)/60000);if(st.m!==5&&done>=5){if(confirm('تسجّل '+done+' دقيقة درستها؟'))return finish(done,false)}else if(!confirm('توقف الجلسة؟'))return;reset()};
+async function finish(m,full){const s=st;reset();if(full)beep();if(s.m===5){$('doneBox').innerHTML='<b>خلصت الاستراحة ☕</b><div>يلا نرجع للدراسة!</div>';$('doneBox').hidden=false;return}
+  try{const r=await rpc('ha_study_log',{p_minutes:m,p_subject:s.sub||null});show(r);$('doneBox').innerHTML=`<b>عاشت إيدك 👏 ${m} دقيقة</b><div>🔥 سلسلتك ${r.streak} يوم • خذلك استراحة 5 دقايق</div>`;$('doneBox').hidden=false;
+  if(full){mins=5;document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on',x.dataset.m==='5'));paint(300,300)}}catch(e){toast(errMsg(e))}}
+function show(r){if(!r)return;$('sStreak').textContent=r.streak;$('sToday').textContent=r.today;$('sWeek').textContent=r.week;const mx=Math.max(30,...r.days.map(d=>d.minutes));$('bars').innerHTML=r.days.map(d=>`<div title="${d.minutes} دقيقة"><small>${d.minutes||''}</small><i style="height:${d.minutes/mx*100}%"></i><small>${['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'][new Date(d.day+'T12:00').getDay()]}</small></div>`).join('')}
+$('rSave').onclick=async()=>{const u=await me();if(!u)return;const days=[...document.querySelectorAll('#rDays .on')].map(b=>+b.dataset.d);if(!days.length)return toast('اختار يوم واحد على الأقل');
+  const {error}=await db.from('ha_study_reminders').upsert({user_id:u.id,at_time:$('rTime').value||'19:00',days,enabled:$('rOn').checked,updated_at:new Date().toISOString()});toast(error?errMsg(error):($('rOn').checked?'✅ انحفظ التذكير':'انطفى التذكير'))};
+(async()=>{const u=await me();if(!u)return;if(st)run();else paint(mins*60,mins*60);
+  rpc('ha_study_stats').then(show).catch(()=>{});
+  const {data:r}=await db.from('ha_study_reminders').select('*').eq('user_id',u.id).maybeSingle();
+  if(r){$('rOn').checked=r.enabled;$('rTime').value=String(r.at_time).slice(0,5);document.querySelectorAll('#rDays button').forEach(b=>b.classList.toggle('on',r.days.includes(+b.dataset.d)))}else $('rOn').checked=true})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>
