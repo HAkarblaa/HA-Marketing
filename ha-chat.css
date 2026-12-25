@@ -280,3 +280,52 @@ html[dir=rtl] .hc-wave i{inset:0 0 0 auto}
 .fr-gold{background:linear-gradient(135deg,#f59e0b,#fde68a,#d97706);box-shadow:0 0 14px rgba(245,158,11,.5)}
 .fr-diamond{background:conic-gradient(#22d3ee,#a78bfa,#f472b6,#22d3ee);box-shadow:0 0 18px rgba(167,139,250,.6);animation:hcSpin 4s linear infinite}
 @keyframes hcSpin{to{filter:hue-rotate(360deg)}}
+
+/* ===== v2 (2026-12-28): نفس أخضر التطبيق، بحث واحد، حالات بحلقات، خلفية HA، ردود سريعة ===== */
+:root{--hc-b1:#078a63;--hc-b2:#08a974;--hc-green:#078a63;--hc-me:#d9fdd3;--hc-bg:#f2f6f4;--hc-grad:linear-gradient(135deg,#087b59,#06946a 55%,#08a974)}
+body{background:var(--hc-bg)}
+.hc-top{background:var(--hc-grad);border-radius:0 0 24px 24px;padding-bottom:12px;box-shadow:0 8px 22px rgba(7,138,99,.18)}
+.hc-top .hc-hd,.hc-top .hc-tabs{background:none}
+.hc-top .hc-hd h1{font-size:22px}
+.hc-top .hc-srch{margin:2px 12px 10px;background:rgba(255,255,255,.96);border:0;height:42px;color:#7b8fa3}
+.hc-top .hc-tabs{padding:0 12px}
+.hc-top .hc-tabs>div{background:none;padding:0;gap:6px}
+.hc-top .hc-tabs button{background:rgba(255,255,255,.15);border-radius:12px;font-weight:bold;color:#fff;padding:8px 4px}
+.hc-top .hc-tabs button.on{background:#fff;color:#078a63}
+.hc-tbn{font-style:normal;background:#ef4444;color:#fff;border-radius:99px;font-size:10px;padding:0 6px;margin-inline-start:5px;vertical-align:1px}
+/* الحالات: حلقة ملونة للجديد، رمادي للمشاهَد */
+.hc-stories{padding:14px 14px 6px}
+.hc-st .hc-av{box-shadow:0 0 0 3px var(--hc-bg),0 0 0 5px #cbd5e1!important}
+.hc-st.new .hc-av{box-shadow:0 0 0 3px var(--hc-bg)!important}
+.hc-st.new::before{content:"";position:absolute;top:-6px;left:50%;width:70px;height:70px;margin-left:-35px;border-radius:50%;background:conic-gradient(#f59e0b,#ef4444,#a855f7,#22c55e,#f59e0b)}
+.hc-st.new .hc-av{z-index:1}
+.hc-st.add .hc-av{box-shadow:0 0 0 3px var(--hc-bg),0 0 0 5px #078a63!important}
+.hc-st .plus{background:#078a63!important;z-index:2}
+/* القائمة: بطاقة بيضة وأقسام */
+.hc-scroll>#list{margin:4px 12px 0;border-radius:18px;overflow:hidden;background:transparent}
+#list .hc-row{background:#fff}
+.hc-sec2{padding:10px 8px 6px;font-size:12px;font-weight:bold;color:#64748b;background:var(--hc-bg)}
+.hc-chips .hc-chip.on{background:#e7f6ef!important;color:#078a63!important;border-color:#b6e3cf!important}
+.hc-row time.new{color:#078a63!important}
+.hc-cnt{background:#078a63!important}
+.hc-fab{background:linear-gradient(135deg,#078a63,#06a271)!important;border-radius:18px!important;box-shadow:0 10px 24px rgba(7,138,99,.4)!important}
+/* المحادثة */
+.hc-wall{background-color:#e7eee8!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23078a63' stroke-opacity='.08' stroke-width='2'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Cpath d='M70 15l8 8-8 8-8-8z'/%3E%3Cpath d='M15 80h18M24 71v18'/%3E%3Crect x='70' y='70' width='22' height='14' rx='4'/%3E%3Cpath d='M100 40c6-8 14 0 6 8l-6 6-6-6c-8-8 0-16 6-8z'/%3E%3C/svg%3E")!important;background-size:120px 120px!important}
+.hc-msg{border-radius:16px}
+.hc-msg.me{background:var(--hc-me)}
+.hc-msg.me .hc-meta{color:#3f8a5a}
+.hc-typing{display:none;align-items:center;gap:4px;padding:10px 14px;border-radius:16px;border-top-right-radius:4px;box-shadow:0 1px 1.5px rgba(0,0,0,.08)}
+.hc-typing.on{display:flex}
+.hc-typing b{font-size:12px;color:#078a63;margin-inline-end:4px}
+.hc-typing i{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:hcDot 1.2s infinite}
+.hc-typing i:nth-of-type(2){animation-delay:.15s}.hc-typing i:nth-of-type(3){animation-delay:.3s}
+@keyframes hcDot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.hc-qr{display:flex;gap:6px;padding:6px 10px 0;overflow-x:auto;scrollbar-width:none;background:transparent}
+.hc-qr::-webkit-scrollbar{display:none}
+.hc-qr[hidden]{display:none}
+.hc-qr button{flex:none;background:#fff;border:1px solid #cfe7dc;color:#078a63;border-radius:99px;padding:5px 12px;font:bold 12.5px Tahoma;white-space:nowrap;cursor:pointer}
+.hc-qr button:active{background:#e7f6ef}
+.hc-send{background:#078a63!important}
+.hc-voice .hc-play{background:#078a63!important;color:#fff!important}
+#vChat{background:#e7eee8}.hc-bar{background:transparent!important}
+.hc-typing{align-self:flex-start!important;background:#fff}
