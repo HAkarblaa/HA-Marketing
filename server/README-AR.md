@@ -126,6 +126,12 @@ cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -
   - الهدايا: `ha_gift_catalog` و`ha_send_gift`. تنشرى بالنقاط الداخلية بس (ماكو فلوس)، والمستلم ياخذ نص قيمتها نقاط.
 - النسخ الاحتياطي خارج السيرفر: `server-backup/setup-offsite.sh` (يحتاج Contabo Object Storage).
 
+### الدراسة: ذكاء اصطناعي، بطاقات، مؤقت، وزاري، تذكير (2026-12-26)
+- `db/migrations/2026-12-26-study-plus.sql` (ينعاد تشغيله بأمان): حد 30 طلب ذكاء اصطناعي باليوم لكل طالب، بطاقات الحفظ، جلسات الدراسة والسلسلة، مواعيد الوزاري (`ha_study_settings`)، بنك الأسئلة (`ha_quiz_questions`)، والتذكير اليومي (`ha_study_reminders`).
+- الـ API يشغّل `ha_tick()` كل دقيقة (الإشعارات المجدولة + تذكير الدراسة).
+- دالة `ai-assistant` تشتغل بـ Claude إذا `ANTHROPIC_API_KEY` موجود (وإلا OpenAI). المفتاح ينحط بـ `scripts/set-ai-key.sh`.
+- الصفحات: `study-focus.html` و`study-flashcards.html` و`study-quiz.html` و`admin-study-plus.html`.
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.

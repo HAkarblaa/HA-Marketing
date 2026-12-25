@@ -1,3 +1,65 @@
+// مساعد الذكاء الاصطناعي لأدوات الدراسة (التلخيص، الترجمة، إنشاء الأسئلة، بطاقات الحفظ).
+// يشتغل بـ Claude إذا ANTHROPIC_API_KEY موجود، وإلا بـ OpenAI إذا OPENAI_API_KEY موجود.
+// الموديل: ANTHROPIC_MODEL (الافتراضي claude-opus-5-6).
 import { createClient } from "npm:@supabase/supabase-js@2";
-const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type"};
-Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{headers:cors});try{const auth=req.headers.get("Authorization")||"";const sb=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_ANON_KEY")!,{global:{headers:{Authorization:auth}}});const u=await sb.auth.getUser();if(!u.data.user)return new Response(JSON.stringify({error:"يجب تسجيل الدخول"}),{status:401,headers:{...cors,"content-type":"application/json"}});const body=await req.json();const messages=Array.isArray(body.messages)?body.messages:[];const key=Deno.env.get("OPENAI_API_KEY");if(!key)throw new Error("OPENAI_API_KEY غير مضبوط في Secrets");const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-4.1-mini",messages,temperature:.3})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"AI request failed");return new Response(JSON.stringify({answer:j.choices?.[0]?.message?.content||""}),{headers:{...cors,"content-type":"application/json"}})}catch(e){return new Response(JSON.stringify({error:String(e?.message||e)}),{status:500,headers:{...cors,"content-type":"application/json"}})}});
+import Anthropic from "npm:@anthropic-ai/sdk@1";
+
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "content-type": "application/json" } });
+const SYSTEM = "أنت مساعد دراسي لطلاب العراق داخل تطبيق HA Marketing. جاوب بالعربي الواضح إلا إذا الطلب يحدد لغة ثانية، واتبع التنسيق المطلوب بالطلب بالضبط.";
+
+type Msg = { role: string; content: unknown };
+const text = (c: unknown) => typeof c === "string" ? c : Array.isArray(c) ? c.map((p: any) => p?.text ?? "").join("\n") : String(c ?? "");
+
+async function askClaude(key: string, msgs: Msg[]): Promise<string> {
+  const client = new Anthropic({ apiKey: key });
+  const model = Deno.env.get("ANTHROPIC_MODEL") || "claude-opus-5-6";
+  const system = [SYSTEM, ...msgs.filter((m) => m.role === "system").map((m) => text(m.content))].join("\n\n");
+  const messages: Anthropic.Beta.BetaMessageParam[] = msgs.filter((m) => m.role === "user" || m.role === "assistant")
+    .map((m) => ({ role: m.role as "user" | "assistant", content: text(m.content) }));
+  if (!messages.length || messages[0].role !== "user") messages.unshift({ role: "user", content: "." });
+  // fallbacks على الرفض: بس لموديلات 5.x الكبيرة
+  const fallback = /^claude-(opus|sonnet|fable)-5/.test(model);
+  const res = await client.beta.messages.create({
+    model, max_tokens: 16000, system, messages,
+    output_config: { effort: "low" },
+    ...(fallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {}),
+  } as any) as Anthropic.Beta.BetaMessage;
+  if (res.stop_reason === "refusal") throw new Error("المساعد رفض هذا الطلب، جرّب صياغة ثانية");
+  return res.content.filter((b: any) => b.type === "text").map((b: any) => b.text).join("").trim();
+}
+
+async function askOpenAI(key: string, msgs: Msg[]): Promise<string> {
+  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST", headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "gpt-4.1-mini", messages: [{ role: "system", content: SYSTEM }, ...msgs], temperature: .3 }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || "AI request failed");
+  return j.choices?.[0]?.message?.content || "";
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const auth = req.headers.get("Authorization") || "";
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+    const u = await sb.auth.getUser();
+    if (!u.data.user) return json({ error: "يجب تسجيل الدخول" }, 401);
+    const body = await req.json().catch(() => ({}));
+    // الصفحات تدز {message} أو {messages}
+    let msgs: Msg[] = Array.isArray(body.messages) ? body.messages : [];
+    if (!msgs.length && typeof body.message === "string" && body.message.trim()) msgs = [{ role: "user", content: body.message }];
+    if (!msgs.length) return json({ error: "ماكو نص" }, 400);
+    if (JSON.stringify(msgs).length > 400000) return json({ error: "النص طويل كلش، قسّمه لأجزاء أصغر" }, 413);
+    // حد يومي لكل مستخدم (إذا الدالة موجودة)
+    const lim = await sb.rpc("ha_ai_take");
+    if (!lim.error && lim.data === false) return json({ error: "خلصت محاولاتك لليوم، ارجع باچر 🙏" }, 429);
+    const ak = Deno.env.get("ANTHROPIC_API_KEY"), ok = Deno.env.get("OPENAI_API_KEY");
+    if (!ak && !ok) throw new Error("مفتاح الذكاء الاصطناعي مو مضبوط بالسيرفر");
+    const answer = ak ? await askClaude(ak, msgs) : await askOpenAI(ok!, msgs);
+    return json({ answer });
+  } catch (e) {
+    return json({ error: String((e as any)?.message || e) }, 500);
+  }
+});

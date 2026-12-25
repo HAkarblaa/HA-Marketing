@@ -55,4 +55,8 @@ export async function startNetWorker() {
   setInterval(() => {
     pool.query("delete from net._requests where created_at < now() - interval '7 days'").catch(() => {});
   }, 6 * 3600 * 1000).unref();
+  // كل دقيقة: الإشعارات المجدولة وتذكير الدراسة (إذا الدالة موجودة)
+  setInterval(() => {
+    pool.query('select public.ha_tick()').catch((e) => { if (!/does not exist/.test(e.message)) console.error('tick', e.message); });
+  }, 60 * 1000).unref();
 }
