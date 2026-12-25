@@ -264,3 +264,19 @@ html[dir=rtl] .hc-wave i{inset:0 0 0 auto}
 .hc-fstats{display:flex;justify-content:center;gap:26px;margin:10px 0}
 .hc-fstats>*{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--hc-mut)}
 .hc-fstats b{font-size:18px;color:inherit;color:#10243e}
+/* الهدايا وإطارات المستوى */
+.hc-gift{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 10px}
+.hc-gift span{font-size:54px;line-height:1;animation:hcGift 1.4s ease}
+.hc-gift b{font-size:13px}
+@keyframes hcGift{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1)}}
+.hc-gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hc-gifts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:#f8fafc;border:1px solid var(--hc-line)}
+.hc-gifts button span{font-size:30px}.hc-gifts button b{font-size:12px}.hc-gifts button small{font-size:11px;color:#b45309}
+.hc-gifts button:disabled{opacity:.4}
+.hc-frame{display:inline-block;border-radius:50%;padding:4px;margin:0 auto 8px}
+.hc-frame .hc-av{margin:0!important}
+.fr-bronze{background:linear-gradient(135deg,#b45309,#fbbf24,#92400e)}
+.fr-silver{background:linear-gradient(135deg,#94a3b8,#f8fafc,#64748b)}
+.fr-gold{background:linear-gradient(135deg,#f59e0b,#fde68a,#d97706);box-shadow:0 0 14px rgba(245,158,11,.5)}
+.fr-diamond{background:conic-gradient(#22d3ee,#a78bfa,#f472b6,#22d3ee);box-shadow:0 0 18px rgba(167,139,250,.6);animation:hcSpin 4s linear infinite}
+@keyframes hcSpin{to{filter:hue-rotate(360deg)}}

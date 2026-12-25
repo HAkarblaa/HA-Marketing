@@ -61,7 +61,7 @@ function preview(m, conv) {
   if (m.deleted) return '🚫 انحذفت هاي الرسالة';
   const who = conv && conv.kind === 'group' && m.sender_name ? m.sender_name.split(' ')[0] + ': ' : '';
   const k = { image: '📷 صورة', voice: '🎤 رسالة صوتية', video: '🎬 فيديو', file: '📄 ' + (m.meta?.name || 'ملف'), location: '📍 موقع',
-    order: '📦 ' + (m.meta?.title || 'طلب'), contact: '👤 ' + (m.meta?.name || 'جهة اتصال'), call: (m.meta?.media === 'video' ? '📹 ' : '📞 ') + (m.body || 'مكالمة'), game: '❌⭕ تحدي XO' };
+    order: '📦 ' + (m.meta?.title || 'طلب'), contact: '👤 ' + (m.meta?.name || 'جهة اتصال'), call: (m.meta?.media === 'video' ? '📹 ' : '📞 ') + (m.body || 'مكالمة'), game: '❌⭕ تحدي XO', gift: '🎁 ' + (m.meta?.name || 'هدية') };
   if (m.kind === 'system') return m.body || '';
   return who + (k[m.kind] ? k[m.kind] + (m.kind === 'image' && m.body ? ': ' + m.body : '') : (m.body || ''));
 }
@@ -211,8 +211,31 @@ function rowMenu(id) {
   if (c.kind === 'direct' && c.peer) items.push(c.peer.blocked
     ? { icon: '✅', t: 'إلغاء الحظر', fn: () => setBlock(c.peer.id, false) }
     : { icon: '⛔', t: 'حظر ' + c.title, red: true, fn: () => confirmBox('تحظر ' + c.title + '؟ ما يكدر يراسلك أو يتصل بيك أو يتابعك.', 'حظر', () => setBlock(c.peer.id, true)) });
+  if (c.kind === 'direct' && c.peer) items.push({ icon: '🚩', t: 'إبلاغ عن ' + c.title, red: true, fn: () => reportSheet('user', c.peer.id, c.title) });
+  else if (['group', 'channel'].includes(c.kind)) items.push({ icon: '🚩', t: 'إبلاغ عن ' + c.title, red: true, fn: () => reportSheet('conversation', c.id, c.title) });
   if (['group', 'channel'].includes(c.kind)) items.push({ icon: '🚪', t: 'مغادرة', red: true, fn: () => confirmBox('تطلع من ' + c.title + '؟', 'مغادرة', async () => { try { await rpc('ha_chat_leave', { conv: c.id }); await loadList(); } catch (e) { toast(errMsg(e)); } }) });
   menu(items);
+}
+// إطار الصورة حسب المستوى
+function frameOf(level) { const l = +level || 1; return l >= 20 ? 'fr-diamond' : l >= 10 ? 'fr-gold' : l >= 6 ? 'fr-silver' : l >= 3 ? 'fr-bronze' : ''; }
+// الإبلاغ (Google Play يطلبه لتطبيقات المحادثة)
+const REASONS = [['spam', 'إزعاج أو رسائل مكررة'], ['abuse', 'إساءة أو تنمّر'], ['sexual', 'محتوى غير لائق'], ['violence', 'عنف أو تهديد'], ['scam', 'احتيال أو نصب'], ['fake', 'حساب وهمي أو انتحال'], ['other', 'شي ثاني']];
+function reportSheet(type, id, label) {
+  openSheet(`<h3>🚩 إبلاغ عن ${esc(label)}</h3><div class="hc-sec" style="text-align:start">شنو السبب؟</div>` + REASONS.map(([k, t]) => `<label class="hc-switch"><span>${t}</span><input type="radio" name="rpR" value="${k}"></label>`).join('') +
+    `<label class="hc-field"><span>تفاصيل (اختياري)</span><textarea id="rpD" rows="2" maxlength="500"></textarea></label><button class="hc-btn block danger" id="rpS">إرسال البلاغ</button><p style="font-size:12px;color:var(--hc-mut);text-align:center">البلاغ يوصل للإدارة بدون ما يعرف الشخص منو بلّغ.</p>`);
+  $('rpS').onclick = async () => {
+    const r = document.querySelector('[name="rpR"]:checked')?.value; if (!r) return toast('اختار السبب');
+    try { await rpc('ha_report', { p_type: type, p_id: String(id), p_reason: r, p_details: $('rpD').value || null }); closeSheet(); toast('وصل البلاغ للإدارة، شكراً 🙏'); } catch (e) { toast(errMsg(e)); }
+  };
+}
+// الهدايا (تنشرى بالنقاط)
+async function giftSheet() {
+  const c = S.open; if (!c || c.kind !== 'direct') return toast('الهدايا بالمحادثات الخاصة بس');
+  openSheet('<div class="hc-loading">جاري التحميل…</div>');
+  const [cat, me] = await Promise.all([rpc('ha_gift_catalog').catch(() => []), rpc('ha_chat_profile', { uid: S.me.id }).catch(() => ({}))]);
+  openSheet(`<h3>🎁 دز هدية لـ ${esc(c.title)}</h3><p style="margin:0 0 8px;font-size:13px;color:var(--hc-mut)">نقاطك: ⭐ ${me.points || 0} • نص قيمة الهدية تنضاف لنقاط صديقك</p><div class="hc-gifts">` +
+    cat.map((g) => `<button data-g="${g.id}" ${me.points >= g.cost ? '' : 'disabled'}><span>${g.emoji}</span><b>${esc(g.name)}</b><small>⭐ ${g.cost}</small></button>`).join('') + '</div>');
+  $('sheet').onclick = async (e) => { const b = e.target.closest('[data-g]'); if (!b || b.disabled) return; b.disabled = true; try { await rpc('ha_send_gift', { conv: c.id, p_gift: b.dataset.g }); closeSheet(); loadMessagesNew(); toast('وصلت الهدية 🎉'); } catch (er) { toast(errMsg(er)); b.disabled = false; } };
 }
 async function setBlock(uid, on) { try { await rpc('ha_chat_block', { target: uid, do_block: on }); toast(on ? 'انحظر' : 'انلغى الحظر'); await loadList(); } catch (e) { toast(errMsg(e)); } }
 
@@ -223,17 +246,18 @@ async function showProfile(uid) {
   let p; try { p = await rpc('ha_chat_profile', { uid }); } catch (e) { return openSheet(`<div class="hc-empty">${esc(errMsg(e))}</div>`); }
   if (!p) return openSheet('<div class="hc-empty">ما انلكى الحساب</div>');
   const me = uid === S.me.id;
-  openSheet(`<div class="hc-prof">${avatar(p.name, p.avatar, '', S.online.has(uid))}<h3>${esc(p.name)}${p.admin ? ' <span class="hc-vf">✓</span>' : ''}</h3>
+  openSheet(`<div class="hc-prof"><span class="hc-frame ${frameOf(p.level)}">${avatar(p.name, p.avatar, '', S.online.has(uid))}</span><h3>${esc(p.name)}${p.admin ? ' <span class="hc-vf">✓</span>' : ''}</h3>
     <p dir="ltr">${p.username ? '@' + esc(p.username) : ''}</p>${p.bio ? `<p class="hc-bio">${esc(p.bio)}</p>` : ''}
-    <div class="hc-fstats"><button data-fl="followers"><b>${p.followers || 0}</b>متابِع</button><button data-fl="following"><b>${p.following || 0}</b>يتابع</button><div><b>⭐${p.level || 1}</b>المستوى</div></div>
+    <div class="hc-fstats"><button data-fl="followers"><b>${p.followers || 0}</b>متابِع</button><button data-fl="following"><b>${p.following || 0}</b>يتابع</button><div><b>⭐${p.level || 1}</b>المستوى</div><div><b>🎁${p.gifts || 0}</b>هدايا</div></div>
     <p class="hc-seen">${S.online.has(uid) ? '🟢 متصل الآن' : esc(lastSeen(p.last_seen) || '')}${p.follows_me && !me ? ' • يتابعك' : ''}</p>
     ${me ? '<a class="hc-btn block" href="account.html">✏️ تعديل ملفي</a>' : `<div class="hc-actions">
       ${p.blocked ? '' : `<button class="hc-btn ${p.i_follow ? 'ghost' : ''}" data-pa="follow">${p.i_follow ? '✓ تتابعه' : '➕ متابعة'}</button><button class="hc-btn ghost" data-pa="msg">💬 مراسلة</button>`}
-      <button class="hc-btn ghost" data-pa="block" style="color:#c81e1e">${p.blocked ? '✅ إلغاء الحظر' : '⛔ حظر'}</button></div>`}</div>`);
+      <button class="hc-btn ghost" data-pa="block" style="color:#c81e1e">${p.blocked ? '✅ إلغاء الحظر' : '⛔ حظر'}</button><button class="hc-btn ghost" data-pa="report" style="color:#c81e1e">🚩 إبلاغ</button></div>`}</div>`);
   $('sheet').onclick = async (e) => {
     const a = e.target.closest('[data-pa]')?.dataset.pa, fl = e.target.closest('[data-fl]')?.dataset.fl;
     if (fl) { const list = await rpc('ha_follow_list', { target: uid, p_kind: fl }).catch(() => []); openSheet(`<h3>${fl === 'followers' ? 'المتابعين' : 'يتابع'} (${list.length})</h3>` + (list.length ? list.map((x) => `<button class="hc-row" data-prof="${x.id}">${avatar(x.name, x.avatar, 'sm')}<span class="hc-rb"><b>${esc(x.name)}</b><span class="hc-rs"><p dir="ltr" style="text-align:end">${x.username ? '@' + esc(x.username) : ''}</p></span></span></button>`).join('') : '<div class="hc-empty">ماكو بعد</div>')); $('sheet').onclick = (ev) => { const r = ev.target.closest('[data-prof]'); if (r) showProfile(r.dataset.prof); }; return; }
     if (a === 'follow') { try { await rpc('ha_follow', { target: uid, do_follow: !p.i_follow }); showProfile(uid); } catch (er) { toast(errMsg(er)); } }
+    if (a === 'report') return reportSheet('user', uid, p.name);
     if (a === 'msg') { closeSheet(); try { go('#c=' + await rpc('ha_chat_open_direct', { other: uid })); } catch (er) { toast(errMsg(er)); } }
     if (a === 'block') { if (p.blocked) { await setBlock(uid, false); showProfile(uid); } else confirmBox('تحظر ' + p.name + '؟', 'حظر', async () => { await setBlock(uid, true); }); }
   };
@@ -469,9 +493,10 @@ function msgHtml(m) {
       case 'order': inner += `<a class="hc-card" href="${me ? 'orders-center.html' : '#'}" ${me ? '' : 'data-noop'}><span class="ci">${{ shop: '🛒', service: '🛠️' }[meta.src] || '📦'}</span><span><b>${esc(meta.title || 'طلب')} #${esc(String(meta.id || '').slice(0, 8))}</b><small>${esc(meta.status || '')}</small></span></a>`; break;
       case 'contact': inner += `<button class="hc-card" data-contact="${esc(meta.id)}">${avatar(meta.name, meta.avatar, 'xs')}<span><b>${esc(meta.name)}</b><small>${meta.username ? '@' + esc(meta.username) + ' • ' : ''}اضغط للمراسلة</small></span></button>`; break;
       case 'game': inner += gameHtml(m, me); break;
+      case 'gift': inner += `<div class="hc-gift"><span>${esc(meta.emoji || '🎁')}</span><b>${me ? 'دزيت' : 'وصلتك'} هدية: ${esc(meta.name || '')}</b></div>`; break;
       case 'call': inner += `<div class="hc-call-row"><i>${meta.media === 'video' ? '📹' : '📞'}</i><span>${esc(m.body || 'مكالمة')}</span></div>`; break;
     }
-    if (m.body && !['call', 'game'].includes(m.kind)) inner += `<div class="txt">${linkify(m.body)}</div>`;
+    if (m.body && !['call', 'game', 'gift'].includes(m.kind)) inner += `<div class="txt">${linkify(m.body)}</div>`;
   }
   const tick = me && !m.deleted_at && S.open.kind !== 'channel' ? tickHtml(m.id, peerRead(), peerDelivered()) : '';
   const exp = m.expires_at ? '⏱️ ' : '';
@@ -552,6 +577,7 @@ function msgMenu(id) {
   if (!(S.open.kind === 'channel' && !admin)) items.push({ icon: '↩️', t: 'رد', fn: () => { S.reply = m; renderReply(); $('text').focus(); } });
   if (m.body) items.push({ icon: '📋', t: 'نسخ', fn: () => navigator.clipboard?.writeText(m.body).then(() => toast('انسخت')) });
   if (me && m.kind === 'text' && Date.now() - Date.parse(m.created_at) < 48 * 3600e3) items.push({ icon: '✏️', t: 'تعديل', fn: () => editMsg(m) });
+  if (!me && m.kind !== 'system') items.push({ icon: '🚩', t: 'إبلاغ عن الرسالة', red: true, fn: () => reportSheet('message', m.id, 'الرسالة') });
   if (me || (admin && S.open.kind !== 'direct')) items.push({ icon: '🗑️', t: 'حذف للجميع', red: true, fn: () => confirmBox('تحذف الرسالة للجميع؟', 'حذف', async () => { try { await rpc('ha_chat_delete', { p_id: id }); } catch (e) { toast(errMsg(e)); } }) });
   if (S.open.kind === 'channel' && !admin && !items.length) return;
   menu(items);
@@ -632,7 +658,7 @@ function closeEmoji() { $('emoji').classList.remove('on'); }
 
 // ---------- المرفقات ----------
 $('btnAttach').onclick = () => {
-  openSheet('<div class="hc-grid3">' + [['img', '🖼️', 'صورة', '#8b5cf6'], ['cam', '📷', 'كاميرا', '#ec4899'], ['file', '📄', 'ملف', '#3b82f6'], ['loc', '📍', 'الموقع', '#16a34a'], ['order', '📦', 'طلب من طلباتي', '#f59e0b'], ['contact', '👤', 'جهة اتصال', '#0ea5e9'], ['video', '🎬', 'فيديو', '#ef4444'], ['live', '📡', 'موقع مباشر', '#dc2626'], ['xo', '❌', 'تحدي XO', '#7c3aed']]
+  openSheet('<div class="hc-grid3">' + [['img', '🖼️', 'صورة', '#8b5cf6'], ['cam', '📷', 'كاميرا', '#ec4899'], ['file', '📄', 'ملف', '#3b82f6'], ['loc', '📍', 'الموقع', '#16a34a'], ['order', '📦', 'طلب من طلباتي', '#f59e0b'], ['contact', '👤', 'جهة اتصال', '#0ea5e9'], ['video', '🎬', 'فيديو', '#ef4444'], ['live', '📡', 'موقع مباشر', '#dc2626'], ['xo', '❌', 'تحدي XO', '#7c3aed'], ['gift', '🎁', 'هدية', '#db2777']]
     .map(([k, e, t, c]) => `<button class="hc-op" data-a="${k}"><i style="background:${c}">${e}</i>${t}</button>`).join('') + '</div>');
   $('sheet').querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => { closeSheet(); attach(b.dataset.a); }; });
 };
@@ -646,6 +672,7 @@ function attach(k) {
   else if (k === 'order') shareOrder();
   else if (k === 'contact') shareContact();
   else if (k === 'live') shareLive();
+  else if (k === 'gift') giftSheet();
   else if (k === 'xo') rpc('ha_chat_game_new', { conv: S.open.id }).then(() => loadMessagesNew()).catch((e) => toast(errMsg(e)));
 }
 for (const id of ['fImage', 'fCamera']) $(id).onchange = async (e) => { for (const f of [...e.target.files].slice(0, 10)) await sendImage(f); e.target.value = ''; };
@@ -847,7 +874,7 @@ function viewStories(ui, ii = 0) {
     <div class="top">${avatar(u.user.name, u.user.avatar, 'sm')}<b>${esc(u.me ? 'حالتي' : u.user.name)}</b><small>${fmtWhen(it.at)}</small><button data-sx="close">✕</button></div>
     <div class="body" style="background:${esc(it.bg || '#0f172a')}">${it.kind === 'image' ? '<img alt="">' : ''}${it.body ? `<p>${esc(it.body)}</p>` : ''}</div>
     <button class="nav prev" data-sx="prev" aria-label="السابقة"></button><button class="nav next" data-sx="next" aria-label="التالية"></button>
-    ${u.me ? `<div class="foot"><button data-sx="views">👁️ ${it.views || 0} مشاهدة</button><button data-sx="del">🗑️ حذف</button></div>` : `<div class="foot"><input id="stReply" placeholder="رد على ${esc(String(u.user.name).split(' ')[0])}…" maxlength="500"><button data-sx="reply">➤</button></div>`}`;
+    ${u.me ? `<div class="foot"><button data-sx="views">👁️ ${it.views || 0} مشاهدة</button><button data-sx="del">🗑️ حذف</button></div>` : `<div class="foot"><input id="stReply" placeholder="رد على ${esc(String(u.user.name).split(' ')[0])}…" maxlength="500"><button data-sx="reply">➤</button><button data-sx="report" aria-label="إبلاغ">🚩</button></div>`}`;
   if (it.kind === 'image') db.storage.from('ha-stories').createSignedUrl(it.path, 3600).then(({ data }) => { const im = el.querySelector('.body img'); if (im && data) im.src = data.signedUrl; });
   if (!u.me && !it.seen) { it.seen = true; rpc('ha_story_view', { p_id: it.id }).catch(() => {}); }
   clearTimeout(stTimer); stTimer = setTimeout(() => viewStories(ui, ii + 1), it.kind === 'image' ? 6000 : 5000);
@@ -858,6 +885,7 @@ function viewStories(ui, ii = 0) {
     if (a === 'prev') return viewStories(ui, Math.max(0, ii - 1));
     if (a === 'del') { clearTimeout(stTimer); await rpc('ha_story_delete', { p_id: it.id }).catch(() => {}); closeStories(); return loadStories(); }
     if (a === 'views') { clearTimeout(stTimer); const v = await rpc('ha_story_viewers', { p_id: it.id }).catch(() => []); closeStories(); openSheet(`<h3>👁️ شافوا حالتك (${v.length})</h3>` + (v.length ? v.map((p) => `<div class="hc-row">${avatar(p.name, p.avatar, 'sm')}<span class="hc-rb"><b>${esc(p.name)}</b></span></div>`).join('') : '<div class="hc-empty">بعد محد شافها</div>')); return; }
+    if (a === 'report') { clearTimeout(stTimer); closeStories(); return reportSheet('story', it.id, 'الستوري'); }
     if (a === 'reply') {
       const t = $('stReply').value.trim(); if (!t) return;
       clearTimeout(stTimer);

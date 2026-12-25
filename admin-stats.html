@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الإحصائيات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
+<style>.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.k{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px}.k small{display:block;color:var(--ps-muted);font-size:12px}.k b{font-size:24px;color:#10243e}.k.hot{border-color:#fecaca;background:#fff5f5}.k.hot b{color:#b91c1c}
+.chart{display:flex;align-items:flex-end;gap:4px;height:160px;padding-top:10px}.chart .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%}.chart .d i{display:block;width:45%;border-radius:4px 4px 0 0;min-height:2px}.chart .d .bars{display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%;flex:1}.chart .d small{font-size:9px;color:var(--ps-muted)}.lg{display:flex;gap:14px;font-size:12px;color:var(--ps-muted)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>📊 الإحصائيات</h1></header>
+<main class="ps-wrap">
+  <div id="denied" class="ps-card" hidden>هاي الصفحة للإدارة بس.</div>
+  <div id="app" hidden><div class="grid" id="kpi"></div><div class="ps-h">آخر 14 يوم</div><div class="ps-card"><div class="lg"><span><i style="background:#0f62c9"></i>الرسائل</span><span><i style="background:#16a34a"></i>مستخدمين جدد</span></div><div id="chart" class="chart"></div></div><p class="hint" style="text-align:center" id="upd"></p></div>
+</main>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function guard(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html');return false}const {data}=await db.rpc('ha_is_admin');if(data!==true){$('denied').hidden=false;return false}$('app').hidden=false;return true}
+const L=[['online_now','🟢 متصل هسه'],['active_today','👥 نشطين اليوم'],['active_week','📅 نشطين الأسبوع'],['users','👤 كل المستخدمين'],['new_week','✨ جدد هالأسبوع'],['messages_today','💬 رسائل اليوم'],['messages_week','💬 رسائل الأسبوع'],['calls_today','📞 مكالمات اليوم'],['stories_live','⭕ ستوري شغّالة'],['groups','👥 مجموعات وقنوات'],['follows','➕ متابعات'],['push_devices','🔔 أجهزة الإشعارات'],['ludo_today','🎲 لودو اليوم'],['chess_today','♟️ شطرنج اليوم'],['domino_today','🁫 دومينو اليوم'],['dama_today','⛀ دامة اليوم'],['open_reports','🚩 بلاغات مفتوحة']];
+async function load(){const {data,error}=await db.rpc('ha_admin_stats');if(error){$('kpi').innerHTML='<div class="ps-card">'+esc(error.message)+'</div>';return}
+$('kpi').innerHTML=L.filter(([k])=>k in data).map(([k,t])=>`<div class="k ${k==='open_reports'&&data[k]>0?'hot':''}" ${k==='open_reports'?'onclick="location.href=\'admin-reports.html\'" style="cursor:pointer"':''}><small>${t}</small><b>${Number(data[k]).toLocaleString('ar-IQ')}</b></div>`).join('');
+const d=data.daily||[],mx=Math.max(1,...d.map(x=>x.messages)),mu=Math.max(1,...d.map(x=>x.new_users));
+$('chart').innerHTML=d.map(x=>`<div class="d" title="${x.day}: ${x.messages} رسالة، ${x.new_users} جديد"><div class="bars"><i style="height:${x.messages/mx*100}%;background:#0f62c9"></i><i style="height:${x.new_users/mu*100}%;background:#16a34a"></i></div><small>${new Date(x.day).getDate()}</small></div>`).join('');
+$('upd').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-IQ')}
+guard().then(ok=>{if(ok){load();setInterval(load,60000)}});
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1"></script>
+</body></html>
