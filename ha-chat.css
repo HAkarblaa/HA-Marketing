@@ -338,3 +338,19 @@ body{background:var(--hc-bg)}
 .hc-bubcard .tx{flex:1;min-width:0}.hc-bubcard b{display:block;font-size:14px}.hc-bubcard small{color:#64748b;font-size:12px}
 .hc-bubcard .go{background:#078a63;color:#fff;border-radius:12px;padding:8px 12px;font:bold 13px Tahoma}
 .hc-bubcard .x{color:#94a3b8;font-size:14px;padding:4px}
+
+/* المتصل: «تم رفض المكالمة» (2026-12-28) */
+#hcCall .st.hc-rej{color:#fecaca!important;background:rgba(239,68,68,.25);border-radius:99px;padding:6px 16px;font-weight:bold;font-size:17px;display:inline-block;animation:hcRej .4s ease}
+#hcCall .hc-ctl.hc-off{opacity:.35;pointer-events:none}
+@keyframes hcRej{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}
+
+/* جهات الاتصال (2026-12-28) */
+.hc-top .hc-tabs button{font-size:12px;padding:8px 2px;white-space:nowrap}
+.hc-ctop{padding:10px 4px 6px;background:var(--hc-bg)}
+.hc-ctop .hc-btn.block{width:100%;background:linear-gradient(135deg,#078a63,#06a271);color:#fff;border-radius:14px;padding:12px;font-weight:bold}
+.hc-cq{margin:8px 0 0!important;width:100%!important}
+.hc-cact{background:#eef6f2!important;color:#078a63!important;width:38px!important;height:38px!important;font-size:16px;flex:none}
+.hc-ccount{text-align:center;color:#94a3b8;font-size:12px;padding:12px;background:var(--hc-bg)}
+.hc-cnote{color:#64748b;font-size:13px;margin:0 0 8px}
+.hc-cadded{color:#078a63;font-weight:bold;font-size:13px;white-space:nowrap}
+#acRes .hc-btn{background:#078a63;color:#fff;border-radius:12px;padding:7px 12px;font-size:13px;white-space:nowrap}

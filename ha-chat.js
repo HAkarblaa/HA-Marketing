@@ -148,9 +148,10 @@ function convRow(c) {
 function renderList() {
   if (!S.me) return;
   document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
-  $('chips').hidden = S.tab === 'calls';
+  $('chips').hidden = S.tab === 'calls' || S.tab === 'contacts';
   $('stories').hidden = S.tab !== 'chats';
   if (S.tab === 'calls') return renderCalls();
+  if (S.tab === 'contacts') return renderContacts();
   const reqs = S.convs.filter((c) => c.request);
   let rows = S.convs.filter((c) => S.tab === 'groups' ? ['group', 'channel'].includes(c.kind) : true);
   if (S.filter === 'requests') rows = reqs; else rows = rows.filter((c) => !c.request);
@@ -180,6 +181,10 @@ function renderList() {
 $('list').addEventListener('click', async (e) => {
   if (e.target.closest('[data-reqs]')) { S.filter = 'requests'; return renderList(); }
   if (e.target.closest('[data-reqback]')) { S.filter = 'all'; $('chips').querySelectorAll('.hc-chip').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all')); return renderList(); }
+  if (e.target.closest('[data-cadd]')) return addContactSheet();
+  const cm = e.target.closest('[data-cmsg]'); if (cm) { e.stopPropagation(); try { return go('#c=' + await openDirect(cm.dataset.cmsg)); } catch (er) { return toast(errMsg(er)); } }
+  const cc = e.target.closest('[data-ccall]'); if (cc) { e.stopPropagation(); return callContact(cc.dataset.ccall, 'voice'); }
+  const ct = e.target.closest('[data-contact]'); if (ct) return contactMenu(ct.dataset.contact);
   const row = e.target.closest('[data-c]'); if (row) { if (Date.now() - (S.lpAt || 0) < 700) return; return go('#c=' + row.dataset.c); }
   const nw = e.target.closest('[data-new]'); if (nw) return go('#new-' + nw.dataset.new);
   if (e.target.closest('[data-support]')) return openSupport();
@@ -190,6 +195,7 @@ document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { S.t
 $('chips').addEventListener('click', (e) => { const c = e.target.closest('[data-f]'); if (!c) return; S.filter = c.dataset.f; $('chips').querySelectorAll('.hc-chip').forEach((x) => x.classList.toggle('on', x === c)); renderList(); });
 $('openSearch').onclick = () => go('#search'); $('btnSearch').onclick = () => storyComposer();
 $('fab').onclick = () => menu([
+  { icon: '👤', t: 'إضافة جهة اتصال', fn: () => addContactSheet() },
   { icon: '💬', t: 'محادثة جديدة', fn: () => go('#search') },
   { icon: '👥', t: 'مجموعة جديدة', fn: () => go('#new-group') },
   { icon: '📢', t: 'قناة جديدة (مثل التلكرام)', fn: () => go('#new-channel') },
@@ -255,12 +261,13 @@ async function showProfile(uid) {
     <div class="hc-fstats"><button data-fl="followers"><b>${p.followers || 0}</b>متابِع</button><button data-fl="following"><b>${p.following || 0}</b>يتابع</button><div><b>⭐${p.level || 1}</b>المستوى</div><div><b>🎁${p.gifts || 0}</b>هدايا</div></div>
     <p class="hc-seen">${S.online.has(uid) ? '🟢 متصل الآن' : esc(lastSeen(p.last_seen) || '')}${p.follows_me && !me ? ' • يتابعك' : ''}</p>
     ${me ? '<a class="hc-btn block" href="account.html">✏️ تعديل ملفي</a>' : `<div class="hc-actions">
-      ${p.blocked ? '' : `<button class="hc-btn ${p.i_follow ? 'ghost' : ''}" data-pa="follow">${p.i_follow ? '✓ تتابعه' : '➕ متابعة'}</button><button class="hc-btn ghost" data-pa="msg">💬 مراسلة</button>`}
+      ${p.blocked ? '' : `<button class="hc-btn ${p.i_follow ? 'ghost' : ''}" data-pa="follow">${p.i_follow ? '✓ تتابعه' : '➕ متابعة'}</button><button class="hc-btn ghost" data-pa="msg">💬 مراسلة</button><button class="hc-btn ghost" data-pa="contact">${S.contacts.has(uid) ? '✓ بجهات اتصالك' : '👤 إضافة لجهات الاتصال'}</button>`}
       <button class="hc-btn ghost" data-pa="block" style="color:#c81e1e">${p.blocked ? '✅ إلغاء الحظر' : '⛔ حظر'}</button><button class="hc-btn ghost" data-pa="report" style="color:#c81e1e">🚩 إبلاغ</button></div>`}</div>`);
   $('sheet').onclick = async (e) => {
     const a = e.target.closest('[data-pa]')?.dataset.pa, fl = e.target.closest('[data-fl]')?.dataset.fl;
     if (fl) { const list = await rpc('ha_follow_list', { target: uid, p_kind: fl }).catch(() => []); openSheet(`<h3>${fl === 'followers' ? 'المتابعين' : 'يتابع'} (${list.length})</h3>` + (list.length ? list.map((x) => `<button class="hc-row" data-prof="${x.id}">${avatar(x.name, x.avatar, 'sm')}<span class="hc-rb"><b>${esc(x.name)}</b><span class="hc-rs"><p dir="ltr" style="text-align:end">${x.username ? '@' + esc(x.username) : ''}</p></span></span></button>`).join('') : '<div class="hc-empty">ماكو بعد</div>')); $('sheet').onclick = (ev) => { const r = ev.target.closest('[data-prof]'); if (r) showProfile(r.dataset.prof); }; return; }
     if (a === 'follow') { try { await rpc('ha_follow', { target: uid, do_follow: !p.i_follow }); showProfile(uid); } catch (er) { toast(errMsg(er)); } }
+    if (a === 'contact') { if (S.contacts.has(uid)) return contactMenu(uid); await addContact(uid, p.name); return showProfile(uid); }
     if (a === 'report') return reportSheet('user', uid, p.name);
     if (a === 'msg') { closeSheet(); try { go('#c=' + await rpc('ha_chat_open_direct', { other: uid })); } catch (er) { toast(errMsg(er)); } }
     if (a === 'block') { if (p.blocked) { await setBlock(uid, false); showProfile(uid); } else confirmBox('تحظر ' + p.name + '؟', 'حظر', async () => { await setBlock(uid, true); }); }
@@ -307,6 +314,65 @@ async function renderCalls() {
         <button class="hc-ib" style="background:#eef6f2;color:#0aa978" data-recall="${c.conversation_id}" data-media="${c.media}" aria-label="اتصال">${c.media === 'video' ? '📹' : '📞'}</button></div>`;
     }).join('');
   } catch (e) { $('list').innerHTML = `<div class="hc-empty">${esc(errMsg(e))}</div>`; }
+}
+
+// ---------- جهات الاتصال ----------
+S.contacts = new Map(); S.contactsOk = true;
+async function loadContacts() {
+  try { const l = await rpc('ha_contacts_list'); S.contacts = new Map(l.map((c) => [c.id, c])); S.contactsOk = true; }
+  catch (e) { S.contactsOk = !/ha_contacts_list|PGRST202|function/i.test(String(e?.message || e)); }
+  return S.contacts;
+}
+async function renderContacts() {
+  $('list').innerHTML = '<div class="hc-loading">جاري التحميل…</div>';
+  await loadContacts();
+  if (S.tab !== 'contacts') return;
+  if (!S.contactsOk) { $('list').innerHTML = '<div class="hc-empty"><b>جهات الاتصال بعدها تتجهز</b>جرّب بعد شوية.</div>'; return; }
+  const list = [...S.contacts.values()];
+  let html = '<div class="hc-ctop"><button class="hc-btn block" data-cadd>👤 إضافة جهة اتصال</button>' + (list.length > 6 ? '<label class="hc-srch hc-cq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="cq" type="search" placeholder="دوّر بجهات اتصالك…" autocomplete="off"></label>' : '') + '</div>';
+  if (!list.length) html += '<div class="hc-empty"><b>ماكو جهات اتصال بعد</b>ضيف أصدقائك باليوزر أو الاسم أو رقم الموبايل الكامل، حتى توصلهم بسرعة وتراسلهم أو تتصل بيهم بضغطة.</div>';
+  html += '<div id="clist">' + list.map(contactRow).join('') + '</div>';
+  if (list.length) html += `<div class="hc-ccount">${list.length} جهة اتصال</div>`;
+  $('list').innerHTML = html;
+  $('cq')?.addEventListener('input', (e) => { const q = e.target.value.trim().toLowerCase(); $('clist').innerHTML = list.filter((c) => !q || (c.name + ' ' + (c.username || '') + ' ' + c.real_name).toLowerCase().includes(q)).map(contactRow).join('') || '<div class="hc-empty">ما لكينا.</div>'; });
+}
+function contactRow(c) {
+  const on = S.online.has(c.id);
+  const sub = on ? '<span style="color:#078a63;font-weight:bold">متصل الآن</span>' : esc(lastSeen(c.last_seen) || (c.username ? '@' + c.username : ''));
+  return `<div class="hc-row" data-contact="${c.id}" role="button">${avatar(c.real_name, c.avatar, '', on)}<span class="hc-rb"><span class="hc-rt"><b>${esc(c.name)}${c.admin ? '<span class="hc-vf">✓</span>' : ''}</b></span><span class="hc-rs"><p>${sub}</p></span></span>
+    <button class="hc-ib hc-cact" data-cmsg="${c.id}" aria-label="مراسلة">💬</button><button class="hc-ib hc-cact" data-ccall="${c.id}" aria-label="اتصال">📞</button></div>`;
+}
+async function openDirect(uid) { return rpc('ha_chat_open_direct', { other: uid }); }
+async function addContact(uid, name) {
+  try { await rpc('ha_contact_add', { p_user: uid, p_name: null }); await loadContacts(); toast('انضاف ' + (name || '') + ' لجهات الاتصال ✅'); return true; }
+  catch (e) { toast(errMsg(e)); return false; }
+}
+function contactMenu(uid) {
+  const c = S.contacts.get(uid); if (!c) return;
+  menu([
+    { icon: '💬', t: 'مراسلة', fn: async () => { try { go('#c=' + await openDirect(uid)); } catch (e) { toast(errMsg(e)); } } },
+    { icon: '📞', t: 'اتصال صوتي', fn: () => callContact(uid, 'voice') },
+    { icon: '📹', t: 'مكالمة فيديو', fn: () => callContact(uid, 'video') },
+    { icon: '✏️', t: 'تغيير الاسم', fn: () => renameContact(uid) },
+    { icon: '👤', t: 'الملف الشخصي', fn: () => showProfile(uid) },
+    { icon: '🗑️', t: 'حذف من جهات الاتصال', red: true, fn: () => confirmBox('تحذف ' + c.name + ' من جهات الاتصال؟', 'حذف', async () => { await rpc('ha_contact_remove', { p_user: uid }).catch(() => {}); await loadContacts(); if (S.tab === 'contacts') renderContacts(); toast('انحذف'); }) },
+  ]);
+}
+function renameContact(uid) {
+  const c = S.contacts.get(uid); if (!c) return;
+  openSheet(`<h3>✏️ اسم جهة الاتصال</h3><label class="hc-field"><span>الاسم اللي يطلعلك (اسمه الحقيقي: ${esc(c.real_name)})</span><input id="cnName" maxlength="60" value="${esc(c.nickname || '')}" placeholder="${esc(c.real_name)}"></label><button class="hc-btn block" id="cnSave">حفظ</button>`);
+  $('cnSave').onclick = async () => { await rpc('ha_contact_rename', { p_user: uid, p_name: $('cnName').value }).catch((e) => toast(errMsg(e))); closeSheet(); await loadContacts(); if (S.tab === 'contacts') renderContacts(); };
+}
+async function callContact(uid, media) { try { const id = await openDirect(uid); await loadList(); window.HAChatCall.start(id, media); } catch (e) { toast(errMsg(e)); } }
+function addContactSheet() {
+  openSheet(`<h3>👤 إضافة جهة اتصال</h3><p class="hc-cnote">اكتب اليوزر (مثل @ahmed) أو الاسم، أو رقم الموبايل كامل.</p>
+    <label class="hc-srch" style="margin:0 0 8px;width:100%"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="acQ" type="search" placeholder="اليوزر أو الاسم أو 07XXXXXXXXX" autocomplete="off"></label>
+    <div class="hc-box" id="acRes"><div class="hc-empty">اكتب حرفين أو أكثر.</div></div>`);
+  let t; const q = $('acQ'); setTimeout(() => q.focus(), 60);
+  const draw = (people) => { $('acRes').innerHTML = people.length ? people.map((p) => `<div class="hc-row">${avatar(p.name, p.avatar, 'sm', S.online.has(p.id))}<span class="hc-rb"><b>${esc(p.name)}</b><span class="hc-rs"><p dir="ltr" style="text-align:start">${p.username ? '@' + esc(p.username) : ''}</p></span></span>${S.contacts.has(p.id) ? '<span class="hc-cadded">✓ مضاف</span>' : `<button class="hc-btn" data-acadd="${p.id}" data-n="${esc(p.name)}">➕ إضافة</button>`}</div>`).join('') : (/^[+0-9 ()-]{6,}$/.test(q.value.trim()) ? '<div class="hc-empty">ما لكينا أحد بهذا الرقم. اكتب الرقم كامل، مثل 07701234567.</div>' : '<div class="hc-empty">ما لكينا أحد.</div>'); };
+  let last = [];
+  q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(async () => { const v = q.value.trim(); if (v.length < 2) { $('acRes').innerHTML = '<div class="hc-empty">اكتب حرفين أو أكثر.</div>'; return; } try { last = (await rpc('ha_chat_search_people', { q: v })).filter((p) => p.id !== S.me.id); draw(last); } catch (e) { $('acRes').innerHTML = `<div class="hc-empty">${esc(errMsg(e))}</div>`; } }, 300); });
+  $('sheet').onclick = async (e) => { const b = e.target.closest('[data-acadd]'); if (!b) return; b.disabled = true; if (await addContact(b.dataset.acadd, b.dataset.n)) { draw(last); if (S.tab === 'contacts') renderContacts(); } else b.disabled = false; };
 }
 
 // ---------- البحث ----------
@@ -1066,6 +1132,7 @@ async function boot() {
   setSendIcon();
   subscribe();
   await loadList();
+  loadContacts();
   markDelivered();
   loadStories();
   const seen = () => rpc('ha_touch_seen').catch(() => {}); seen(); setInterval(() => { if (!document.hidden) seen(); }, 60000);
