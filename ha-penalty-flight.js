@@ -1,5 +1,5 @@
 // Fixed-step ball flight shared by gameplay and numerical checks. Metres / seconds.
-export const SHOT_RANGE={x:5.65,minY:.23,maxY:3.85};
+export const SHOT_RANGE={x:5.2,minY:.23,maxY:3.45};
 function shotMotion(x,power,style){
  const base=1.04-.40*power;
  return {
@@ -16,8 +16,8 @@ export function planKeeper({x,y,power=.6,difficulty='medium',style='normal',fein
  const accurate=random()<read-(power-.6)*.12-(feint?.10:0);
  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
  return {
-  x:clamp(accurate?targetX+(random()*2-1)*spread:-targetX*.63+(random()*2-1)*1.4,-4.30,4.30),
-  y:clamp(accurate?targetY+(random()*2-1)*spread:1.08+(random()*2-1)*.62,.23,3.12),
+  x:clamp(accurate?targetX+(random()*2-1)*spread:-targetX*.63+(random()*2-1)*1.4,-4.2,4.2),
+  y:clamp(accurate?targetY+(random()*2-1)*spread:1.08+(random()*2-1)*.62,.23,2.9),
   reaction, fooled:feint&&!accurate
  };
 }
