@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script>document.documentElement.classList.add("ha-arcade-lobby");</script><script src="ha-online-round.js?v=20261026-1"></script>
+<!-- HA: account required for app pages -->
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate strong{font-size:24px}#haAccountGate p{max-width:420px;line-height:1.8}#haAccountGate button,#haAccountGate a{border:0;border-radius:12px;padding:12px 22px;background:#111;color:#fff;text-decoration:none;font:inherit;cursor:pointer}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261026-offline2"></script>
+<script id="ha-modern-boot">document.documentElement.setAttribute('data-ha-modern','1');document.documentElement.setAttribute('data-ha-theme','light');document.documentElement.style.colorScheme='light';</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HA Marketing - ركلات الجزاء 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07120b;font-family:Arial,Tahoma,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 4px #000}
+.score{position:absolute;top:10px;left:50%;transform:translateX(-50%);min-width:300px;text-align:center;background:#08111cdd;border:1px solid #ffffff45;border-radius:12px;padding:8px 14px;font-weight:900}
+.score small{display:block;font-size:10px;color:#ccd5df}.shotDots{display:flex;justify-content:center;gap:5px;margin-top:5px;direction:ltr}.shotDots i{width:10px;height:10px;border-radius:50%;display:block;background:#ffffff28;border:1px solid #ffffff55}.shotDots i.goal{background:#29d17f}.shotDots i.miss{background:#ef5350}.shotDots i.current{box-shadow:0 0 0 2px #ffd85c}
+.power{position:absolute;left:14px;top:35%;width:42px;height:180px;border-radius:24px;background:#07111edb;border:2px solid #ffffff70;padding:6px}
+.track{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:linear-gradient(to top,#2dd36f 0 38%,#f3d65b 38% 70%,#ef4d4d 70%)}
+#mask{position:absolute;left:0;right:0;top:0;height:45%;background:#07111ee8}
+.joy{pointer-events:auto;touch-action:none;position:absolute;left:14px;bottom:18px;width:106px;height:106px;border:3px solid #ffffff75;background:#ffffff18;border-radius:50%}
+.joyKnob{position:absolute;width:52px;height:52px;border-radius:50%;left:24px;top:24px;background:#ffffffc9;border:2px solid #fff;box-shadow:0 2px 8px #0006}
+.tools{position:absolute;right:10px;top:35%;display:grid;gap:7px;pointer-events:auto}
+.tool{width:94px;padding:8px 5px;border:1px solid #ffffff40;border-radius:10px;background:#08111ddd;color:#fff;font-size:10px;font-weight:900}
+.tool.active{outline:2px solid #fff}
+#shoot{pointer-events:auto;position:absolute;right:16px;bottom:18px;width:102px;height:58px;border-radius:30px;border:2px solid #ffffff99;background:linear-gradient(#244c69,#0b1e2d);color:#fff;font-weight:900;font-size:17px;box-shadow:0 7px 18px #0008}
+
+#msg{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%) scale(.7);font-size:52px;font-weight:1000;opacity:0;transition:.2s}
+#msg.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.tip{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#06101bbb;border:1px solid #ffffff22;border-radius:999px;padding:6px 12px;font-size:11px}
+@media(max-width:650px){.score{min-width:245px;font-size:12px}.power{left:5px;width:37px;height:155px}.joy{left:7px;width:88px;height:88px}.joyKnob{width:42px;height:42px;left:20px;top:20px}.tools{right:5px}.tool{width:80px;font-size:8px}#shoot{right:8px;width:88px;height:50px;font-size:14px}.tip{font-size:8px;bottom:76px}}
+
+/* ===== نظام اللعبة الكامل ===== */
+#menuScreen{
+  position:fixed;inset:0;z-index:5000;background:
+  radial-gradient(circle at 50% 8%,#17385b,#0a1424 45%,#050a12);
+  color:#fff;display:flex;align-items:center;justify-content:center;padding:15px;overflow:auto
+}
+.menuCard{width:min(920px,100%);background:#101b2c;border:1px solid #ffffff18;border-radius:24px;padding:17px;box-shadow:0 25px 70px #0009}
+.menuTitle{text-align:center}.menuTitle h1{margin:2px 0;font-size:28px}.menuTitle p{color:#aeb9c8;margin:5px 0 12px}
+.walletMenu{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.menuPill{background:#ffffff0c;border:1px solid #ffffff14;border-radius:999px;padding:8px 11px;font-size:11px;font-weight:800}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.menuField{background:#ffffff08;border-radius:13px;padding:9px}
+.menuField label{display:block;color:#aeb9c8;font-size:10px;margin-bottom:5px}
+.menuField input,.menuField select{width:100%;border:1px solid #ffffff17;background:#08111e;color:#fff;border-radius:9px;padding:10px}
+.modeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.modeBtn{border:1px solid #ffffff14;background:#ffffff08;color:#fff;border-radius:14px;padding:12px 7px;font-weight:800}
+.modeBtn small{display:block;color:#aeb9c8;font-size:8px;margin-top:4px}.modeBtn.active{outline:2px solid #2bd083;background:#153c2d}
+#tournamentBox,#onlineBox{display:none;margin-top:10px;background:#ffffff07;border:1px solid #ffffff10;border-radius:14px;padding:10px}
+#tournamentBox.show,#onlineBox.show{display:block}
+.tourGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.menuActions{display:flex;justify-content:center;gap:8px;margin-top:13px;flex-wrap:wrap}
+.menuAction{border:0;border-radius:12px;padding:11px 16px;font-weight:900;background:#213149;color:#fff}
+.menuAction.primary{background:#2bd083;color:#062015}.menuAction.gold{background:linear-gradient(135deg,#f5d789,#b88329);color:#211500}
+.offlineNote{display:none;margin-top:8px;text-align:center;color:#ffcf78;font-size:10px}
+.offlineNote.show{display:block}
+#endModal,#tournamentModal{
+ position:fixed;inset:0;z-index:7000;background:#000b;display:none;align-items:center;justify-content:center;padding:15px;color:#fff
+}
+#endModal.show,#tournamentModal.show{display:flex}
+.modalCard{width:min(650px,100%);max-height:88vh;overflow:auto;background:#101b2c;border:1px solid #ffffff18;border-radius:22px;padding:16px}
+.modalCard h2{text-align:center;margin:0 0 12px}
+.resultBig{text-align:center;font-size:26px;font-weight:900;margin:10px 0}
+.fixture{display:flex;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid #ffffff0f;font-size:11px}
+#miniHud{position:fixed;right:8px;top:75px;z-index:2100;color:#fff;background:#07111fd8;border:1px solid #ffffff1a;border-radius:12px;padding:7px 9px;font-size:9px;pointer-events:none}
+@media(max-width:700px){.menuGrid,.tourGrid{grid-template-columns:1fr}.modeGrid{grid-template-columns:1fr 1fr}.menuTitle h1{font-size:23px}}
+
+
+</style>
+<script type="importmap">{"imports":{"three":"./ha-vendor-three.module.min.js"}}</script>
+<link rel="stylesheet" href="ha-modern-blue.css?v=20260926-1"><script src="ha-modern-blue.js?v=20260926-1" defer></script><link rel="stylesheet" href="ha-lux-icons.css?v=20260930-1"><script src="ha-rewarded-games.js?v=polish1-20261024-1"></script><link rel="stylesheet" href="ha-game-polish.css?v=1"><script src="ha-game-polish.js?v=1"></script><script src="ha-vendor-supabase.js"></script><script src="ha-selected-ranking.js?v=20261026-six1"></script><link rel="stylesheet" href="ha-arcade-menu.css?v=20261028-1"><script src="ha-arcade-menu.js?v=20261028-1"></script><link rel="stylesheet" href="ha-penalty-classic.css?v=20261227-1"></head>
+<body data-ha-arcade="penalties">
+
+<div id="menuScreen">
+ <div class="menuCard">
+  <div class="menuTitle"><h1>⚽ ركلات الجزاء 3D</h1><p>اختر فريقك وطريقة اللعب</p><p style="font-size:10px;opacity:.75">3D face: Lee Perry-Smith · <a href="ha-penalty-FACE-LICENSE.txt" target="_blank" rel="noopener">CC BY 3.0</a></p></div>
+  <div class="walletMenu">
+   <div class="menuPill">⭐ نقاط <span id="menuPoints">0</span></div>
+   <div class="menuPill">💎 جواهر <span id="menuGems">0</span></div>
+   <button id="shopOpen" class="menuAction gold">🛍️ المتجر</button>
+  </div>
+  <div class="menuGrid">
+   <div class="menuField"><label>اسم اللاعب</label><input id="playerNameMenu" maxlength="20" placeholder="اكتب اسم اللاعب"></div>
+   <div class="menuField"><label>نوع الفريق</label><select id="teamTypeMenu"><option value="national">منتخبات</option><option value="club">نوادي</option></select></div>
+   <div class="menuField"><label>فريقك</label><select id="teamMenu"></select></div>
+   <div class="menuField" id="opponentField"><label>الخصم</label><select id="opponentMenu"></select></div>
+   <div class="menuField"><label>مستوى الجهاز</label><select id="difficultyMenu"><option value="easy">سهل</option><option value="medium" selected>متوسط</option><option value="hard">صعب</option></select></div>
+   <div class="menuField"><label>عدد الركلات</label><select id="kickCountMenu"><option value="3">3 ركلات</option><option value="5" selected>5 ركلات</option><option value="7">7 ركلات</option></select></div>
+  </div>
+  <div class="modeGrid">
+   <button class="modeBtn active" data-mode="cpu">🤖 ضد الجهاز<small>يعمل بدون نت</small></button>
+   <button class="modeBtn" data-mode="local">👥 لاعبان محلياً<small>على نفس الجهاز</small></button>
+   <button class="modeBtn" data-mode="tournament">🏆 بطولة<small>مجموعات وإقصائيات</small></button>
+   <button class="modeBtn" data-mode="online" hidden>🌐 أونلاين<small>يحتاج إنترنت</small></button>
+  </div>
+  <div id="tournamentBox">
+   <div class="tourGrid">
+    <div class="menuField"><label>اسم البطولة</label><input id="tourName" value="بطولة HA"></div>
+    <div class="menuField"><label>عدد الفرق</label><select id="tourTeams"><option value="8">8 فرق</option><option value="16">16 فريق</option></select></div>
+    <div class="menuField"><label>النظام</label><input id="tourFormatLabel" value="بطولة متعددة الفرق — خروج مغلوب" readonly></div>
+    <div class="menuField"><label>نوع البطولة</label><select id="tourType"><option value="cpu">ضد الجهاز</option></select></div>
+   </div>
+   <div style="margin-top:8px;padding:9px 11px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff12;font-size:12px;line-height:1.8">🏆 بالبطولة ما تختار خصم. اللعبة تسحب عدة فرق تلقائياً، وكل فوز ينقلك للخصم التالي إلى نصف النهائي والنهائي.</div>
+   <button id="viewTournament" class="menuAction" style="width:100%;margin-top:8px">📋 عرض جدول البطولة</button>
+  </div>
+  <div id="onlineBox">
+    <div class="menuGrid">
+      <div class="menuField"><label>كود الغرفة</label><input id="roomCode" maxlength="6" placeholder="مثال: H7K21A"></div>
+      <div class="menuField"><label>الحالة</label><input id="onlineStatus" value="جاهز" readonly></div>
+    </div>
+    <div class="menuActions"><button id="createRoom" class="menuAction">إنشاء غرفة</button><button id="joinRoom" class="menuAction">دخول غرفة</button></div>
+  </div>
+  <div id="offlineNote" class="offlineNote">📴 لا يوجد إنترنت: الأونلاين فقط غير متاح، وبقية اللعبة تعمل عادي.</div>
+  <div class="menuActions">
+   <button id="startGameFull" class="menuAction primary">بدء المباراة</button>
+   <a href="entertainment.html" class="menuAction" style="text-decoration:none">رجوع</a>
+  </div>
+ </div>
+</div>
+<div id="miniHud">الوضع: <b id="hudMode">ضد الجهاز</b><br>الركلات: <b id="hudKicks">0/5 - 0/5</b><br>الدور: <b id="hudTurn">أنت تسدد</b></div>
+<div id="endModal"><div class="modalCard"><h2>نتيجة المباراة</h2><div id="endResult" class="resultBig"></div><div id="endScore" class="resultBig"></div><div class="menuActions"><button id="playAgain" class="menuAction primary">إعادة اللعب</button><button id="backMenu" class="menuAction">القائمة الرئيسية</button></div></div></div>
+<div id="tournamentModal"><div class="modalCard"><h2 id="tourModalTitle">🏆 جدول البطولة</h2><div id="tourContent"></div><div class="menuActions"><button id="closeTour" class="menuAction">إغلاق</button></div></div></div>
+
+<div id="game"></div>
+
+<!-- حُذف دور التحكم بحارس المرمى: اللعب الآن تسديد فقط -->
+<div class="hud">
+ <div class="score"><span id="score" aria-live="polite"><span id="homeTeamText">العراق</span> <span id="homeScoreText">0</span> - <span id="awayScoreText">0</span> <span id="awayTeamText">إيران</span></span><small>HA FOOTBALL · PENALTY CUP</small><div id="homeDots" class="shotDots"></div><div id="awayDots" class="shotDots"></div></div>
+ <div class="power"><div class="track"><div id="mask"></div></div></div>
+ <div class="joy" id="joy"><div class="joyKnob" id="joyKnob"></div></div>
+ 
+ <div id="aimReticle" aria-hidden="true" hidden><svg viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="15" stroke="#11231d" stroke-width="6"/><circle cx="22" cy="22" r="15" stroke="currentColor" stroke-width="3"/><path d="M22 2v10m0 20v10M2 22h10m20 0h10" stroke="#11231d" stroke-width="5"/><path d="M22 2v10m0 20v10M2 22h10m20 0h10" stroke="white" stroke-width="2.5"/><circle cx="22" cy="22" r="3" fill="white" stroke="#11231d" stroke-width="1.5"/></svg></div>
+ <div id="shotOptions" role="group" aria-label="اختيار طريقة التسديد" hidden>
+  <button type="button" data-shot-style="normal" aria-pressed="true">عادية</button>
+  <button type="button" data-shot-style="power" aria-pressed="false">قوية</button>
+  <button type="button" data-shot-style="curve" aria-pressed="false">مقوّسة</button>
+  <button type="button" data-shot-style="chip" aria-pressed="false">ساقطة</button>
+  <button type="button" id="shotFeint" aria-pressed="false">خدعة قبل التسديد</button>
+ </div>
+ <button id="shoot">تسديد</button>
+ <div class="tip">حرّك الدائرة للتوجيه • اضغط مطولاً لقوة أكبر</div>
+ <div id="msg">GOAL!</div>
+</div>
+<script type="module" src="ha-penalty-classic.js?v=20261227-1"></script>
+
+<script>
+(function(){
+const teams={
+ national:['العراق','إيران','السعودية','الكويت','قطر','الأرجنتين','البرازيل','فرنسا','إسبانيا','ألمانيا','البرتغال','إنجلترا'],
+ club:['ريال مدريد','برشلونة','مانشستر سيتي','ليفربول','بايرن ميونخ','ميلان','إنتر','باريس سان جيرمان']
+};
+let gameMode='cpu',maxKicks=5,homeKicks=0,awayKicks=0,homeScore=0,awayScore=0,suddenDeath=false,matchEnded=false;let homeResults=[],awayResults=[];
+let points=Number(localStorage.getItem('ha_pen_points')||0),gems=Number(localStorage.getItem('ha_pen_gems')||0);
+let tournament=JSON.parse(localStorage.getItem('ha_pen_tournament')||'null');
+
+const by=id=>document.getElementById(id);
+function syncWallet(){by('menuPoints').textContent=points;by('menuGems').textContent=gems}
+function fillTeams(){
+ const a=teams[by('teamTypeMenu').value];
+ by('teamMenu').innerHTML=a.map(x=>'<option>'+x+'</option>').join('');
+ by('opponentMenu').innerHTML=a.map(x=>'<option>'+x+'</option>').join('');
+ if(a.length>1)by('opponentMenu').selectedIndex=1;
+}
+by('teamTypeMenu').addEventListener('change',fillTeams);fillTeams();syncWallet();
+
+function internetState(){
+ const on=navigator.onLine;
+ by('offlineNote').classList.toggle('show',!on);
+ document.querySelector('[data-mode="online"]').disabled=!on;
+ if(!on && gameMode==='online'){
+   gameMode='cpu';
+   document.querySelectorAll('.modeBtn').forEach(b=>b.classList.toggle('active',b.dataset.mode==='cpu'));
+   by('onlineBox').classList.remove('show');
+   by('tournamentBox').classList.remove('show');
+   by('opponentField').style.display='';
+   by('startGameFull').textContent='بدء المباراة';
+ }
+}
+addEventListener('online',internetState);addEventListener('offline',internetState);internetState();
+
+document.querySelectorAll('.modeBtn').forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.mode==='online'&&!navigator.onLine){alert('الأونلاين يحتاج اتصال بالإنترنت');return}
+ gameMode=b.dataset.mode;
+ document.querySelectorAll('.modeBtn').forEach(x=>x.classList.toggle('active',x===b));
+ by('tournamentBox').classList.toggle('show',gameMode==='tournament');
+ by('onlineBox').classList.toggle('show',gameMode==='online');
+ // في البطولة الخصم يتحدد تلقائياً من جدول الفرق، لذلك نخفي اختيار الخصم اليدوي.
+ by('opponentField').style.display=gameMode==='tournament'?'none':'';
+ by('startGameFull').textContent=gameMode==='tournament'?'🏆 بدء مباراة البطولة':'بدء المباراة';
+}));
+
+function shuffled(arr){
+ const a=[...arr];
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+}
+function fakeScore(){
+ let a=Math.floor(Math.random()*5),b=Math.floor(Math.random()*5);
+ if(a===b){Math.random()<.5?a++:b++}
+ return [a,b];
+}
+function makeRound(teamList,roundNo){
+ const f=[];
+ for(let i=0;i<teamList.length;i+=2){
+   f.push({a:teamList[i],b:teamList[i+1],played:false,sa:null,sb:null,winner:null,userMatch:false});
+ }
+ return {number:roundNo,fixtures:f};
+}
+function roundName(nTeams){
+ if(nTeams>=16)return 'دور الـ16';
+ if(nTeams===8)return 'ربع النهائي';
+ if(nTeams===4)return 'نصف النهائي';
+ if(nTeams===2)return 'النهائي';
+ return 'الجولة';
+}
+function makeTournament(){
+ const count=Number(by('tourTeams').value);
+ const mine=by('teamMenu').value;
+ let pool=teams[by('teamTypeMenu').value].filter(x=>x!==mine);
+ while(pool.length<count-1)pool.push('فريق '+(pool.length+2));
+ pool=shuffled(pool).slice(0,count-1);
+ // ضع فريق اللاعب في موقع عشوائي حتى ما يكون الجدول ثابت.
+ const pos=Math.floor(Math.random()*count);
+ const selected=[...pool];selected.splice(pos,0,mine);
+ const first=makeRound(selected,1);
+ tournament={
+   name:by('tourName').value||'بطولة HA',type:by('tourType').value,
+   teams:selected,mine,round:1,rounds:[first],champion:null,eliminated:false,complete:false
+ };
+ prepareCurrentRound();
+ saveTournament();
+ return tournament;
+}
+function saveTournament(){localStorage.setItem('ha_pen_tournament',JSON.stringify(tournament))}
+function currentRound(){return tournament&&tournament.rounds?tournament.rounds[tournament.round-1]:null}
+function prepareCurrentRound(){
+ if(!tournament)return;
+ const mine=tournament.mine||by('teamMenu').value;
+ const r=currentRound();if(!r)return;
+ r.fixtures.forEach(m=>{
+   if(m.a===mine||m.b===mine){m.userMatch=true;return}
+   if(!m.played){const [sa,sb]=fakeScore();m.sa=sa;m.sb=sb;m.played=true;m.winner=sa>sb?m.a:m.b}
+ });
+}
+function tournamentUserFixture(){
+ if(!tournament)return null;
+ const r=currentRound();if(!r)return null;
+ const mine=tournament.mine||by('teamMenu').value;
+ return r.fixtures.find(m=>m.userMatch&&!m.played&&(m.a===mine||m.b===mine))||null;
+}
+function buildNextRound(){
+ const r=currentRound();if(!r)return;
+ const winners=r.fixtures.map(m=>m.winner).filter(Boolean);
+ if(winners.length===1){tournament.champion=winners[0];tournament.complete=true;saveTournament();return}
+ tournament.round++;
+ tournament.rounds.push(makeRound(winners,tournament.round));
+ prepareCurrentRound();
+ saveTournament();
+}
+function finishTournamentAfterElimination(){
+ if(!tournament)return;
+ let r=currentRound();
+ // أكمل بقية البطولة آلياً بعد خروج اللاعب حتى يظهر البطل الحقيقي.
+ while(r){
+   r.fixtures.forEach(m=>{
+     if(!m.played){const [sa,sb]=fakeScore();m.sa=sa;m.sb=sb;m.played=true;m.winner=sa>sb?m.a:m.b}
+   });
+   const winners=r.fixtures.map(m=>m.winner).filter(Boolean);
+   if(winners.length===1){tournament.champion=winners[0];tournament.complete=true;break}
+   tournament.round++;
+   tournament.rounds.push(makeRound(winners,tournament.round));
+   r=currentRound();
+ }
+ saveTournament();
+}
+function renderTournament(){
+ if(!tournament)makeTournament();
+ by('tourModalTitle').textContent='🏆 '+tournament.name;
+ let html='<div style="margin-bottom:10px;font-size:12px;opacity:.85">الفرق: '+tournament.teams.length+' — فريقك: <b>'+tournament.mine+'</b></div>';
+ (tournament.rounds||[]).forEach((r,ri)=>{
+   const teamCount=r.fixtures.length*2;
+   html+='<div style="margin:12px 0 6px;font-weight:900;color:#ffd85c">'+roundName(teamCount)+'</div>';
+   html+=r.fixtures.map((m,i)=>'<div class="fixture"'+(m.userMatch?' style="border-color:#ffd85c55"':'')+'><span>'+(i+1)+'. '+m.a+'</span><b>'+(m.played?(m.sa+' - '+m.sb):'VS')+'</b><span>'+m.b+'</span></div>').join('');
+ });
+ if(tournament.champion)html+='<div class="resultBig">🏆 البطل: '+tournament.champion+'</div>';
+ else if(!tournament.eliminated){const m=tournamentUserFixture();if(m)html+='<div class="resultBig" style="font-size:18px">مباراتك القادمة: '+(m.a===tournament.mine?m.b:m.a)+'</div>'}
+ by('tourContent').innerHTML=html;
+ by('tournamentModal').classList.add('show');
+}
+by('viewTournament').onclick=()=>{if(!tournament||tournament.complete)makeTournament();renderTournament()};
+by('closeTour').onclick=()=>by('tournamentModal').classList.remove('show');
+
+by('createRoom').onclick=()=>{
+ if(!navigator.onLine){alert('لا يوجد إنترنت');return}
+ const code=Math.random().toString(36).slice(2,8).toUpperCase();by('roomCode').value=code;by('onlineStatus').value='تم إنشاء الغرفة '+code;
+};
+by('joinRoom').onclick=()=>{
+ if(!navigator.onLine){alert('لا يوجد إنترنت');return}
+ if(!by('roomCode').value.trim()){alert('اكتب كود الغرفة');return}
+ by('onlineStatus').value='تم الدخول للغرفة';
+};
+
+by('shopOpen').onclick=()=>{
+ const choice=prompt('المتجر\\n1 = كرة نارية (50 نقطة)\\n2 = كرة ثلجية (50 نقطة)\\n3 = كرة ترابية (40 نقطة)');
+ const cost=choice==='3'?40:50;
+ if(['1','2','3'].includes(choice||'')){
+   if(points<cost){alert('النقاط غير كافية');return}
+   points-=cost;gems+=1;localStorage.setItem('ha_pen_points',points);localStorage.setItem('ha_pen_gems',gems);syncWallet();alert('تم الشراء وإضافة جوهرة كمكافأة');
+ }
+};
+
+function updateShotDots(){const render=(id,arr,kicks)=>{const el=by(id);if(!el)return;const count=suddenDeath?Math.max(maxKicks+1,kicks+1):maxKicks;let h='';for(let i=0;i<count;i++){let c='';if(i<arr.length)c=arr[i]?'goal':'miss';else if(i===kicks&&window.haActiveSide===(id==='homeDots'?'home':'away'))c='current';h+='<i class="'+c+'" aria-label="الركلة '+(i+1)+': '+(c==='goal'?'هدف':c==='miss'?'إخفاق':'لم تلعب')+'"></i>'}el.innerHTML=h};render('homeDots',homeResults,homeKicks);render('awayDots',awayResults,awayKicks)}
+function updateMatchHud(){
+ updateShotDots();by('homeScoreText').textContent=homeScore;
+ by('awayScoreText').textContent=awayScore;
+ by('hudKicks').textContent=homeKicks+'/'+maxKicks+' - '+awayKicks+'/'+maxKicks+(suddenDeath?' +':'');
+}
+function setTurn(label,canShoot,side='home'){
+ by('hudTurn').textContent=label;
+ window.haCanPlayerShoot=!!canShoot;
+ window.haActiveSide=side;updateShotDots();
+ const shoot=by('shoot');
+ if(shoot){shoot.disabled=!canShoot;shoot.style.opacity=canShoot?'1':'.45'}
+}
+function resetScore(){window.HASelectedRanking?.start('penalties');
+ homeKicks=0;awayKicks=0;homeScore=0;awayScore=0;suddenDeath=false;matchEnded=false;homeResults=[];awayResults=[];
+ updateMatchHud();
+ setTurn('أنت تسدد',true,'home');
+}
+function currentOpponent(){
+ if(gameMode!=='tournament')return by('opponentMenu').value;
+ if(!tournament||tournament.complete||tournament.eliminated)makeTournament();
+ const m=tournamentUserFixture();
+ return m?(m.a===tournament.mine?m.b:m.a):'خصم البطولة';
+}
+function beginGame(){window.haPenaltyResetScene?.();window.haPenaltyPaused=false;HAGamePolish.set('difficulty',by('difficultyMenu').value);HAGamePolish.set('teamType',by('teamTypeMenu').value);HAGamePolish.set('team',by('teamMenu').value);HAGamePolish.set('kicks',by('kickCountMenu').value);
+ if(gameMode==='online'&&!navigator.onLine){alert('الأونلاين يحتاج إنترنت');return}
+ if(gameMode==='tournament'){
+   if(by('tourType').value==='rooms'&&!navigator.onLine){alert('بطولة الغرف تحتاج إنترنت. اختر بطولة ضد الجهاز أو شغّل الإنترنت.');return}
+   const mine=by('teamMenu').value;
+   const settingsChanged=!tournament||tournament.mine!==mine||tournament.teams.length!==Number(by('tourTeams').value)||tournament.complete||tournament.eliminated;
+   if(settingsChanged)makeTournament();
+   prepareCurrentRound();
+   if(!tournamentUserFixture()){
+     alert('لا توجد مباراة حالية. سيتم تجهيز الجولة التالية.');
+     return;
+   }
+ }
+ maxKicks=Number(by('kickCountMenu').value);
+ resetScore();
+ by('homeTeamText').textContent=by('teamMenu').value;
+ by('awayTeamText').textContent=currentOpponent();
+ by('hudMode').textContent=gameMode==='cpu'?'ضد الجهاز':gameMode==='local'?'لاعبان محلياً':gameMode==='tournament'?'بطولة — '+roundName(currentRound().fixtures.length*2):'أونلاين';updateShotDots();
+ by('menuScreen').style.display='none';
+}
+by('startGameFull').onclick=beginGame;
+
+function finalizeTournament(){
+ if(gameMode!=='tournament'||!tournament)return null;
+ const match=tournamentUserFixture();
+ if(!match)return null;
+ const mine=tournament.mine;
+ match.played=true;
+ match.sa=match.a===mine?homeScore:awayScore;
+ match.sb=match.a===mine?awayScore:homeScore;
+ const userWon=homeScore>awayScore;
+ match.winner=userWon?mine:(match.a===mine?match.b:match.a);
+ if(!userWon){
+   tournament.eliminated=true;
+   finishTournamentAfterElimination();
+   saveTournament();
+   return {won:false,finished:true};
+ }
+ const r=currentRound();
+ const allPlayed=r.fixtures.every(m=>m.played);
+ if(allPlayed){
+   const winners=r.fixtures.map(m=>m.winner).filter(Boolean);
+   if(winners.length===1){tournament.champion=mine;tournament.complete=true;saveTournament();return {won:true,finished:true,champion:true}}
+   buildNextRound();
+ }
+ saveTournament();
+ return {won:true,finished:false,next:currentOpponent()};
+}
+let rewardReplayDeclined=false;
+function finishMatch(){
+ if(matchEnded)return;window.HAArcade?.ended();window.HASelectedRanking?.submit('penalties',homeScore*10+(homeScore>awayScore?30:0),homeScore>awayScore);
+ if(homeScore<awayScore&&!rewardReplayDeclined&&HARewardedGames.supported()){
+  matchEnded=true;setTurn('انتهت الجولة',false,'home');
+  HARewardedGames.offer({result:{label:'نتيجة المباراة',score:homeScore+' — '+awayScore,best:points},message:'شاهد إعلاناً لتحصل على محاولة جديدة ضد نفس الخصم في نفس دور البطولة.',continue:()=>{rewardReplayDeclined=false;beginGame();},restart:()=>{matchEnded=false;rewardReplayDeclined=true;finishMatch();rewardReplayDeclined=false;}});return;
+ }
+ matchEnded=true;
+ setTurn('انتهت المباراة',false,'home');
+ const tr=finalizeTournament();
+ let res=homeScore>awayScore?'فوز 🎉':homeScore<awayScore?'خسارة':'تعادل';
+ by('playAgain').textContent='إعادة اللعب';
+ if(gameMode==='tournament'&&tr){
+   if(tr.champion){res='🏆 مبروك! فزت بالبطولة';by('playAgain').textContent='بطولة جديدة'}
+   else if(!tr.won){res='خرجت من البطولة — البطل: '+(tournament.champion||'سيُحدد');by('playAgain').textContent='بطولة جديدة'}
+   else {res='فوز وتأهلت ✅ — الخصم القادم: '+currentOpponent();by('playAgain').textContent='المباراة التالية'}
+ }
+ by('endResult').textContent=res;
+ by('endScore').textContent=homeScore+' - '+awayScore;
+ setTimeout(()=>by('endModal').classList.add('show'),650);
+}
+function afterPair(){
+ if(matchEnded)return;
+ if(homeKicks!==awayKicks)return;
+ if(!suddenDeath){
+   const remaining=Math.max(0,maxKicks-homeKicks);
+   if(Math.abs(homeScore-awayScore)>remaining){finishMatch();return}
+   if(homeKicks>=maxKicks){
+     if(homeScore!==awayScore){finishMatch();return}
+     suddenDeath=true;
+     by('hudTurn').textContent='تعادل — ركلات إضافية';
+   }
+ }else if(homeKicks>maxKicks && homeScore!==awayScore){
+   finishMatch();return;
+ }
+ setTimeout(()=>setTurn(suddenDeath?'ركلة إضافية — دورك':'أنت تسدد',true,'home'),700);
+}
+function startCpuShot(){if(window.haPenaltyPaused){setTimeout(startCpuShot,200);return;}
+ if(matchEnded)return;
+ setTurn('الخصم يسدد...',false,'away');
+ const tryStart=()=>{
+   if(matchEnded)return;if(window.haPenaltyPaused){setTimeout(tryStart,200);return;}
+   if(typeof window.haPenaltyOpponentShoot!=='function'){setTimeout(tryStart,150);return}
+   const ok=window.haPenaltyOpponentShoot();
+   if(!ok)setTimeout(tryStart,150);
+ };
+ setTimeout(tryStart,900);
+}
+function award(goal){
+ points+=goal?10:2;
+ if(Math.random()<.12)gems++;
+ localStorage.setItem('ha_pen_points',points);localStorage.setItem('ha_pen_gems',gems);syncWallet();
+}
+window.haPenaltyShotResult=({side,goal})=>{
+ if(matchEnded)return;
+ if(side==='home'){
+   homeKicks++;homeResults.push(!!goal);if(goal)homeScore++;award(goal);updateMatchHud();
+   if(gameMode==='cpu'||gameMode==='tournament'){
+     startCpuShot();
+   }else if(gameMode==='local'){
+     setTimeout(()=>setTurn('اللاعب الثاني يسدد',true,'away'),700);
+   }else{
+     // نسخة الأونلاين الحالية لا تملك خادماً فعلياً للمنافس؛ نحاكي ركلة الخصم حتى تنتهي المباراة.
+     startCpuShot();
+   }
+ }else{
+   awayKicks++;awayResults.push(!!goal);if(goal)awayScore++;updateMatchHud();
+   afterPair();
+ }
+};
+
+by('playAgain').onclick=async()=>{await window.HAArcade?.beforeNew();
+ by('endModal').classList.remove('show');
+ if(gameMode==='tournament'){
+   if(tournament&&tournament.complete){makeTournament()}
+   beginGame();
+ }else{
+   resetScore();
+ }
+};
+by('backMenu').onclick=()=>{by('endModal').classList.remove('show');matchEnded=true;setTurn('القائمة',false,'home');by('menuScreen').style.display='flex'};
+
+document.body.classList.add('hgp-penalties');
+for(const [id,key]of [['difficultyMenu','difficulty'],['kickCountMenu','kicks']]){const value=HAGamePolish.get(key,null);if(value&&[...by(id).options].some(x=>x.value===value))by(id).value=value;}
+const savedType=HAGamePolish.get('teamType',null);if(savedType&&[...by('teamTypeMenu').options].some(x=>x.value===savedType)){by('teamTypeMenu').value=savedType;fillTeams();}
+const savedTeam=HAGamePolish.get('team',null);if(savedTeam&&[...by('teamMenu').options].some(x=>x.value===savedTeam))by('teamMenu').value=savedTeam;
+window.HAArcade?.register({newGame:()=>{by('menuScreen').style.display='flex';window.haPenaltyPaused=true},pause:()=>{window.haPenaltyPaused=true},resume:()=>{window.haPenaltyPaused=false},canResume:()=>!matchEnded&&by('menuScreen').style.display==='none',help:'اختر فريقك والخصم وعدد الركلات. حرّك العتلة للتصويب واضغط تسديد. متاح ضد الجهاز، لاعبان على نفس الموبايل، وبطولة محلية.'});
+HAGamePolish.register({host:()=>document.body,best:()=>points,bestLabel:'رصيد نقاطك',paused:()=>!!window.haPenaltyPaused,pause:v=>{window.haPenaltyPaused=v},restart:()=>{if(window.HARewardedGames?.active)return;beginGame()},help:'اختيار الفريق والبطولات والصعوبة موجودة في قائمة اللعبة. تحفظ اختيارات الفريق والصعوبة على هذا الجهاز.'});
+})();
+</script>
+
+
+<script src="ha-lux-icons.js?v=20260930-1" defer></script><style id="ha-hide-messages-ui">
+/* Hide messaging entry points, including links added after page load. */
+html body :is(#haMessagingHiddenOverride#haMessagingHiddenOverride,
+a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-premium,
+#driverChatBtn,#deliveryChatBtn,#chatDriverBtn,#driverChatSheet,#deliveryChatSheet,#chatSheet,
+[data-ha-messaging-hidden],[data-filter="chat"],.item[data-type="chat"]){display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
+html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
+</style>
+<div id="classicLabel" aria-hidden="true">HA FOOTBALL · CLASSIC EDITION</div></body></html>

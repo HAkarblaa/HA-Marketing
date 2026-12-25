@@ -20,3 +20,27 @@ body.hgp-penalties .shotDots{gap:7px!important;min-height:14px}body.hgp-penaltie
 @media(max-height:450px) and (orientation:landscape){#shotOptions{bottom:82px}}
 body.hgp-penalties #joy{border:3px solid #ffdf68!important;background:#142b37c7!important;box-shadow:0 0 0 2px #15251c,0 4px 14px #0008!important}
 body.hgp-penalties #joyKnob{background:#ffe17a!important;border:2px solid #fff8d7!important}
+
+/* ===== ترتيب الشاشة (2026-12-27) ===== */
+body[data-ha-arcade="penalties"] #miniHud,body[data-ha-arcade="penalties"] #classicLabel{display:none!important}
+body[data-ha-arcade="penalties"] .hud .score{top:calc(8px + env(safe-area-inset-top,0px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;min-width:0!important;padding:6px 14px 7px!important;border-radius:16px!important;background:rgba(10,24,36,.82)!important;backdrop-filter:blur(6px);border:1px solid rgba(255,223,104,.45)!important;box-shadow:0 6px 18px rgba(0,0,0,.35)!important;text-align:center}
+body[data-ha-arcade="penalties"] .hud .score small{display:none!important}
+body[data-ha-arcade="penalties"] .hud .score .shotDots{margin-top:3px!important;justify-content:center}
+body[data-ha-arcade="penalties"] #haArcadeToolbar{top:calc(8px + env(safe-area-inset-top,0px))!important;left:8px!important;flex-direction:column!important;gap:4px!important;width:auto!important}
+body[data-ha-arcade="penalties"] #haArcadeToolbar button,body[data-ha-arcade="penalties"] #haArcadeToolbar a{width:34px!important;height:34px!important;min-height:0!important;padding:0!important;border-radius:11px!important;font-size:0!important;display:grid!important;place-items:center!important;background:rgba(10,24,36,.78)!important;border:1px solid rgba(255,255,255,.25)!important}
+body[data-ha-arcade="penalties"] #haArcadeToolbar button::before,body[data-ha-arcade="penalties"] #haArcadeToolbar a::before{font-size:16px;line-height:1;color:#fff}
+body[data-ha-arcade="penalties"] #haArcadeToolbar > :nth-child(1)::before{content:"☰"}
+body[data-ha-arcade="penalties"] #haArcadeToolbar > :nth-child(2)::before{content:"⚙"}
+body[data-ha-arcade="penalties"] #haArcadeToolbar > :nth-child(3)::before{content:"🏆"}
+/* أنواع التسديد: شريط أفقي فوق الأزرار */
+body[data-ha-arcade="penalties"] #shotOptions{left:12px!important;right:12px!important;width:auto!important;bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;display:flex!important;gap:6px!important;padding:6px!important;border-radius:16px!important;background:rgba(10,24,36,.72)!important;backdrop-filter:blur(6px);overflow-x:auto;scrollbar-width:none}
+body[data-ha-arcade="penalties"] #shotOptions button{flex:1 0 auto!important;min-height:32px!important;padding:4px 10px!important;border-radius:11px!important;font:700 12px Tahoma,system-ui!important;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.22)!important;white-space:nowrap}
+body[data-ha-arcade="penalties"] #shotOptions button[aria-pressed="true"]{background:#ffdf68!important;color:#15261f!important;border-color:#fff!important}
+body[data-ha-arcade="penalties"] #shotFeint{flex-basis:100%!important}
+/* التلميح فوق شريط الأنواع، والأزرار بنفس الخط */
+body[data-ha-arcade="penalties"] .hud .tip{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(170px + env(safe-area-inset-bottom,0px))!important;top:auto!important;width:max-content!important;max-width:80vw;padding:4px 12px!important;border-radius:99px!important;background:rgba(10,24,36,.6)!important;font-size:11px!important;line-height:1.6!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-ha-arcade="penalties"] #joy{left:14px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;top:auto!important}
+body[data-ha-arcade="penalties"] #shoot{right:14px!important;bottom:calc(28px + env(safe-area-inset-bottom,0px))!important;top:auto!important}
+body[data-ha-arcade="penalties"] .hud .power{left:14px!important;top:auto!important;bottom:calc(178px + env(safe-area-inset-bottom,0px))!important}
+body[data-ha-arcade="penalties"] #msg{top:24%!important;font-size:30px!important;padding:8px 22px!important;border-radius:18px!important;text-shadow:0 3px 10px rgba(0,0,0,.5)}
+@media(min-width:700px){body[data-ha-arcade="penalties"] #shotOptions{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(560px,70vw)!important}body[data-ha-arcade="penalties"] #shotFeint{flex-basis:auto!important}}
