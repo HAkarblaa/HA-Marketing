@@ -132,6 +132,14 @@ cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -
 - دالة `ai-assistant` تشتغل بـ Claude إذا `ANTHROPIC_API_KEY` موجود (وإلا OpenAI). المفتاح ينحط بـ `scripts/set-ai-key.sh`.
 - الصفحات: `study-focus.html` و`study-flashcards.html` و`study-quiz.html` و`admin-study-plus.html`.
 
+### الألعاب: مهام، عجلة، دوري، رجوع للعبة، بطولات كأس العالم (2026-12-27)
+- `db/migrations/2026-12-27-games-plus.sql` (ينعاد تشغيله بأمان):
+  - `ha_game_results`: كل جولة تنسجل تلقائياً بتريغر على غرف الألعاب الخمسة (`ha_*_rooms`) وعلى `ha_solo_scores` و`ha_game_scores`.
+  - المهام اليومية والعجلة: `ha_daily_state` و`ha_mission_claim` و`ha_wheel_spin`. الدوري الأسبوعي (يبدي السبت): `ha_league`، وجوائز أول 3 تنطي تلقائياً.
+  - الحضور وأخذ الفوز: `ha_game_ping` و`ha_game_claim` (إذا الخصم غايب أكثر من 90 ثانية)، و`ha_my_active_game` لزر «ارجع للعبتك».
+  - البطولات: `ha_tournaments` و`ha_tm_players` و`ha_tm_matches`. مجموعات من 4، أول اثنين يتأهلون، ثم خروج المغلوب ومباراة المركز الثالث. البداية والمواعيد والفوز الإداري تنحسب كل دقيقة بـ `ha_tick()`.
+- الصفحات: `games-daily.html` و`games-league.html` و`tournaments.html` و`admin-tournaments.html`، والسكربت `ha-game-plus.js` داخل الألعاب.
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.
