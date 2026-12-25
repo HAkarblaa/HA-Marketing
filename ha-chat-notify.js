@@ -5,8 +5,9 @@ if (window.HAChatNotify) return; window.HAChatNotify = true;
 const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 if (file === 'messages.html') return;
 const base = new URL('./', document.currentScript?.src || location.href);
-const URL_ = 'https://marketing.hakrb.cc';
+const URL_ = window.HA_CHAT_URL || 'https://marketing.hakrb.cc';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+const KEY_ = window.HA_CHAT_KEY || KEY;
 function session() { try { const s = JSON.parse(localStorage.getItem('ha-marketing-auth') || 'null'); return s?.access_token && s.user && !s.user.is_anonymous ? s : null; } catch { return null; } }
 if (!session()) return;
 
@@ -21,7 +22,7 @@ document.head.appendChild(css);
 
 async function rpc(name, body) {
   const s = session(); if (!s) throw new Error('no session');
-  const r = await fetch(`${URL_}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const r = await fetch(`${URL_}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY_, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
 }
@@ -71,15 +72,16 @@ function showCall(c) {
 function hideCall() { document.getElementById('hcBanner')?.remove(); shown = null; }
 
 // الوقت الحقيقي (إذا مكتبة supabase موجودة بالصفحة) وإلا تحديث كل شوية
+let delivT = null; // «وصلت» (صحين) للمرسل حتى لو احنا بصفحة ثانية
 function realtime() {
   if (!window.supabase?.createClient) return false;
   try {
-    const db = window.supabase.createClient(URL_, KEY, { auth: { storageKey: 'ha-marketing-auth', persistSession: true, autoRefreshToken: false, detectSessionInUrl: false } });
+    const db = window.supabase.createClient(URL_, KEY_, { auth: { storageKey: 'ha-marketing-auth', persistSession: true, autoRefreshToken: false, detectSessionInUrl: false } });
     const me = session().user.id;
     // نربط الوقت الحقيقي بحساب المستخدم قبل الاشتراك (وإلا ما توصل التغييرات)
     try { db.realtime.setAuth(session().access_token); } catch {}
     db.channel('ha-notify-' + me)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ha_chat_messages' }, ({ new: m }) => { if (m.sender_id !== me && m.kind !== 'system') { lastN++; setBadge(lastN); if (m.kind !== 'call') bumpHeads(); } })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ha_chat_messages' }, ({ new: m }) => { if (m.sender_id !== me && m.kind !== 'system') { lastN++; setBadge(lastN); if (m.kind !== 'call') bumpHeads(); clearTimeout(delivT); delivT = setTimeout(() => rpc('ha_chat_mark_delivered').catch(() => {}), 700); } })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ha_chat_call_participants', filter: 'user_id=eq.' + me }, () => refresh())
       .subscribe();
     return true;

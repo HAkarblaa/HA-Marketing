@@ -11,15 +11,18 @@ async function register(s,ticket,requestPermission){
  if(!s?.user||s.user.is_anonymous)throw Error('سجّل الدخول أولاً.');
  if(!requestPermission&&!await HAAndroid.notificationsAllowed())return;
  const token=await HAAndroid.getPushToken();if(ticket!==sequence)return;
- const result=await db.from('push_tokens').upsert({user_id:s.user.id,token,platform:'android',user_agent:navigator.userAgent,enabled:true,last_seen_at:new Date().toISOString()},{onConflict:'token'});
+ // نفس التلفون ممكن انفتح بيه حساب ثاني قبل: السيرفر ينقل الجهاز لهذا الحساب
+ let result=await db.rpc('ha_push_register',{p_token:token,p_platform:'android',p_ua:navigator.userAgent});
+ if(result.error&&/ha_push_register|function|PGRST202/i.test(result.error.message+result.error.code))result=await db.from('push_tokens').upsert({user_id:s.user.id,token,platform:'android',user_agent:navigator.userAgent,enabled:true,last_seen_at:new Date().toISOString()},{onConflict:'token'});
  if(result.error)throw result.error;if(ticket!==sequence)return;
  await HAAndroid.setPushOwner(s.user.id);if(ticket!==sequence){await HAAndroid.clearPushOwner();return;}
  localStorage.setItem(TOKEN,token);localStorage.setItem(OWNER,s.user.id);localStorage.setItem(ENABLED,'1');active=true;draw();
 }
 async function changed(s){
- const previous=session;session=s;const ticket=++sequence;active=false;draw();
- await HAAndroid.clearPushOwner();
+ const previous=session;session=s;const ticket=++sequence;
  const oldOwner=localStorage.getItem(OWNER),token=localStorage.getItem(TOKEN);
+ // نشيل صاحب الإشعارات من التطبيق بس إذا طلع من الحساب أو بدّل حساب (قبل كانت تنشال بكل فتحة صفحة وترجع، وإذا صار خطأ تبقى منشالة وما يوصل أي إشعار)
+ if(!s?.user||s.user.is_anonymous||(oldOwner&&oldOwner!==s.user.id)){active=false;draw();await HAAndroid.clearPushOwner();}
  if(oldOwner&&oldOwner!==s?.user?.id){
   try{await disableOld(previous,token,oldOwner);}catch(e){console.warn('Previous notification device needs cleanup');}
   await HAAndroid.deletePushToken();
@@ -29,7 +32,7 @@ async function changed(s){
  // التطبيق يشغّل إشعارات الموبايل تلقائياً بعد تسجيل الدخول (يطلب الإذن مرة وحدة)، إلا إذا المستخدم طفّاها بنفسه
  const pref=localStorage.getItem(ENABLED);
  if(s?.user&&!s.user.is_anonymous&&pref!=='0'){
-  try{await register(s,ticket,pref!=='1')}catch(e){active=false;draw();if(pref!=='1')localStorage.setItem(ENABLED,'0');}
+  try{await register(s,ticket,pref!=='1')}catch(e){console.warn('push register failed',e&&e.message);/* نعيد المحاولة الفتحة الجاية، ما نطفيها للأبد */}
  }
 }
 async function toggle(){if(busy)return;busy=true;draw();try{
