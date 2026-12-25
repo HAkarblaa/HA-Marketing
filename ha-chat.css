@@ -329,3 +329,12 @@ body{background:var(--hc-bg)}
 .hc-voice .hc-play{background:#078a63!important;color:#fff!important}
 #vChat{background:#e7eee8}.hc-bar{background:transparent!important}
 .hc-typing{align-self:flex-start!important;background:#fff}
+
+/* بطاقة تفعيل الفقاعات (2026-12-28) */
+.hc-bubcard{display:flex;align-items:center;gap:10px;margin:6px 12px 4px;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 6px 18px rgba(16,36,62,.08);border:1px solid #d7efe4}
+.hc-bubcard[hidden]{display:none}
+.hc-bubcard .pic{position:relative;width:40px;height:50px;border-radius:9px;background:linear-gradient(160deg,#1e3a8a,#7c3aed);border:2px solid #10243e;flex:none}
+.hc-bubcard .pic i{position:absolute;top:6px;left:-8px;width:24px;height:24px;border-radius:50%;background:#16a34a;color:#fff;font:bold 12px/24px Tahoma;text-align:center;font-style:normal;border:2px solid #fff}
+.hc-bubcard .tx{flex:1;min-width:0}.hc-bubcard b{display:block;font-size:14px}.hc-bubcard small{color:#64748b;font-size:12px}
+.hc-bubcard .go{background:#078a63;color:#fff;border-radius:12px;padding:8px 12px;font:bold 13px Tahoma}
+.hc-bubcard .x{color:#94a3b8;font-size:14px;padding:4px}
