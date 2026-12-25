@@ -64,12 +64,14 @@ function showCall(c) {
   el.innerHTML = `<span class="av">${(name || '؟').trim()[0]}</span><span style="flex:1;min-width:0"><b></b><small>${c.media === 'video' ? '📹 مكالمة فيديو واردة' : '📞 مكالمة صوتية واردة'}</small></span>
     <button style="background:#ef4444" data-x aria-label="رفض">✕</button><button style="background:#22c55e" data-ok aria-label="رد">📞</button>`;
   el.querySelector('b').textContent = name;
-  el.querySelector('[data-ok]').onclick = () => { location.href = new URL(`messages.html?call=${c.id}&answer=1`, base).href; };
+  el.querySelector('[data-ok]').onclick = () => { nativeStop(); location.href = new URL(`messages.html?call=${c.id}&answer=1`, base).href; };
   el.querySelector('[data-x]').onclick = () => { hideCall(); rpc('ha_chat_call_update', { p_call: c.id, p_state: 'declined' }).catch(() => {}); };
   document.body.appendChild(el);
-  if (navigator.vibrate) navigator.vibrate([500, 300, 500, 300, 500]);
+  if (!nativeRing() && navigator.vibrate) navigator.vibrate([500, 300, 500, 300, 500]);
 }
-function hideCall() { document.getElementById('hcBanner')?.remove(); shown = null; }
+function nativeRing() { return !!(window.HAAndroid && window.HAAndroid.callRingApiVersion >= 1); }
+function nativeStop() { try { if (window.HAAndroid && window.HAAndroid.stopCallRing) window.HAAndroid.stopCallRing(); } catch {} }
+function hideCall() { if (shown) nativeStop(); document.getElementById('hcBanner')?.remove(); shown = null; }
 
 // الوقت الحقيقي (إذا مكتبة supabase موجودة بالصفحة) وإلا تحديث كل شوية
 let delivT = null; // «وصلت» (صحين) للمرسل حتى لو احنا بصفحة ثانية

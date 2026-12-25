@@ -105,6 +105,8 @@ function restore() { $('hcCall')?.classList.remove('min'); $('hcMini')?.remove()
 // نغمة الرنين (WebAudio) واهتزاز
 function startRing(outgoing) {
   stopRing();
+  // تطبيق 1.5.8+ يرن بنفسه بنغمة التلفون (الصوت داخل الموقع ممنوع بدون لمسة)
+  if (!outgoing && window.HAAndroid && window.HAAndroid.callRingApiVersion >= 1) return;
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const beep = () => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = outgoing ? 440 : 620; g.gain.value = outgoing ? 0.05 : 0.12; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + (outgoing ? 1.2 : 0.45)); };
@@ -113,7 +115,7 @@ function startRing(outgoing) {
   } catch {}
   if (!outgoing && navigator.vibrate) { navigator.vibrate([600, 400, 600, 400, 600]); C.vib = setInterval(() => navigator.vibrate([600, 400, 600]), 3000); }
 }
-function stopRing() { if (C.ring) { clearInterval(C.ring.iv); C.ring.ctx.close().catch(() => {}); C.ring = null; } clearInterval(C.vib); if (navigator.vibrate) navigator.vibrate(0); }
+function stopRing() { try { if (window.HAAndroid && window.HAAndroid.stopCallRing) window.HAAndroid.stopCallRing(); } catch {} if (C.ring) { clearInterval(C.ring.iv); C.ring.ctx.close().catch(() => {}); C.ring = null; } clearInterval(C.vib); if (navigator.vibrate) navigator.vibrate(0); }
 
 // ---------- الوسائط ----------
 async function iceServers() {
