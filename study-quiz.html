@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الأسئلة الوزارية - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#0f62c9;border-color:#0f62c9;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.subj{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}.subj .ic{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#2563eb);display:grid;place-items:center;font-size:20px;color:#fff}.subj b{display:block}.subj small{color:var(--ps-muted)}
+.q{font-size:18px;font-weight:700;line-height:1.7;white-space:pre-wrap}.qmeta{color:var(--ps-muted);font-size:12px;margin-bottom:6px}.prog{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:10px}.prog i{display:block;height:100%;background:#16a34a;transition:width .3s}
+.ch{display:block;width:100%;text-align:start;border:2px solid var(--ps-line);background:#fff;border-radius:14px;padding:12px 14px;margin-top:8px;font:600 15px Tahoma;color:#10243e;cursor:pointer}.ch.ok{border-color:#16a34a;background:#dcfce7}.ch.bad{border-color:#dc2626;background:#fee2e2}.ch:disabled{cursor:default}
+.exp{background:#eff6ff;border-radius:12px;padding:10px;margin-top:10px;font-size:14px;white-space:pre-wrap}.score{font-size:54px;font-weight:800;text-align:center;color:#16a34a}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="study.html" aria-label="رجوع">→</a><h1>📝 الأسئلة الوزارية</h1></header>
+<main class="ps-wrap">
+<div id="vPick">
+  <section class="ps-card"><b>📝 حل أسئلة وزارية</b><p class="muted" style="margin:4px 0 0">اختار مادتك، وحل أسئلة اختيار من متعدد وتشوف الجواب الصح والشرح فوراً. كل جواب صح = نقطة ⭐</p></section>
+  <div id="subjects"><div class="ps-card">جاري التحميل…</div></div>
+  <a class="ps-btn light block" href="study-library.html">📚 ملفات الأسئلة الوزارية (PDF) بالمكتبة</a>
+</div>
+<div id="vQuiz" hidden>
+  <div class="prog"><i id="bar"></i></div>
+  <section class="ps-card"><div class="qmeta" id="qmeta"></div><div class="q" id="qText"></div><div id="choices"></div><div id="exp" class="exp" hidden></div></section>
+  <div class="row2"><button class="ps-btn light" id="quit">✕ إنهاء</button><button class="ps-btn" id="next" hidden>التالي ←</button></div>
+</div>
+<div id="vDone" hidden>
+  <section class="ps-card center"><div class="muted" id="dSub"></div><div class="score" id="dScore"></div><div id="dMsg"></div><div class="muted" id="dBest" style="margin-top:6px"></div>
+  <div class="row2" style="margin-top:12px"><button class="ps-btn" id="again">🔁 جولة ثانية</button><button class="ps-btn light" id="other">مادة ثانية</button></div></section>
+</div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+let cat=[],cur=null,qs=[],qi=0,ok=0,N=10;
+function view(v){['vPick','vQuiz','vDone'].forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
+async function loadCat(){try{cat=await rpc('ha_quiz_catalog')}catch(e){return $('subjects').innerHTML='<div class="ps-card">'+esc(errMsg(e))+'</div>'}
+  if(!cat.length)return $('subjects').innerHTML='<div class="ps-card center muted">الأسئلة دا تنضاف قريباً 🙏<br>بالوقت الحالي تكدر تشوف ملفات الوزاري بالمكتبة.</div>';
+  const g={};cat.forEach(c=>(g[c.grade]=g[c.grade]||[]).push(c));
+  $('subjects').innerHTML=Object.entries(g).map(([gr,l])=>`<div class="ps-h">${esc(gr)}</div>`+l.map(c=>`<div class="subj" data-g="${esc(c.grade)}" data-s="${esc(c.subject)}"><span class="ic">📘</span><span><b>${esc(c.subject)}</b><small>${c.n} سؤال</small></span></div>`).join('')).join('')}
+$('subjects').onclick=e=>{const r=e.target.closest('[data-s]');if(r)start(r.dataset.g,r.dataset.s)};
+async function start(g,s){cur={g,s};const {data,error}=await db.from('ha_quiz_questions').select('*').eq('grade',g).eq('subject',s).eq('is_active',true).limit(500);if(error)return toast(errMsg(error));
+  qs=data.sort(()=>Math.random()-.5).slice(0,N);qi=0;ok=0;if(!qs.length)return toast('ماكو أسئلة');view('vQuiz');show()}
+function show(){const q=qs[qi];$('bar').style.width=(qi/qs.length*100)+'%';$('qmeta').textContent=`سؤال ${qi+1} من ${qs.length}`+(q.year?` • وزاري ${q.year}`:'')+(q.round?` ${q.round}`:'');
+  $('qText').textContent=q.question;$('exp').hidden=true;$('next').hidden=true;
+  const order=q.choices.map((c,i)=>i).sort(()=>Math.random()-.5);$('choices').innerHTML=order.map(i=>`<button class="ch" data-i="${i}">${esc(q.choices[i])}</button>`).join('')}
+$('choices').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;const q=qs[qi],right=+b.dataset.i===q.answer;if(right)ok++;
+  document.querySelectorAll('.ch').forEach(x=>{x.disabled=true;if(+x.dataset.i===q.answer)x.classList.add('ok')});if(!right)b.classList.add('bad');navigator.vibrate?.(right?30:[60,40,60]);
+  if(q.explanation){$('exp').textContent='💡 '+q.explanation;$('exp').hidden=false}$('next').hidden=false;$('next').textContent=qi+1<qs.length?'التالي ←':'النتيجة 🏁'};
+$('next').onclick=()=>{qi++;if(qi<qs.length)show();else done()};
+$('quit').onclick=()=>{if(qi===0||confirm('تنهي الاختبار؟'))qi>0?done(true):view('vPick')};
+async function done(partial){const total=partial?qi:qs.length;if(!total)return view('vPick');const pc=Math.round(ok/total*100);view('vDone');$('dSub').textContent=cur.g+' • '+cur.s;$('dScore').textContent=pc+'%';
+  $('dMsg').textContent=`${ok} صح من ${total} `+(pc>=90?'🌟 ممتاز!':pc>=70?'👏 زين كلش':pc>=50?'💪 تحتاج مراجعة بسيطة':'📖 راجع المادة وحاول مرة ثانية');
+  try{const r=await rpc('ha_quiz_submit',{p_grade:cur.g,p_subject:cur.s,p_total:total,p_correct:ok});$('dBest').textContent=`أعلى نتيجة إلك: ${r.best}% • محاولات: ${r.tries}`}catch(e){}}
+$('again').onclick=()=>start(cur.g,cur.s);$('other').onclick=()=>view('vPick');
+(async()=>{if(await me())loadCat()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>
