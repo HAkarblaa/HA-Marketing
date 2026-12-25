@@ -1,184 +1,57 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!-- HA: account required for app pages -->
-<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate strong{font-size:24px}#haAccountGate p{max-width:420px;line-height:1.8}#haAccountGate button,#haAccountGate a{border:0;border-radius:12px;padding:12px 22px;background:#111;color:#fff;text-decoration:none;font:inherit;cursor:pointer}#haAccountGate [hidden]{display:none!important}</style>
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
 <script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
 <noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
-<script src="ha-account-gate.js?v=20261008-required1"></script>
-<script id="ha-modern-boot">document.documentElement.setAttribute('data-ha-modern','1');document.documentElement.setAttribute('data-ha-theme','light');document.documentElement.style.colorScheme='light';</script>
-
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>إدارة شريط الأخبار - HA Marketing</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>شريط الأخبار - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#050709;color:#fff}
-.wrap{width:94%;max-width:850px;margin:24px auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
-a,button{font:inherit}
-.btn,button{border:1px solid #7c5a25;background:#11161a;color:#f1c56d;border-radius:12px;padding:11px 15px;text-decoration:none;cursor:pointer}
-.card{background:#0d1114;border:1px solid #3c3221;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 28px #0007}
-h1,h2{margin:0 0 12px;color:#f1c56d}
-textarea{width:100%;min-height:110px;resize:vertical;background:#050709;color:#fff;border:1px solid #4b4438;border-radius:12px;padding:13px;font:inherit;outline:none}
-textarea:focus{border-color:#c38c31}
-.note{color:#aab0b5;line-height:1.7}
-.status{padding:10px 12px;border-radius:12px;background:#13191d;margin-top:10px;white-space:pre-wrap}
-.news{display:grid;gap:10px}
-.item{border:1px solid #333b3f;background:#080b0d;border-radius:14px;padding:12px}
-.item .txt{line-height:1.8;font-weight:700}
-.item .meta{font-size:12px;color:#969da2;margin:7px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.danger{border-color:#7e2631;color:#ff9aa6}
-.ok{border-color:#276d43;color:#8de3ab}
-#gate{text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.it{background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:10px 12px;margin-bottom:8px}.it.off{opacity:.55}
+.it .tx{font-weight:600;white-space:pre-wrap}.it .meta{font-size:12px;color:var(--ps-muted);margin-top:2px}.it .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.it .acts .ps-btn{height:34px;font-size:12px;padding:0 12px}
+.cnt{font-size:12px;color:var(--ps-muted);text-align:left}
 </style>
-<script src="ha-theme.js"></script>
-<link rel="stylesheet" href="ha-theme.css">
-<link rel="stylesheet" href="ha-modern-blue.css?v=20260926-1"><script src="ha-modern-blue.js?v=20260926-1" defer></script><link rel="stylesheet" href="ha-lux-icons.css?v=20260930-1"></head>
-<body>
-<div class="wrap">
-  <div class="top">
-    <a class="btn" href="index.html">← الرئيسية</a>
-    <h1>📰 إدارة شريط الأخبار</h1>
-    <span></span>
-  </div>
-
-  <div id="gate" class="card">جاري التحقق من صلاحية الأدمن الرئيسي...</div>
-
-  <div id="panel" style="display:none">
-    <div class="card">
-      <h2>نشر خبر جديد</h2>
-      <div class="note">الخبر يظهر مباشرة بالشريط المتحرك في الواجهة الرئيسية. اكتب نصاً قصيراً وواضحاً.</div>
-      <textarea id="newsText" maxlength="280" placeholder="مثال: تم إضافة خدمات جديدة إلى قسم طلب الخدمة..."></textarea>
-      <div class="row">
-        <button id="publishBtn">نشر الخبر</button>
-      </div>
-      <div id="status" class="status">جاهز.</div>
-    </div>
-
-    <div class="card">
-      <h2>الأخبار المنشورة</h2>
-      <div id="list" class="news">جاري التحميل...</div>
-    </div>
-  </div>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>📰 شريط الأخبار</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<section class="ps-card"><b>📰 خبر جديد للشريط</b><p class="muted" style="margin:4px 0">يطلع بالشريط المتحرك أعلى كل صفحات التطبيق (مثل شريط أخبار القنوات). خلي الخبر قصير وواضح.</p>
+  <textarea id="tx" rows="2" maxlength="200" placeholder="مثلاً: 🏆 بطولة لودو تبدي الجمعة، سجّل هسه من ساحة الألعاب!"></textarea><div class="cnt"><span id="n">0</span>/200</div>
+  <button class="ps-btn block" id="add">نشر بالشريط</button></section>
+<div class="ps-h">الأخبار (الظاهرة تتحرك بالشريط فوك)</div><div id="list"><div class="ps-card">جاري التحميل…</div></div>
+<p class="muted" style="text-align:center">التغيير يوصل للمستخدمين خلال دقايق. المسافرين بدون نت يشوفون آخر أخبار انحفظت.</p>
 </div>
-
+</main>
+<div class="ps-toast" id="toast" hidden></div>
 <script>
-const db=supabase.createClient(
-  'https://marketing.hakrb.cc',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',
-  {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}}
-);
-
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
-
-let me=null;
-
-async function init(){
-  const {data:{session}}=await db.auth.getSession();
-  if(!session){
-    gate.innerHTML='يجب تسجيل الدخول أولاً. <a class="btn" href="login.html">تسجيل الدخول</a>';
-    return;
-  }
-  me=session.user;
-
-  const {data:ok,error}=await db.rpc('is_super_admin');
-  if(error || ok!==true){
-    gate.textContent='هذه الصفحة متاحة للأدمن الرئيسي فقط.';
-    return;
-  }
-
-  gate.textContent='✅ تم التحقق: الأدمن الرئيسي';
-  panel.style.display='block';
-  loadNews();
-}
-
-async function loadNews(){
-  list.textContent='جاري التحميل...';
-  const {data,error}=await db.from('home_ticker_news')
-    .select('*')
-    .order('created_at',{ascending:false})
-    .limit(100);
-
-  if(error){
-    list.textContent='تعذر تحميل الأخبار: '+error.message;
-    return;
-  }
-
-  list.innerHTML=(data||[]).length
-    ? data.map(x=>`<div class="item">
-        <div class="txt">${esc(x.text)}</div>
-        <div class="meta">${new Date(x.created_at).toLocaleString('ar-IQ')} • ${x.is_active?'ظاهر':'مخفي'}</div>
-        <div class="row">
-          <button class="${x.is_active?'danger':'ok'}" onclick="toggleNews(${x.id},${!x.is_active})">${x.is_active?'إخفاء':'إظهار'}</button>
-          <button class="danger" onclick="deleteNews(${x.id})">حذف</button>
-        </div>
-      </div>`).join('')
-    : 'لا توجد أخبار منشورة بعد.';
-}
-
-publishBtn.onclick=async()=>{
-  const text=newsText.value.trim();
-  if(!text)return alert('اكتب الخبر أولاً');
-
-  publishBtn.disabled=true;
-  status.textContent='جاري النشر...';
-
-  const {error}=await db.from('home_ticker_news').insert({
-    text,
-    is_active:true,
-    created_by:me.id
-  });
-
-  publishBtn.disabled=false;
-
-  if(error){
-    status.textContent='❌ تعذر النشر: '+error.message;
-    return;
-  }
-
-  newsText.value='';
-  status.textContent='✅ تم نشر الخبر وسيظهر في الشريط.';
-  localStorage.removeItem('ha_home_ticker_news');
-  loadNews();
-};
-
-async function toggleNews(id,value){
-  const {error}=await db.from('home_ticker_news')
-    .update({is_active:value})
-    .eq('id',id);
-
-  if(error)return alert(error.message);
-  localStorage.removeItem('ha_home_ticker_news');
-  loadNews();
-}
-
-async function deleteNews(id){
-  if(!confirm('حذف هذا الخبر نهائياً؟'))return;
-
-  const {error}=await db.from('home_ticker_news')
-    .delete()
-    .eq('id',id);
-
-  if(error)return alert(error.message);
-  localStorage.removeItem('ha_home_ticker_news');
-  loadNews();
-}
-
-init();
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+let U;
+$('tx').oninput=()=>$('n').textContent=$('tx').value.length;
+function refresh(){try{localStorage.removeItem('ha_ticker_v1');window.HATicker?.reload()}catch{}}
+async function load(){const {data,error}=await db.from('home_ticker_news').select('*').order('created_at',{ascending:false}).limit(100);if(error){$('list').innerHTML='<div class="ps-card">'+esc(error.message)+'</div>';return}
+  $('list').innerHTML=data.length?data.map(x=>`<div class="it ${x.is_active?'':'off'}"><div class="tx" id="t${x.id}">${esc(x.text)}</div><div class="meta">${new Date(x.created_at).toLocaleString('ar-IQ')} • ${x.is_active?'🟢 ظاهر':'⚪ مخفي'}</div>
+    <div class="acts"><button class="ps-btn light" data-e="${x.id}">✏️ تعديل</button><button class="ps-btn ${x.is_active?'light':''}" data-t="${x.id}" data-v="${!x.is_active}">${x.is_active?'إخفاء':'إظهار'}</button><button class="ps-btn red" data-d="${x.id}">حذف</button></div></div>`).join(''):'<div class="ps-card muted">ماكو أخبار. اكتب أول خبر فوك 👆</div>'}
+$('add').onclick=async()=>{const text=$('tx').value.trim();if(!text)return toast('اكتب الخبر');$('add').disabled=true;const {error}=await db.from('home_ticker_news').insert({text,is_active:true,created_by:U.id});$('add').disabled=false;if(error)return toast(errMsg(error));$('tx').value='';$('n').textContent=0;toast('✅ انضاف للشريط');load();refresh()};
+$('list').onclick=async e=>{const ed=e.target.closest('[data-e]'),tg=e.target.closest('[data-t]'),dl=e.target.closest('[data-d]');let error;
+  if(ed){const old=$('t'+ed.dataset.e).textContent,v=prompt('عدّل الخبر:',old);if(v==null||!v.trim()||v===old)return;({error}=await db.from('home_ticker_news').update({text:v.trim().slice(0,200)}).eq('id',+ed.dataset.e))}
+  else if(tg)({error}=await db.from('home_ticker_news').update({is_active:tg.dataset.v==='true'}).eq('id',+tg.dataset.t));
+  else if(dl){if(!confirm('تحذف الخبر؟'))return;({error}=await db.from('home_ticker_news').delete().eq('id',+dl.dataset.d))}else return;
+  if(error)return toast(errMsg(error));toast('✅ تم');load();refresh()};
+(async()=>{U=await me();if(!U)return;const {data:ok}=await db.rpc('is_super_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;load()})();
 </script>
-<script src="ha-lux-icons.js?v=20260930-1" defer></script><style id="ha-hide-messages-ui">
-/* Hide messaging entry points, including links added after page load. */
-html body :is(#haMessagingHiddenOverride#haMessagingHiddenOverride,
-a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-premium,
-#driverChatBtn,#deliveryChatBtn,#chatDriverBtn,#driverChatSheet,#deliveryChatSheet,#chatSheet,
-[data-ha-messaging-hidden],[data-filter="chat"],.item[data-type="chat"]){display:none!important;visibility:hidden!important;pointer-events:none!important}
-html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
-html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
-</style>
-</body>
-</html>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>
