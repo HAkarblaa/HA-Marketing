@@ -209,6 +209,13 @@ $('fab').onclick = () => menu([
   $('list').addEventListener('touchstart', start, { passive: true }); $('list').addEventListener('touchend', stop); $('list').addEventListener('touchmove', stop, { passive: true });
   $('list').addEventListener('contextmenu', (e) => { const row = e.target.closest('[data-c]'); if (!row) return; e.preventDefault(); S.lpAt = Date.now(); rowMenu(row.dataset.c); });
 })();
+async function clearChat(c) {
+  const name = c.kind === 'support' && c.role === 'member' ? 'دعم HA Marketing' : c.title;
+  confirmBox('تحذف المحادثة ويا ' + name + '؟ تنمسح الرسائل من عندك بس، والطرف الثاني تبقى عنده.', 'حذف', async () => {
+    try { await rpc('ha_chat_clear', { conv: c.id }); if (S.open?.id === c.id) go('#'); await loadList(); toast('انحذفت المحادثة 🗑️'); }
+    catch (e) { toast(/ha_chat_clear|PGRST202|function/i.test(String(e?.message || e)) ? 'الحذف بعده يتجهز، جرّب بعد شوية' : errMsg(e)); }
+  });
+}
 function rowMenu(id) {
   const c = S.convs.find((x) => x.id === id); if (!c) return;
   const prefs = async (p) => { const muted = 'muted_until' in p ? p.muted_until : (c.muted ? '2999-01-01T00:00:00Z' : null); try { await rpc('ha_chat_set_prefs', { conv: c.id, p_muted_until: muted, p_archived: p.archived ?? null, p_pinned: p.pinned ?? null }); await loadList(); toast('تم'); } catch (e) { toast(errMsg(e)); } };
@@ -223,6 +230,7 @@ function rowMenu(id) {
     : { icon: '⛔', t: 'حظر ' + c.title, red: true, fn: () => confirmBox('تحظر ' + c.title + '؟ ما يكدر يراسلك أو يتصل بيك أو يتابعك.', 'حظر', () => setBlock(c.peer.id, true)) });
   if (c.kind === 'direct' && c.peer) items.push({ icon: '🚩', t: 'إبلاغ عن ' + c.title, red: true, fn: () => reportSheet('user', c.peer.id, c.title) });
   else if (['group', 'channel'].includes(c.kind)) items.push({ icon: '🚩', t: 'إبلاغ عن ' + c.title, red: true, fn: () => reportSheet('conversation', c.id, c.title) });
+  items.push({ icon: '🗑️', t: 'حذف المحادثة', red: true, fn: () => clearChat(c) });
   if (['group', 'channel'].includes(c.kind)) items.push({ icon: '🚪', t: 'مغادرة', red: true, fn: () => confirmBox('تطلع من ' + c.title + '؟', 'مغادرة', async () => { try { await rpc('ha_chat_leave', { conv: c.id }); await loadList(); } catch (e) { toast(errMsg(e)); } }) });
   menu(items);
 }
@@ -470,6 +478,7 @@ function sendTyping() {
 async function loadMessages(before) {
   const id = S.open.id;
   let q = db.from('ha_chat_messages').select('*').eq('conversation_id', id).order('id', { ascending: false }).limit(PAGE);
+  if (S.open.cleared) q = q.gt('id', S.open.cleared); // «حذف المحادثة» عندي
   if (before) q = q.lt('id', before);
   const { data, error } = await q;
   if (S.open?.id !== id) return;
@@ -675,6 +684,7 @@ $('btnChatMenu').onclick = () => {
   items.push({ icon: '📌', t: c.pinned ? 'إلغاء التثبيت' : 'تثبيت فوق', fn: () => setPrefs({ pinned: !c.pinned }) });
   if (c.kind !== 'channel' && (c.kind === 'direct' || ['owner', 'admin'].includes(c.role))) items.push({ icon: '⏱️', t: 'رسائل تختفي' + (c.disappear ? ' (شغّالة)' : ''), fn: disappearMenu });
   items.push({ icon: '🗂️', t: c.archived ? 'إرجاع من الأرشيف' : 'أرشفة', fn: () => setPrefs({ archived: !c.archived }) });
+  items.push({ icon: '🗑️', t: 'حذف المحادثة', red: true, fn: () => clearChat(c) });
   if (c.kind === 'direct' && c.peer) items.push({ icon: '⛔', t: 'حظر', red: true, fn: () => confirmBox('تحظر ' + c.title + '؟ ما يكدر يراسلك أو يتصل بيك.', 'حظر', async () => { try { await rpc('ha_chat_block', { target: c.peer.id, do_block: true }); toast('انحظر'); } catch (e) { toast(errMsg(e)); } }) });
   if (['group', 'channel'].includes(c.kind)) items.push({ icon: '🚪', t: 'مغادرة', red: true, fn: () => confirmBox('تطلع من ' + c.title + '؟', 'مغادرة', async () => { try { await rpc('ha_chat_leave', { conv: c.id }); await loadList(); go(''); } catch (e) { toast(errMsg(e)); } }) });
   menu(items);
@@ -812,7 +822,7 @@ async function stopLive(id) {
   if (S.live) { navigator.geolocation.clearWatch(S.live.watch); S.live = null; }
   await rpc('ha_chat_live_location', { p_id: id, p_lat: 0, p_lng: 0, p_stop: true }).catch(() => {});
 }
-async function loadMessagesNew() { const max = Math.max(0, ...S.msgs.keys()); const { data } = await db.from('ha_chat_messages').select('*').eq('conversation_id', S.open.id).gt('id', max).order('id'); for (const m of data || []) appendMessage(m); }
+async function loadMessagesNew() { const max = Math.max(0, S.open.cleared || 0, ...S.msgs.keys()); const { data } = await db.from('ha_chat_messages').select('*').eq('conversation_id', S.open.id).gt('id', max).order('id'); for (const m of data || []) appendMessage(m); }
 // الرسالة الصوتية لنص
 async function transcribe(id, btn) {
   btn.disabled = true; btn.textContent = '⏳ جاري التحويل…';
