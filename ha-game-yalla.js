@@ -28,6 +28,7 @@ function paintSeat(el, name, score, isMe, color) {
   const key = (isMe && me?.avatar ? me.avatar : '') + '|' + name;
   if (av.dataset.k !== key) {
     av.dataset.k = key; av.style.background = color;
+    if (isMe) { const l = +me?.level || 0; av.classList.remove('fr-bronze','fr-silver','fr-gold','fr-diamond'); const f = l>=20?'fr-diamond':l>=10?'fr-gold':l>=6?'fr-silver':l>=3?'fr-bronze':''; if (f) av.classList.add(f); }
     av.innerHTML = isMe && me?.avatar && /^https:/.test(me.avatar) ? `<img src="${esc(me.avatar)}" alt="">` : esc((name || '؟').trim()[0] || '؟');
   }
   el.querySelector('b').textContent = name || (isMe ? 'أنت' : 'الخصم');
@@ -103,7 +104,7 @@ function tick() {
   }
   if (!won) lastWin = '';
 }
-const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('ha-game-yalla.css?v=20261224-2', document.currentScript?.src || location.href).href;
+const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('ha-game-yalla.css?v=20261225-1', document.currentScript?.src || location.href).href;
 document.head.appendChild(link);
 loadMe();
 setInterval(tick, 400);

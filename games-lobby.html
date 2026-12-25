@@ -18,6 +18,8 @@ html{background:#1e0b3d}
 .me{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
 .av{width:48px;height:48px;border-radius:50%;background:#f59e0b;display:grid;place-items:center;font-weight:bold;font-size:20px;border:3px solid #fbbf24;overflow:hidden;flex:0 0 auto}
 .av img{width:100%;height:100%;object-fit:cover}
+.av.fr-bronze{border-color:#cd7f32!important;box-shadow:0 0 0 2px #fff3,0 0 10px #cd7f32}.av.fr-silver{border-color:#cbd5e1!important;box-shadow:0 0 0 2px #fff4,0 0 12px #e2e8f0}.av.fr-gold{border-color:#facc15!important;box-shadow:0 0 0 2px #fde04780,0 0 14px #facc15}.av.fr-diamond{border-color:#67e8f9!important;box-shadow:0 0 0 2px #a5f3fc90,0 0 16px #22d3ee,0 0 26px #a78bfa}
+
 .me b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .me small{display:block;font-size:12px;opacity:.85}
 .coins{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1px solid rgba(251,191,36,.5);border-radius:20px;padding:5px 12px;font-weight:bold;color:#fde68a}
@@ -73,6 +75,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const $=id=>document.getElementById(id);
 const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
 function av(name,url){return url&&/^https:/.test(url)?`<img src="${esc(url)}" alt="">`:esc((name||'؟').trim()[0])}
+function frameOf(l){l=+l||0;return l>=20?'fr-diamond':l>=10?'fr-gold':l>=6?'fr-silver':l>=3?'fr-bronze':''}
 function renderGames(waiting){
   $('games').innerHTML=GAMES.map(g=>`<article class="g"><div class="art" style="background-image:url('${g.art}')"><span>${g.tag}${waiting[g.id]?' • '+waiting[g.id]+' ينتظر':''}</span></div><div class="body"><h3>${g.name}</h3><div class="btns"><a class="q" href="${g.file}?quick=1">⚡ لعب سريع</a><a class="f" href="${g.file}?friend=1">👥 ويا صديق</a><a class="s" href="${g.file}">🤖 ضد الجهاز</a></div></div></article>`).join('');
 }
@@ -86,9 +89,9 @@ renderGames({});
     db.rpc('ha_match_waiting').then(r=>r.data||{}).catch(()=>({})),
     db.rpc('ha_top_players',{p_limit:20}).then(r=>r.data||[]).catch(()=>[])
   ]);
-  if(me){$('meAv').innerHTML=av(me.name,me.avatar);$('meName').textContent=me.name;$('meLvl').textContent='⭐ المستوى '+(me.level||1);$('mePts').textContent=me.points||0}
+  if(me){$('meAv').innerHTML=av(me.name,me.avatar);$('meAv').className='av '+frameOf(me.level);$('meName').textContent=me.name;$('meLvl').textContent='⭐ المستوى '+(me.level||1);$('mePts').textContent=me.points||0}
   renderGames(waiting||{});
-  $('board').innerHTML=top.length?top.map((p,i)=>`<div class="pl"><span class="n">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="av">${av(p.name,p.avatar)}</span><b>${esc(p.name)}${p.id===uid?' (أنت)':''}</b><small>⭐${p.level} • ${p.points}</small></div>`).join(''):'<div class="empty">بعد محد جمع نقاط. كن الأول!</div>';
+  $('board').innerHTML=top.length?top.map((p,i)=>`<div class="pl"><span class="n">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="av ${frameOf(p.level)}">${av(p.name,p.avatar)}</span><b>${esc(p.name)}${p.id===uid?' (أنت)':''}</b><small>⭐${p.level} • ${p.points}</small></div>`).join(''):'<div class="empty">بعد محد جمع نقاط. كن الأول!</div>';
 })();
 </script>
 <script src="ha-role-bottom-nav.js?v=20261220-1"></script>

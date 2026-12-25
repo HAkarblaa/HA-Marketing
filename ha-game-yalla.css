@@ -67,3 +67,6 @@ body.yl-on .ha-comms p{color:#c4b5fd!important}
 .yl-win button{border:0;border-radius:16px;padding:12px 24px;font:bold 16px Tahoma;cursor:pointer;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b0f7a}
 @keyframes ylFade{from{opacity:0}}
 @keyframes ylBounce{50%{transform:translateY(-10px) rotate(-6deg)}}
+
+/* level frames */
+.yl-seat .av.fr-bronze{box-shadow:0 0 0 3px #cd7f32,0 0 10px #cd7f32!important}.yl-seat .av.fr-silver{box-shadow:0 0 0 3px #e2e8f0,0 0 12px #e2e8f0!important}.yl-seat .av.fr-gold{box-shadow:0 0 0 3px #facc15,0 0 14px #facc15!important}.yl-seat .av.fr-diamond{box-shadow:0 0 0 3px #67e8f9,0 0 16px #22d3ee,0 0 26px #a78bfa!important}

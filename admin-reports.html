@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>البلاغات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
+<style>.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;border:0;border-radius:12px;padding:10px;background:#fff;font:bold 13px Tahoma;color:#334155;cursor:pointer}.tabs button.on{background:#0f62c9;color:#fff}
+.rp{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px;margin-bottom:10px}.rp .h{display:flex;justify-content:space-between;gap:8px;font-size:13px}.rp .h b{color:#b91c1c}.rp .snap{background:#f8fafc;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px;white-space:pre-wrap;word-break:break-word}.rp .who{font-size:12px;color:var(--ps-muted)}.rp .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rp .acts button{height:36px;font-size:12px;padding:0 10px}</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🚩 البلاغات</h1></header>
+<main class="ps-wrap">
+  <div id="denied" class="ps-card" hidden>هاي الصفحة للإدارة بس.</div>
+  <div id="app" hidden><div class="tabs"><button data-s="open" class="on">مفتوحة</button><button data-s="actioned">تم الإجراء</button><button data-s="dismissed">متجاهلة</button></div><div id="list"><div class="ps-card">جاري التحميل…</div></div></div>
+</main>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function guard(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html');return false}const {data}=await db.rpc('ha_is_admin');if(data!==true){$('denied').hidden=false;return false}$('app').hidden=false;return true}
+const R={spam:'إزعاج',abuse:'إساءة',sexual:'غير لائق',violence:'عنف/تهديد',scam:'احتيال',fake:'وهمي/انتحال',other:'ثاني'},T={message:'رسالة',story:'ستوري',user:'حساب',conversation:'مجموعة'},A={delete:'انحذف المحتوى',ban7:'إيقاف 7 أيام',ban30:'إيقاف 30 يوم',unban:'رفع الإيقاف',dismiss:'تجاهل'};
+let status='open';
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;status=b.dataset.s;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));load()};
+async function load(){const {data,error}=await db.rpc('ha_reports_list',{p_status:status});if(error){$('list').innerHTML='<div class="ps-card">'+esc(error.message)+'</div>';return}
+$('list').innerHTML=data.length?data.map(r=>{const s=r.snapshot||{};const content=r.type==='message'?(s.body||('['+(s.kind||'')+']')):r.type==='story'?(s.body||'[صورة]'):r.type==='user'?((s.name||'')+(s.username?' @'+s.username:'')+(s.bio?'\n'+s.bio:'')):(s.title||'');
+return `<div class="rp"><div class="h"><span>🚩 <b>${R[r.reason]||r.reason}</b> • ${T[r.type]||r.type}</span><span class="who">${new Date(r.at).toLocaleString('ar-IQ')}</span></div>
+<div class="snap">${esc(content)}</div>${r.details?`<div class="who">تفاصيل: ${esc(r.details)}</div>`:''}
+<div class="who">المبلَّغ عليه: <b>${esc(r.target?.name||'—')}</b>${r.target?.username?' @'+esc(r.target.username):''} • بلاغات عليه: ${r.target_reports}${r.banned_until&&new Date(r.banned_until)>new Date()?' • ⛔ موقوف لحد '+new Date(r.banned_until).toLocaleDateString('ar-IQ'):''}</div>
+<div class="who">المبلِّغ: ${esc(r.reporter?.name||'')}</div>
+${r.status==='open'?`<div class="acts">${['message','story'].includes(r.type)?`<button class="ps-btn red" data-a="delete" data-id="${r.id}">🗑️ حذف المحتوى</button>`:''}${r.target?`<button class="ps-btn red" data-a="ban7" data-id="${r.id}">⛔ إيقاف 7 أيام</button><button class="ps-btn red" data-a="ban30" data-id="${r.id}">⛔ 30 يوم</button>`:''}<button class="ps-btn light" data-a="dismiss" data-id="${r.id}">تجاهل</button></div>`:`<div class="who">الإجراء: ${A[r.action]||r.action||''}${r.target&&r.banned_until&&new Date(r.banned_until)>new Date()?` <button class="ps-btn light" data-a="unban" data-id="${r.id}" style="height:30px">رفع الإيقاف</button>`:''}</div>`}</div>`}).join(''):'<div class="ps-card">ماكو بلاغات هنا 👍</div>'}
+$('list').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a!=='dismiss'&&!confirm(A[b.dataset.a]+'؟'))return;b.disabled=true;const {error}=await db.rpc('ha_report_action',{p_id:+b.dataset.id,p_action:b.dataset.a});if(error)alert(error.message);load()};
+guard().then(ok=>ok&&load());
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1"></script>
+</body></html>
