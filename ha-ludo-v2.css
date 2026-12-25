@@ -1,0 +1,20 @@
+/* HA Marketing — شكل اللودو الجديد: بيادق، نرد حقيقي، وحركة ناعمة. المنطق والأونلاين ما تغيّروا */
+html body #board{position:relative;background:#f7f4ee!important}
+html body #board svg{display:block;width:100%;height:100%}
+html body #board .token{position:absolute;width:6.2%!important;height:6.2%!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;transform:translate(-50%,-62%);border:2px solid #fff!important;border-radius:50% 50% 46% 46%!important;font-size:0!important;color:transparent!important;
+  background:radial-gradient(circle at 35% 30%,#ffb3bd 0%,#ff4d64 38%,#b5122d 100%)!important;box-shadow:0 3px 0 #7f0c20,0 6px 8px rgba(0,0,0,.35)!important;transition:left .34s cubic-bezier(.3,1.4,.5,1),top .34s cubic-bezier(.3,1.4,.5,1),filter .2s;z-index:3}
+html body #board .token::after{content:"";position:absolute;left:50%;top:50%;width:38%;height:38%;border-radius:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.35)}
+html body #board .token.blue{background:radial-gradient(circle at 35% 30%,#bfdbfe 0%,#3b82f6 38%,#1e3a8a 100%)!important;box-shadow:0 3px 0 #172554,0 6px 8px rgba(0,0,0,.35)!important}
+html body #board .token.playable{z-index:5;animation:luBounce .7s ease-in-out infinite;filter:drop-shadow(0 0 6px #ffd65a) drop-shadow(0 0 2px #fff)}
+html body #board .token:disabled{cursor:default;opacity:1!important}
+@keyframes luBounce{0%,100%{transform:translate(-50%,-62%)}50%{transform:translate(-50%,-88%)}}
+/* النرد */
+html body #die{width:58px!important;height:58px!important;border-radius:14px!important;background:linear-gradient(145deg,#ffffff,#e6e9f2)!important;box-shadow:0 5px 0 #b7bccb,0 10px 18px rgba(0,0,0,.35),inset 0 0 0 2px #fff!important;display:grid!important;place-items:center;font-size:0!important;padding:0!important}
+html body #die .dg{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:72%;height:72%;gap:2px}
+html body #die .dg i{border-radius:50%;margin:auto;width:78%;height:78%}
+html body #die .dg i.on{background:radial-gradient(circle at 35% 30%,#475569,#0f172a)}
+html body #die.rolling{animation:luRoll .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes luRoll{0%{transform:rotate(0) scale(1)}30%{transform:rotate(200deg) scale(1.18) translateY(-10px)}60%{transform:rotate(320deg) scale(.95)}100%{transform:rotate(360deg) scale(1)}}
+html body #roll{border-radius:16px!important;font:900 17px Tahoma!important}
+/* اختيار القطعة صار باللمس على البيدق نفسه */
+html body #pieceChoices{display:none!important}
