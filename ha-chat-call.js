@@ -115,6 +115,14 @@ function startRing(outgoing) {
   } catch {}
   if (!outgoing && navigator.vibrate) { navigator.vibrate([600, 400, 600, 400, 600]); C.vib = setInterval(() => navigator.vibrate([600, 400, 600]), 3000); }
 }
+function busyTone() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < 3; i++) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 480; g.gain.value = 0.08; o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.6); o.stop(ctx.currentTime + i * 0.6 + 0.3); }
+    setTimeout(() => ctx.close().catch(() => {}), 2200);
+  } catch {}
+  if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+}
 function stopRing() { try { if (window.HAAndroid && window.HAAndroid.stopCallRing) window.HAAndroid.stopCallRing(); } catch {} if (C.ring) { clearInterval(C.ring.iv); C.ring.ctx.close().catch(() => {}); C.ring = null; } clearInterval(C.vib); if (navigator.vibrate) navigator.vibrate(0); }
 
 // ---------- الوسائط ----------
@@ -222,11 +230,11 @@ function listen() {
   C.sub = X.db.channel('ha-call-' + C.call)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ha_chat_call_signals', filter: 'to_user=eq.' + X.me.id }, ({ new: s }) => onSignal(s))
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ha_chat_calls', filter: 'id=eq.' + C.call }, ({ new: c }) => {
-      if (['ended', 'missed', 'declined', 'cancelled'].includes(c.status)) finish(c.status === 'declined' ? 'رفض المكالمة' : c.status === 'missed' ? 'ما رد' : 'انتهت المكالمة');
+      if (['ended', 'missed', 'declined', 'cancelled'].includes(c.status)) finish(c.status === 'declined' ? 'تم رفض المكالمة ❌' : c.status === 'missed' ? 'ما رد 📵' : 'انتهت المكالمة');
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ha_chat_call_participants', filter: 'call_id=eq.' + C.call }, ({ new: r }) => {
       if (!r || r.user_id === X.me.id) return;
-      if (r.state === 'left' || r.state === 'declined') { closePeer(r.user_id); if (C.conv?.kind === 'direct' && r.state === 'declined') finish('رفض المكالمة'); }
+      if (r.state === 'left' || r.state === 'declined') { closePeer(r.user_id); if (C.conv?.kind === 'direct' && r.state === 'declined') finish('تم رفض المكالمة ❌'); }
     })
     .subscribe();
   C.bc = X.db.channel('ha-callcam-' + C.call, { config: { broadcast: { self: false } } })
@@ -235,6 +243,14 @@ function listen() {
   // احتياط: نقرا الإشارات كل شوية إذا الوقت الحقيقي تأخّر
   C.poll = setInterval(async () => {
     if (!C.call) return;
+    // احتياط: إذا الطرف الثاني رفض والوقت الحقيقي تأخّر
+    if (C.state === 'outgoing') {
+      const id = C.call;
+      const { data: cs } = await X.db.from('ha_chat_calls').select('status').eq('id', id).maybeSingle();
+      if (C.call !== id) return;
+      if (cs && ['ended', 'missed', 'declined', 'cancelled'].includes(cs.status)) return finish(cs.status === 'declined' ? 'تم رفض المكالمة ❌' : cs.status === 'missed' ? 'ما رد 📵' : 'انتهت المكالمة');
+      if (C.conv?.kind === 'direct') { const { data: ps } = await X.db.from('ha_chat_call_participants').select('user_id,state').eq('call_id', id).eq('state', 'declined'); if (C.call === id && (ps || []).some((r) => r.user_id !== X.me.id)) return finish('تم رفض المكالمة ❌'); }
+    }
     const { data } = await X.db.from('ha_chat_call_signals').select('*').eq('call_id', C.call).eq('to_user', X.me.id).order('id').limit(100);
     for (const s of data || []) await onSignal(s);
   }, 2500);
@@ -253,7 +269,7 @@ async function start(convId, media) {
   renderActive(); startRing(true); listen();
   // إذا أحد بالمكالمة من قبل (مكالمة جماعية شغّالة) نتصل بيهم
   await connectToJoined();
-  C.ringTimeout = setTimeout(() => { if (C.state === 'outgoing' && ![...C.peers.values()].some((p) => p.connected)) hangup('ما رد أحد'); }, 45000);
+  C.ringTimeout = setTimeout(() => { if (C.state === 'outgoing' && ![...C.peers.values()].some((p) => p.connected)) hangup('ما رد 📵'); }, 45000);
 }
 async function connectToJoined() {
   const { data } = await X.db.from('ha_chat_call_participants').select('user_id,state').eq('call_id', C.call).eq('state', 'joined');
@@ -279,8 +295,16 @@ async function hangup(msg) {
 function finish(msg) {
   if (!C.call && !C.local) return;
   const d = C.started ? ' • ' + fmt((Date.now() - C.started) / 1000) : '';
-  cleanup(); closeUi();
-  if (msg) X.toast(msg + d);
+  const el = $('hcCall'), hold = msg && /رفض|ما رد/.test(msg) && el && el.classList.contains('on') && !el.classList.contains('min');
+  cleanup();
+  if (hold) {
+    // نخلي الشاشة ثانيتين مكتوب بيها «تم رفض المكالمة» مع نغمة مشغول، بعدين تتسكّر
+    clearInterval(C.timer);
+    const st = $('hcSt'); if (st) { st.textContent = msg; st.classList.add('hc-rej'); }
+    el.querySelector('.hc-ctl')?.classList.add('hc-off');
+    busyTone();
+    setTimeout(closeUi, 2600);
+  } else { closeUi(); if (msg) X.toast(msg + d); }
   X.loadList?.();
 }
 function cleanup() {
