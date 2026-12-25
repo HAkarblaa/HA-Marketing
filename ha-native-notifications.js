@@ -31,9 +31,42 @@ async function changed(s){
  if(ticket!==sequence)return;
  // التطبيق يشغّل إشعارات الموبايل تلقائياً بعد تسجيل الدخول (يطلب الإذن مرة وحدة)، إلا إذا المستخدم طفّاها بنفسه
  const pref=localStorage.getItem(ENABLED);
+ if(s?.user&&!s.user.is_anonymous)setTimeout(()=>maybePrompt(s).catch(()=>{}),2500);
  if(s?.user&&!s.user.is_anonymous&&pref!=='0'){
-  try{await register(s,ticket,pref!=='1')}catch(e){console.warn('push register failed',e&&e.message);/* نعيد المحاولة الفتحة الجاية، ما نطفيها للأبد */}
+  // ما نطلب الإذن من النظام مباشرة: أول نسأل المستخدم بنافذة «موافق / لاحقاً» (maybePrompt)
+  try{await register(s,ticket,false)}catch(e){console.warn('push register failed',e&&e.message);/* نعيد المحاولة الفتحة الجاية، ما نطفيها للأبد */}
  }
+}
+// ---------- نافذة «تسمح بالتفعيل؟» (موافق / لاحقاً) للإشعارات وبعدها الفقاعات ----------
+const SNOOZE='ha_np_snooze',BSNOOZE='ha_bub_snooze',DAY=864e5;let prompted=false;
+function snoozed(k){const t=+localStorage.getItem(k)||0;return Date.now()<t}
+function skipPage(){return /(login|register|forgot-password|ludo|chess|domino|dama|tic-tac-toe|penalt|snake|car-|bird-game|brick|coin-runner|jumper|level-devil|piano|sniper|stoota|tower-builder|war-game|yugioh|backgammon)/.test(location.pathname)||/HABubble/.test(navigator.userAgent)}
+function ask(o){return new Promise(done=>{
+ const w=document.createElement('div');w.id='haAsk';w.setAttribute('role','dialog');
+ w.innerHTML='<style>#haAsk{position:fixed;inset:0;z-index:2147483600;background:rgba(6,20,30,.5);display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:Tahoma,Arial,sans-serif;animation:haAskF .2s}#haAsk .bx{background:#fff;color:#10243e;width:min(460px,100%);border-radius:24px 24px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:haAskU .28s cubic-bezier(.2,.9,.3,1.1)}#haAsk .ic{width:68px;height:68px;margin:0 auto 10px;border-radius:22px;background:#e7f6ef;display:grid;place-items:center;font-size:34px}#haAsk h3{margin:0 0 6px;font-size:19px}#haAsk p{margin:0 0 18px;color:#64748b;font-size:14px;line-height:1.7}#haAsk button{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:bold 16px Tahoma,Arial;cursor:pointer}#haAsk .ok{background:linear-gradient(135deg,#078a63,#06a271);color:#fff;box-shadow:0 8px 20px rgba(7,138,99,.3)}#haAsk .no{background:none;color:#64748b;margin-top:6px;font-weight:normal;font-size:15px}@keyframes haAskF{from{opacity:0}}@keyframes haAskU{from{transform:translateY(100%)}}</style><div class="bx"><div class="ic"></div><h3></h3><p></p><button class="ok" type="button"></button>'+(o.later?'<button class="no" type="button"></button>':'')+'</div>';
+ w.querySelector('.ic').textContent=o.icon;w.querySelector('h3').textContent=o.title;w.querySelector('p').textContent=o.text;w.querySelector('.ok').textContent=o.ok;if(o.later)w.querySelector('.no').textContent=o.later;
+ const end=v=>{w.remove();done(v)};w.querySelector('.ok').onclick=()=>end(true);if(o.later)w.querySelector('.no').onclick=()=>end(false);w.onclick=e=>{if(e.target===w)end(false)};
+ document.body.appendChild(w);});}
+async function maybePrompt(s){
+ if(prompted||!s?.user||s.user.is_anonymous||skipPage()||document.hidden||document.getElementById('haAsk'))return;
+ let allowed=false;try{allowed=await HAAndroid.notificationsAllowed()}catch(e){return}
+ if(!allowed){
+  if(snoozed(SNOOZE))return;prompted=true;
+  const yes=await ask({icon:'🔔',title:'تفعيل الإشعارات',text:'حتى توصلك الرسائل والمكالمات وانت برّة التطبيق. تسمح بتفعيل الإشعارات؟',ok:'موافق',later:'لاحقاً'});
+  if(!yes){localStorage.setItem(SNOOZE,String(Date.now()+3*DAY));return}
+  localStorage.removeItem(ENABLED);
+  try{await register(session||s,++sequence,true)}catch(e){}
+  let now=false;try{now=await HAAndroid.notificationsAllowed()}catch(e){}
+  if(!now){const can=typeof HAAndroid.openBubbleSettings==='function';
+   const go=await ask({icon:'⚙️',title:'الإشعارات مطفية من التلفون',text:'التلفون مانع الإشعارات لهذا التطبيق. افتح الإعدادات ← الإشعارات وشغّلها.',ok:can?'فتح الإعدادات':'تمام',later:can?'لاحقاً':null});
+   if(go&&can)HAAndroid.openBubbleSettings();else localStorage.setItem(SNOOZE,String(Date.now()+DAY));}
+  return;
+ }
+ if(!(HAAndroid.bubbleApiVersion>=1)||snoozed(BSNOOZE))return;
+ let st=null;try{st=await HAAndroid.bubbleState()}catch(e){return}
+ if(!st||!st.supported||st.all)return;prompted=true;
+ const yes=await ask({icon:'💬',title:'فقاعات المحادثات',text:'تريد الرسائل تطلعلك فقاعة فوق الشاشة مثل الماسنجر وترد منها مباشرة؟ بالصفحة الجاية اختار «كل المحادثات».',ok:'موافق',later:'لاحقاً'});
+ localStorage.setItem(BSNOOZE,String(Date.now()+(yes?1:3)*DAY));if(yes)HAAndroid.openBubbleSettings();
 }
 async function toggle(){if(busy)return;busy=true;draw();try{
  if(active){if(!confirm('تريد إيقاف إشعارات الموبايل؟'))return;await disableOld(session,localStorage.getItem(TOKEN),localStorage.getItem(OWNER));await HAAndroid.deletePushToken();localStorage.setItem(ENABLED,'0');localStorage.removeItem(TOKEN);localStorage.removeItem(OWNER);active=false;}
