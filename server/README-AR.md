@@ -118,6 +118,14 @@ cd /opt/ha-marketing-independent && docker compose exec -T db psql -U postgres -
 - `db/migrations/2026-12-24-games-lobby.sql`: لعب سريع (`ha_game_queue`) وأفضل اللاعبين.
 - دالتين `ha-ludo` و`ha-chess`: يتأكدن من الحركة بقواعد اللعبة (النرد من السيرفر) ويحفظن عن طريق `ha_ludo_server` / `ha_chess_server` (أمر `commit`).
 
+### البلاغات والإحصائيات والهدايا (2026-12-25)
+- `db/migrations/2026-12-25-reports-stats-gifts.sql` (ينعاد تشغيله بأمان):
+  - البلاغات: جدول `ha_reports`، والدوال `ha_report` و`ha_reports_list` و`ha_report_action` (حذف / إيقاف 7 أو 30 يوم / رفع الإيقاف / تجاهل). الصفحة بالموقع هي `admin-reports.html`.
+  - الحساب الموقوف (`profiles.chat_banned_until`) ما يكدر يدز رسائل أو ستوري.
+  - الإحصائيات: الدالة `ha_admin_stats()`، والصفحة `admin-stats.html`.
+  - الهدايا: `ha_gift_catalog` و`ha_send_gift`. تنشرى بالنقاط الداخلية بس (ماكو فلوس)، والمستلم ياخذ نص قيمتها نقاط.
+- النسخ الاحتياطي خارج السيرفر: `server-backup/setup-offsite.sh` (يحتاج Contabo Object Storage).
+
 ## ملاحظات
 - الدوال اللي ما إلها كود بالمستودع (`ha-call-push` و`ha-chess` و`ha-ludo` و`ha-match-predictions`): نزّل كودها من لوحة Supabase وحطه بـ `functions/<الاسم>/index.ts`.
 - `.env` و`data/` و`backup/` ما تنرفع لـ GitHub ولا يمسها `deploy.sh`.
