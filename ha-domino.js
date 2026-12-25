@@ -20,13 +20,17 @@ function tileMarkup(a,b,x=0,y=0,vertical=false){const w=vertical?26:52,h=vertica
 function tileSVG(id){const [a,b]=E.ends(id);return `<svg viewBox="-1 -1 29 57" aria-hidden="true">${TILE_DEFS}${tileMarkup(a,b,0,0,true)}</svg>`}
 let endHint={left:false,right:false};
 // السلسلة: صفوف متعرجة، والدبل (نفس الرقم) ينحط بالعرض
-function drawChain(chain){
+let dmPrev=null;
+function dmNewIndex(chain,v){const prev=dmPrev,cur={k:chain.map(t=>t.join('')).join(','),n:chain.length,h:v?v.hand.length:0,r:v?v.rival_count:0};dmPrev=cur;
+ if(!prev||cur.n!==prev.n+1)return null;const by=cur.h<prev.h?'me':'rival';
+ const rest=chain.map(t=>t.join(''));if(rest.slice(1).join(',')===prev.k)return{i:0,by};if(rest.slice(0,-1).join(',')===prev.k)return{i:cur.n-1,by};return null}
+function drawChain(chain,v){const nw=dmNewIndex(chain,v);
  if(!chain.length){$('board').innerHTML=`<div class="empty">${endHint.right?'<button class="dm-start" data-end="right">ضع القطعة هنا ⬇</button>':'اختار قطعة من قطعك حتى تبدي'}</div>`;return}
  const ROW=318,GAP=2.5,RH=58;let x=0,row=0,dir=1,out='',pos=[];
  chain.forEach(([a,b],i)=>{const dbl=a===b,w=dbl?26:52;
   if((dir>0&&x+w>ROW)||(dir<0&&x-w<0)){row++;dir=-dir;x=dir>0?0:ROW}
   const tx=dir>0?x:x-w,ty=row*RH+(dbl?0:13);
-  out+=dbl?tileMarkup(a,b,tx,ty,true):tileMarkup(dir>0?a:b,dir>0?b:a,tx,ty,false);
+  out+=`<g class="dm-t${nw&&nw.i===i?' dm-new dm-'+nw.by:''}">`+(dbl?tileMarkup(a,b,tx,ty,true):tileMarkup(dir>0?a:b,dir>0?b:a,tx,ty,false))+'</g>';
   pos.push({x:tx,y:ty,w,h:dbl?52:26});x+=dir*(w+GAP)});
  const H=(row+1)*RH+6,f=pos[0],l=pos.at(-1);
  const mark=(p,side)=>`<g class="dm-end" data-end="${side}"><circle cx="${p.x+p.w/2}" cy="${p.y+p.h/2}" r="18" fill="rgba(255,214,90,.25)" stroke="#ffd65a" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2+5}" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd65a">＋</text></g>`;
@@ -50,7 +54,7 @@ function dragEnd(e){document.removeEventListener('pointermove',dragMove);documen
  const d=drag;drag=null;if(!d)return;if(d.ghost){d.ghost.remove();const side=nearestEnd(e.clientX,e.clientY);if(side){const eb=$(side+'End');if(eb&&!eb.disabled){eb.click();return}}render()}}
 function render(){const v=view();if(!v)return;const online=mode==='online',waiting=v.status==='waiting',finished=v.status==='finished',closed=v.status==='closed';$('p1').textContent=online?(v.me===1?v.host_name:v.guest_name):mode==='local'?(v.me===1?name():'اللاعب الثاني'):name();$('p2').textContent=online?(v.me===1?v.guest_name||'بانتظار صديقك':v.host_name):mode==='local'?(v.me===1?'اللاعب الثاني':name()):'الجهاز';$('s1').textContent=v.hand.length;$('s2').textContent=v.rival_count;$('round').textContent=round;$('roomInfo').hidden=!online;$('roomCode').textContent=roomCode;$('ruleHint').textContent=level?'المستوى '+level+' من 12':'دومينو سحب • اللاعبان يتناوبان';
 let status=waiting?'شارك كود الغرفة ويا صديقك':closed?'الغرفة مغلقة':finished?(v.winner===0?'تعادل!':v.winner===v.me?'فزت بالجولة!':'فاز الخصم بالجولة'):v.turn===v.me?'دورك الآن':online?'دور صديقك':'الجهاز يفكّر…';if(mode==='local'&&!finished)status='دور '+(v.turn===1?name():'اللاعب الثاني');$('status').textContent=status;$('stockCount').textContent='المتبقي '+v.stock_count;$('lastAction').textContent=v.last||'';
-$('rival').replaceChildren();for(let i=0;i<Math.min(v.rival_count,10);i++){const t=document.createElement('span');t.className='backtile';$('rival').append(t)}if(v.rival_count>10){const t=document.createElement('span');t.className='rival-count';t.textContent='+'+(v.rival_count-10);$('rival').append(t)}{const _m=E.moves(v.hand,v.chain),_a=canAct(v);endHint={left:_a&&_m.some(m=>m.tile===selected&&m.side==='left'),right:_a&&_m.some(m=>m.tile===selected&&m.side==='right')}}drawChain(v.chain);
+$('rival').replaceChildren();for(let i=0;i<Math.min(v.rival_count,10);i++){const t=document.createElement('span');t.className='backtile';$('rival').append(t)}if(v.rival_count>10){const t=document.createElement('span');t.className='rival-count';t.textContent='+'+(v.rival_count-10);$('rival').append(t)}{const _m=E.moves(v.hand,v.chain),_a=canAct(v);endHint={left:_a&&_m.some(m=>m.tile===selected&&m.side==='left'),right:_a&&_m.some(m=>m.tile===selected&&m.side==='right')}}drawChain(v.chain,v);$('board').closest('.table')?.classList.toggle('dm-over',finished);
 const moves=E.moves(v.hand,v.chain),active=canAct(v);$('hand').replaceChildren();$('hand').hidden=handoff;$('handoff').hidden=!handoff;$('handoffText').textContent='سلّم الموبايل إلى '+(v.turn===1?name():'اللاعب الثاني')+'، وبعدين اضغط جاهز.';
 if(!handoff)v.hand.forEach(id=>{const b=document.createElement('button'),ok=moves.some(m=>m.tile===id);b.className='tile '+(ok?'playable':'unplayable')+(selected===id?' selected':'')+(hintMove?.tile===id?' rewarded':'');b.dataset.tile=id;b.setAttribute('aria-label','قطعة '+E.ends(id).join(' و '));b.innerHTML=tileSVG(id);b.disabled=!active||!ok;if(active&&ok)b.addEventListener('pointerdown',e=>dragStart(e,id,v),{passive:false});b.onclick=()=>{selected=id;sound(380);render();const sides=[...new Set(moves.filter(m=>m.tile===id).map(m=>m.side))];if(sides.length===1&&(v.chain.length||sides[0]==='right'))setTimeout(()=>{const eb=$(sides[0]+'End');if(eb&&!eb.disabled&&selected===id)eb.click()},140)};$('hand').append(b)});
 for(const side of ['left','right']){const button=$(side+'End');button.disabled=!active||!moves.some(m=>m.tile===selected&&m.side===side);button.classList.toggle('rewarded',hintMove?.side===side&&hintMove?.tile===selected);button.textContent=!v.chain.length?(side==='right'?'ابدأ بهذه القطعة':'الطرف الأيسر'):(side==='left'?'← اليسار: '+v.chain[0][0]:'اليمين: '+v.chain.at(-1)[1]+' →')}
