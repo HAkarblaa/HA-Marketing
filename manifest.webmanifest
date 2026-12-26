@@ -1,31 +1,185 @@
 {
+  "id": "/HA-Marketing/",
   "name": "HA Marketing",
   "short_name": "HA Marketing",
+  "description": "HA Marketing: دراسة وترفيه وتواصل بمكان واحد. أدوات دراسة (مؤقت تركيز، بطاقات حفظ، أسئلة وزارية)، ألعاب أونلاين وبطولات، ورسائل ومكالمات مع أصدقائك.",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#078a63",
+  "categories": [
+    "education",
+    "entertainment",
+    "social"
+  ],
   "icons": [
+    {
+      "src": "app-icons/icon-48.png",
+      "sizes": "48x48",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/icon-144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "app-icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
     }
   ],
-  "scope": "./",
-  "lang": "ar",
-  "dir": "rtl"
+  "screenshots": [
+    {
+      "src": "app-icons/shot-wide-index.webp",
+      "sizes": "1366x768",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "الرئيسية"
+    },
+    {
+      "src": "app-icons/shot-wide-messages.webp",
+      "sizes": "1366x768",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "الرسائل"
+    },
+    {
+      "src": "app-icons/shot-wide-games-lobby.webp",
+      "sizes": "1366x768",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "ساحة الألعاب"
+    },
+    {
+      "src": "app-icons/shot-narrow-index.webp",
+      "sizes": "786x1454",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "الرئيسية"
+    },
+    {
+      "src": "app-icons/shot-narrow-messages.webp",
+      "sizes": "786x1454",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "الرسائل"
+    },
+    {
+      "src": "app-icons/shot-narrow-games-lobby.webp",
+      "sizes": "786x1454",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "ساحة الألعاب"
+    },
+    {
+      "src": "app-icons/shot-narrow-domino.webp",
+      "sizes": "786x1454",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "الدومينو"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "الرسائل",
+      "short_name": "الرسائل",
+      "url": "./messages.html",
+      "icons": [
+        {
+          "src": "app-icons/icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "الدراسة",
+      "short_name": "الدراسة",
+      "url": "./study.html",
+      "icons": [
+        {
+          "src": "app-icons/icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "ساحة الألعاب",
+      "short_name": "الألعاب",
+      "url": "./games-lobby.html",
+      "icons": [
+        {
+          "src": "app-icons/icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=com.hamarketing.ap",
+      "id": "com.hamarketing.ap"
+    }
+  ]
 }
