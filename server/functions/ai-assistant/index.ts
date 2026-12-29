@@ -40,7 +40,8 @@ async function askLocal(base: string, msgs: Msg[]): Promise<string> {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error?.message || j.error || "الذكاء المحلي ما جاوب (" + r.status + ")");
-  return String(j.choices?.[0]?.message?.content || "").trim();
+  // موديلات مثل qwen3 تكتب تفكيرها بين <think>...</think>: نشيله ونخلي الجواب بس
+  return String(j.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").replace(/^[\s\S]*<\/think>/, "").trim();
 }
 
 async function askOpenAI(key: string, msgs: Msg[]): Promise<string> {
