@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>النقل - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261229-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+
+.tr-hero{background:linear-gradient(135deg,#ca8a04,#a16207);color:#fff;border-radius:22px;padding:14px 16px;margin-bottom:12px}
+.tr-hero b{display:block;font-size:17px}.tr-hero small{opacity:.92;font-size:12.5px}
+.tr-list{display:flex;flex-direction:column;gap:10px}
+.tr{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e3ece8;border-radius:18px;padding:12px;box-shadow:0 6px 14px rgba(16,36,62,.05);text-decoration:none;color:#10243e}
+.tr i{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:28px;flex:none}
+.tr span{flex:1;min-width:0}.tr b{display:block;font-size:15px}.tr small{color:#64748b;font-size:12px}
+.tr em{font-style:normal;background:#ca8a04;color:#fff;border-radius:12px;padding:7px 12px;font-weight:bold;font-size:12.5px;white-space:nowrap}
+.tr.off{opacity:.55;pointer-events:none}.tr.off em{background:#94a3b8}
+.tr-drv{display:block;margin-top:12px;background:#fffbeb;border:1px dashed #f59e0b;border-radius:16px;padding:12px;text-align:center;font-size:13.5px;color:#92400e;text-decoration:none}
+
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>🚕 النقل</h1></header>
+<main class="ps-wrap">
+
+<div class="tr-hero"><b>🚕 شنو تحتاج؟</b><small>اختار من تحت وخلصت</small></div>
+<div class="tr-list">
+  <a class="tr" href="cargo.html"><i style="background:#fef9c3">🚚</i><span><b>سيارة حمل</b><small>نقل أثاث وأغراض كبيرة</small></span><em>اطلب ←</em></a>
+  <a class="tr" href="student-transport.html"><i style="background:#dbeafe">🎒</i><span><b>النقل الطلابي</b><small>خط يومي للمدرسة والجامعة</small></span><em>اشترك ←</em></a>
+  <a class="tr" href="transport-directory.html"><i style="background:#dcfce7">📒</i><span><b>دليل النقل</b><small>أرقام سواق ومكاتب قريبة منك</small></span><em>تصفح ←</em></a>
+  <a class="tr" href="transport-my-rides.html"><i style="background:#ede9fe">🧾</i><span><b>رحلاتي وطلباتي</b><small>تابع طلباتك السابقة والحالية</small></span><em>افتح ←</em></a>
+  <div class="tr off"><i style="background:#f1f5f9">🚕</i><span><b>تكسي وتوصيل</b><small>متوقف حالياً</small></span><em>قريباً</em></div>
+</div>
+<a class="tr-drv" href="transport-registration.html">🚗 عندك سيارة؟ <b>سجّل كسائق أو مندوب ←</b></a>
+
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+(async()=>{await me()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>

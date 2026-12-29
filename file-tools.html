@@ -256,5 +256,28 @@ a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-pre
 html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
 html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
 </style>
-<script defer src="ha-native-ad-slot.js?v=147"></script></body>
+<script defer src="ha-native-ad-slot.js?v=147"></script><style id="ha-file-tools-v2">
+/* أدوات الملفات: بطاقات واضحة (أيقونة فوق، عنوان غامق، شرح) بدل شكل بطاقات الرئيسية اللي يغطي العنوان على الأيقونة */
+html body #tools#tools.ha-cats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:0!important;margin:12px 0 0!important;background:none!important}
+@media(min-width:700px){html body #tools#tools.ha-cats{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+html body #tools#tools .ha-cat.tool.tool{all:unset;box-sizing:border-box;position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center;min-height:156px;padding:16px 10px 14px;border-radius:20px;background:#fff!important;border:1px solid #e3ece8;box-shadow:0 6px 16px rgba(16,36,62,.06);cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .15s}
+html body #tools#tools .ha-cat.tool.tool:active{transform:scale(.97)}
+html body #tools#tools .ha-cat.tool.tool::before,html body #tools#tools .ha-cat.tool.tool::after{content:none!important;display:none!important}
+html body #tools#tools .ha-cat.tool.tool .ico{all:unset;position:static!important;transform:none!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0 0 2px!important;width:60px!important;height:60px!important;box-shadow:none!important;border:0!important;width:60px;height:60px;border-radius:18px;display:grid!important;place-items:center;font-size:32px;line-height:1;background:#e7f6ef!important;margin-bottom:2px}
+html body #tools#tools .ha-cat.tool.tool.blue .ico{background:#e0ecff!important}html body #tools#tools .ha-cat.tool.tool.yellow .ico{background:#fff4d6!important}html body #tools#tools .ha-cat.tool.tool.purple .ico{background:#f1e8ff!important}html body #tools#tools .ha-cat.tool.tool.red .ico{background:#ffe6e6!important}html body #tools#tools .ha-cat.tool.tool.orange .ico{background:#ffeedd!important}html body #tools#tools .ha-cat.tool.tool.teal .ico{background:#dcf5f3!important}html body #tools#tools .ha-cat.tool.tool.pink .ico{background:#ffe4f1!important}html body #tools#tools .ha-cat.tool.tool.peach .ico{background:#ffeadb!important}
+html body #tools#tools .ha-cat.tool.tool strong{all:unset;display:block!important;color:#10243e!important;font:bold 14.5px/1.4 Tahoma,Arial,sans-serif!important;text-shadow:none!important;position:static!important}
+html body #tools#tools .ha-cat.tool.tool small{all:unset;display:block!important;color:#64748b!important;font:12px/1.55 Tahoma,Arial,sans-serif!important;text-shadow:none!important;position:static!important}
+html body #tools#tools .ha-cat.tool.tool .badge{display:none!important}
+html body #tools#tools .ha-cat.tool.tool[hidden]{display:none!important}
+/* زر «اختيار ملفات» بالنافذة: أخضر وكتابته بيضة */
+html body .drop .pickfile,html body label.pickfile{background:linear-gradient(135deg,#078a63,#06a271)!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:12px 22px!important;font:bold 15px Tahoma,Arial,sans-serif!important;box-shadow:0 8px 18px rgba(7,138,99,.28)!important;text-shadow:none!important;cursor:pointer}
+html body .drop .pickfile *{color:#fff!important}
+
+html body #tools#tools .ha-cat.tool.tool > *:not(.ico):not(strong):not(small){display:none!important}
+
+html body #tools#tools .ha-cat.tool.tool *::before,html body #tools#tools .ha-cat.tool.tool *::after{content:none!important;display:none!important}
+
+html body #tools#tools .ha-cat.tool.tool{padding:16px 10px 14px!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important;min-height:156px!important;height:auto!important;margin:0!important}
+</style>
+</body>
 </html>

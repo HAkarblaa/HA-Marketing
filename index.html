@@ -23,7 +23,7 @@ body.hm3{font:15px/1.6 Tahoma,Arial,sans-serif;color:#10243e;background:#f2f6f4;
 .hm3 .wrap{max-width:640px;margin:0 auto}
 /* الهيدر */
 .hm3 header.top{background:none;padding:0;margin:0;box-shadow:none;border:0;position:relative}
-.hm3 .bar{background:linear-gradient(135deg,#087b59,#06946a 55%,#08a974);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 46px;border-radius:0 0 28px 28px;display:flex;align-items:center;gap:10px}
+.hm3 .bar{background:linear-gradient(135deg,#087b59,#06946a 55%,#08a974);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px;border-radius:0 0 28px 28px;display:flex;align-items:center;gap:10px}
 .hm3 .av{width:46px;height:46px;border-radius:50%;background:#fbbf24;display:grid;place-items:center;font-weight:900;font-size:18px;color:#5a3d00;border:3px solid #fde68a;flex:0 0 auto;overflow:hidden}
 .hm3 .av img{width:100%;height:100%;object-fit:cover}
 .hm3 .hi{flex:1;min-width:0}.hm3 .hi small{display:block;opacity:.85;font-size:12px}.hm3 .hi b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -32,7 +32,7 @@ body.hm3{font:15px/1.6 Tahoma,Arial,sans-serif;color:#10243e;background:#f2f6f4;
 .hm3 .stats{display:flex;gap:8px;margin:-30px 16px 6px;position:relative}
 .hm3 .stats a{flex:1;background:#fff;border-radius:16px;padding:8px 4px;text-align:center;box-shadow:0 8px 20px rgba(16,36,62,.08)}
 .hm3 .stats b{display:block;font-size:17px;color:#078a63}.hm3 .stats small{color:#64748b;font-size:11px}
-.hm3 .gst{margin:-30px 16px 6px;position:relative;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 20px rgba(16,36,62,.08);display:flex;align-items:center;gap:10px}
+.hm3 .gst{margin:12px 16px 6px;position:relative;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 20px rgba(16,36,62,.08);display:flex;align-items:center;gap:10px}
 .hm3 .gst p{margin:0;flex:1;font-size:13px;color:#475569}.hm3 .gst p b{display:block;color:#10243e;font-size:14px}
 .hm3 .gst a{background:#078a63;color:#fff;border-radius:12px;padding:8px 12px;font-weight:bold;font-size:13px;white-space:nowrap}
 .hm3 #haTicker{margin:10px 16px 4px!important}
@@ -49,13 +49,32 @@ html[data-ha-dark] .hm3 .stu{background:#13243a;border-color:#1e3a5f}html[data-h
 .hm3 .cont em{margin-inline-start:auto;background:#f97316;color:#fff;border-radius:12px;padding:7px 12px;font-weight:bold;font-size:13px;white-space:nowrap;font-style:normal}
 .hm3 h3.s{margin:16px 18px 10px;font-size:16px}
 /* بطاقات الأقسام */
-.hm3 .sec{display:block;cursor:pointer;position:relative;margin:0 16px 14px;border-radius:24px;overflow:hidden;color:#fff;min-height:150px;padding:16px 16px 12px;box-shadow:0 12px 28px rgba(16,36,62,.16)}
-.hm3 .sec>img{position:absolute;left:12px;bottom:12px;width:36%;max-width:150px;aspect-ratio:1;object-fit:cover;border-radius:20px;box-shadow:0 10px 22px rgba(0,0,0,.28);border:3px solid rgba(255,255,255,.35)}
-.hm3 .sec .tx{position:relative;width:62%}.hm3 .sec .tx b{font-size:22px;display:block}.hm3 .sec .tx small{display:block;opacity:.92;font-size:12px;margin-bottom:10px}
-.hm3 .sec .ch{position:relative;display:flex;flex-wrap:wrap;gap:6px;width:62%}
+.hm3 .sec{display:block;cursor:pointer;position:relative;margin:0 16px 12px;border-radius:22px;overflow:hidden;color:#fff;min-height:118px;padding:14px 14px 12px;box-shadow:0 12px 28px rgba(16,36,62,.16)}
+.hm3 .sec>img{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:26%;max-width:104px;aspect-ratio:1;object-fit:cover;border-radius:20px;box-shadow:0 10px 22px rgba(0,0,0,.28);border:3px solid rgba(255,255,255,.35)}
+.hm3 .sec .tx{position:relative;width:70%}.hm3 .sec .tx b{font-size:19px;display:block}.hm3 .sec .tx small{display:block;opacity:.92;font-size:12px;margin-bottom:10px}
+.hm3 .sec .ch{position:relative;display:flex;flex-wrap:wrap;gap:6px;width:70%}
 .hm3 .sec .ch a{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:bold}
 .hm3 .sec .ch a:active{background:rgba(255,255,255,.35)}
 .hm3 .s1{background:linear-gradient(135deg,#2563eb,#1e40af)}.hm3 .s2{background:linear-gradient(135deg,#9333ea,#6b21a8)}.hm3 .s3{background:linear-gradient(135deg,#059669,#047857)}
+/* بطاقة الشغل (سائق، متجر، فني…) */
+.hm3 .work{display:flex;align-items:center;gap:12px;margin:12px 16px 4px;padding:12px 14px;border-radius:20px;background:linear-gradient(135deg,#1e293b,#334155);color:#fff;cursor:pointer}
+.hm3 .work[hidden]{display:none}
+.hm3 .work .em{font-size:28px;width:50px;height:50px;border-radius:15px;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.hm3 .work .t{flex:1;min-width:0}.hm3 .work b{display:block;font-size:15px}.hm3 .work small{opacity:.85;font-size:12px}
+.hm3 .work em{background:#facc15;color:#1e293b;border-radius:12px;padding:7px 12px;font-weight:bold;font-style:normal;font-size:13px;white-space:nowrap}
+.hm3 .dr .wk{background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:6px}
+/* مربعات الأقسام الثانية */
+.hm3 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 12px}
+.hm3 .tile{position:relative;display:flex;align-items:center;gap:10px;border-radius:20px;padding:12px;color:#fff;box-shadow:0 8px 18px rgba(16,36,62,.12);min-height:74px}
+.hm3 .tile i{flex:none;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-style:normal;font-size:26px}
+.hm3 .tile b{display:block;font-size:14.5px}.hm3 .tile small{display:block;font-size:11px;opacity:.92;line-height:1.4}
+.hm3 .tile.wide{grid-column:1/-1}
+.hm3 .t-shop{background:linear-gradient(160deg,#f97316,#c2410c)}.hm3 .t-svc{background:linear-gradient(160deg,#0ea5e9,#0369a1)}.hm3 .t-trn{background:linear-gradient(160deg,#eab308,#a16207)}.hm3 .t-rent{background:linear-gradient(160deg,#e11d48,#9f1239)}.hm3 .t-spt{background:linear-gradient(120deg,#15803d,#166534 60%,#14532d)}
+/* مقترحاتكم */
+.hm3 .sug{display:flex;align-items:center;gap:12px;margin:4px 16px 14px;padding:14px;border-radius:20px;background:linear-gradient(135deg,#fff7d6,#fde68a);border:1px solid #fcd34d;box-shadow:0 8px 20px rgba(146,64,14,.08)}
+.hm3 .sug .e{font-size:32px}.hm3 .sug .t{flex:1;min-width:0}.hm3 .sug b{display:block;color:#78350f;font-size:16px}.hm3 .sug small{color:#92400e;font-size:12.5px}
+.hm3 .sug em{background:#d97706;color:#fff;border-radius:12px;padding:7px 12px;font-weight:bold;font-size:13px;font-style:normal;white-space:nowrap}
+html[data-ha-dark] .hm3 .sug{background:#2a2310;border-color:#5b4610}html[data-ha-dark] .hm3 .sug b{color:#fde68a}html[data-ha-dark] .hm3 .sug small{color:#fcd34d}
 /* الجديد */
 .hm3 .news{display:flex;gap:10px;overflow-x:auto;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .hm3 .news::-webkit-scrollbar{display:none}
@@ -88,14 +107,10 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
     <a class="ib" href="notifications-center.html" aria-label="الإشعارات">🔔<i id="nb" hidden></i></a>
     <button class="ib" id="mOpen" type="button" aria-label="القائمة">☰</button>
   </div>
-  <div class="stats" id="stats" hidden>
-    <a href="games-league.html"><b>⭐ <span id="stP">0</span></b><small>نقاطك</small></a>
-    <a href="account.html"><b>🏅 <span id="stL">1</span></b><small>مستواك</small></a>
-    <a href="study-focus.html"><b>🔥 <span id="stS">0</span></b><small>أيام دراسة</small></a>
-  </div>
   <div class="gst" id="gst" hidden><p><b>انت داخل كضيف</b>سوّي حساب حتى تجمع نقاط وتلعب أونلاين</p><a href="register.html">إنشاء حساب</a></div>
 </header>
 
+<a class="work" id="workCard" hidden><span class="em" id="wkI">💼</span><span class="t"><b id="wkT">شغلي</b><small id="wkS"></small></span><em>افتح ←</em></a>
 <a class="stu" id="study" href="study-focus.html"><span class="e">📚</span><span style="min-width:0"><b id="sdT">جاهز تدرس اليوم؟</b><small id="sdS">جلسة تركيز 25 دقيقة مع المؤقت</small><span class="pg"><i id="sdP"></i></span></span><em id="sdB">ابدأ ←</em></a>
 <a class="cont" id="resume" hidden><span class="e">🎲</span><span><b id="rsT">عندك لعبة ما خلصت</b><small id="rsS"></small></span><em>ارجع ←</em></a>
 
@@ -108,29 +123,31 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
   <div class="tx"><b>الترفيه</b><small>ألعاب أونلاين، بطولات وجوائز يومية</small></div>
   <div class="ch"><a href="games-lobby.html">🎮 ساحة الألعاب</a><a href="tournaments.html">🏟️ البطولات</a><a href="games-daily.html">🎡 العجلة</a></div>
 </div>
+<div class="tiles">
+  <a class="tile t-shop" href="shop.html"><i>🛒</i><span><b>التسوق والبيع</b><small>متاجر وبيع وشراء</small></span></a>
+  <a class="tile t-svc" href="services.html"><i>🛠️</i><span><b>الخدمات</b><small>صيانة وخدمات منزلية</small></span></a>
+  <a class="tile t-trn" href="transport.html"><i>🚕</i><span><b>النقل</b><small>حمل، طلاب ودليل</small></span></a>
+  <a class="tile t-spt" href="sports-center.html"><i>⚽</i><span><b>الرياضة</b><small>مباريات، توقعات، ملاعب وجم</small></span></a>
+</div>
 <div class="sec s3" data-href="ha-contact.html" role="link" tabindex="0"><img src="ha-home-contact.webp" alt="">
-  <div class="tx"><b>تواصل معنا</b><small>راسلنا أو اتصل بينا من داخل التطبيق</small></div>
-  <div class="ch"><a href="messages.html?support=chat">💬 مراسلة</a><a href="messages.html?support=voice">📞 اتصال</a></div>
+  <div class="tx"><b>تواصل معنا</b><small>راسلنا، اتصل بينا، أو دز اقتراحك للإدارة</small></div>
+  <div class="ch"><a href="messages.html?support=chat">💬 مراسلة</a><a href="messages.html?support=voice">📞 اتصال</a><a href="suggestions.html">💡 اقتراح</a></div>
 </div>
 
-<h3 class="s">الجديد</h3>
-<div class="news">
-  <a href="tournaments.html"><b>🏟️ البطولات وصلت!</b><small>مجموعات وخروج مغلوب مثل كأس العالم</small></a>
-  <a href="study-flashcards.html"><b>📇 بطاقات الحفظ</b><small>احفظ أسرع وراجع بذكاء</small></a>
-  <a href="study-quiz.html"><b>❓ بنك الأسئلة</b><small>اختبر نفسك بأسئلة كل مادة</small></a>
-  <a href="games-daily.html"><b>🎡 مهام يومية وعجلة</b><small>كل يوم جوائز ونقاط جديدة</small></a>
-  <a href="study-focus.html"><b>⏱️ مؤقت التركيز</b><small>ادرس بجلسات وجمّع أيام متتالية</small></a>
-</div>
+
 </div>
 
 <div class="ov" id="ov"></div>
 <aside class="dr" id="dr" aria-label="القائمة">
   <div class="dh"><img src="ha-logo-transparent.png" alt=""><b>HA Marketing</b><button type="button" id="mClose" aria-label="إغلاق">✕</button></div>
+  <div id="workGrp" hidden><div class="gt">💼 شغلي</div><div id="workList"></div><hr></div>
   <a href="account.html"><span>👤</span>الحساب الشخصي</a>
   <a href="notifications-center.html"><span>🔔</span>الإشعارات</a>
+  <a href="ha-identity.html"><span>🪪</span>هويتي ورسائل الإدارة</a>
   <a href="orders-center.html"><span>📦</span>طلباتي</a>
   <a href="messages.html"><span>💬</span>الرسائل</a>
   <a href="ha-contact.html"><span>☎️</span>تواصل معنا</a>
+  <a href="suggestions.html"><span>💡</span>مقترحاتكم</a>
   <a href="ha-calls.html" id="callsLink" hidden><span>📞</span>مكالمات الدعم</a>
   <hr>
   <a href="study.html"><span>🎓</span>الدراسة</a>
@@ -146,6 +163,7 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
     <a href="admin-study-plus.html"><span>🎓</span>الوزاري والعدّاد</a>
     <a href="admin-tournaments.html"><span>🏆</span>البطولات</a>
     <a href="admin-home-ticker.html"><span>📰</span>شريط الأخبار</a>
+    <a href="admin-suggestions.html"><span>💡</span>مقترحات المستخدمين</a>
     <a href="shop.html"><span>🛒</span>التسوق (مخفي)</a>
     <a href="taxi-delivery.html"><span>🚕</span>النقل والتكسي (مخفي)</a>
   </div>
@@ -168,6 +186,18 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
     c.addEventListener('click',go);c.addEventListener('keydown',function(e){if(e.key==='Enter')go(e)});
   });
 
+  // واجهات الشغل تجي من الشريط السفلي (ha-role-bottom-nav.js)
+  function paintWork(roles){
+    roles=roles||[];var card=$('workCard'),grp=$('workGrp');
+    if(!roles.length){card.hidden=true;grp.hidden=true;return}
+    $('workList').innerHTML=roles.map(function(r){return '<a class="wk" href="'+r.href+'"><span>'+r.icon+'</span>'+r.label+'</a>'}).join('');
+    grp.hidden=false;
+    if(roles.length===1){$('wkI').textContent=roles[0].icon;$('wkT').textContent=roles[0].label;$('wkS').textContent=roles[0].sub||'';card.href=roles[0].href;card.onclick=null}
+    else{$('wkI').textContent='💼';$('wkT').textContent='شغلي';$('wkS').textContent='عندك '+roles.length+' واجهات، اختار وحدة';card.removeAttribute('href');card.onclick=function(){var a=document.querySelector('#haNav [data-work]');if(a)a.click()}}
+    card.hidden=false;
+  }
+  addEventListener('ha:work-roles',function(e){paintWork(e.detail)});
+  if(window.HAWorkRoles)paintWork(window.HAWorkRoles);
   if(!window.supabase)return;
   var db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
   var GF={ludo:'ludo.html',chess:'chess.html',domino:'domino.html',dama:'dama.html',xo:'tic-tac-toe.html'},GN={ludo:'لودو',chess:'شطرنج',domino:'دومينو',dama:'دامة',xo:'XO'};
@@ -176,20 +206,16 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
     var s=r&&r.data&&r.data.session;
     if(!s||s.user.is_anonymous){$('gst').hidden=false;$('uname').textContent='ضيفنا العزيز';return}
     var uid=s.user.id;
-    $('stats').hidden=false;
     q(db.rpc('ha_chat_profile',{uid:uid})).then(function(p){
       if(!p)return;
       var n=String(p.name||'').trim()||'مستخدم';
       $('uname').textContent=n;
-      $('stP').textContent=Number(p.points||0).toLocaleString('en-US');
-      $('stL').textContent=p.level||1;
       var av=$('av');
       if(p.avatar){var im=new Image();im.alt='';im.src=p.avatar;im.onload=function(){av.textContent='';av.appendChild(im)}}
       else av.textContent=n.charAt(0);
     });
     q(db.rpc('ha_study_stats')).then(function(d){
       if(!d)return;
-      $('stS').textContent=d.streak||0;
       var m=+d.today||0,goal=60;
       $('sdP').style.width=Math.min(100,Math.round(m/goal*100))+'%';
       if(m>0){$('sdT').textContent='اليوم درست '+m+' دقيقة'+(m>=goal?' 👏':'');$('sdS').textContent=m>=goal?'وصلت هدف اليوم، عاشت ايدك':'باقي '+(goal-m)+' دقيقة على هدف اليوم';$('sdB').textContent='كمّل ←'}

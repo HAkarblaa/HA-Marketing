@@ -20,7 +20,7 @@
   const GROUPS={
     shop:new Set(['shop.html','shop-section.html','shop-business.html','cart.html','shop-orders.html','order-receipt.html','seller-dashboard.html','shop-store-suggestion.html','seller-registration.html','seller-store-request.html']),
     services:new Set(['services.html','add-service.html','service-orders.html','track-service.html','provider-dashboard.html','service-provider.html','employee-orders.html','service-provider-registration.html']),
-    transport:new Set(['taxi-delivery.html','taxi.html','delivery.html','tuktuk.html','cargo.html','driver.html','transport-registration.html','transport-my-rides.html','transport-directory.html','student-transport.html','employee-student-transport.html','shop-courier.html']),
+    transport:new Set(['transport.html','taxi-delivery.html','taxi.html','delivery.html','tuktuk.html','cargo.html','driver.html','transport-registration.html','transport-my-rides.html','transport-directory.html','student-transport.html','employee-student-transport.html','shop-courier.html']),
     sports:new Set(['sports.html','sports-owner.html','sports-registration.html','gym.html','football.html','football-news.html']),
     entertainment:new Set(['entertainment.html','games.html','games-hub.html','games-lobby.html','games-ranking.html','games-manager-registration.html']),
     news:new Set(['news.html']),
@@ -69,7 +69,7 @@
     shop:it('shop','التسوق','shop.html'),
     services:it('services','الخدمات','services.html'),
     study:it('study','الدراسة','study.html'),
-    transport:it('transport','النقل','taxi-delivery.html'),
+    transport:it('transport','النقل','transport.html'),
     sports:it('sports','الرياضة','sports.html'),
     entertainment:it('fun','الترفيه','entertainment.html'),
     news:it('news','الأخبار','news.html'),
@@ -104,11 +104,36 @@
     return it('notify','الإشعارات','notifications-center.html');
   }
 
+  // واجهات الشغل: سائق، مندوب، متجر، فني، موظف، مدرّس، ملاعب، ألعاب، إدارة
+  function workRoles(c){
+    if(!c||c.guest)return [];
+    const apps=c.apps||[],out=[];
+    let tr=c.transport?.status==='approved'?(c.transport.role_type||''):'';
+    if(!tr)tr=apps.find(x=>x.status==='approved'&&/_driver$/.test(x.role_type||''))?.role_type||'';
+    if(tr)out.push({key:'driver',icon:'🚕',label:tr==='delivery_driver'?'واجهة المندوب':'واجهة السائق',href:'driver.html',sub:tr==='delivery_driver'?'طلبات التوصيل':'طلبات النقل والتكسي'});
+    if(roleApp(apps,'seller'))out.push({key:'store',icon:'🏪',label:'متجري',href:'seller-dashboard.html#store',sub:'طلبات المتجر والمنتجات'});
+    if(roleApp(apps,'service_provider'))out.push({key:'requests',icon:'🛠️',label:'طلبات الصيانة',href:'provider-dashboard.html?view=requests',sub:'طلبات الخدمة اللي توصلك'});
+    if(c.profile?.account_type==='employee'&&c.profile?.employee_status==='approved')out.push({key:'jobs',icon:'🧰',label:'مهامي',href:'employee-orders.html',sub:'مهام الموظف'});
+    if(c.teacher?.is_approved&&c.teacher?.is_active!==false)out.push({key:'classes',icon:'👨‍🏫',label:'صفوفي',href:'teacher-my-classes.html',sub:'صفوفك وطلابك'});
+    if(roleApp(apps,'sports_manager')||c.canSports)out.push({key:'manage',icon:'🏟️',label:'ملاعبي',href:'sports-owner.html',sub:'الحجوزات والملاعب'});
+    if(roleApp(apps,'games_manager'))out.push({key:'games',icon:'🎮',label:'إدارة الألعاب',href:'work-center.html',sub:'الألعاب والبطولات'});
+    if(c.isAdmin)out.push({key:'manage',icon:'🛡️',label:'لوحة الإدارة',href:'admin-panel.html',sub:'كل الأقسام'});
+    return out;
+  }
+  function workSheet(roles){
+    let w=document.getElementById('haWorkSheet');if(w){w.remove();return;}
+    w=document.createElement('div');w.id='haWorkSheet';
+    w.innerHTML='<div class="ws-dim"></div><div class="ws-box" role="dialog" aria-label="اختار واجهتك"><b class="ws-h">💼 اختار واجهتك</b><small class="ws-s">عندك أكثر من شغلة، اختار وحدة</small>'+roles.map(r=>`<a class="ws-o" href="${new URL(r.href,base).href}"><i>${r.icon}</i><span><b>${r.label}</b><small>${r.sub||''}</small></span><em>←</em></a>`).join('')+'</div>';
+    document.body.appendChild(w);w.querySelector('.ws-dim').onclick=()=>w.remove();
+  }
   function choose(section,c){
     const home=it('home','الرئيسية','index.html'),msg=it('messages','الرسائل','messages.html'),acc=it('account','حسابي','account.html');
     if(section==='general'){
-      if(c.isAdmin)return [home,it('manage','الإدارة','admin-panel.html'),msg,it('notify','الإشعارات','notifications-center.html'),acc];
-      return [home,it('orders','طلباتي','orders-center.html'),msg,it('notify','الإشعارات','notifications-center.html'),acc];
+      const roles=workRoles(c);window.HAWorkRoles=roles;dispatchEvent(new CustomEvent('ha:work-roles',{detail:roles}));
+      let job=null;
+      if(roles.length===1)job={...it(roles[0].key,roles[0].label,roles[0].href),job:true};
+      else if(roles.length>1)job={...it('jobs','شغلي','#work'),job:true,work:roles};
+      return [home,job||it('orders','طلباتي','orders-center.html'),msg,it('notify','الإشعارات','notifications-center.html'),acc];
     }
     return [home,SECTION[section],roleItem(section,c),msg,acc];
   }
@@ -175,8 +200,10 @@
     if(!el){el=document.createElement('nav');el.id='haNav';el.setAttribute('aria-label','الشريط السفلي');document.body.appendChild(el);}
     el.dataset.section=section;
     el.innerHTML='<div class="ha-unav-in">'+items.map(x=>
-      `<a class="ha-unav-a${x.key===active?' active':''}" href="${new URL(x.href,base).href}"${x.key===active?' aria-current="page"':''}><span class="ha-unav-ic">${iconSvg(x.key)}</span><span class="ha-unav-t">${x.label}</span></a>`
+      `<a class="ha-unav-a${x.key===active?' active':''}${x.job?' ha-unav-job':''}" href="${x.work?'#work':new URL(x.href,base).href}"${x.work?' data-work="1"':''}${x.key===active?' aria-current="page"':''}><span class="ha-unav-ic">${iconSvg(x.key)}</span><span class="ha-unav-t">${x.label}</span></a>`
     ).join('')+'</div>';
+    const wk=items.find(x=>x.work);const wa=el.querySelector('[data-work]');if(wk&&wa)wa.onclick=e=>{e.preventDefault();workSheet(wk.work)};
+    if(!document.getElementById('haWorkStyle')){const st=document.createElement('style');st.id='haWorkStyle';st.textContent='#haNav .ha-unav-a.ha-unav-job{background:#1e293b!important;color:#facc15!important;border-radius:14px}#haNav .ha-unav-a.ha-unav-job svg{stroke:#facc15!important}#haWorkSheet{position:fixed;inset:0;z-index:2147482500;direction:rtl;font-family:Tahoma,Arial,sans-serif}#haWorkSheet .ws-dim{position:absolute;inset:0;background:rgba(6,20,30,.45)}#haWorkSheet .ws-box{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}#haWorkSheet .ws-h{display:block;font-size:17px;color:#10243e}#haWorkSheet .ws-s{display:block;color:#64748b;font-size:13px;margin:2px 0 12px}#haWorkSheet .ws-o{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:8px;text-decoration:none;color:#10243e}#haWorkSheet .ws-o i{font-style:normal;width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 2px 6px rgba(0,0,0,.06)}#haWorkSheet .ws-o span{flex:1}#haWorkSheet .ws-o b{display:block}#haWorkSheet .ws-o small{color:#64748b;font-size:12px}#haWorkSheet .ws-o em{font-style:normal;color:#078a63;font-weight:bold}';document.head.appendChild(st);}
     document.documentElement.classList.add('ha-unav');
     document.body.classList.add('ha-role-bottom-active');
     dispatchEvent(new CustomEvent('ha:nav-rendered'));
