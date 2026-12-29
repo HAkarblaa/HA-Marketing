@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نمو التطبيق - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.per{display:flex;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:4px;margin-bottom:10px}.per button{flex:1;border:0;background:none;border-radius:10px;padding:9px;font:800 13.5px Tahoma;color:#475569;cursor:pointer}.per button.on{background:#078a63;color:#fff}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kpi div{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:11px 6px;text-align:center}.kpi b{display:block;font-size:22px;color:#0f172a}.kpi small{font-size:11.5px;color:var(--ps-muted)}.kpi div.g b{color:#078a63}
+@media(min-width:700px){.kpi{grid-template-columns:repeat(6,1fr)}}
+.card{background:#fff;border:1px solid var(--ps-line);border-radius:18px;padding:13px;margin-bottom:12px}.card h3{margin:0 0 4px;font-size:15.5px}.card .muted{margin-bottom:8px}
+.chart{display:flex;align-items:flex-end;gap:2px;height:130px;padding-top:8px}.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;position:relative}
+.chart i{display:block;border-radius:4px 4px 1px 1px;min-height:2px}.chart .a{background:linear-gradient(#34d399,#059669)}.chart .n{background:linear-gradient(#93c5fd,#2563eb)}
+.legend{display:flex;gap:14px;font-size:12px;color:#475569;margin-top:6px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}.legend .la::before{background:#10b981}.legend .ln::before{background:#3b82f6}
+.axis{display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8;margin-top:3px}
+.bars .b{display:grid;grid-template-columns:120px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin-bottom:7px}.bars .b em{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#10b981,#34d399)}.bars .b span:last-child{text-align:left;font-weight:800;color:#0f172a}
+.src{display:grid;grid-template-columns:1fr 1fr;gap:8px}.src div{border-radius:14px;padding:12px;text-align:center;background:#f8fafc}.src b{display:block;font-size:20px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>📈 نمو التطبيق</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="per" data-hm-keep id="per"><button data-d="7">أسبوع</button><button data-d="30" class="on">شهر</button><button data-d="90">3 شهور</button></div>
+<div class="kpi" id="kpi"></div>
+<div class="card"><h3>📈 كل يوم</h3><div class="muted" id="sumTxt"></div><div class="chart" id="chart"></div><div class="axis" id="axis"></div><div class="legend"><span class="la">نشطين</span><span class="ln">مستخدمين جدد</span></div></div>
+<div class="card"><h3>🔥 أكثر الأقسام استعمالاً (آخر 7 أيام)</h3><div class="muted">حسب عدد الأشخاص اللي دخلوا</div><div class="bars" id="secs"></div></div>
+<div class="card"><h3>🧲 من وين يجون الجدد (آخر 30 يوم)</h3><div class="src" id="src"></div></div>
+<div class="card"><h3>📍 المستخدمين حسب المحافظة</h3><div class="bars" id="gov"></div></div>
+</div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+const SEC=[[/^(study|file-tools|ha-study|courses)/,'🎓 الدراسة'],[/^(games|ludo|chess|domino|dama|tic-tac|penalties|tournaments|snake|bird|car-|brick|coin|backgammon|entertainment)/,'🎮 الألعاب والترفيه'],[/^(messages|chat)/,'💬 الرسائل'],[/^(shop|cart|product|seller|marketplace|order-receipt)/,'🛍️ التسوق والبيع'],[/^(services|service|provider|add-service|track-service|employee)/,'🛠️ الخدمات'],[/^(taxi|delivery|cargo|driver|transport|ride)/,'🚕 النقل'],[/^(rentals)/,'🏠 الإيجارات'],[/^(sports|football|match|gym)/,'⚽ الرياضة'],[/^(index|search|pro)\.html|^$/,'🏠 الرئيسية والبحث'],[/^(account|my-|invite|notifications|ha-contact|suggestions|ha-identity)/,'👤 الحساب والإشعارات'],[/^admin/,'🛡️ الإدارة']];
+const secOf=p=>{p=String(p||'').toLowerCase();for(const [r,n] of SEC)if(r.test(p))return n;return '📄 صفحات ثانية'};
+const fmt=v=>Number(v||0).toLocaleString('en-US');
+async function load(n){$('kpi').innerHTML='<div style="grid-column:1/-1">جاري التحميل…</div>';
+  let d;try{d=await rpc('ha_admin_growth',{p_days:n})}catch(e){$('kpi').innerHTML='<div style="grid-column:1/-1">'+esc(errMsg(e))+'</div>';return}
+  $('kpi').innerHTML=[['total','👥 كل الحسابات'],['new7','🆕 جدد بالأسبوع'],['new30','🆕 جدد بالشهر'],['dau','🟢 نشطين اليوم','g'],['wau','📅 نشطين بالأسبوع','g'],['retention','🔁 رجعوا بعد أسبوع','g']]
+    .map(([k,t,c])=>`<div class="${c||''}"><b>${d[k]==null?'—':fmt(d[k])+(k==='retention'?'%':'')}</b><small>${t}</small></div>`).join('');
+  const days=d.days||[],mx=Math.max(1,...days.map(x=>Math.max(+x.active||0,+x.new||0)));
+  $('chart').innerHTML=days.map(x=>`<div title="${x.d}: ${x.active} نشط، ${x.new} جديد"><i class="a" style="height:${(+x.active||0)/mx*100}%"></i><i class="n" style="height:${(+x.new||0)/mx*100}%;margin-top:1px"></i></div>`).join('');
+  $('axis').innerHTML=`<span>${days[0]?.d||''}</span><span>اليوم</span>`;
+  const tn=days.reduce((m,x)=>m+(+x.new||0),0),ta=days.length?Math.round(days.reduce((m,x)=>m+(+x.active||0),0)/days.length):0,tm=days.reduce((m,x)=>m+(+x.minutes||0),0);
+  $('sumTxt').textContent=`بهالفترة: ${fmt(tn)} حساب جديد • معدل ${fmt(ta)} نشط باليوم • ${fmt(Math.round(tm/60))} ساعة استعمال`;
+  const g={};(d.pages||[]).forEach(p=>{const s=secOf(p.page);g[s]=g[s]||{u:0,m:0};g[s].u+=+p.users||0;g[s].m+=+p.minutes||0});
+  const rows=Object.entries(g).sort((a,b)=>b[1].u-a[1].u),mu=Math.max(1,...rows.map(r=>r[1].u));
+  $('secs').innerHTML=rows.length?rows.map(([s,v])=>`<div class="b"><span>${s}</span><em style="width:${Math.max(3,v.u/mu*100)}%"></em><span>${fmt(v.u)}</span></div>`).join(''):'<div class="muted">بعد ماكو بيانات نشاط كافية</div>';
+  const ref=+d.referred30||0,org=Math.max(0,(+d.new30||0)-ref);
+  $('src').innerHTML=`<div><b style="color:#7c3aed">${fmt(ref)}</b><small>🎁 بدعوة صديق</small></div><div><b style="color:#0f172a">${fmt(org)}</b><small>🔎 دخلوا مباشرة</small></div>`;
+  const gv=d.governorates||[],mg=Math.max(1,...gv.map(x=>+x.n||0));
+  $('gov').innerHTML=gv.map(x=>`<div class="b"><span>${esc(x.gov)}</span><em style="width:${Math.max(3,(+x.n||0)/mg*100)}%;background:linear-gradient(90deg,#3b82f6,#93c5fd)"></em><span>${fmt(x.n)}</span></div>`).join('')}
+$('per').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('per').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));load(+b.dataset.d)};
+(async()=>{if(!await me())return;const {data:ok}=await db.rpc('is_super_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;load(30)})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

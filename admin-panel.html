@@ -331,7 +331,7 @@ async function init(){
 }
 async function renderQuick(){
  const sup=!!adminRow?.is_super_admin;
- const T=[[sup,'admin-users.html','👥','المستخدمين',null],[sup,'admin-codes.html#req','🎟️','الأكواد والباقات','codes'],[true,'admin-marketplace.html','📥','طلبات الانضمام',['marketplace','transport','shop']],
+ const T=[[sup,'admin-users.html','👥','المستخدمين',null],[sup,'admin-growth.html','📈','نمو التطبيق',null],[sup,'admin-codes.html#req','🎟️','الأكواد والباقات','codes'],[true,'admin-marketplace.html','📥','طلبات الانضمام',['marketplace','transport','shop']],
   [true,'admin-rentals.html','🏠','الإيجارات','rentals'],[true,'admin-suggestions.html','💡','المقترحات','suggestions'],[true,'messages.html?support=chat','💬','رسائل الدعم','support'],[true,'admin.html','👷','الموظفين','employees'],
   [true,'admin-broadcast.html','📢','إشعار جماعي',null],[true,'admin-home-ticker.html','📰','شريط الأخبار',null],[true,'admin-stats.html','📊','الإحصائيات',null],[true,'admin-reports.html','🚩','البلاغات',null],[true,'admin-tournaments.html','🏆','البطولات',null],[true,'admin-daily-report.html','🗓️','التقرير اليومي',null]];
  let c={};try{const r=await db.rpc('ha_admin_pending_counts');if(!r.error&&r.data)c=r.data}catch(_){}
