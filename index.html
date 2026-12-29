@@ -205,7 +205,7 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
   function paintWork(roles){
     roles=roles||[];var card=$('workCard'),grp=$('workGrp');
     if(!roles.length){card.hidden=true;grp.hidden=true;return}
-    $('workList').innerHTML=roles.map(function(r){return '<a class="wk" href="'+r.href+'"><span>'+r.icon+'</span>'+r.label+'</a>'}).join('');
+    $('workList').innerHTML=roles.map(function(r){return '<a class="wk" href="'+r.href+'"><span>'+r.icon+'</span>'+r.label+'</a>'}).join('')+'<a class="wk" href="my-earnings.html"><span>📊</span>أرباحي</a>';
     grp.hidden=false;
     if(roles.length===1){$('wkI').textContent=roles[0].icon;$('wkT').textContent=roles[0].label;$('wkS').textContent=roles[0].sub||'';card.href=roles[0].href;card.onclick=null}
     else{$('wkI').textContent='💼';$('wkT').textContent='شغلي';$('wkS').textContent='عندك '+roles.length+' واجهات، اختار وحدة';card.removeAttribute('href');card.onclick=function(){var a=document.querySelector('#haNav [data-work]');if(a)a.click()}}
@@ -251,7 +251,7 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
   });
 })();
 </script>
-<script src="ha-role-bottom-nav.js?v=20261230-1"></script>
+<script src="ha-role-bottom-nav.js?v=20261231-1"></script>
 <script src="ha-notification-route.js?v=20261010-request-open1" defer></script>
 <script src="ha-notification-open.js?v=20261010-speed1" defer></script>
 </body></html>

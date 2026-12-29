@@ -111,5 +111,5 @@ renderGames({});
   $('board').innerHTML=top.length?top.map((p,i)=>`<div class="pl"><span class="n">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="av ${frameOf(p.level)}">${av(p.name,p.avatar)}</span><b>${esc(p.name)}${p.id===uid?' (أنت)':''}</b><small>⭐${p.level} • ${p.points}</small></div>`).join(''):'<div class="empty">بعد محد جمع نقاط. كن الأول!</div>';
 })();
 </script>
-<script src="ha-role-bottom-nav.js?v=20261230-1"></script>
+<script src="ha-role-bottom-nav.js?v=20261231-1"></script>
 </body></html>

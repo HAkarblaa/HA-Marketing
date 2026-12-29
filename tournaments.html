@@ -140,5 +140,5 @@ async function play(mid){try{const i=await rpc('ha_tm_my_match',{p_match:mid});i
   if(id){document.querySelector('.top a.back').href='tournaments.html';$('vList').hidden=true;$('vOne').hidden=false;await loadOne(id);if(sp.get('play'))play(+sp.get('play'));timer=setInterval(()=>loadOne(id),20000)}else{loadList();timer=setInterval(loadList,30000)}
   const pr=await db.from('profiles').select('points').eq('id',U.id).single();$('mePts').textContent=pr.data?.points||0})();
 </script>
-<script src="ha-role-bottom-nav.js?v=20261230-1" defer></script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>

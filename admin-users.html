@@ -108,5 +108,5 @@ $('list').onclick=e=>{const c=e.target.closest('.u');if(c)open(c.dataset.id)};
   const {data:pl}=await db.from('ha_plan_settings').select('kind,label,icon').order('sort');PLANS=pl||[];
   document.querySelector('#sum [data-f="all"]').classList.add('on');sum();load(true)})();
 </script>
-<script src="ha-role-bottom-nav.js?v=20261230-1" defer></script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>

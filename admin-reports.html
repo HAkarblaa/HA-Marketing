@@ -36,5 +36,5 @@ ${r.status==='open'?`<div class="acts">${['message','story'].includes(r.type)?`<
 $('list').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a!=='dismiss'&&!confirm(A[b.dataset.a]+'؟'))return;b.disabled=true;const {error}=await db.rpc('ha_report_action',{p_id:+b.dataset.id,p_action:b.dataset.a});if(error)alert(error.message);load()};
 guard().then(ok=>ok&&load());
 </script>
-<script src="ha-role-bottom-nav.js?v=20261230-1"></script>
+<script src="ha-role-bottom-nav.js?v=20261231-1"></script>
 </body></html>
