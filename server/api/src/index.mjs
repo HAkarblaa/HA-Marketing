@@ -7,6 +7,7 @@ import { handleStorage } from './storage.mjs';
 import { proxyRest, proxyFunctions } from './proxy.mjs';
 import { handleUpgrade, startRealtime, realtimeStats } from './realtime.mjs';
 import { startNetWorker } from './net.mjs';
+import { startDailySummary } from './daily.mjs';
 
 const server = http.createServer(async (req, res) => {
   cors(req, res);
@@ -42,6 +43,7 @@ server.headersTimeout = 60_000;
 
 await startRealtime();
 await startNetWorker();
+startDailySummary();
 server.listen(config.port, () => console.log(`ha-marketing api on :${config.port}`));
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
