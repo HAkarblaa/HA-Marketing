@@ -125,8 +125,46 @@ function requireService(req) {
   return claims;
 }
 
+
+// حماية الدخول: بعد 5 محاولات غلط لنفس الحساب أو نفس الجهاز يتقفل 15 دقيقة
+const fails = new Map();
+const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+function lockedFor(key) {
+  const f = fails.get(key);
+  if (!f) return 0;
+  if (f.until && f.until > Date.now()) return f.until - Date.now();
+  if (f.until && f.until <= Date.now()) fails.delete(key);
+  return 0;
+}
+// الجهاز (IP) حدّه أعلى لأن شبكات الموبايل بالعراق يتشارك بيها هواية ناس نفس العنوان
+function noteFail(key) {
+  const max = key.startsWith('ip:') ? config.loginMaxFails * 4 : config.loginMaxFails;
+  const f = fails.get(key) || { n: 0, until: 0, t: 0 };
+  f.n += 1; f.t = Date.now();
+  if (f.n >= max) { f.until = Date.now() + config.loginLockMinutes * 60_000; f.n = 0; }
+  fails.set(key, f);
+}
+setInterval(() => {
+  const old = Date.now() - 3600_000;
+  for (const [k, f] of fails) if (f.until < Date.now() && f.t < old) fails.delete(k);
+}, 600_000).unref();
+
+async function checkCaptcha(req, body) {
+  if (!config.turnstileSecret) return;
+  const token = body.gotrue_meta_security?.captcha_token || body.captcha_token;
+  if (!token) throw authError(400, 'captcha_failed', 'captcha protection: request disallowed (no captcha token)');
+  const form = new URLSearchParams({ secret: config.turnstileSecret, response: String(token), remoteip: clientIp(req) });
+  let ok = false;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form, signal: AbortSignal.timeout(8000) });
+    ok = Boolean((await r.json()).success);
+  } catch { ok = false; }
+  if (!ok) throw authError(400, 'captcha_failed', 'captcha protection: request disallowed');
+}
+
 async function signup(req, res) {
   const body = await readJson(req);
+  if (body.email || body.phone) await checkCaptcha(req, body);
   const email = normEmail(body.email);
   const phone = normPhone(body.phone);
   const data = body.data || body.options?.data || {};
@@ -144,16 +182,21 @@ async function signup(req, res) {
   sendJson(res, 200, session);
 }
 
-async function passwordGrant(body) {
+async function passwordGrant(body, req) {
   const email = normEmail(body.email);
   const phone = normPhone(body.phone);
   if ((!email && !phone) || typeof body.password !== 'string') throw authError(400, 'validation_failed', 'missing email or phone');
+  const keys = ['u:' + (email || phone), 'ip:' + clientIp(req)];
+  const wait = Math.max(...keys.map(lockedFor));
+  if (wait > 0) throw authError(429, 'over_request_rate_limit', `Too many failed attempts, try again in ${Math.ceil(wait / 60000)} minutes`);
+  await checkCaptcha(req, body);
   const { rows } = email
     ? await pool.query(`select ${USER_COLUMNS} from auth.users where lower(email) = $1 and deleted_at is null limit 1`, [email])
     : await pool.query(`select ${USER_COLUMNS} from auth.users where phone = $1 and deleted_at is null limit 1`, [phone]);
   const user = rows[0];
   const ok = user && user.encrypted_password && await bcrypt.compare(body.password, user.encrypted_password);
-  if (!ok) throw authError(400, 'invalid_credentials', 'Invalid login credentials');
+  if (!ok) { keys.forEach(noteFail); throw authError(400, 'invalid_credentials', 'Invalid login credentials'); }
+  keys.forEach((k) => fails.delete(k));
   if (user.banned_until && new Date(user.banned_until) > new Date()) throw authError(400, 'user_banned', 'User is banned');
   return tx(async (db) => {
     await db.query('update auth.users set last_sign_in_at = now() where id = $1', [user.id]);
@@ -183,7 +226,7 @@ async function refreshGrant(body) {
 async function token(req, res, url) {
   const body = await readJson(req);
   const grant = url.searchParams.get('grant_type');
-  if (grant === 'password') return sendJson(res, 200, await passwordGrant(body));
+  if (grant === 'password') return sendJson(res, 200, await passwordGrant(body, req));
   if (grant === 'refresh_token') return sendJson(res, 200, await refreshGrant(body));
   throw authError(400, 'unsupported_grant_type', 'unsupported_grant_type');
 }

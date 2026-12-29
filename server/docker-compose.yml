@@ -73,6 +73,7 @@ services:
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       PUBLIC_URL: ${PUBLIC_URL}
       LEGACY_URLS: ${LEGACY_URLS:-}
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
       STORAGE_DIR: /data/storage
     volumes:
       - ./data/storage:/data/storage

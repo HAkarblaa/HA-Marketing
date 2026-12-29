@@ -21,4 +21,8 @@ export const config = {
   minPasswordLength: Number(process.env.MIN_PASSWORD_LENGTH || 6),
   allowSignup: process.env.DISABLE_SIGNUP !== 'true',
   allowAnonymous: process.env.DISABLE_ANONYMOUS !== 'true',
+  // "أنا لست روبوت": إذا انحط المفتاح السري يصير التحقق إجباري بالدخول وإنشاء الحساب
+  turnstileSecret: process.env.TURNSTILE_SECRET || '',
+  loginMaxFails: Number(process.env.LOGIN_MAX_FAILS || 5),
+  loginLockMinutes: Number(process.env.LOGIN_LOCK_MINUTES || 15),
 };
