@@ -1,41 +1,52 @@
 #!/usr/bin/env bash
-# يربط أدوات الدراسة بالذكاء الاصطناعي الشغّال على نفس السيرفر (Ollama أو أي خادم متوافق ويا OpenAI).
+# يربط أدوات الدراسة بالذكاء الاصطناعي الشغّال على نفس السيرفر (حاوية Ollama، أو أي خادم متوافق ويا OpenAI).
 # الاستخدام:  bash /opt/ha-marketing-independent/scripts/set-local-ai.sh
 set -uo pipefail
 cd /opt/ha-marketing-independent
 F=functions.env; touch "$F"; chmod 600 "$F"
 put() { grep -v "^$1=" "$F" > "$F.tmp" || true; [ -n "$2" ] && printf "%s='%s'\n" "$1" "$2" >> "$F.tmp"; mv "$F.tmp" "$F"; chmod 600 "$F"; }
 
-echo "== حاويات الذكاء الاصطناعي الشغّالة"
-docker ps --format '{{.Names}}  {{.Image}}  {{.Ports}}' | grep -iE 'ollama|llama|vllm|localai|text-gen|lmstudio|webui|ai' || echo "  (ما لكيت حاوية اسمها يدل على ذكاء)"
-
-echo; echo "== أفحص المنافذ المعروفة"
-FOUND=()
-for port in 11434 8000 8080 5000 1234 3000 7860 8001 8081; do
-  for path in /v1/models /api/tags; do
-    out=$(curl -s -m 3 "http://127.0.0.1:$port$path" 2>/dev/null) || continue
-    case "$out" in *'"models"'*|*'"data"'*)
-      models=$(printf '%s' "$out" | grep -oE '"(id|name|model)":"[^"]+"' | cut -d'"' -f4 | sort -u | head -8 | tr '\n' ' ')
-      echo "  ✅ منفذ $port ($path): $models"; FOUND+=("$port"); break;;
-    esac
-  done
-done
-[ ${#FOUND[@]} -gt 0 ] || { echo "  ❌ ما لكيت ذكاء يجاوب على السيرفر. دز صورة هالشاشة لـ Claude."; exit 1; }
-
-echo
-read -rp "رقم المنفذ [${FOUND[0]}]: " PORT; PORT="${PORT:-${FOUND[0]}}"
-read -rp "اسم الموديل (من القائمة فوك): " MODEL
-[ -n "$MODEL" ] || { echo "❌ لازم تكتب اسم الموديل"; exit 1; }
-read -rsp "مفتاح الخادم إذا يحتاج (Enter إذا ما يحتاج، ما يبين): " KEY; echo
-
-put AI_BASE_URL "http://host.docker.internal:$PORT/v1"
-put AI_MODEL "$MODEL"
-put AI_API_KEY "$KEY"; unset KEY
-docker compose up -d functions > /dev/null
-sleep 4
-echo "== تجربة من داخل الدوال"
-if docker compose exec -T functions deno eval "const r=await fetch('http://host.docker.internal:$PORT/v1/models',{signal:AbortSignal.timeout(8000)});console.log(r.status)" 2>/dev/null | grep -q 200; then
-  echo "✅ الدوال توصل للذكاء المحلي. الموديل: $MODEL"
+# 1) حاوية Ollama (أول وحدة نلكاها)
+C=$(docker ps --format '{{.Names}} {{.Image}}' | awk '$2 ~ /ollama/ {print $1; exit}')
+if [ -n "$C" ]; then
+  NET=$(docker inspect -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$C" | awk '{print $1}')
+  echo "✅ Ollama: $C  (الشبكة: $NET)"
+  echo "== الموديلات المنزّلة:"
+  docker exec "$C" ollama list 2>/dev/null || true
+  DEF=$(docker exec "$C" ollama list 2>/dev/null | awk 'NR==2{print $1}')
+  read -rp "اسم الموديل [$DEF]: " MODEL; MODEL="${MODEL:-$DEF}"
+  [ -n "$MODEL" ] || { echo "❌ ماكو موديل منزّل. نزّل واحد مثل: docker exec $C ollama pull qwen2.5:7b"; exit 1; }
+  # الدوال تنضم لشبكة Ollama (ملف override يبقى حتى بعد deploy.sh)
+  cat > docker-compose.override.yml <<YML
+# انصنع بـ scripts/set-local-ai.sh: الدوال توصل لحاوية الذكاء المحلي
+services:
+  functions:
+    networks: [default, localai]
+networks:
+  localai:
+    external: true
+    name: $NET
+YML
+  BASE="http://$C:11434/v1"
 else
-  echo "⚠️ الدوال ما وصلت للمنفذ $PORT. إذا هو Ollama شغّله على كل العناوين (OLLAMA_HOST=0.0.0.0) وأعد السكربت، أو دز صورة الشاشة لـ Claude."
+  echo "ما لكيت حاوية Ollama. أفحص المنافذ على السيرفر..."
+  for port in 11434 8000 8080 5000 1234; do
+    curl -s -m 3 "http://127.0.0.1:$port/v1/models" | grep -q '"data"' && { BASE="http://host.docker.internal:$port/v1"; echo "✅ لكيت خادم على $port"; break; }
+  done
+  [ -n "${BASE:-}" ] || { echo "❌ ما لكيت ذكاء يجاوب. دز صورة الشاشة لـ Claude."; exit 1; }
+  read -rp "اسم الموديل: " MODEL
 fi
+
+put AI_BASE_URL "$BASE"
+put AI_MODEL "$MODEL"
+put AI_TIMEOUT_MS "240000"
+docker compose up -d functions > /dev/null
+sleep 5
+echo "== تجربة سؤال صغير (ممكن ياخذ دقيقة أول مرة)..."
+ANS=$(docker compose exec -T functions deno eval "
+const r=await fetch('$BASE/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(240000),
+ body:JSON.stringify({model:'$MODEL',stream:false,messages:[{role:'user',content:'جاوب بكلمة وحدة: شنو عاصمة العراق؟'}]})});
+const j=await r.json();console.log(r.status, (j.choices?.[0]?.message?.content||JSON.stringify(j)).slice(0,120));" 2>&1 | tail -1)
+echo "$ANS"
+case "$ANS" in 200*) echo "✅ الذكاء المحلي شغّال ويا أدوات الدراسة. الموديل: $MODEL";;
+  *) echo "⚠️ ما اشتغل. دز صورة هالشاشة لـ Claude.";; esac
