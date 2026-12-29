@@ -123,7 +123,7 @@
   function workSheet(roles){
     let w=document.getElementById('haWorkSheet');if(w){w.remove();return;}
     w=document.createElement('div');w.id='haWorkSheet';
-    w.innerHTML='<div class="ws-dim"></div><div class="ws-box" role="dialog" aria-label="اختار واجهتك"><b class="ws-h">💼 اختار واجهتك</b><small class="ws-s">عندك أكثر من شغلة، اختار وحدة</small>'+roles.map(r=>`<a class="ws-o" href="${new URL(r.href,base).href}"><i>${r.icon}</i><span><b>${r.label}</b><small>${r.sub||''}</small></span><em>←</em></a>`).join('')+'</div>';
+    w.innerHTML='<div class="ws-dim"></div><div class="ws-box" role="dialog" aria-label="اختار واجهتك"><b class="ws-h">💼 اختار واجهتك</b><small class="ws-s">عندك أكثر من شغلة، اختار وحدة</small>'+roles.map(r=>`<a class="ws-o" href="${new URL(r.href,base).href}"><i>${r.icon}</i><span><b>${r.label}</b><small>${r.sub||''}</small></span><em>←</em></a>`).join('')+`<a class="ws-o" href="${new URL('my-earnings.html',base).href}"><i>📊</i><span><b>أرباحي</b><small>مبيعاتك وشغلك باليوم والأسبوع والشهر</small></span><em>←</em></a>`+'</div>';
     document.body.appendChild(w);w.querySelector('.ws-dim').onclick=()=>w.remove();
   }
   function choose(section,c){

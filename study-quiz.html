@@ -9,6 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>الأسئلة الوزارية - HA Marketing</title>
 <script src="ha-vendor-supabase.js"></script>
+<script src="ha-offline-data.js?v=20261231-1"></script>
 <link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
@@ -69,5 +70,5 @@ async function done(partial){const total=partial?qi:qs.length;if(!total)return v
 $('again').onclick=()=>start(cur.g,cur.s);$('other').onclick=()=>view('vPick');
 (async()=>{if(await me())loadCat()})();
 </script>
-<script src="ha-role-bottom-nav.js?v=20261230-1" defer></script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>

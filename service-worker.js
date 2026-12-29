@@ -1,7 +1,7 @@
 /* Public entertainment bundle is cached separately from ordinary site resources. */
 const CACHE='ha-marketing-arcade-20261114-adminprinthome2';
 const OFFLINE='ha-entertainment-offline-20261114-adminprinthome2',MANIFEST=new URL('ha-entertainment-offline-manifest.json',self.registration.scope).href;
-const CORE=['./index.html','./ha-account-gate.js','./ha-entertainment-offline.js','./ha-entertainment-offline.html'];let preparing=null,progress={state:'checking',done:0,total:0};
+const CORE=['./index.html','./ha-account-gate.js','./ha-entertainment-offline.js','./ha-entertainment-offline.html',/* الدراسة بدون نت (2026-12-31) */'./study.html','./study-focus.html','./study-flashcards.html','./study-quiz.html','./ha-vendor-supabase.js'];let preparing=null,progress={state:'checking',done:0,total:0};
 async function announce(value){progress=value;const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const c of clients)c.postMessage({type:'HA_ENTERTAINMENT_PROGRESS',...value});}
 async function timedFetch(request){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{return await fetch(request,{signal:c.signal,cache:'reload',credentials:'omit'})}finally{clearTimeout(t)}}
 async function manifest(cache,network=false){if(network){const r=await timedFetch(MANIFEST);if(!r.ok)throw Error('manifest unavailable');const data=await r.clone().json();if(!Array.isArray(data.assets)||!data.assets.length)throw Error('invalid manifest');await cache.put(MANIFEST,r);return data.assets;}const r=await cache.match(MANIFEST);return r?(await r.json()).assets:[];}

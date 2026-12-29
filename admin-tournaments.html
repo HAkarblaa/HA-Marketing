@@ -55,5 +55,5 @@ $('list').onclick=async e=>{const a=e.target.closest('[data-a]'),m=e.target.clos
   if(r){const v=document.querySelector(`[data-sel="${r.dataset.res}"]`).value;if(!v)return;try{await rpc('ha_tm_set_result',{p_match:+r.dataset.res,p_winner:v==='draw'?null:v});toast('✅ انحفظت');r.closest('.mrow').remove()}catch(er){toast(errMsg(er))}}};
 (async()=>{if(!await me())return;const a=await rpc('ha_is_admin').catch(()=>false);if(a!==true){$('denied').hidden=false;return}$('app').hidden=false;load()})();
 </script>
-<script src="ha-role-bottom-nav.js?v=20261230-1" defer></script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>

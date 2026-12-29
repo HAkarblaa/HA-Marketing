@@ -1,10 +1,20 @@
-/* أدوات الذكاء الاصطناعي مخفية مؤقتاً لحد ما ينضاف المفتاح بالسيرفر.
-   حتى ترجع: خلي HA_AI_ENABLED = true */
+/* أدوات الذكاء الاصطناعي تنخفي إذا السيرفر ما بيه ذكاء مضبوط.
+   2026-12-31: الصفحة تسأل السيرفر بنفسها (GET على ai-assistant)، وإذا جاهز ترجع الأدوات تلقائياً. */
 (function () {
-  var HA_AI_ENABLED = false;
+  var cached = null; try { cached = JSON.parse(sessionStorage.getItem('ha_ai_ready') || 'null'); } catch (e) {}
+  var HA_AI_ENABLED = !!(cached && cached.ready && Date.now() - cached.at < 36e5);
+  if (!cached || Date.now() - cached.at >= 36e5) {
+    fetch('https://marketing.hakrb.cc/functions/v1/ai-assistant', { headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var ready = !!(j && j.ready);
+        try { sessionStorage.setItem('ha_ai_ready', JSON.stringify({ ready: ready, at: Date.now() })); } catch (e) {}
+        if (ready && !HA_AI_ENABLED) { var st = document.getElementById('haAiSoonCss'); if (st) st.remove(); var o = document.getElementById('haAiSoon'); if (o) o.remove(); if (document.body) document.body.classList.remove('ha-ai-soon-on'); window.HA_AI_ENABLED = true; }
+      }).catch(function () {});
+  }
   window.HA_AI_ENABLED = HA_AI_ENABLED;
   if (HA_AI_ENABLED) return;
-  var css = document.createElement('style');
+  var css = document.createElement('style'); css.id = 'haAiSoonCss';
   var H = 'html:root body:not(#ha0) ';
   css.textContent = H + '.ha-cat[href^="study-summary.html"],' + H + '.ha-cat[href^="study-exam.html"],' + H + '.ha-cat[href^="study-language.html"],' + H + '[data-ha-ai]{display:none!important}' +
     'html:root body.ha-ai-soon-on:not(#ha0) > *:not(#haAiSoon){display:none!important}' +

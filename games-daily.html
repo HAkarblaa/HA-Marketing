@@ -77,5 +77,5 @@ $('spin').onclick=async()=>{if(turning)return;turning=true;$('spin').disabled=tr
   setTimeout(()=>{st.spun=true;st.spin_prize=r.prize;st.points=r.points;render();toast(`🎉 ربحت ${r.prize} نقطة!`);navigator.vibrate?.([80,40,80]);turning=false},4300)}catch(er){toast(errMsg(er));turning=false;$('spin').disabled=false}};
 (async()=>{if(!await me())return;try{st=await rpc('ha_daily_state');drawWheel(st.wheel);if(st.spun){const seg=360/st.wheel.length;rot=360-(st.spin_idx*seg+seg/2);$('wheel').style.transition='none';$('wheel').style.transform=`rotate(${rot}deg)`;setTimeout(()=>$('wheel').style.transition='',50)}render()}catch(e){$('missions').innerHTML='<div class="empty">'+esc(errMsg(e))+'</div>'}})();
 </script>
-<script src="ha-role-bottom-nav.js?v=20261230-1" defer></script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>

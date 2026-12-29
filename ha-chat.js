@@ -1180,6 +1180,21 @@ async function boot() {
   if (/^[0-9a-f-]{36}$/i.test(sp.get('profile') || '')) setTimeout(() => showProfile(sp.get('profile')), 300);
   if (sp.get('privacy') === '1') setTimeout(privacySheet, 300);
   if (sp.get('call')) window.HAChatCall.openIncoming(sp.get('call'), sp.get('answer') === '1');
+  // من صفحة صاحب الشغل أو من الطلب: ?to=<user>&start=voice|video&order=<src>:<id>:<title> (2026-12-31)
+  const to = sp.get('to');
+  if (/^[0-9a-f-]{36}$/i.test(to || '') && to !== S.me.id) {
+    try {
+      const id = await rpc('ha_chat_open_direct', { other: to }); await loadList();
+      history.replaceState(null, '', location.pathname + '#c=' + id);
+      const ord = (sp.get('order') || '').split(':');
+      if (ord.length >= 2 && /^(shop|service|rental)$/.test(ord[0]) && /^[0-9a-zA-Z-]{1,40}$/.test(ord[1])) {
+        const k = 'ha_ord_shared_' + id + '_' + ord[0] + ord[1];
+        if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); await rpc('ha_chat_send', { conv: id, p_kind: 'order', p_body: '', p_meta: { src: ord[0], id: ord[1], title: decodeURIComponent(ord.slice(2).join(':') || 'طلب') }, p_reply_to: null }).catch(() => {}); }
+      }
+      const st = sp.get('start');
+      if (st === 'voice' || st === 'video') setTimeout(() => window.HAChatCall.start(id, st), 500);
+    } catch (e) { toast(errMsg(e)); }
+  }
   // من صفحة «تواصل معنا»: ?support=chat|voice|video
   const sup = sp.get('support');
   if (sup) {

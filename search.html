@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>البحث - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.sbox{position:sticky;top:58px;z-index:6;display:flex;gap:8px;background:var(--ps-bg,#f2f6f4);padding:4px 0 10px}
+.sbox input{flex:1;height:50px;border-radius:16px;border:1.5px solid #cbd5e1;padding:0 16px;font:600 16px Tahoma;background:#fff}.sbox input:focus{outline:0;border-color:#078a63;box-shadow:0 0 0 3px #078a6326}
+.grp{margin-bottom:14px}.grp h3{margin:0 4px 7px;font-size:14px;color:#475569;display:flex;justify-content:space-between}
+.r{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:9px 10px;margin-bottom:6px;text-decoration:none;color:inherit}
+.r .im{width:48px;height:48px;border-radius:12px;background:#f1f5f9 center/cover;flex:none;display:grid;place-items:center;font-size:24px}.r .im.round{border-radius:50%}
+.r .t{flex:1;min-width:0}.r b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r small{color:var(--ps-muted);font-size:12px}
+.r .p{font-weight:800;color:#078a63;font-size:13px;white-space:nowrap}
+.hint{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.hint button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}
+.none{text-align:center;color:var(--ps-muted);padding:30px 10px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>🔍 البحث</h1></header>
+<main class="ps-wrap">
+<div class="sbox" data-hm-keep><input id="q" type="search" placeholder="🔍 دوّر على منتج، خدمة، إيجار، لعبة، شخص…" autocomplete="off" enterkeyhint="search"></div>
+<div id="out"><div class="ps-card"><b>شنو تدوّر؟</b><p class="muted" style="margin:4px 0">اكتب كلمتين وتطلعلك النتائج من كل الأقسام.</p><div class="hint" data-hm-keep id="hint"></div></div></div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+const PAGES=[['لودو','ludo.html','🎲','ألعاب'],['شطرنج','chess.html','♟️','ألعاب'],['دومينو','domino.html','🁫','ألعاب'],['دامة','dama.html','⛀','ألعاب'],['إكس أو XO','tic-tac-toe.html','❌','ألعاب'],['ركلات الجزاء','penalties.html','⚽','ألعاب'],['ساحة الألعاب','games-lobby.html','🎮','ألعاب'],['البطولات','tournaments.html','🏆','ألعاب'],['عجلة الحظ والمهام','games-daily.html','🎡','ألعاب'],
+['مؤقت الدراسة','study-focus.html','⏱️','الدراسة'],['بطاقات الحفظ','study-flashcards.html','📇','الدراسة'],['بنك الأسئلة','study-quiz.html','📝','الدراسة'],['تحويل الملفات PDF','file-tools.html','📄','الدراسة'],['المكتبة','study-library.html','📚','الدراسة'],
+['تكسي','taxi.html','🚕','النقل'],['مندوب توصيل دلفري','delivery.html','🛵','النقل'],['دليل النقل','transport-directory.html','📒','النقل'],['المباريات','football-matches.html','⚽','الرياضة'],['توقع المباريات','match-predictions.html','🎯','الرياضة'],['الجم','gym.html','🏋️','الرياضة'],
+['الإيجارات','rentals.html','🏠','أقسام'],['بيع وشراء','marketplace.html','🏷️','أقسام'],['المتاجر والتسوق','shop.html','🏪','أقسام'],['الخدمات والفنيين','services.html','🛠️','أقسام'],['ادعُ صديق','invite.html','🎁','حسابي'],['أكوادي وباقاتي','my-codes.html','🎟️','حسابي'],['تواصل معنا','ha-contact.html','☎️','حسابي']];
+const HINTS=['موبايل','شقة','كهربائي','لودو','تكسي','مولدة','حلاق'];
+const PER={day:'باليوم',week:'بالأسبوع',month:'بالشهر',year:'بالسنة'};
+const money=(v,c)=>v==null?'':(c==='USD'?'$'+Number(v).toLocaleString('en-US'):Number(v).toLocaleString('en-US')+' د.ع');
+const norm=s=>String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+const img=u=>u?`style="background-image:url('${esc(u)}')"`:'';
+const rentImg=p=>p?'https://marketing.hakrb.cc/storage/v1/object/public/rentals/'+p:'';
+const clsImg=p=>p?(/^https?:/.test(p)?p:'https://marketing.hakrb.cc/storage/v1/object/public/ha-classifieds/'+p):'';
+function row(href,im,ico,t,s,p,round){return `<a class="r" href="${href}"><span class="im ${round?'round':''}" ${img(im)}>${im?'':ico}</span><span class="t"><b>${esc(t)}</b><small>${esc(s||'')}</small></span>${p?`<span class="p">${esc(p)}</span>`:''}</a>`}
+function grp(title,items,more){return items.length?`<div class="grp"><h3><span>${title}</span>${more?`<a href="${more}" style="color:#078a63;text-decoration:none">الكل ←</a>`:''}</h3>${items.join('')}</div>`:''}
+let seq=0;
+async function go(){const q=$('q').value.trim();history.replaceState(null,'',q?'?q='+encodeURIComponent(q):location.pathname);
+  if(q.length<2){$('out').innerHTML=$('out').dataset.empty;bindHints();return}
+  const my=++seq;const nq=norm(q);
+  const pages=PAGES.filter(p=>norm(p[0]+' '+p[3]).includes(nq)).slice(0,6).map(p=>row(p[1],'',p[2],p[0],p[3]));
+  $('out').innerHTML=grp('📌 صفحات',pages)+'<div class="ps-card muted center">جاري البحث…</div>';
+  let d={};try{d=await rpc('ha_global_search',{p_q:q})||{}}catch(e){}
+  if(my!==seq)return;
+  const h=grp('📌 صفحات',pages)
+   +grp('🛍️ منتجات',(d.products||[]).map(x=>row('product-details.html?id='+x.id,x.image,'📦',x.name,x.store||'',money(x.price))),'shop.html')
+   +grp('🏪 متاجر',(d.stores||[]).map(x=>row(x.owner?'pro.html?u='+x.owner:'shop.html',x.image,'🏪',x.name,x.place||'')),'shop.html')
+   +grp('🛠️ خدمات',(d.services||[]).map(x=>row('services.html',x.image,x.icon||'🛠️',x.name,'اطلب خدمة')),'services.html')
+   +grp('👷 فنيين ومقدمي خدمات',(d.providers||[]).map(x=>row(x.owner?'pro.html?u='+x.owner:'services.html',x.image,'👷',x.name,[x.category,x.place].filter(Boolean).join(' • '),x.price?('من '+money(x.price)):'')),'services.html')
+   +grp('🏠 إيجارات',(d.rentals||[]).map(x=>row('rentals.html?id='+x.id,rentImg(x.image),'🏠',x.title,x.place,money(x.price,x.currency)+' '+(PER[x.period]||''))),'rentals.html')
+   +grp('🏷️ بيع وشراء',(d.classifieds||[]).map(x=>row('marketplace.html',clsImg(x.image),'🏷️',x.title,x.place,money(x.price,x.currency))),'marketplace.html')
+   +grp('👤 أشخاص',(d.people||[]).map(x=>row('pro.html?u='+x.id,x.avatar,'👤',x.name,x.username?'@'+x.username:'','',true)));
+  $('out').innerHTML=h||`<div class="none">🙁 ما لكينا شي لـ «${esc(q)}».<br>جرّب كلمة ثانية أو أقصر.</div>`}
+function bindHints(){const hb=$('hint');if(!hb)return;hb.innerHTML=HINTS.map(x=>`<button>${x}</button>`).join('');hb.onclick=e=>{const b=e.target.closest('button');if(b){$('q').value=b.textContent;go()}}}
+$('out').dataset.empty=$('out').innerHTML;bindHints();
+let t;$('q').oninput=()=>{clearTimeout(t);t=setTimeout(go,350)};$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(t);go();$('q').blur()}};
+const q0=new URLSearchParams(location.search).get('q');if(q0){$('q').value=q0;go()}else setTimeout(()=>$('q').focus(),300);
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

@@ -75,7 +75,7 @@ async function load(){
     const provider=providerMap[Number(o.provider_id)];
     const providerName=provider?(provider.name||provider.full_name||'مقدم الخدمة'):'بانتظار مقدم خدمة';
 
-    return `<div class="card">
+    return `<div class="card" data-service-order="${Number(o.id)}" data-has-provider="${o.provider_id?1:0}">
       <b>طلب #${o.id}</b>
       <span class="badge">${esc(S[o.status]||o.status)}</span>
       <h3>${esc(category?.name||o.order_type||o.service_type||'خدمة')}</h3>
@@ -112,7 +112,7 @@ async function cancelOrder(id){
 }
 
 load();
-</script><script src="ha-role-bottom-nav.js?v=20261230-1" defer></script><script src="ha-lux-icons.js?v=20260930-1" defer></script><script src="ha-card-customizer.js?v=20261001-1" defer></script>
+</script><script src="ha-role-bottom-nav.js?v=20261231-1" defer></script><script src="ha-lux-icons.js?v=20260930-1" defer></script><script src="ha-card-customizer.js?v=20261001-1" defer></script>
 <style id="ha-hide-messages-ui">
 /* Hide messaging entry points, including links added after page load. */
 html body :is(#haMessagingHiddenOverride#haMessagingHiddenOverride,
@@ -122,4 +122,5 @@ a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-pre
 html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
 html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
 </style>
+<script src="ha-order-chat.js?v=20261231-1" defer></script>
 </body></html>
