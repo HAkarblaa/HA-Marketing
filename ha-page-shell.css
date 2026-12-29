@@ -47,3 +47,10 @@ details[open]>summary .go{transform:rotate(-90deg)}
 .ps-tile .n{position:absolute;top:10px;left:10px;background:#dc2626;color:#fff;border-radius:99px;font-size:11px;font-weight:bold;min-width:22px;padding:1px 7px}
 .ps-tile .n[hidden]{display:none}
 .c-orange .i{background:#ffedd5}.c-blue .i{background:#e0f2fe}.c-yellow .i{background:#fef9c3}.c-rose .i{background:#ffe4e6}.c-purple .i{background:#f3e8ff}.c-green .i{background:#dcfce7}.c-slate .i{background:#f1f5f9}
+
+/* شكل الكمبيوتر (2026-12-31): الصفحات أعرض شوية والقوائم بأعمدة */
+@media(min-width:1000px){
+.ps-wrap{max-width:900px}
+.ps-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ps-top h1{font-size:20px}
+}

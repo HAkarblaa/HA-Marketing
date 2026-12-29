@@ -103,3 +103,5 @@ body.ps{--ps-pri:#078a63;--ps-pri-soft:#e7f6ef}
 /* الدفعة 3 (2026-12-30): صفحات الأقسام الكبيرة أبسط، بدون شارة "موقعك الحالي" وبدون صورة الغلاف المكررة */
 html.ha-hm-hub .ha-header .ha-location{display:none!important}
 html.ha-hm-hub .ha-main > .ha-section-cover{display:none!important}
+/* الدفعة 5: زر "العودة للرئيسية" بصفحات الأقسام مو محتاجينه، الشريط السفلي بيه الرئيسية */
+html.ha-hm-hub .ha-section-head > a.ha-more{display:none!important}
