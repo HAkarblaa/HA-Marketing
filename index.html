@@ -56,6 +56,11 @@ html[data-ha-dark] .hm3 .stu{background:#13243a;border-color:#1e3a5f}html[data-h
 .hm3 .sec .ch a{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:bold}
 .hm3 .sec .ch a:active{background:rgba(255,255,255,.35)}
 .hm3 .s1{background:linear-gradient(135deg,#2563eb,#1e40af)}.hm3 .s2{background:linear-gradient(135deg,#9333ea,#6b21a8)}.hm3 .s3{background:linear-gradient(135deg,#059669,#047857)}
+/* مقترحاتكم */
+.hm3 .sug{display:flex;align-items:center;gap:12px;margin:4px 16px 14px;padding:14px;border-radius:20px;background:linear-gradient(135deg,#fff7d6,#fde68a);border:1px solid #fcd34d;box-shadow:0 8px 20px rgba(146,64,14,.08)}
+.hm3 .sug .e{font-size:32px}.hm3 .sug .t{flex:1;min-width:0}.hm3 .sug b{display:block;color:#78350f;font-size:16px}.hm3 .sug small{color:#92400e;font-size:12.5px}
+.hm3 .sug em{background:#d97706;color:#fff;border-radius:12px;padding:7px 12px;font-weight:bold;font-size:13px;font-style:normal;white-space:nowrap}
+html[data-ha-dark] .hm3 .sug{background:#2a2310;border-color:#5b4610}html[data-ha-dark] .hm3 .sug b{color:#fde68a}html[data-ha-dark] .hm3 .sug small{color:#fcd34d}
 /* الجديد */
 .hm3 .news{display:flex;gap:10px;overflow-x:auto;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .hm3 .news::-webkit-scrollbar{display:none}
@@ -109,18 +114,11 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
   <div class="ch"><a href="games-lobby.html">🎮 ساحة الألعاب</a><a href="tournaments.html">🏟️ البطولات</a><a href="games-daily.html">🎡 العجلة</a></div>
 </div>
 <div class="sec s3" data-href="ha-contact.html" role="link" tabindex="0"><img src="ha-home-contact.webp" alt="">
-  <div class="tx"><b>تواصل معنا</b><small>راسلنا أو اتصل بينا من داخل التطبيق</small></div>
-  <div class="ch"><a href="messages.html?support=chat">💬 مراسلة</a><a href="messages.html?support=voice">📞 اتصال</a></div>
+  <div class="tx"><b>تواصل معنا</b><small>راسلنا، اتصل بينا، أو دز اقتراحك للإدارة</small></div>
+  <div class="ch"><a href="messages.html?support=chat">💬 مراسلة</a><a href="messages.html?support=voice">📞 اتصال</a><a href="suggestions.html">💡 اقتراح</a></div>
 </div>
 
-<h3 class="s">الجديد</h3>
-<div class="news">
-  <a href="tournaments.html"><b>🏟️ البطولات وصلت!</b><small>مجموعات وخروج مغلوب مثل كأس العالم</small></a>
-  <a href="study-flashcards.html"><b>📇 بطاقات الحفظ</b><small>احفظ أسرع وراجع بذكاء</small></a>
-  <a href="study-quiz.html"><b>❓ بنك الأسئلة</b><small>اختبر نفسك بأسئلة كل مادة</small></a>
-  <a href="games-daily.html"><b>🎡 مهام يومية وعجلة</b><small>كل يوم جوائز ونقاط جديدة</small></a>
-  <a href="study-focus.html"><b>⏱️ مؤقت التركيز</b><small>ادرس بجلسات وجمّع أيام متتالية</small></a>
-</div>
+
 </div>
 
 <div class="ov" id="ov"></div>
@@ -131,6 +129,7 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
   <a href="orders-center.html"><span>📦</span>طلباتي</a>
   <a href="messages.html"><span>💬</span>الرسائل</a>
   <a href="ha-contact.html"><span>☎️</span>تواصل معنا</a>
+  <a href="suggestions.html"><span>💡</span>مقترحاتكم</a>
   <a href="ha-calls.html" id="callsLink" hidden><span>📞</span>مكالمات الدعم</a>
   <hr>
   <a href="study.html"><span>🎓</span>الدراسة</a>
@@ -146,6 +145,7 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
     <a href="admin-study-plus.html"><span>🎓</span>الوزاري والعدّاد</a>
     <a href="admin-tournaments.html"><span>🏆</span>البطولات</a>
     <a href="admin-home-ticker.html"><span>📰</span>شريط الأخبار</a>
+    <a href="admin-suggestions.html"><span>💡</span>مقترحات المستخدمين</a>
     <a href="shop.html"><span>🛒</span>التسوق (مخفي)</a>
     <a href="taxi-delivery.html"><span>🚕</span>النقل والتكسي (مخفي)</a>
   </div>

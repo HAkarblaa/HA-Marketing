@@ -1,161 +1,88 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!-- HA: account required for app pages -->
-<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate strong{font-size:24px}#haAccountGate p{max-width:420px;line-height:1.8}#haAccountGate button,#haAccountGate a{border:0;border-radius:12px;padding:12px 22px;background:#111;color:#fff;text-decoration:none;font:inherit;cursor:pointer}#haAccountGate [hidden]{display:none!important}</style>
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
 <script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
 <noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
-<script src="ha-account-gate.js?v=20261010-speed1"></script>
-<script id="ha-modern-boot">document.documentElement.setAttribute('data-ha-modern','1');document.documentElement.setAttribute('data-ha-theme','light');document.documentElement.style.colorScheme='light';</script>
-
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="ha-account-gate.js?v=20261222-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مقترحاتكم - HA Marketing</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261220-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
 
+.sg-hero{background:linear-gradient(135deg,#fff7d6,#fde68a);border:1px solid #fcd34d;border-radius:22px;padding:16px;display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.sg-hero .e{font-size:40px}.sg-hero b{display:block;font-size:16px;color:#78350f}.sg-hero small{color:#92400e;font-size:12.5px;line-height:1.7}
+.sg-kind{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.sg-kind button{border:1.5px solid #e2e8f0;background:#fff;border-radius:99px;padding:7px 13px;font:bold 13px Tahoma;color:#334155;cursor:pointer}
+.sg-kind button.on{background:#e7f6ef;border-color:#078a63;color:#078a63}
+#message{width:100%;min-height:130px;border:1.5px solid #d6e1ea;border-radius:16px;padding:12px;font:15px/1.7 Tahoma;resize:vertical;background:#f8fafc;outline:none}
+#message:focus{border-color:#078a63;background:#fff;box-shadow:0 0 0 3px rgba(7,138,99,.12)}
+.sg-count{text-align:left;color:#94a3b8;font-size:11px;margin-top:2px}
+#sendBtn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:14px;font:900 16px Tahoma;color:#fff;background:linear-gradient(135deg,#078a63,#06a271);box-shadow:0 10px 22px rgba(7,138,99,.28);cursor:pointer}
+#sendBtn:disabled{opacity:.6}
+.sg-item{background:#fff;border:1px solid #e3ece8;border-radius:16px;padding:12px;margin-bottom:8px}
+.sg-item .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.sg-st{font-size:11.5px;font-weight:bold;border-radius:99px;padding:2px 10px}
+.sg-st.new{background:#fff7ed;color:#c2410c}.sg-st.reviewed{background:#e7f6ef;color:#078a63}.sg-st.closed{background:#f1f5f9;color:#64748b}
+.sg-item p{margin:0;white-space:pre-wrap;line-height:1.8;font-size:14px}
+.sg-reply{margin-top:8px;background:#eff6ff;border-inline-start:3px solid #2563eb;border-radius:10px;padding:8px 10px;font-size:13px;color:#1e3a8a}
+.sg-reply b{display:block;font-size:12px;color:#2563eb}
+.sg-time{color:#94a3b8;font-size:11px}
 
-
-<link rel="stylesheet" href="ha-lux-icons.css?v=20260930-1"><link rel="stylesheet" href="ha-all-sections-premium.css?v=20260930-1"><link rel="stylesheet" href="ha-unified-sections-final.css?v=20261001-1"><link rel="stylesheet" href="ha-card-customizer.css?v=20261001-compact3">
-<link rel="stylesheet" href="ha-modern-green.css?v=20261217-clean1">
-<style id="ha-suggestions-main-layout-final">
-body.ha-suggestions-page .ha-main{padding-bottom:118px!important}
-body.ha-suggestions-page .suggestion-card{
-  margin:0 0 14px!important;padding:18px!important;border:1px solid #e3ebef!important;
-  border-radius:20px!important;background:#fff!important;box-shadow:0 8px 22px rgba(30,65,90,.07)!important
-}
-body.ha-suggestions-page textarea{
-  width:100%!important;min-height:165px!important;resize:vertical!important;padding:14px!important;
-  border-radius:14px!important;border:1px solid #dbe5ea!important;background:#f9fbfc!important;
-  color:#17334f!important;font:inherit!important;outline:0!important
-}
-body.ha-suggestions-page textarea:focus{border-color:#0aa978!important;box-shadow:0 0 0 3px rgba(10,169,120,.08)!important}
-body.ha-suggestions-page .send{
-  width:100%!important;min-height:48px!important;margin-top:10px!important;border:0!important;border-radius:13px!important;
-  background:linear-gradient(135deg,#07885f,#0aa978)!important;color:#fff!important;font-weight:900!important
-}
-body.ha-suggestions-page .status{margin-top:10px!important;color:#65778b!important}
-body.ha-suggestions-page .item{padding:12px 0!important;border-bottom:1px solid #edf1f4!important;color:#1c3651!important;line-height:1.7!important}
-body.ha-suggestions-page .item:last-child{border-bottom:0!important}
-body.ha-suggestions-page .badge{
-  display:inline-block!important;padding:5px 8px!important;border-radius:999px!important;background:#edf6f2!important;
-  color:#087b59!important;font-size:10px!important;font-weight:900!important
-}
-body.ha-suggestions-page small{color:#7b8998!important}
 </style>
-<script src="ha-section-artwork.js?v=20261010-speed1"></script>
 </head>
-<body class="ha-premium-section-page ha-all-sections-layout ha-suggestions-page ha-ui-final ha-family-suggestions"><div class="ha-app"><header class="ha-header">
-  <div class="ha-topline">
-    <div class="ha-brand">
-      <div class="ha-logo"><img src="ha-logo-transparent.png" alt="HA"></div>
-      <div class="ha-brand-text"><strong>HA Marketing</strong><small>منصة واحدة لكل احتياجاتك</small></div>
-    </div>
-    <div class="ha-location" id="haLocation"><span class="pin">📍</span><div><b>موقعك الحالي</b><small>اضغط لتحديد موقعك</small></div></div>
-    <div class="ha-bell">🔔</div>
-    <a class="ha-page-menu" href="index.html" aria-label="الرئيسية">☰</a>
-  </div>
-</header><div class="ha-search-wrap"><div class="ha-search"><span class="glass">⌕</span><input id="haSearch" type="search" placeholder="ابحث في مقترحاتك..."><span class="mic" aria-label="خيارات البحث">☷</span></div></div><main class="ha-main"><div class="ha-section-head">
-  <div class="ha-section-titlebox"><h1>💡 مقترحاتكم</h1><p>شاركنا فكرتك أو اقتراحك لتطوير HA Marketing</p></div>
-  <a class="ha-more" href="index.html">العودة للرئيسية ←</a>
-</div>
-  
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>💡 مقترحاتكم</h1></header>
+<main class="ps-wrap">
 
-  
-    <h1>مقترحاتكم</h1>
-    <p>اكتب أي فكرة أو اقتراح يساعدنا نطوّر التطبيق. المقترح يوصل مباشرة إلى الأدمن الرئيسي.</p>
-  </div>
+<div class="sg-hero"><span class="e">💡</span><span><b>عندك فكرة أو ملاحظة؟</b><small>اكتبها هنا وتوصل مباشرة للإدارة. نقرا كل المقترحات، ونرد عليك هنا.</small></span></div>
+<section class="ps-card">
+  <h2 class="ps-h">نوع المقترح</h2>
+  <div class="sg-kind" id="kind"><button class="on" data-k="فكرة">💡 فكرة جديدة</button><button data-k="تحسين">✨ تحسين</button><button data-k="مشكلة">🐞 مشكلة</button><button data-k="سؤال">❓ سؤال</button></div>
+  <textarea id="message" maxlength="3000" placeholder="اكتب مقترحك هنا… مثلاً: أريد لعبة جديدة، أو قسم للدراسة، أو شي ما يشتغل عندي"></textarea>
+  <div class="sg-count" id="count">0 / 3000</div>
+  <button id="sendBtn" type="button">إرسال للإدارة 📨</button>
+</section>
+<section class="ps-card">
+  <h2 class="ps-h">مقترحاتي</h2>
+  <div id="mine"><div class="muted center">جاري التحميل…</div></div>
+</section>
 
-  <div class="suggestion-card">
-    <textarea id="message" maxlength="3000" placeholder="اكتب مقترحك هنا..."></textarea>
-    <button id="sendBtn" class="send" type="button">إرسال المقترح</button>
-    <div id="status" class="status"></div>
-  </div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
 
-  <div class="suggestion-card">
-    <h3>مقترحاتي السابقة</h3>
-    <div id="mine">جاري التحميل...</div>
-  </div>
-</main></div><nav class="ha-bottom"><div class="ha-bottom-inner">
-<a class="ha-nav active" href="index.html"><span class="nicon">🏠</span><span>الرئيسية</span></a>
-<a class="ha-nav" href="orders-center.html"><span class="nicon">🛍️</span><span>طلباتي</span></a>
-<a class="ha-nav" href="notifications-center.html"><span class="nicon ha-nav-badge">🔔</span><span>الإشعارات</span></a>
-<a class="ha-nav" href="study.html"><span class="nicon">🎓</span><span>الدراسة</span></a>
-<a class="ha-nav" href="account.html"><span class="nicon">👤</span><span>حسابي</span></a>
-</div></nav><script>
-const db=supabase.createClient(
-  'https://marketing.hakrb.cc',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',
-  {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}}
-);
-
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
-
-let me=null;
-
-async function init(){
-  const {data:{session}}=await db.auth.getSession();
-  if(!session){location.href='login.html?next=suggestions.html';return}
-  me=session.user;
-  loadMine();
-}
-
-sendBtn.onclick=async()=>{
-  const text=message.value.trim();
-  if(text.length<3)return alert('اكتب المقترح أولاً');
-
-  sendBtn.disabled=true;
-  status.textContent='جاري إرسال المقترح...';
-
-  const {data,error}=await db.rpc('submit_user_suggestion',{p_message:text});
-  sendBtn.disabled=false;
-
-  if(error){
-    status.textContent='تعذر الإرسال: '+error.message;
-    return;
-  }
-
-  message.value='';
-  status.textContent='✅ تم إرسال مقترحك إلى الأدمن الرئيسي.';
-  await loadMine();
-};
-
+let kind='فكرة',uid=null;
+document.querySelectorAll('#kind button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('#kind button').forEach(x=>x.classList.toggle('on',x===b))});
+$('message').addEventListener('input',()=>{$('count').textContent=$('message').value.length+' / 3000'});
+const NAMES={new:'⏳ وصل للإدارة',reviewed:'✅ انقرا',closed:'✔️ مغلق'};
 async function loadMine(){
-  const {data,error}=await db.from('user_suggestions')
-    .select('*')
-    .eq('user_id',me.id)
-    .order('created_at',{ascending:false})
-    .limit(30);
-
-  if(error){
-    mine.textContent='شغّل ملف SQL الجديد أولاً: '+error.message;
-    return;
-  }
-
-  const names={new:'⏳ جديد',reviewed:'✅ تمت المراجعة',closed:'✔️ مغلق'};
-  mine.innerHTML=(data||[]).map(x=>`
-    <div class="item">
-      <span class="badge">${names[x.status]||esc(x.status)}</span>
-      <div style="margin:8px 0;line-height:1.8">${esc(x.message)}</div>
-      ${x.admin_note?`<small>رد الإدارة: ${esc(x.admin_note)}</small><br>`:''}
-      <small>${new Date(x.created_at).toLocaleString('ar-IQ')}</small>
-    </div>
-  `).join('')||'ما عندك مقترحات سابقة.';
+  const {data,error}=await db.from('user_suggestions').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(30);
+  if(error){$('mine').innerHTML='<div class="muted center">'+esc(errMsg(error))+'</div>';return}
+  $('mine').innerHTML=(data||[]).map(x=>`<div class="sg-item"><div class="top"><span class="sg-st ${esc(x.status)}">${NAMES[x.status]||esc(x.status)}</span><span class="sg-time">${new Date(x.created_at).toLocaleDateString('ar-IQ',{day:'numeric',month:'long'})}</span></div><p>${esc(x.message)}</p>${x.admin_note?`<div class="sg-reply"><b>رد الإدارة</b>${esc(x.admin_note)}</div>`:''}</div>`).join('')||'<div class="muted center">ما دزّيت مقترحات بعد. أول مقترح منك؟ 🙂</div>';
 }
+$('sendBtn').onclick=async()=>{
+  const t=$('message').value.trim();
+  if(t.length<3)return toast('اكتب المقترح أول');
+  $('sendBtn').disabled=true;$('sendBtn').textContent='جاري الإرسال…';
+  const {error}=await db.rpc('submit_user_suggestion',{p_message:'['+kind+'] '+t});
+  $('sendBtn').disabled=false;$('sendBtn').textContent='إرسال للإدارة 📨';
+  if(error)return toast('ما انرسل: '+errMsg(error));
+  $('message').value='';$('count').textContent='0 / 3000';toast('✅ وصل مقترحك للإدارة، شكراً');loadMine();
+};
+(async()=>{const u=await me();if(!u)return;uid=u.id;loadMine()})();
 
-init();
 </script>
-<script src="ha-lux-icons.js?v=20261008-all-sections1" defer></script><script src="ha-card-customizer.js?v=20261217-clean1" defer></script>
-<script src="ha-modern-green.js?v=20261010-speed1"></script>
-<style id="ha-hide-messages-ui">
-/* Hide messaging entry points, including links added after page load. */
-html body :is(#haMessagingHiddenOverride#haMessagingHiddenOverride,
-a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-premium,
-#driverChatBtn,#deliveryChatBtn,#chatDriverBtn,#driverChatSheet,#deliveryChatSheet,#chatSheet,
-[data-ha-messaging-hidden],[data-filter="chat"],.item[data-type="chat"]){display:none!important;visibility:hidden!important;pointer-events:none!important}
-html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
-html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
-</style>
-</body>
-</html>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>
