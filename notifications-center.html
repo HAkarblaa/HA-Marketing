@@ -388,8 +388,11 @@ function render(){
   }
 
   list.innerHTML='';
+  let lastGroup='';
+  const dayKey=t=>{const d=new Date(t),n0=new Date();const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),b=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());const k=Math.round((b-a)/864e5);return k<=0?'اليوم':k===1?'البارحة':k<7?'هذا الأسبوع':'أقدم'};
 
   data.forEach(n=>{
+    const g=dayKey(n.created_at);if(g!==lastGroup){lastGroup=g;const h=document.createElement('div');h.className='ngroup';h.textContent=g;list.appendChild(h);}
     const typ=notifType(n);
     const sec=notifSection(n);
 
@@ -429,12 +432,13 @@ function render(){
       const s=document.createElement('span');
       s.className='section-badge';
       s.textContent=sectionLabel(sec);
-      meta.appendChild(s);
+      if(!/^[a-z0-9_]+$/i.test(s.textContent))meta.appendChild(s);
     }
 
     const type=document.createElement('span');
     type.className='type';
     type.textContent=typeLabel(typ);
+    if(/^[a-z0-9_]+$/i.test(type.textContent))type.hidden=true;
 
     const time=document.createElement('span');
     time.className='time';
@@ -458,7 +462,7 @@ function render(){
       item.appendChild(img);
     }
 
-    if(n.content){
+    if(n.content && String(n.content).trim()!==String(notifBody(n)).trim() && String(n.content).trim()!==String(n.title||'').trim()){
       const cp=document.createElement('div');
       cp.className='content-preview';
       cp.textContent=n.content;
@@ -676,6 +680,23 @@ a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-pre
 [data-ha-messaging-hidden],[data-filter="chat"],.item[data-type="chat"]){display:none!important;visibility:hidden!important;pointer-events:none!important}
 html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
 html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
+
+/* ترتيب الإشعارات (2026-12-31) */
+.wrap{max-width:760px!important}
+.summary{display:flex!important;gap:8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;margin:4px 0 10px!important}
+.summary .stat{flex:1;display:flex!important;align-items:center;justify-content:center;gap:8px;padding:10px!important;border-radius:14px!important;background:#fff!important;border:1px solid #e2e8f0!important}
+.summary .stat b{font-size:20px!important}.summary .stat small{font-size:13px!important}
+.actions{display:flex!important;gap:6px!important;overflow-x:auto;flex-wrap:nowrap!important;margin-bottom:8px!important;scrollbar-width:none}
+.actions button{flex:none!important;height:38px!important;padding:0 12px!important;border-radius:999px!important;font-size:13px!important;white-space:nowrap}
+.filters{display:flex!important;gap:6px!important;overflow-x:auto;flex-wrap:nowrap!important;margin-bottom:10px!important;scrollbar-width:none;padding-bottom:2px}
+.filters::-webkit-scrollbar,.actions::-webkit-scrollbar{display:none}
+.filters .filter{flex:none!important;white-space:nowrap;height:36px;padding:0 14px!important;border-radius:999px!important}
+.ngroup{font-weight:800;font-size:13px;color:#64748b;margin:12px 4px 6px}
+.list .item{padding:11px 12px!important;border-radius:16px!important;margin-bottom:8px!important;gap:10px!important}
+.list .item.unread{border-inline-start:4px solid #078a63!important;background:#f0fdf8!important}
+.list .item .body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.list .item .content-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px!important;padding:6px 10px!important}
+.list .item .notice-img{max-height:160px;object-fit:cover}
 </style>
 </body>
 </html>

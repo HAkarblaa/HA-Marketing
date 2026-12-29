@@ -2148,7 +2148,7 @@ body.ha-driver-layout .driver-external-map-menu{position:fixed!important;z-index
       </div>
 
       <div class="status-toggle">
-        <button id="availabilityBtn">متصل الآن</button>
+        <button id="availabilityBtn" data-hm-keep>🟢 أستقبل طلبات</button>
       </div>
     </div>
 
@@ -2299,8 +2299,7 @@ body.ha-driver-layout .driver-external-map-menu{position:fixed!important;z-index
   const mapShell=app.querySelector('.map-shell'),summary=app.querySelector('.summary');
   const workspace=document.createElement('div');workspace.id='haDriverWorkspace';
   workspace.innerHTML='<div class="ha-driver-tabs" role="tablist" aria-label="أقسام السائق">'+
-    '<button id="haDriverTab-requests" type="button" role="tab" data-driver-tab="requests" aria-controls="haDriverRequestsView" aria-selected="true">الطلبات</button>'+
-    '<button id="haDriverTab-map" type="button" role="tab" data-driver-tab="map" aria-controls="haDriverMapView" aria-selected="false" tabindex="-1">الخريطة</button>'+
+    '<button id="haDriverTab-requests" type="button" role="tab" data-driver-tab="requests" aria-controls="haDriverRequestsView" aria-selected="true">🗺️ الطلبات والخريطة</button>'+
     '<button id="haDriverTab-settings" type="button" role="tab" data-driver-tab="settings" aria-controls="haDriverSettingsView" aria-selected="false" tabindex="-1">حسابي والإعدادات</button></div>'+
     '<section id="haDriverRequestsView" role="tabpanel" aria-labelledby="haDriverTab-requests" data-driver-view="requests"></section>'+
     '<section id="haDriverMapView" role="tabpanel" aria-labelledby="haDriverTab-map" data-driver-view="map" hidden></section>'+
@@ -2310,12 +2309,13 @@ body.ha-driver-layout .driver-external-map-menu{position:fixed!important;z-index
   incoming.append(requests,accepted);
   // Distance and fare stay with the incoming request; the map no longer pushes it down.
   requests.querySelector('.request-section-head').after(summary);
-  document.getElementById('haDriverMapView').append(mapShell);
+  // 2026-12-31: الخريطة والطلبات بنفس الصفحة، الخريطة فوك وأكبر شي
+  incoming.prepend(mapShell);[300,1200].forEach(t=>setTimeout(()=>{try{if(typeof map!=='undefined')map.invalidateSize(false);}catch(_e){}},t));
   const vehicle=hero.querySelector('.driver-hidden-data');if(vehicle){vehicle.removeAttribute('aria-hidden');document.getElementById('haDriverVehicleDetails').append(vehicle);}
   const courier=app.querySelector('.shop-courier-link');if(courier)settings.append(courier);
   let active='requests',lastShown=null,pendingScroll=null;
-  const tabs=[...workspace.querySelectorAll('[data-driver-tab]')],views=[...workspace.querySelectorAll('[data-driver-view]')];
-  function hashView(){return location.hash==='#driverMap'?'map':location.hash==='#driverSettings'?'settings':'requests';}
+  const tabs=[...workspace.querySelectorAll('[data-driver-tab]')];if(document.getElementById('haDriverMapView'))document.getElementById('haDriverMapView').remove();const _t0=0,views=[...workspace.querySelectorAll('[data-driver-view]')];
+  function hashView(){return location.hash==='#driverMap'?'requests':location.hash==='#driverSettings'?'settings':'requests';}
   function show(name){
     if(!['requests','map','settings'].includes(name))return;
     active=name;views.forEach(v=>v.hidden=v.dataset.driverView!==name);
@@ -2817,11 +2817,11 @@ function watchCurrentRideStatus(rideId){
   });
 }
 
-window.addEventListener('ha-driver-push-ready',e=>{available=e.detail.available;availabilityBtn.textContent=available?'متصل الآن':'غير متصل';availabilityBtn.classList.toggle('off',!available);});
+window.addEventListener('ha-driver-push-ready',e=>{available=e.detail.available;availabilityBtn.textContent=available?'🟢 أستقبل طلبات':'⏸️ متوقف عن الطلبات';availabilityBtn.classList.toggle('off',!available);});
 
 availabilityBtn.onclick=()=>{
   available=!available;
-  availabilityBtn.textContent=available?'متصل الآن':'غير متصل';
+  availabilityBtn.textContent=available?'🟢 أستقبل طلبات':'⏸️ متوقف عن الطلبات';
   availabilityBtn.classList.toggle('off',!available);
   if(window.HA_TransportDriverPush)HA_TransportDriverPush.setAvailable(available).catch(()=>{});
   if(!available){
@@ -3491,6 +3491,16 @@ a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-pre
 [data-ha-messaging-hidden],[data-filter="chat"],.item[data-type="chat"]){display:none!important;visibility:hidden!important;pointer-events:none!important}
 html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
 html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
+</style>
+
+<style id="haDriverMerge">
+/* 2026-12-31: الطلبات والخريطة سوة، الخريطة أكبر شي، وزر الاستقبال واضح */
+#haDriverRequestsView .map-shell{margin:0 0 10px!important;border-radius:20px!important;overflow:hidden!important}
+#haDriverRequestsView .map-shell #map{height:56vh!important;min-height:320px!important;max-height:620px!important}
+#haDriverRequestsView .request-deck,#haDriverRequestsView .accepted-panel{margin-top:0!important}
+.status-toggle #availabilityBtn{min-width:150px!important;height:44px!important;border-radius:999px!important;font-weight:800!important;font-size:14px!important;background:#16a34a!important;color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(22,163,74,.35)!important}
+.status-toggle #availabilityBtn.off{background:#e2e8f0!important;color:#475569!important;box-shadow:none!important}
+.ha-driver-tabs{grid-template-columns:repeat(2,1fr)!important}
 </style>
 </body>
 </html>

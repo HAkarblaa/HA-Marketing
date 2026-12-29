@@ -358,3 +358,9 @@ body{background:var(--hc-bg)}
 /* طلب باقة داخل محادثة الدعم: أزرار قبول/رفض للإدارة */
 .hc-cr{display:flex;gap:6px;margin-top:8px}.hc-cr button{flex:1;border:0;border-radius:10px;padding:8px 6px;font:800 13px Tahoma,sans-serif;cursor:pointer;background:#078a63;color:#fff}
 .hc-cr button[data-ok="0"]{background:#fee2e2;color:#b91c1c}.hc-cr-done{margin-top:6px;font-size:12.5px;font-weight:800;color:#475569}
+
+/* بطاقة غرفة لعبة داخل المحادثة */
+.hc-gamecard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff!important;text-decoration:none}
+.hc-gamecard span{grid-row:1/3;font-size:30px}.hc-gamecard b{font-size:15px}.hc-gamecard small{opacity:.9;font-size:12px}
+/* 2026-12-31: الردود السريعة مخفية بطلب صاحب التطبيق */
+#qr.hc-qr{display:none!important}

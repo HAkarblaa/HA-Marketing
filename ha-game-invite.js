@@ -110,5 +110,16 @@ async function quick() {
 const jc = (sp.get('join') || '').toUpperCase();
 if (/^[A-F0-9]{8}$/.test(jc)) joinCode(jc);
 else if (sp.get('quick') === '1') quick();
+else if (/^[0-9a-f-]{36}$/i.test(sp.get('chat') || '')) (async () => {
+  // من الرسائل: نسوي غرفة وندز للمحادثة بطاقة «ادخل اللعبة» (2026-12-31)
+  await ready(); $('create')?.click();
+  for (let i = 0; i < 80 && !inRoom(); i++) await wait(150);
+  if (!inRoom()) return toast('ما انسوت الغرفة، جرّب مرة ثانية');
+  try {
+    await rpc('ha_chat_send', { conv: sp.get('chat'), p_kind: 'text', p_body: `🎮 تعال نلعب ${NAMES[GAME]}! اضغط «ادخل اللعبة»`, p_meta: { type: 'game_room', game: GAME, code: code() }, p_reply_to: null });
+    toast('✅ انرسلت الدعوة بالرسائل، ننتظر صديقك يدخل');
+    history.replaceState(null, '', location.pathname);
+  } catch (e) { toast(e.message); }
+})();
 else if (sp.get('friend') === '1') (async () => { await ready(); $('create')?.click(); for (let i = 0; i < 80 && !inRoom(); i++) await wait(150); if (inRoom()) inviteSheet(); })();
 })();

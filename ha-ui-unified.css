@@ -105,3 +105,28 @@ html.ha-hm-hub .ha-header .ha-location{display:none!important}
 html.ha-hm-hub .ha-main > .ha-section-cover{display:none!important}
 /* الدفعة 5: زر "العودة للرئيسية" بصفحات الأقسام مو محتاجينه، الشريط السفلي بيه الرئيسية */
 html.ha-hm-hub .ha-section-head > a.ha-more{display:none!important}
+
+/* ===== 2026-12-31: ترتيبات طلبها صاحب التطبيق ===== */
+/* الترفيه: شريط ساحة الألعاب واضح */
+#haLobbyBar,#haLobbyBar *{color:#fff!important}
+#haLobbyBar{background:linear-gradient(135deg,#7c3aed,#db2777)!important}
+#haLobbyBar em{font-style:normal;background:#fff;color:#7c3aed!important;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;white-space:nowrap}
+/* المقترحات المتكررة بصفحات الأقسام مخفية */
+html.ha-hm-hub .ha-smart-head,html.ha-hm-hub .ha-smart-grid{display:none!important}
+/* الشريط المتحرك (السلايدر) بصفحات الأقسام: أصغر وأرتب */
+html.ha-hm-hub .ha-smart-slider.ha-home-pattern-slider,html.ha-hm-hub .ha-home-pattern-slider .ha-slider-track,html.ha-hm-hub .ha-home-pattern-slider .ha-slider-loading,html.ha-hm-hub .ha-home-pattern-slider .ha-slide{height:190px!important;min-height:190px!important;border-radius:20px!important}
+html.ha-hm-hub .ha-home-pattern-slider .ha-slide-content{height:190px!important;min-height:190px!important;width:64%!important;padding:18px 18px 30px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+html.ha-hm-hub .ha-home-pattern-slider .ha-slide h3{font-size:22px!important;margin:6px 0 2px!important}
+html.ha-hm-hub .ha-home-pattern-slider .ha-slide p{font-size:12px!important;margin:0!important}
+html.ha-hm-hub .ha-home-pattern-slider .ha-slide-details{margin-top:10px!important;padding:7px 13px!important;font-size:12px!important;align-self:flex-start}
+html.ha-hm-hub .ha-home-pattern-slider .ha-slider-arrow{display:none!important}
+html.ha-hm-hub .ha-home-pattern-slider .ha-slider-dots{bottom:8px!important}
+/* الخدمات: مربعات مرتبة (أيقونة، اسم، وصف) */
+body.ha-family-services .ha-main .ha-cats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+@media(min-width:900px){body.ha-family-services .ha-main .ha-cats{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+body.ha-family-services .ha-main .ha-cats>.ha-cat.ha-cat{min-height:0!important;height:auto!important;padding:14px 10px 12px!important;border-radius:18px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;text-align:center!important;aspect-ratio:auto!important;max-height:none!important;box-shadow:0 6px 16px rgba(16,36,62,.12)!important}
+body.ha-family-services .ha-main .ha-cats>.ha-cat.ha-cat::before,body.ha-family-services .ha-main .ha-cats>.ha-cat.ha-cat::after,body.ha-family-services .ha-main .ha-cats>.ha-cat strong::after,body.ha-family-services .ha-main .ha-cats>.ha-cat strong::before{display:none!important;content:none!important}
+body.ha-family-services .ha-main .ha-cats>.ha-cat .ico{position:static!important;width:56px!important;height:56px!important;margin:0!important;border-radius:16px!important;background:#ffffffd9!important;box-shadow:none!important;transform:none!important}
+body.ha-family-services .ha-main .ha-cats>.ha-cat strong{position:static!important;font-size:15px!important;line-height:1.35!important;margin:0!important;color:#fff!important;transform:none!important}
+body.ha-family-services .ha-main .ha-cats>.ha-cat small{position:static!important;font-size:11.5px!important;line-height:1.45!important;margin:0!important;color:#ffffffe6!important;transform:none!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.ha-family-services .ha-main .ha-cats>.ha-cat .ha-feature-chevron,body.ha-family-services .ha-main .ha-cats>.ha-cat .ha-card-arrow{display:none!important}
