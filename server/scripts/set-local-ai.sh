@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # يربط أدوات الدراسة بالذكاء الاصطناعي الشغّال على نفس السيرفر (حاوية Ollama، أو أي خادم متوافق ويا OpenAI).
-# الاستخدام:  bash /opt/ha-marketing-independent/scripts/set-local-ai.sh
+# الاستخدام:  bash /opt/ha-marketing-independent/scripts/set-local-ai.sh [اسم الموديل]
+#   مثال:      bash .../set-local-ai.sh qwen2.5:3b   (بدون أسئلة)
 set -uo pipefail
 cd /opt/ha-marketing-independent
 F=functions.env; touch "$F"; chmod 600 "$F"
@@ -14,7 +15,8 @@ if [ -n "$C" ]; then
   echo "== الموديلات المنزّلة:"
   docker exec "$C" ollama list 2>/dev/null || true
   DEF=$(docker exec "$C" ollama list 2>/dev/null | awk 'NR==2{print $1}')
-  read -rp "اسم الموديل [$DEF]: " MODEL; MODEL="${MODEL:-$DEF}"
+  if [ -n "${1:-}" ]; then MODEL="$1"; else read -rp "اسم الموديل [$DEF]: " MODEL; MODEL="${MODEL:-$DEF}"; fi
+  docker exec "$C" ollama list 2>/dev/null | awk 'NR>1{print $1}' | grep -qx "$MODEL" || { echo "❌ الموديل $MODEL مو منزّل"; exit 1; }
   [ -n "$MODEL" ] || { echo "❌ ماكو موديل منزّل. نزّل واحد مثل: docker exec $C ollama pull qwen2.5:7b"; exit 1; }
   # الدوال تنضم لشبكة Ollama (ملف override يبقى حتى بعد deploy.sh)
   cat > docker-compose.override.yml <<YML
