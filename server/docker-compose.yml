@@ -51,6 +51,9 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       TURN_SECRET: ${TURN_SECRET:-}
       DENO_DIR: /deno-cache
+    # حتى الدوال توصل للذكاء المحلي الشغّال على نفس السيرفر (scripts/set-local-ai.sh)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./functions:/functions:ro
       - ./data/deno:/deno-cache

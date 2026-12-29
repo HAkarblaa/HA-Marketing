@@ -1,5 +1,5 @@
 // مساعد الذكاء الاصطناعي لأدوات الدراسة (التلخيص، الترجمة، إنشاء الأسئلة، بطاقات الحفظ).
-// يشتغل بـ Claude إذا ANTHROPIC_API_KEY موجود، وإلا بـ OpenAI إذا OPENAI_API_KEY موجود.
+// الترتيب: ذكاء محلي على السيرفر (AI_BASE_URL، أي خادم يحچي بطريقة OpenAI مثل Ollama)، ثم Claude (ANTHROPIC_API_KEY)، ثم OpenAI (OPENAI_API_KEY).
 // الموديل: ANTHROPIC_MODEL (الافتراضي claude-opus-5-6).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@1";
@@ -29,6 +29,20 @@ async function askClaude(key: string, msgs: Msg[]): Promise<string> {
   return res.content.filter((b: any) => b.type === "text").map((b: any) => b.text).join("").trim();
 }
 
+// ذكاء محلي (Ollama أو أي خادم متوافق ويا OpenAI) شغّال على نفس السيرفر
+async function askLocal(base: string, msgs: Msg[]): Promise<string> {
+  const key = Deno.env.get("AI_API_KEY") || "";
+  const r = await fetch(base.replace(/\/$/, "") + "/chat/completions", {
+    method: "POST", signal: AbortSignal.timeout(Number(Deno.env.get("AI_TIMEOUT_MS") || 180000)),
+    headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) },
+    body: JSON.stringify({ model: Deno.env.get("AI_MODEL") || "llama3.1", stream: false, temperature: .3,
+      messages: [{ role: "system", content: SYSTEM }, ...msgs.map((m) => ({ role: m.role === "assistant" || m.role === "system" ? m.role : "user", content: text(m.content) }))] }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error?.message || j.error || "الذكاء المحلي ما جاوب (" + r.status + ")");
+  return String(j.choices?.[0]?.message?.content || "").trim();
+}
+
 async function askOpenAI(key: string, msgs: Msg[]): Promise<string> {
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST", headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
@@ -41,6 +55,7 @@ async function askOpenAI(key: string, msgs: Msg[]): Promise<string> {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method === "GET") return json({ ready: !!(Deno.env.get("AI_BASE_URL") || Deno.env.get("ANTHROPIC_API_KEY") || Deno.env.get("OPENAI_API_KEY")) });
   try {
     const auth = req.headers.get("Authorization") || "";
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
@@ -55,9 +70,9 @@ Deno.serve(async (req) => {
     // حد يومي لكل مستخدم (إذا الدالة موجودة)
     const lim = await sb.rpc("ha_ai_take");
     if (!lim.error && lim.data === false) return json({ error: "خلصت محاولاتك لليوم، ارجع باچر 🙏" }, 429);
-    const ak = Deno.env.get("ANTHROPIC_API_KEY"), ok = Deno.env.get("OPENAI_API_KEY");
-    if (!ak && !ok) throw new Error("مفتاح الذكاء الاصطناعي مو مضبوط بالسيرفر");
-    const answer = ak ? await askClaude(ak, msgs) : await askOpenAI(ok!, msgs);
+    const lb = Deno.env.get("AI_BASE_URL"), ak = Deno.env.get("ANTHROPIC_API_KEY"), ok = Deno.env.get("OPENAI_API_KEY");
+    if (!lb && !ak && !ok) throw new Error("مفتاح الذكاء الاصطناعي مو مضبوط بالسيرفر");
+    const answer = lb ? await askLocal(lb, msgs) : ak ? await askClaude(ak, msgs) : await askOpenAI(ok!, msgs);
     return json({ answer });
   } catch (e) {
     return json({ error: String((e as any)?.message || e) }, 500);
