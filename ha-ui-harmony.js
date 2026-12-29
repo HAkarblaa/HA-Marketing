@@ -146,6 +146,14 @@
       el.dataset.hmd = '1'; el.classList.add('ha-hm-light'); n++;
     });
   }
+  // عنوان مكرر: إذا أول عنوان بالصفحة نفس اسم الشريط الأخضر نخفيه (2026-12-31)
+  function norm(x) { return String(x || '').replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+  function dedupe() {
+    var bar = document.querySelector('.ha-hm-bar h1'); if (!bar) return;
+    var want = norm(bar.textContent); if (!want) return;
+    var hs = [].slice.call(document.querySelectorAll('body h1, body h2')).filter(function (h) { return !h.closest('.ha-hm-bar,.ps-top,#haNav,nav,[data-hm-keep]'); }).slice(0, 2);
+    hs.forEach(function (h) { if (norm(h.textContent) === want && !h.dataset.hmDup) { h.dataset.hmDup = '1'; h.style.display = 'none'; } });
+  }
   var t;
   function later() { clearTimeout(t); t = setTimeout(function () { paint(); try { darkfix(); } catch (e) {} }, 250); }
   function boot() {
@@ -155,6 +163,7 @@
     try { buildBar(); } catch (e) { console.warn('ha-hm bar', e); }
     try { heroes(); darkfix(); } catch (e) {}
     paint();
+    try { dedupe(); setTimeout(dedupe, 1200); } catch (e) {}
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
     setTimeout(paint, 1500);
   }
