@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أكوادي وباقاتي - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261229-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.redeem{display:flex;gap:8px}.redeem input{flex:1;font:800 17px monospace;letter-spacing:1px;text-transform:uppercase;direction:ltr;text-align:center}
+.pl{display:flex;gap:11px;align-items:center;background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px;margin-bottom:8px}
+.pl .i{font-size:28px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#f1f5f9;flex:none}.pl.on .i{background:#dcfce7}
+.pl .n{flex:1;min-width:0}.pl b{display:block}.pl small{color:var(--ps-muted);font-size:12.5px}
+.pl .st{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}.st.ok{background:#dcfce7;color:#166534}.st.wait{background:#fef3c7;color:#92400e}
+.pl .ps-btn{height:34px;font-size:12.5px;padding:0 11px;white-space:nowrap}
+.done{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:16px;padding:14px;text-align:center;margin-top:10px}.done b{font-size:18px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="account.html" aria-label="رجوع">→</a><h1>🎟️ أكوادي وباقاتي</h1></header>
+<main class="ps-wrap">
+<section class="ps-card"><b>🎟️ عندك كود؟</b><p class="muted" style="margin:4px 0 10px">اكتب الكود اللي أخذته من الإدارة وتتفعّل الباقة فوراً.</p>
+<div class="redeem"><input id="cd" maxlength="20" placeholder="STD-XXXX-XXXX" autocomplete="off"><button class="ps-btn" id="rd">تفعيل</button></div><div id="done"></div></section>
+<div class="ps-h">باقاتي</div><div id="plans"><div class="ps-card">جاري التحميل…</div></div>
+<p class="muted center">ما عندك كود؟ اضغط «اطلب» على الباقة اللي تريدها، يوصل طلبك للإدارة وتجيك الموافقة بالإشعارات والرسائل.</p>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+let PL=[];
+async function load(){try{PL=await rpc('ha_my_plans');$('plans').innerHTML=PL.map(p=>`<div class="pl ${p.active?'on':''}"><div class="i">${esc(p.icon)}</div><div class="n"><b>${esc(p.label)}</b><small>${esc(p.benefit)}</small>
+  ${p.active?`<small style="display:block;color:#166534">فعّالة لحد ${new Date(p.active_until).toLocaleDateString('ar-IQ')}</small>`:''}</div>
+  ${p.active?'<span class="st ok">✅ فعّالة</span>':p.pending?'<span class="st wait">⏳ بالانتظار</span>':`<button class="ps-btn light" data-rq="${p.kind}">اطلب</button>`}</div>`).join('')}
+  catch(e){$('plans').innerHTML='<div class="ps-card">'+esc(errMsg(e))+'</div>'}}
+$('rd').onclick=async()=>{const c=$('cd').value.trim();if(c.length<6)return toast('اكتب الكود كامل');$('rd').disabled=true;
+  try{const r=await rpc('ha_code_redeem',{p_code:c});$('cd').value='';$('done').innerHTML=`<div class="done"><div style="font-size:34px">${esc(r.icon)}</div><b>تفعّلت ${esc(r.label)} 🎉</b><div class="muted">${esc(r.benefit)}<br>لحد ${new Date(r.active_until).toLocaleDateString('ar-IQ')}</div></div>`;
+    try{Object.keys(localStorage).filter(k=>k.startsWith('ha_plans_')).forEach(k=>localStorage.removeItem(k))}catch{}load()}catch(e){toast(errMsg(e))}$('rd').disabled=false};
+$('cd').onkeydown=e=>{if(e.key==='Enter')$('rd').click()};
+$('plans').onclick=async e=>{const b=e.target.closest('[data-rq]');if(!b)return;const p=PL.find(x=>x.kind===b.dataset.rq);
+  const note=prompt('طلب '+p.label+'\nاكتب ملاحظة للإدارة (اختياري):','');if(note===null)return;
+  try{await rpc('ha_code_request',{p_kind:p.kind,p_days:30,p_note:note});toast('📨 وصل طلبك للإدارة');load()}catch(er){toast(errMsg(er))}};
+(async()=>{if(!await me())return;const k=new URLSearchParams(location.search).get('code');if(k)$('cd').value=k;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>

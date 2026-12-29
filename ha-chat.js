@@ -577,6 +577,11 @@ function msgHtml(m) {
       case 'call': inner += `<div class="hc-call-row"><i>${meta.media === 'video' ? '📹' : '📞'}</i><span>${esc(m.body || 'مكالمة')}</span></div>`; break;
     }
     if (m.body && !['call', 'game', 'gift'].includes(m.kind)) inner += `<div class="txt">${linkify(m.body)}</div>`;
+    if (meta.type === 'code_request' && !me && !m.deleted_at) {
+      const done = [...S.msgs.values()].find((x) => x.meta?.type === 'code_review' && x.meta?.request_id === meta.request_id);
+      inner += done ? `<div class="hc-cr-done">${done.meta.accepted ? '✅ انقبل' : '❌ انرفض'}</div>`
+        : `<div class="hc-cr"><button data-cr="${+meta.request_id}" data-ok="1">✅ قبول</button><button data-cr="${+meta.request_id}" data-ok="0">❌ رفض</button></div>`;
+    }
   }
   const tick = me && !m.deleted_at && S.open.kind !== 'channel' ? tickHtml(m.id, peerRead(), peerDelivered()) : '';
   const exp = m.expires_at ? '⏱️ ' : '';
@@ -629,6 +634,14 @@ $('wall').addEventListener('click', async (e) => {
   const f = e.target.closest('[data-file]'); if (f) { const u = await signed(f.dataset.file); if (u) window.open(u + (u.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(f.dataset.name || 'file'), '_blank'); return; }
   const c = e.target.closest('[data-contact]'); if (c) { if (c.dataset.contact === S.me.id) return; try { const id = await rpc('ha_chat_open_direct', { other: c.dataset.contact }); go('#c=' + id); } catch (er) { toast(errMsg(er)); } return; }
   if (e.target.closest('[data-noop]')) { e.preventDefault(); return; }
+  const cr = e.target.closest('[data-cr]');
+  if (cr) {
+    const ok = cr.dataset.ok === '1'; let note = null;
+    if (!ok) { note = prompt('سبب الرفض (اختياري):', ''); if (note === null) return; }
+    try { await rpc('ha_code_review', { p_id: +cr.dataset.cr, p_accept: ok, p_days: null, p_note: note }); cr.parentElement.outerHTML = `<div class="hc-cr-done">${ok ? '✅ انقبل وتفعّلت الباقة' : '❌ انرفض'}</div>`; }
+    catch (er) { toast(errMsg(er)); }
+    return;
+  }
   const rx = e.target.closest('[data-react]'); if (rx) return react(+rx.dataset.react, rx.dataset.e);
   const xo = e.target.closest('[data-xo]'); if (xo) { try { await rpc('ha_chat_game_move', { p_id: +xo.dataset.xo, p_cell: +xo.dataset.cell }); } catch (er) { toast(errMsg(er)); } return; }
   const sl = e.target.closest('[data-stoplive]'); if (sl) return stopLive(+sl.dataset.stoplive);

@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <!-- HA: account required for app pages -->
-<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate strong{font-size:24px}#haAccountGate p{max-width:420px;line-height:1.8}#haAccountGate button,#haAccountGate a{border:0;border-radius:12px;padding:12px 22px;background:#111;color:#fff;text-decoration:none;font:inherit;cursor:pointer}#haAccountGate [hidden]{display:none!important}</style>
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate strong{font-size:24px}#haAccountGate p{max-width:420px;line-height:1.8}#haAccountGate button,#haAccountGate a{border:0;border-radius:12px;padding:12px 22px;background:#111;color:#fff;text-decoration:none;font:inherit;cursor:pointer}#haAccountGate [hidden]{display:none!important}
+.qk{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.qt{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 6px;text-decoration:none;color:#0f172a;text-align:center}
+.qt .qi{font-size:26px}.qt b{font-size:12.5px}.qt .qb{position:absolute;top:6px;left:6px;background:#dc2626;color:#fff;border-radius:999px;font:800 11px Tahoma;min-width:20px;height:20px;line-height:20px;padding:0 5px;box-shadow:0 0 0 2px #fff}
+</style>
 <script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
 <noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
 <script src="ha-account-gate.js?v=20261008-required1"></script>
@@ -160,6 +164,7 @@ body{padding-bottom:94px!important}
     </div>
 
     <section id="sectionsView" class="view active">
+      <div class="box" id="quickBox"><h2>⚡ يحتاج انتباهك</h2><div class="qk" id="quick"></div></div>
       <div class="box">
         <h2>إدارة أقسام التطبيق</h2>
         <p class="small">هذه الصفحة تبين صلاحيات الحساب الحالي. الـSuper Admin يملك كل الأقسام تلقائياً. الأدمن الفرعي يملك الأقسام المحددة له فقط.</p>
@@ -320,9 +325,18 @@ async function init(){
  }
  who.innerHTML='تم الدخول كأدمن '+(adminRow.is_super_admin?'<span class="badge">Super Admin — كل الأقسام</span>':'<span class="badge">أدمن أقسام محددة</span>');
  panel.style.display='block';
- renderSections();renderPerms();renderShopPerms();renderNoticeSections();
+ renderSections();renderPerms();renderShopPerms();renderNoticeSections();renderQuick();
  if(adminRow.is_super_admin){await loadAdmins()}else{adminsTab.style.display='none';liveUsersTab.style.display='none';adminManager.innerHTML='<h2>إدارة الأدمنية</h2><p>هذه الصفحة متاحة للـSuper Admin فقط.</p>';adminList.textContent='';}
  if(location.hash==='#notify'){showTab('notifyView',document.querySelectorAll('.tab')[1])}
+}
+async function renderQuick(){
+ const sup=!!adminRow?.is_super_admin;
+ const T=[[sup,'admin-users.html','👥','المستخدمين',null],[sup,'admin-codes.html#req','🎟️','الأكواد والباقات','codes'],[true,'admin-marketplace.html','📥','طلبات الانضمام',['marketplace','transport','shop']],
+  [true,'admin-suggestions.html','💡','المقترحات','suggestions'],[true,'messages.html?support=chat','💬','رسائل الدعم','support'],[true,'admin.html','👷','الموظفين','employees'],
+  [true,'admin-broadcast.html','📢','إشعار جماعي',null],[true,'admin-home-ticker.html','📰','شريط الأخبار',null],[true,'admin-stats.html','📊','الإحصائيات',null],[true,'admin-reports.html','🚩','البلاغات',null],[true,'admin-tournaments.html','🏆','البطولات',null],[true,'admin-daily-report.html','🗓️','التقرير اليومي',null]];
+ let c={};try{const r=await db.rpc('ha_admin_pending_counts');if(!r.error&&r.data)c=r.data}catch(_){}
+ const n=k=>!k?0:Array.isArray(k)?k.reduce((a,x)=>a+(+c[x]||0),0):(+c[k]||0);
+ quick.innerHTML=T.filter(t=>t[0]).map(t=>{const v=n(t[4]);return '<a class="qt" href="'+t[1]+'"><span class="qi">'+t[2]+'</span><b>'+t[3]+'</b>'+(v?'<span class="qb">'+(v>99?'99+':v)+'</span>':'')+'</a>'}).join('');
 }
 function renderSections(){sectionCards.innerHTML=SECTIONS.map(([k,n,i,url])=>{const ok=can(k);return '<div class="section-card '+(ok?'':'locked')+'"><div class="ico">'+i+'</div><h3>'+n+'</h3><p>'+(ok?'لديك صلاحية هذا القسم':'لا توجد صلاحية لهذا القسم')+'</p>'+(ok&&url!=='#'?'<a href="'+url+'">فتح القسم</a>':'')+'</div>'}).join('')}
 function renderPerms(){permGrid.innerHTML=SECTIONS.map(([k,n,i])=>'<label class="perm"><input type="checkbox" class="sec" value="'+k+'"> '+i+' '+n+'</label>').join('')}
