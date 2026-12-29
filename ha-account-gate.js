@@ -403,7 +403,7 @@ addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',ap
 
 (function(){const s=document.createElement("script");s.src=new URL("ha-uniform-cards.js?v=20261220-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
 
-(function(){if(window.HAIdentityReady)return;const path=new URL('ha-identity.js?v=20261215-identity12',document.currentScript.src).href;window.HAIdentityReady=new Promise(resolve=>{if(window.HAIdentity){resolve(window.HAIdentity);return}const s=document.createElement('script');s.src=path;s.onload=()=>resolve(window.HAIdentity||null);s.onerror=()=>resolve(null);document.head.append(s)});})();
+(function(){if(window.HAIdentityReady)return;const path=new URL('ha-identity.js?v=20261229-1',document.currentScript.src).href;window.HAIdentityReady=new Promise(resolve=>{if(window.HAIdentity){resolve(window.HAIdentity);return}const s=document.createElement('script');s.src=path;s.onload=()=>resolve(window.HAIdentity||null);s.onerror=()=>resolve(null);document.head.append(s)});})();
 
 /* One main-admin print command for every section using this shared gate. */
 (function(){
@@ -463,3 +463,42 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
 (function(){const s=document.createElement("script");s.src=new URL("ha-chat-notify.js?v=20261228-2",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
 (function(){const b=document.currentScript.src,d=document;if(!d.querySelector('link[data-ha-ui-unified]')){const l=d.createElement("link");l.rel="stylesheet";l.href=new URL("ha-ui-unified.css?v=20261226-1",b).href;l.dataset.haUiUnified="1";(d.head||d.documentElement).append(l)}if(!d.querySelector('script[src*="ha-ui-harmony.js"]')){const h=d.createElement("script");h.src=new URL("ha-ui-harmony.js?v=20261228-1",b).href;h.defer=true;d.head.append(h)}if(!d.querySelector('script[src*="ha-top-ticker.js"]')){const k=d.createElement("script");k.src=new URL("ha-top-ticker.js?v=20261227-1",b).href;k.defer=true;d.head.append(k)}if(!d.querySelector('script[src*="ha-role-bottom-nav.js"]')){const s=d.createElement("script");s.src=new URL("ha-role-bottom-nav.js?v=20261220-1",b).href;s.defer=true;s.dataset.auto="1";d.head.append(s)}})();
 (function(){if(!/HAAndroid\//.test(navigator.userAgent)||window.__haNativePush)return;const s=document.createElement("script");s.src=new URL("ha-native-notifications.js?v=20261228-2",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
+
+/* سياسة الإعلانات (2026-12-29): بس إعلان المكافأة بالألعاب 3 باليوم، وإعلان أدوات الملفات 2 باليوم. أي إعلان ثاني (بين الصفحات، نهاية الجولة، الدراسة) ما يطلع. */
+(function(){
+ 'use strict';if(window.HAAdPolicy)return;
+ const LIM={reward:3,files:2};
+ function day(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+ function uid(){try{return (JSON.parse(localStorage.getItem('ha-marketing-auth')||'null')?.user?.id)||'guest';}catch(_){return 'guest';}}
+ function key(k){return 'ha_ads_'+k+'_'+uid()+'_'+day();}
+ function used(k){return +(localStorage.getItem(key(k))||0);}
+ function bump(k){try{localStorage.setItem(key(k),String(used(k)+1));}catch(_){}}
+ let filesTurn=false;
+ const page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+ window.HAAdPolicy={rewardedLeft:()=>Math.max(0,LIM.reward-used('reward')),filesLeft:()=>Math.max(0,LIM.files-used('files'))};
+ window.HAContentAds={breakAfterWork:async function(){
+  const api=window.HAAndroid;if(!api||api.adsApiVersion<2||!api.adBreak)return;
+  if(page!=='file-tools.html'||used('files')>=LIM.files)return;
+  filesTurn=true;try{await api.adBreak();bump('files');}catch(_){}finally{filesTurn=false;}
+ }};
+ function apply(){
+  const api=window.HAAndroid;if(!api)return;
+  if(typeof api.adBreak==='function'&&!api.__haPolicyAd){api.__haPolicyAd=true;
+   const orig=api.adBreak;
+   const w=function(){if(!filesTurn)return Promise.resolve({status:'skipped'});return orig.apply(this,arguments);};
+   w.__haPolicy=true;api.adBreak=w;
+  }
+  if(typeof api.showRewarded==='function'&&!api.__haPolicyRw){api.__haPolicyRw=true;
+   const orig=api.showRewarded;
+   const w=async function(options){
+    if(options?.purpose==='focus')return {status:'disabled',earned:false};
+    if(used('reward')>=LIM.reward)return {status:'limit',earned:false};
+    const r=await orig.apply(this,arguments);
+    if(r&&r.earned)bump('reward');
+    return r;
+   };
+   w.__haPolicy=true;w.__haNoFocus=true;api.showRewarded=w;
+  }
+ }
+ addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',apply);apply();setTimeout(apply,1500);
+})();
