@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إدارة الإيجارات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261229-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.kinds{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.kinds::-webkit-scrollbar{display:none}
+.kinds button{flex:none;border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:8px 13px;font:800 13px Tahoma;color:#334155;cursor:pointer}.kinds button.on{background:#e11d48;border-color:#e11d48;color:#fff}
+.flt{display:flex;gap:8px;margin-bottom:10px}.flt select,.flt input{flex:1;min-width:0}
+.seg{display:flex;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:4px;margin-bottom:10px}.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px;font:800 13.5px Tahoma;color:#475569;cursor:pointer}.seg button.on{background:#e11d48;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.rc{display:block;text-align:right;background:#fff;border:1px solid var(--ps-line);border-radius:16px;overflow:hidden;padding:0;cursor:pointer;font-family:inherit;color:inherit}
+.rc .ph{position:relative;aspect-ratio:4/3;background:#fde2e8 center/cover;display:grid;place-items:center;font-size:40px}
+.rc .kd{position:absolute;top:7px;right:7px;background:#fffd;border-radius:999px;font-size:11.5px;font-weight:800;padding:2px 8px}
+.rc .st{position:absolute;bottom:7px;right:7px;left:7px;text-align:center;border-radius:8px;font-size:11.5px;font-weight:800;padding:3px;background:#fff}.s-pending{color:#92400e}.s-rejected{color:#b91c1c}.s-approved{color:#166534}
+.rc .bd{padding:8px 10px 10px}.rc .pr{color:#e11d48;font-size:15px}.rc .pr small{color:var(--ps-muted);font-size:11px}.rc .tt{font-weight:700;font-size:13.5px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc .mt{font-size:11.5px;color:var(--ps-muted)}
+.fab{position:fixed;bottom:84px;left:16px;z-index:50;background:#e11d48;color:#fff;border:0;border-radius:999px;padding:13px 18px;font:800 14.5px Tahoma;box-shadow:0 8px 20px #e11d4855;cursor:pointer}
+.sh{position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:flex-end;justify-content:center}.sh[hidden]{display:none}
+.sh .bx{background:#fff;width:min(600px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:0 0 22px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#111}.gal img{flex:none;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:center}
+.dv{padding:14px 16px}.dv h3{margin:4px 0}.dv .pr{color:#e11d48;font-size:20px;font-weight:900}.facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.facts span{background:#f1f5f9;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.dv .ds{white-space:pre-wrap;line-height:1.7;font-size:14px;color:#334155}.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.acts a,.acts button{height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;font:800 13.5px Tahoma;text-decoration:none;border:0;cursor:pointer}
+.a-call{background:#078a63;color:#fff}.a-wa{background:#22c55e;color:#fff}.a-msg{background:#e0f2fe;color:#0369a1}
+.frm{padding:16px}.frm h3{margin:0 0 8px}.frm label{display:block;font-size:12.5px;font-weight:700;color:#475569;margin:9px 0 3px}.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pics{display:flex;gap:6px;flex-wrap:wrap}.pics .p{width:70px;height:70px;border-radius:10px;background:#f1f5f9 center/cover;position:relative}.pics .p button{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:12px;cursor:pointer}
+.pics label.add{width:70px;height:70px;margin:0;border:2px dashed #cbd5e1;border-radius:10px;display:grid;place-items:center;font-size:24px;cursor:pointer}
+.chk{display:flex;gap:14px;margin-top:10px;font-size:13.5px}.chk label{display:flex;gap:5px;align-items:center;margin:0;font-weight:700;color:#334155}
+.mine-acts{display:flex;gap:6px;padding:0 16px;flex-wrap:wrap}.mine-acts button{flex:1;min-width:30%;height:40px}.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:4px;margin-bottom:10px}.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 2px;font:800 13px Tahoma;color:#475569;cursor:pointer;position:relative}.tabs button.on{background:#e11d48;color:#fff}
+.tabs .bd{position:absolute;top:2px;left:6px;background:#dc2626;color:#fff;border-radius:999px;font-size:10.5px;min-width:17px;height:17px;line-height:17px;padding:0 4px;box-shadow:0 0 0 2px #fff}
+.ar{background:#fff;border:1px solid var(--ps-line);border-radius:16px;overflow:hidden;margin-bottom:10px}.ar .top{display:flex;gap:10px;padding:10px;cursor:pointer}.ar .th{width:86px;height:72px;border-radius:10px;background:#fde2e8 center/cover;flex:none;display:grid;place-items:center;font-size:30px}
+.ar .nf{flex:1;min-width:0}.ar .nf b{display:block}.ar .nf small{display:block;color:var(--ps-muted);font-size:12px}.ar .ok2{display:flex;gap:6px;padding:0 10px 10px}.ar .ok2 .ps-btn{flex:1;height:40px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🏠 إدارة الإيجارات</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للإدارة بس.</div>
+<div id="app" hidden><div class="tabs" data-hm-keep><button data-s="pending" class="on">⏳ تنتظر<span class="bd" id="bd" hidden></span></button><button data-s="approved">✅ منشورة</button><button data-s="rejected">❌ مرفوضة</button><button data-s="rented">🔑 انأجرت</button></div>
+<div id="list"></div></div>
+<div class="sh" id="sh" hidden data-hm-keep><div class="bx" id="bx"></div></div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+const KINDS={apartment:['🏢','شقة'],house:['🏠','بيت'],shop:['🏪','محل'],land:['🌳','أرض'],car:['🚗','سيارة'],equipment:['🧰','معدات'],hall:['🎉','قاعة'],other:['📦','أخرى']};
+const PER={day:'باليوم',week:'بالأسبوع',month:'بالشهر',year:'بالسنة'};const GOVS=['بغداد','البصرة','نينوى','أربيل','النجف','كربلاء','بابل','ذي قار','ديالى','الأنبار','كركوك','صلاح الدين','واسط','ميسان','المثنى','القادسية','دهوك','السليمانية','حلبجة'];
+const img=p=>p?'https://marketing.hakrb.cc/storage/v1/object/public/rentals/'+p:'';
+const money=(v,c)=>c==='USD'?'$'+Number(v).toLocaleString('en-US'):Number(v).toLocaleString('en-US')+' د.ع';
+const ph=p=>{p=String(p||'');if(/^9647\d{9}$/.test(p))return'0'+p.slice(3);if(/^989\d{9}$/.test(p))return'0'+p.slice(2);return p};
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;if(s<3600)return'قبل '+Math.max(1,Math.round(s/60))+' دقيقة';if(s<86400)return'قبل '+Math.round(s/3600)+' ساعة';return'قبل '+Math.round(s/86400)+' يوم'};
+function card(r,mine){const k=KINDS[r.kind]||KINDS.other;const st={pending:'⏳ ينتظر الموافقة',rejected:'❌ مرفوض',rented:'🔑 انأجر',hidden:'🙈 مخفي',approved:'✅ منشور'}[r.status];
+  return `<button class="rc" data-id="${r.id}"><div class="ph" ${r.images[0]?`style="background-image:url('${img(r.images[0])}')"`:''}>${r.images[0]?'':k[0]}<span class="kd">${k[0]} ${k[1]}</span>${mine?`<span class="st s-${r.status}">${st}</span>`:''}</div>
+  <div class="bd"><b class="pr">${money(r.price,r.currency)} <small>${PER[r.period]}</small></b><div class="tt">${esc(r.title)}</div><div class="mt">📍 ${esc(r.governorate)}${r.city?' • '+esc(r.city):''}${r.rooms?' • 🛏️ '+r.rooms:''}</div></div></button>`}let S='pending',ROWS=[];
+async function load(){$('list').innerHTML='<div class="ps-card">جاري التحميل…</div>';
+  const {data,error}=await db.from('ha_rentals').select('*').eq('status',S).order('created_at',{ascending:S!=='pending'?false:true}).limit(200);
+  if(error){$('list').innerHTML='<div class="ps-card">'+esc(errMsg(error))+'</div>';return}ROWS=data||[];
+  if(S==='pending'){$('bd').hidden=!ROWS.length;$('bd').textContent=ROWS.length}
+  $('list').innerHTML=ROWS.length?ROWS.map(r=>{const k=KINDS[r.kind]||KINDS.other;return `<div class="ar"><div class="top" data-v="${r.id}"><div class="th" ${r.images[0]?`style="background-image:url('${img(r.images[0])}')"`:''}>${r.images[0]?'':k[0]}</div>
+   <div class="nf"><b>${esc(r.title)}</b><small>${k[0]} ${k[1]} • ${money(r.price,r.currency)} ${PER[r.period]}</small><small>📍 ${esc(r.governorate)}${r.city?' - '+esc(r.city):''} • 📞 ${esc(ph(r.phone))}</small><small>🕒 ${ago(r.created_at)} • 📷 ${r.images.length}${r.views?' • 👁️ '+r.views:''}</small></div></div>
+   <div class="ok2">${S!=='approved'?`<button class="ps-btn" data-ok="${r.id}">✅ نشر</button>`:''}${S!=='rejected'?`<button class="ps-btn red" data-no="${r.id}">❌ ${S==='pending'?'رفض':'إيقاف'}</button>`:''}</div></div>`}).join(''):'<div class="ps-card muted center">ماكو إعلانات هنا 👌</div>'}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S=b.dataset.s;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));load()});
+$('sh').onclick=e=>{if(e.target.id==='sh')$('sh').hidden=true};
+$('list').onclick=async e=>{const v=e.target.closest('[data-v]'),ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');
+  if(v){const r=ROWS.find(x=>x.id===v.dataset.v);$('bx').innerHTML=`${r.images.length?`<div class="gal">${r.images.map(p=>`<img src="${img(p)}" alt="">`).join('')}</div>`:''}<div class="dv"><h3>${esc(r.title)}</h3><div class="pr">${money(r.price,r.currency)} <small class="muted">${PER[r.period]}</small></div><div class="facts"><span>📍 ${esc(r.governorate)}${r.city?' - '+esc(r.city):''}</span>${r.rooms?`<span>🛏️ ${r.rooms}</span>`:''}${r.area?`<span>📐 ${r.area} م²</span>`:''}${r.furnished?'<span>🛋️ مؤثث</span>':''}</div><div class="ds">${esc(r.description||'')}</div><div class="acts"><a class="a-call" href="tel:+${esc(r.phone)}">📞 اتصال</a><a class="a-msg" href="messages.html?profile=${r.owner}">💬 رسالة</a><span></span></div></div>`;$('sh').hidden=false;return}
+  if(!ok&&!no)return;let note=null;if(no){note=prompt('السبب (يوصل لصاحب الإعلان، اختياري):','');if(note===null)return}
+  try{await rpc('ha_rental_review',{p_id:(ok||no).dataset[ok?'ok':'no'],p_accept:!!ok,p_note:note});toast(ok?'✅ انتشر':'❌ تم');load()}catch(er){toast(errMsg(er))}};
+(async()=>{if(!await me())return;const {data:ok}=await db.rpc('ha_is_rental_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261230-1" defer></script>
+</body></html>

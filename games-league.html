@@ -75,5 +75,5 @@ async function load(){try{const r=await rpc('ha_league',{p_offset:off});
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;off=+b.dataset.o;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));load()};
 (async()=>{U=await me();if(U)load()})();
 </script>
-<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+<script src="ha-role-bottom-nav.js?v=20261230-1" defer></script>
 </body></html>

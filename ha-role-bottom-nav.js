@@ -18,10 +18,10 @@
   if(SKIP.has(file))return;
 
   const GROUPS={
-    shop:new Set(['shop.html','shop-section.html','shop-business.html','cart.html','shop-orders.html','order-receipt.html','seller-dashboard.html','shop-store-suggestion.html','seller-registration.html','seller-store-request.html']),
+    shop:new Set(['shop.html','shop-section.html','shop-business.html','cart.html','shop-orders.html','order-receipt.html','seller-dashboard.html','shop-store-suggestion.html','seller-registration.html','seller-store-request.html','marketplace.html','rentals.html']),
     services:new Set(['services.html','add-service.html','service-orders.html','track-service.html','provider-dashboard.html','service-provider.html','employee-orders.html','service-provider-registration.html']),
     transport:new Set(['transport.html','taxi-delivery.html','taxi.html','delivery.html','tuktuk.html','cargo.html','driver.html','transport-registration.html','transport-my-rides.html','transport-directory.html','student-transport.html','employee-student-transport.html','shop-courier.html']),
-    sports:new Set(['sports.html','sports-owner.html','sports-registration.html','gym.html','football.html','football-news.html']),
+    sports:new Set(['sports-center.html','sports.html','sports-owner.html','sports-registration.html','gym.html','football.html','football-news.html']),
     entertainment:new Set(['entertainment.html','games.html','games-hub.html','games-lobby.html','games-ranking.html','games-manager-registration.html']),
     news:new Set(['news.html']),
     religious:new Set(['religious.html'])
@@ -70,7 +70,7 @@
     services:it('services','الخدمات','services.html'),
     study:it('study','الدراسة','study.html'),
     transport:it('transport','النقل','transport.html'),
-    sports:it('sports','الرياضة','sports.html'),
+    sports:it('sports','الرياضة','sports-center.html'),
     entertainment:it('fun','الترفيه','entertainment.html'),
     news:it('news','الأخبار','news.html'),
     religious:it('religious','الدينية','religious.html')

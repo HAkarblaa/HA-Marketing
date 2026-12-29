@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الإيجارات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261229-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.kinds{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.kinds::-webkit-scrollbar{display:none}
+.kinds button{flex:none;border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:8px 13px;font:800 13px Tahoma;color:#334155;cursor:pointer}.kinds button.on{background:#e11d48;border-color:#e11d48;color:#fff}
+.flt{display:flex;gap:8px;margin-bottom:10px}.flt select,.flt input{flex:1;min-width:0}
+.seg{display:flex;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:4px;margin-bottom:10px}.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px;font:800 13.5px Tahoma;color:#475569;cursor:pointer}.seg button.on{background:#e11d48;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.rc{display:block;text-align:right;background:#fff;border:1px solid var(--ps-line);border-radius:16px;overflow:hidden;padding:0;cursor:pointer;font-family:inherit;color:inherit}
+.rc .ph{position:relative;aspect-ratio:4/3;background:#fde2e8 center/cover;display:grid;place-items:center;font-size:40px}
+.rc .kd{position:absolute;top:7px;right:7px;background:#fffd;border-radius:999px;font-size:11.5px;font-weight:800;padding:2px 8px}
+.rc .st{position:absolute;bottom:7px;right:7px;left:7px;text-align:center;border-radius:8px;font-size:11.5px;font-weight:800;padding:3px;background:#fff}.s-pending{color:#92400e}.s-rejected{color:#b91c1c}.s-approved{color:#166534}
+.rc .bd{padding:8px 10px 10px}.rc .pr{color:#e11d48;font-size:15px}.rc .pr small{color:var(--ps-muted);font-size:11px}.rc .tt{font-weight:700;font-size:13.5px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc .mt{font-size:11.5px;color:var(--ps-muted)}
+.fab{position:fixed;bottom:84px;left:16px;z-index:50;background:#e11d48;color:#fff;border:0;border-radius:999px;padding:13px 18px;font:800 14.5px Tahoma;box-shadow:0 8px 20px #e11d4855;cursor:pointer}
+.sh{position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:flex-end;justify-content:center}.sh[hidden]{display:none}
+.sh .bx{background:#fff;width:min(600px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:0 0 22px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#111}.gal img{flex:none;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:center}
+.dv{padding:14px 16px}.dv h3{margin:4px 0}.dv .pr{color:#e11d48;font-size:20px;font-weight:900}.facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.facts span{background:#f1f5f9;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.dv .ds{white-space:pre-wrap;line-height:1.7;font-size:14px;color:#334155}.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.acts a,.acts button{height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;font:800 13.5px Tahoma;text-decoration:none;border:0;cursor:pointer}
+.a-call{background:#078a63;color:#fff}.a-wa{background:#22c55e;color:#fff}.a-msg{background:#e0f2fe;color:#0369a1}
+.frm{padding:16px}.frm h3{margin:0 0 8px}.frm label{display:block;font-size:12.5px;font-weight:700;color:#475569;margin:9px 0 3px}.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pics{display:flex;gap:6px;flex-wrap:wrap}.pics .p{width:70px;height:70px;border-radius:10px;background:#f1f5f9 center/cover;position:relative}.pics .p button{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:12px;cursor:pointer}
+.pics label.add{width:70px;height:70px;margin:0;border:2px dashed #cbd5e1;border-radius:10px;display:grid;place-items:center;font-size:24px;cursor:pointer}
+.chk{display:flex;gap:14px;margin-top:10px;font-size:13.5px}.chk label{display:flex;gap:5px;align-items:center;margin:0;font-weight:700;color:#334155}
+.mine-acts{display:flex;gap:6px;padding:0 16px;flex-wrap:wrap}.mine-acts button{flex:1;min-width:30%;height:40px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>🏠 الإيجارات</h1></header>
+<main class="ps-wrap">
+<div class="seg" data-hm-keep><button data-m="all" class="on">🏠 كل الإيجارات</button><button data-m="mine">📋 إعلاناتي</button></div>
+<div id="browse"><div class="kinds" data-hm-keep id="kinds"></div>
+<div class="flt"><select id="gov"><option value="">📍 كل المحافظات</option></select><input id="q" type="search" placeholder="🔍 ابحث…"></div></div>
+<div id="list" class="grid"></div><div id="empty" class="ps-card muted center" hidden></div>
+<button class="fab" id="add" data-hm-keep>＋ أضف إعلان إيجار</button>
+<div class="sh" id="sh" hidden data-hm-keep><div class="bx" id="bx"></div></div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+const KINDS={apartment:['🏢','شقة'],house:['🏠','بيت'],shop:['🏪','محل'],land:['🌳','أرض'],car:['🚗','سيارة'],equipment:['🧰','معدات'],hall:['🎉','قاعة'],other:['📦','أخرى']};
+const PER={day:'باليوم',week:'بالأسبوع',month:'بالشهر',year:'بالسنة'};const GOVS=['بغداد','البصرة','نينوى','أربيل','النجف','كربلاء','بابل','ذي قار','ديالى','الأنبار','كركوك','صلاح الدين','واسط','ميسان','المثنى','القادسية','دهوك','السليمانية','حلبجة'];
+const img=p=>p?'https://marketing.hakrb.cc/storage/v1/object/public/rentals/'+p:'';
+const money=(v,c)=>c==='USD'?'$'+Number(v).toLocaleString('en-US'):Number(v).toLocaleString('en-US')+' د.ع';
+const ph=p=>{p=String(p||'');if(/^9647\d{9}$/.test(p))return'0'+p.slice(3);if(/^989\d{9}$/.test(p))return'0'+p.slice(2);return p};
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;if(s<3600)return'قبل '+Math.max(1,Math.round(s/60))+' دقيقة';if(s<86400)return'قبل '+Math.round(s/3600)+' ساعة';return'قبل '+Math.round(s/86400)+' يوم'};
+function card(r,mine){const k=KINDS[r.kind]||KINDS.other;const st={pending:'⏳ ينتظر الموافقة',rejected:'❌ مرفوض',rented:'🔑 انأجر',hidden:'🙈 مخفي',approved:'✅ منشور'}[r.status];
+  return `<button class="rc" data-id="${r.id}"><div class="ph" ${r.images[0]?`style="background-image:url('${img(r.images[0])}')"`:''}>${r.images[0]?'':k[0]}<span class="kd">${k[0]} ${k[1]}</span>${mine?`<span class="st s-${r.status}">${st}</span>`:''}</div>
+  <div class="bd"><b class="pr">${money(r.price,r.currency)} <small>${PER[r.period]}</small></b><div class="tt">${esc(r.title)}</div><div class="mt">📍 ${esc(r.governorate)}${r.city?' • '+esc(r.city):''}${r.rooms?' • 🛏️ '+r.rooms:''}</div></div></button>`}
+let U=null,M='all',K='',ROWS=[],EDIT=null,PICS=[];
+$('kinds').innerHTML='<button data-k="" class="on">الكل</button>'+Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}">${v[0]} ${v[1]}</button>`).join('');
+$('gov').innerHTML+=GOVS.map(g=>`<option>${g}</option>`).join('');
+async function load(){$('list').innerHTML='';$('empty').hidden=false;$('empty').textContent='جاري التحميل…';
+  let q=db.from('ha_rentals').select('*').order('created_at',{ascending:false}).limit(120);
+  if(M==='mine'){if(!U){$('empty').textContent='سجّل دخول حتى تشوف إعلاناتك';return}q=q.eq('owner',U.id)}else{q=q.eq('status','approved');if(K)q=q.eq('kind',K);if($('gov').value)q=q.eq('governorate',$('gov').value)}
+  const {data,error}=await q;if(error){$('empty').textContent=errMsg(error);return}
+  const t=$('q').value.trim();ROWS=(data||[]).filter(r=>M==='mine'||!t||(r.title+' '+(r.city||'')+' '+(r.description||'')).includes(t));
+  $('list').innerHTML=ROWS.map(r=>card(r,M==='mine')).join('');$('empty').hidden=ROWS.length>0;
+  $('empty').textContent=M==='mine'?'ما عندك إعلانات. اضغط «أضف إعلان إيجار» 👇':'ماكو إعلانات بهذا البحث حالياً'}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{M=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('browse').hidden=M==='mine';load()});
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;K=b.dataset.k;$('kinds').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));load()};
+$('gov').onchange=load;let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(load,350)};
+const close=()=>{$('sh').hidden=true};$('sh').onclick=e=>{if(e.target.id==='sh')close()};
+function show(r){const k=KINDS[r.kind]||KINDS.other,mine=U&&r.owner===U.id;db.rpc('ha_rental_view',{p_id:r.id}).then(()=>{},()=>{});
+  $('bx').innerHTML=`${r.images.length?`<div class="gal">${r.images.map(p=>`<img src="${img(p)}" alt="">`).join('')}</div>`:''}
+  <div class="dv"><div class="muted">${k[0]} ${k[1]} • ${ago(r.created_at)}${r.images.length>1?' • اسحب للصور ⬅️':''}</div><h3>${esc(r.title)}</h3><div class="pr">${money(r.price,r.currency)} <small class="muted">${PER[r.period]}</small></div>
+  <div class="facts"><span>📍 ${esc(r.governorate)}${r.city?' - '+esc(r.city):''}</span>${r.rooms?`<span>🛏️ ${r.rooms} غرف</span>`:''}${r.area?`<span>📐 ${r.area} م²</span>`:''}${r.furnished?'<span>🛋️ مؤثث</span>':''}</div>
+  ${r.description?`<div class="ds">${esc(r.description)}</div>`:''}${r.admin_note&&mine?`<div class="ps-card" style="margin-top:10px">ملاحظة الإدارة: ${esc(r.admin_note)}</div>`:''}
+  ${mine?'':`<div class="acts"><a class="a-call" href="tel:+${esc(r.phone)}">📞 اتصال</a>${r.whatsapp?`<a class="a-wa" href="https://wa.me/${esc(r.phone)}?text=${encodeURIComponent('مرحبا، بخصوص إعلان الإيجار: '+r.title)}" target="_blank" rel="noopener">واتساب</a>`:'<span></span>'}<a class="a-msg" href="messages.html?profile=${r.owner}">💬 رسالة</a></div>`}</div>
+  ${mine?`<div class="mine-acts"><button class="ps-btn light" id="ed">✏️ تعديل</button>${r.status==='approved'?'<button class="ps-btn light" data-s="rented">🔑 انأجر</button><button class="ps-btn light" data-s="hidden">🙈 إخفاء</button>':''}${['rented','hidden'].includes(r.status)?'<button class="ps-btn" id="rp">↩️ رجّعه للعرض</button>':''}<button class="ps-btn red" id="dl">🗑️ حذف</button></div>`:''}`;
+  $('sh').hidden=false;
+  if(mine){$('ed').onclick=()=>form(r);$('bx').querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{try{await rpc('ha_rental_set_status',{p_id:r.id,p_status:b.dataset.s});toast('✅ تم');close();load()}catch(e){toast(errMsg(e))}});
+    const rp=$('rp');if(rp)rp.onclick=async()=>{try{await rpc('ha_rental_republish',{p_id:r.id});toast('✅ رجع للعرض');close();load()}catch(e){toast(errMsg(e))}};
+    $('dl').onclick=async()=>{if(!confirm('تحذف الإعلان؟'))return;const {error}=await db.from('ha_rentals').delete().eq('id',r.id);if(error)return toast(errMsg(error));if(r.images.length)db.storage.from('rentals').remove(r.images).catch(()=>{});toast('🗑️ انحذف');close();load()}}}
+$('list').onclick=e=>{const c=e.target.closest('.rc');if(c)show(ROWS.find(r=>r.id===c.dataset.id))};
+async function shrink(f){const b=await createImageBitmap(f);const s=Math.min(1,1280/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
+function pics(){$('pics').innerHTML=PICS.map((p,i)=>`<div class="p" style="background-image:url('${typeof p==='string'?img(p):URL.createObjectURL(p)}')"><button type="button" data-rm="${i}">✕</button></div>`).join('')+(PICS.length<8?'<label class="add">📷<input type="file" accept="image/*" multiple hidden id="pf"></label>':'');
+  const pf=$('pf');if(pf)pf.onchange=async()=>{for(const f of [...pf.files].slice(0,8-PICS.length)){try{PICS.push(await shrink(f))}catch{}}pics()}}
+function form(r){if(!U){location.href='login.html?next=rentals.html';return}EDIT=r||null;PICS=r?[...r.images]:[];const v=r||{kind:'apartment',period:'month',currency:'IQD',whatsapp:true,phone:''};
+  $('bx').innerHTML=`<form class="frm" id="fm"><h3>${r?'✏️ تعديل الإعلان':'🏠 إعلان إيجار جديد'}</h3><p class="muted" style="margin:0">ينشر بعد موافقة الإدارة (عادةً خلال ساعات).</p>
+  <label>شنو تأجّر؟</label><select name="kind">${Object.entries(KINDS).map(([k,x])=>`<option value="${k}" ${v.kind===k?'selected':''}>${x[0]} ${x[1]}</option>`).join('')}</select>
+  <label>العنوان</label><input name="title" required minlength="3" maxlength="90" value="${esc(v.title||'')}" placeholder="مثلاً: شقة 3 غرف قرب شارع فلسطين">
+  <div class="f2"><div><label>السعر</label><input name="price" type="number" min="0" required value="${v.price??''}"></div><div><label>كل</label><select name="period">${Object.entries(PER).map(([k,x])=>`<option value="${k}" ${v.period===k?'selected':''}>${x.replace('بال','')}</option>`).join('')}</select></div></div>
+  <div class="f2"><div><label>العملة</label><select name="currency"><option value="IQD">دينار</option><option value="USD" ${v.currency==='USD'?'selected':''}>دولار</option></select></div><div><label>المحافظة</label><select name="governorate" required>${GOVS.map(g=>`<option ${v.governorate===g?'selected':''}>${g}</option>`).join('')}</select></div></div>
+  <label>المنطقة</label><input name="city" maxlength="60" value="${esc(v.city||'')}" placeholder="مثلاً: الكرادة">
+  <div class="f2"><div><label>عدد الغرف (اختياري)</label><input name="rooms" type="number" min="0" max="50" value="${v.rooms??''}"></div><div><label>المساحة م² (اختياري)</label><input name="area" type="number" min="0" value="${v.area??''}"></div></div>
+  <label>التفاصيل</label><textarea name="description" rows="3" maxlength="1500" placeholder="الطابق، الخدمات، شروط الإيجار…">${esc(v.description||'')}</textarea>
+  <label>رقم التواصل</label><input name="phone" required inputmode="tel" value="${esc(ph(v.phone)||'')}" placeholder="07XXXXXXXXX">
+  <div class="chk"><label><input type="checkbox" name="whatsapp" ${v.whatsapp?'checked':''}> واتساب على نفس الرقم</label><label><input type="checkbox" name="furnished" ${v.furnished?'checked':''}> مؤثث</label></div>
+  <label>الصور (لحد 8)</label><div class="pics" id="pics"></div>
+  <button class="ps-btn block" id="sv">${r?'حفظ وإرسال للموافقة':'إرسال للموافقة'}</button></form>`;
+  $('sh').hidden=false;pics();
+  $('pics').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){PICS.splice(+b.dataset.rm,1);pics()}};
+  $('fm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));let p=String(f.phone).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+    if(/^07\d{9}$/.test(p))p='964'+p.slice(1);else if(/^09\d{9}$/.test(p))p='98'+p.slice(1);if(!/^\d{8,15}$/.test(p))return toast('اكتب رقم صحيح');
+    $('sv').disabled=true;$('sv').textContent='جاري الرفع…';const up=[];
+    try{const paths=[];for(const x of PICS){if(typeof x==='string'){paths.push(x);continue}const path=U.id+'/'+crypto.randomUUID()+'.jpg';const {error}=await db.storage.from('rentals').upload(path,x,{contentType:'image/jpeg'});if(error)throw error;paths.push(path);up.push(path)}
+      await rpc('ha_rental_save',{p:{...f,id:EDIT?.id||'',phone:p,whatsapp:!!f.whatsapp,furnished:!!f.furnished,images:paths}});
+      if(EDIT){const gone=EDIT.images.filter(x=>!paths.includes(x));if(gone.length)db.storage.from('rentals').remove(gone).catch(()=>{})}
+      toast('📨 وصل للإدارة، ينشر بعد الموافقة');close();M='mine';document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.m==='mine'));$('browse').hidden=true;load()}
+    catch(er){if(up.length)db.storage.from('rentals').remove(up).catch(()=>{});toast(errMsg(er));$('sv').disabled=false;$('sv').textContent='إرسال للموافقة'}}}
+$('add').onclick=()=>form(null);
+(async()=>{const {data:{session}}=await db.auth.getSession();U=session?.user||null;if(new URLSearchParams(location.search).get('add')==='1')form(null);load()})();
+</script><script src="ha-market-switch.js?v=20261230-1" defer>
+</script>
+<script src="ha-role-bottom-nav.js?v=20261230-1" defer></script>
+</body></html>
