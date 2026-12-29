@@ -84,7 +84,7 @@ function show(r){const k=KINDS[r.kind]||KINDS.other,mine=U&&r.owner===U.id;db.rp
   <div class="dv"><div class="muted">${k[0]} ${k[1]} • ${ago(r.created_at)}${r.images.length>1?' • اسحب للصور ⬅️':''}</div><h3>${esc(r.title)}</h3><div class="pr">${money(r.price,r.currency)} <small class="muted">${PER[r.period]}</small></div>
   <div class="facts"><span>📍 ${esc(r.governorate)}${r.city?' - '+esc(r.city):''}</span>${r.rooms?`<span>🛏️ ${r.rooms} غرف</span>`:''}${r.area?`<span>📐 ${r.area} م²</span>`:''}${r.furnished?'<span>🛋️ مؤثث</span>':''}</div>
   ${r.description?`<div class="ds">${esc(r.description)}</div>`:''}${r.admin_note&&mine?`<div class="ps-card" style="margin-top:10px">ملاحظة الإدارة: ${esc(r.admin_note)}</div>`:''}
-  ${mine?'':`<div class="acts"><a class="a-call" href="tel:+${esc(r.phone)}">📞 اتصال</a>${r.whatsapp?`<a class="a-wa" href="https://wa.me/${esc(r.phone)}?text=${encodeURIComponent('مرحبا، بخصوص إعلان الإيجار: '+r.title)}" target="_blank" rel="noopener">واتساب</a>`:'<span></span>'}<a class="a-msg" href="messages.html?profile=${r.owner}">💬 رسالة</a></div>`}</div>
+  ${mine?'':`<div class="acts"><a class="a-call" href="tel:+${esc(r.phone)}">📞 اتصال</a>${r.whatsapp?`<a class="a-wa" href="https://wa.me/${esc(r.phone)}?text=${encodeURIComponent('مرحبا، بخصوص إعلان الإيجار: '+r.title)}" target="_blank" rel="noopener">واتساب</a>`:'<span></span>'}<a class="a-msg" href="messages.html?profile=${r.owner}">💬 رسالة</a></div><a href="pro.html?u=${r.owner}" style="display:block;text-align:center;margin-top:10px;font-weight:800;color:#078a63;text-decoration:none">👤 صفحة صاحب الإعلان وتقييماته ←</a>`}</div>
   <div class="dv" id="rate"></div>${mine?`<div class="mine-acts"><button class="ps-btn light" id="ed">✏️ تعديل</button>${r.status==='approved'?'<button class="ps-btn light" data-s="rented">🔑 انأجر</button><button class="ps-btn light" data-s="hidden">🙈 إخفاء</button>':''}${['rented','hidden'].includes(r.status)?'<button class="ps-btn" id="rp">↩️ رجّعه للعرض</button>':''}<button class="ps-btn red" id="dl">🗑️ حذف</button></div>`:''}`;
   $('sh').hidden=false;
   try{window.HAUniversalRating?.mount({targetType:'rental',targetKey:r.id,container:'#rate',targetName:'الإعلان'})}catch(_){}
@@ -119,7 +119,7 @@ function form(r){if(!U){location.href='login.html?next=rentals.html';return}EDIT
       toast('📨 وصل للإدارة، ينشر بعد الموافقة');close();M='mine';document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.m==='mine'));$('browse').hidden=true;load()}
     catch(er){if(up.length)db.storage.from('rentals').remove(up).catch(()=>{});toast(errMsg(er));$('sv').disabled=false;$('sv').textContent='إرسال للموافقة'}}}
 $('add').onclick=()=>form(null);
-(async()=>{const {data:{session}}=await db.auth.getSession();U=session?.user||null;if(new URLSearchParams(location.search).get('add')==='1')form(null);load()})();
+(async()=>{const {data:{session}}=await db.auth.getSession();U=session?.user||null;const sp=new URLSearchParams(location.search);if(sp.get('add')==='1')form(null);load();const rid=sp.get('id');if(rid){const {data:r}=await db.from('ha_rentals').select('*').eq('id',rid).maybeSingle();if(r)show(r)}})();
 </script><script src="ha-market-switch.js?v=20261230-1" defer></script><script src="ha-universal-rating.js?v=20261230-1">
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>

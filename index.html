@@ -46,6 +46,9 @@ body.hm3{font:15px/1.6 Tahoma,Arial,sans-serif;color:#10243e;background:#f2f6f4;
 .hm3 .gst a{background:#078a63;color:#fff;border-radius:12px;padding:8px 12px;font-weight:bold;font-size:13px;white-space:nowrap}
 .hm3 #haTicker{margin:10px 16px 4px!important}
 /* بطاقة الدراسة اليوم */
+.hm3 .stu[hidden],.hm3 .work[hidden]{display:none!important}
+.hm3 .hsearch{display:flex;align-items:center;gap:8px;margin:10px 16px 4px;height:48px;padding:0 14px;border-radius:16px;background:#fff;border:1px solid #dbe7e1;color:#64748b;font-size:14px;text-decoration:none;box-shadow:0 4px 12px rgba(16,36,62,.06)}.hm3 .hsearch span{font-size:18px}
+html[data-ha-dark] .hm3 .hsearch{background:#13202b;border-color:#1f3342;color:#94a3b8}
 .hm3 .stu{margin:10px 16px 4px;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #bfdbfe}
 .hm3 .stu .e{font-size:30px}.hm3 .stu b{display:block}.hm3 .stu small{color:#1e40af}
 .hm3 .stu .pg{height:6px;border-radius:9px;background:#bfdbfe;margin-top:5px;overflow:hidden;width:140px;max-width:100%}.hm3 .stu .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#3b82f6);border-radius:9px;transition:width .6s}
@@ -118,9 +121,10 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
   </div>
   <div class="gst" id="gst" hidden><p><b>انت داخل كضيف</b>سوّي حساب حتى تجمع نقاط وتلعب أونلاين</p><a href="register.html">إنشاء حساب</a></div>
 </header>
+<a class="hsearch" href="search.html" role="search"><span>🔍</span>دوّر على منتج، خدمة، إيجار، لعبة أو شخص…</a>
 
 <a class="work" id="workCard" hidden><span class="em" id="wkI">💼</span><span class="t"><b id="wkT">شغلي</b><small id="wkS"></small></span><em>افتح ←</em></a>
-<a class="stu" id="study" href="study-focus.html"><span class="e">📚</span><span style="min-width:0"><b id="sdT">جاهز تدرس اليوم؟</b><small id="sdS">جلسة تركيز 25 دقيقة مع المؤقت</small><span class="pg"><i id="sdP"></i></span></span><em id="sdB">ابدأ ←</em></a>
+<a class="stu" id="study" href="study-focus.html" hidden><span class="e">📚</span><span style="min-width:0"><b id="sdT">جاهز تدرس اليوم؟</b><small id="sdS">جلسة تركيز 25 دقيقة مع المؤقت</small><span class="pg"><i id="sdP"></i></span></span><em id="sdB">ابدأ ←</em></a>
 <a class="cont" id="resume" hidden><span class="e">🎲</span><span><b id="rsT">عندك لعبة ما خلصت</b><small id="rsS"></small></span><em>ارجع ←</em></a>
 
 <h3 class="s">الأقسام</h3>
@@ -229,6 +233,14 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
       if(p.avatar){var im=new Image();im.alt='';im.src=p.avatar;im.onload=function(){av.textContent='';av.appendChild(im)}}
       else av.textContent=n.charAt(0);
     });
+    // 2026-12-31: بطاقة «جاهز تدرس اليوم» بس للي مسجّل طالب بقسم الدراسة
+    (async function(){try{
+      var me=(await db.auth.getSession()).data.session?.user;if(!me)return;
+      var a=await db.from('study_student_profiles').select('user_id').eq('user_id',me.id).maybeSingle();
+      var ok=!!(a&&a.data);
+      if(!ok){var b=await db.from('study_access_profiles').select('status').eq('user_id',me.id).eq('role_type','student').limit(1);ok=!!(b&&b.data&&b.data.some(function(x){return !/reject|رفض/i.test(x.status||'')}));}
+      if(ok)$('study').hidden=false;
+    }catch(_){}})();
     q(db.rpc('ha_study_stats')).then(function(d){
       if(!d)return;
       var m=+d.today||0,goal=60;

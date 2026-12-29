@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صفحة صاحب الشغل - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.hd{background:linear-gradient(150deg,#078a63,#045a42);color:#fff;border-radius:22px;padding:16px;text-align:center;margin-bottom:12px}
+.hd .av{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;background:#ffffff33 center/cover;display:grid;place-items:center;font-size:34px;font-weight:900;border:3px solid #fff;position:relative}
+.hd .av i{position:absolute;bottom:4px;left:4px;width:15px;height:15px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.hd h2{margin:0;font-size:20px}.hd small{opacity:.9}.hd .st{margin-top:6px;font-size:14px;font-weight:800}.hd .st span{color:#fde047}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.badges b{background:#ffffff26;border-radius:999px;padding:3px 10px;font-size:12px}
+.acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:12px}.acts a,.acts button{height:46px;border-radius:14px;border:0;display:flex;align-items:center;justify-content:center;gap:6px;font:800 14px Tahoma;text-decoration:none;cursor:pointer;background:#fff;color:#065f46}
+.acts .c{background:#ffffff26;color:#fff}
+.card{background:#fff;border:1px solid var(--ps-line);border-radius:18px;padding:13px;margin-bottom:12px}.card h3{margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.it{display:block;background:#f8fafc;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit}.it .ph{aspect-ratio:4/3;background:#e2e8f0 center/cover;display:grid;place-items:center;font-size:30px}.it .tx{padding:7px 9px}.it b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{color:#078a63;font-weight:800;font-size:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:13.5px}.kv b{color:#64748b}
+.svc+.svc{border-top:1px dashed #e2e8f0;margin-top:10px;padding-top:10px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>👤 صفحة صاحب الشغل</h1></header>
+<main class="ps-wrap">
+<div id="out"><div class="ps-card">جاري التحميل…</div></div><div id="rate"></div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+const u=new URLSearchParams(location.search).get('u');
+const money=(v,c)=>v==null||v===''?'':(c==='USD'?'$'+Number(v).toLocaleString('en-US'):Number(v).toLocaleString('en-US')+' د.ع');
+const PER={day:'باليوم',week:'بالأسبوع',month:'بالشهر',year:'بالسنة'};
+const bg=x=>x?`style="background-image:url('${esc(x)}')"`:'';
+const rentImg=p=>p?'https://marketing.hakrb.cc/storage/v1/object/public/rentals/'+p:'';
+const stars=a=>{a=+a||0;return '★'.repeat(Math.round(a))+'☆'.repeat(5-Math.round(a))};
+(async()=>{if(!/^[0-9a-f-]{36}$/i.test(u||'')){$('out').innerHTML='<div class="ps-card">الرابط ناقص</div>';return}
+  let p=null;try{p=await rpc('ha_public_profile',{p_user:u})}catch(e){}
+  if(!p){$('out').innerHTML='<div class="ps-card center">هذا الحساب مو موجود</div>';return}
+  document.title=p.name+' - HA Marketing';
+  const roles=[];if(p.stores?.length)roles.push('🏪 صاحب متجر');if(p.services?.length)roles.push('🛠️ مقدم خدمة');if(p.driver)roles.push('🚗 سائق');if(p.rentals?.length)roles.push('🏠 مؤجّر');
+  const {data:{session}}=await db.auth.getSession();const mine=session?.user?.id===u;
+  let h=`<div class="hd"><div class="av" ${bg(p.avatar)}>${p.avatar?'':esc((p.name||'؟').charAt(0))}${p.online?'<i title="متصل هسه"></i>':''}</div><h2>${esc(p.name)}</h2>
+   <small>${p.username?'@'+esc(p.username)+' • ':''}${p.governorate?esc(p.governorate)+' • ':''}معنا من ${new Date(p.since).toLocaleDateString('ar-IQ',{year:'numeric',month:'long'})}</small>
+   <div class="st">${p.rating?.count?`<span>${stars(p.rating.avg)}</span> ${p.rating.avg} (${p.rating.count} تقييم)`:'بعد ماكو تقييمات'}</div>
+   ${roles.length?`<div class="badges">${roles.map(r=>`<b>${r}</b>`).join('')}</div>`:''}
+   ${mine?'<p style="margin:10px 0 0;font-size:13px">هاي صفحتك مثل ما يشوفها الناس 👀</p>':`<div class="acts" data-hm-keep><a href="messages.html?profile=${u}">💬 رسالة</a><a class="c" href="messages.html?to=${u}&start=voice" aria-label="اتصال صوتي">📞</a><a class="c" href="messages.html?to=${u}&start=video" aria-label="مكالمة فيديو">🎥</a></div>`}</div>`;
+  if(p.bio)h+=`<div class="card">${esc(p.bio)}</div>`;
+  (p.services||[]).forEach((s,i)=>{if(!i)h+='<div class="card"><h3>🛠️ الخدمات</h3>';h+=`<div class="svc"><b style="font-size:15px">${esc(s.name||'')}</b> ${s.verified?'<span style="color:#078a63">✔️ موثّق</span>':''}<div class="kv" style="margin-top:6px">${s.category?`<b>الصنف</b><span>${esc(s.category)}</span>`:''}${s.place?`<b>المنطقة</b><span>${esc(s.place)}</span>`:''}${s.price?`<b>السعر</b><span>يبدي من ${money(s.price)}${s.price_note?' • '+esc(s.price_note):''}</span>`:''}${s.hours?`<b>الدوام</b><span>${esc(typeof s.hours==='string'?s.hours:JSON.stringify(s.hours))}</span>`:''}<b>الحالة</b><span>${s.available===false?'⏸️ مو متاح هسه':'🟢 متاح'}</span></div>${s.about?`<p style="margin:8px 0 0;font-size:13.5px;color:#334155">${esc(s.about)}</p>`:''}</div>`;if(i===p.services.length-1)h+='</div>'});
+  if(p.driver)h+=`<div class="card"><h3>🚗 السائق</h3><div class="kv"><b>المركبة</b><span>${esc(p.driver.vehicle||'—')}</span>${p.driver.rating?`<b>التقييم</b><span>⭐ ${esc(p.driver.rating)}</span>`:''}<b>الحالة</b><span>${p.driver.online?'🟢 يستقبل طلبات':'⚪ مو متصل'}</span></div></div>`;
+  if(p.stores?.length)h+=`<div class="card"><h3>🏪 المتاجر</h3><div class="grid">${p.stores.map(s=>`<a class="it" href="shop-business.html?id=${s.id}"><div class="ph" ${bg(s.image)}>${s.image?'':'🏪'}</div><div class="tx"><b>${esc(s.name)}</b><small style="color:#64748b">${esc(s.place||'')}</small></div></a>`).join('')}</div></div>`;
+  if(p.products?.length)h+=`<div class="card"><h3>🛍️ المنتجات</h3><div class="grid">${p.products.map(x=>`<a class="it" href="product-details.html?id=${x.id}"><div class="ph" ${bg(x.image)}>${x.image?'':'📦'}</div><div class="tx"><b>${esc(x.name)}</b><small>${money(x.price)}</small></div></a>`).join('')}</div></div>`;
+  if(p.rentals?.length)h+=`<div class="card"><h3>🏠 الإيجارات</h3><div class="grid">${p.rentals.map(x=>`<a class="it" href="rentals.html?id=${x.id}"><div class="ph" ${bg(rentImg(x.image))}>${x.image?'':'🏠'}</div><div class="tx"><b>${esc(x.title)}</b><small>${money(x.price,x.currency)} ${PER[x.period]||''}</small></div></a>`).join('')}</div></div>`;
+  if(!roles.length&&!p.bio)h+='<div class="card muted center">هذا الشخص بعد ما عنده شغل منشور.</div>';
+  $('out').innerHTML=h;
+  if(!mine)try{window.HAUniversalRating?.mount({targetType:'person',targetKey:u,container:'#rate',targetName:p.name})}catch(_){}
+})();
+</script><script src="ha-universal-rating.js?v=20261230-1">
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>
