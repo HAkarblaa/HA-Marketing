@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ادعُ صديق - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261229-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.gift{background:linear-gradient(150deg,#7c3aed,#4c1d95);color:#fff;border-radius:22px;padding:18px;text-align:center;margin-bottom:12px}
+.gift .e{font-size:44px}.gift b{display:block;font-size:20px;margin:4px 0}.gift p{margin:0;opacity:.92;font-size:14px;line-height:1.7}
+.code{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2px dashed #a78bfa;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.code span{font:900 26px monospace;letter-spacing:4px;color:#4c1d95;direction:ltr}.code button{border:0;background:#ede9fe;color:#5b21b6;border-radius:10px;padding:9px 12px;font:800 13px Tahoma;cursor:pointer}
+.share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.share a,.share button{height:48px;border-radius:14px;border:0;display:flex;align-items:center;justify-content:center;gap:6px;font:800 14px Tahoma;text-decoration:none;cursor:pointer}
+.s-wa{background:#22c55e;color:#fff}.s-more{background:#0f172a;color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.stats div{background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:12px;text-align:center}.stats b{display:block;font-size:24px;color:#4c1d95}.stats small{color:var(--ps-muted)}
+.fr{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--ps-line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}.steps li{counter-increment:s;display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:14px}.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#ede9fe;color:#5b21b6;font-weight:900;display:grid;place-items:center}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>🎁 ادعُ صديق</h1></header>
+<main class="ps-wrap">
+<div class="gift"><div class="e">🎁</div><b>ادعُ أصدقاءك واربح نقاط</b><p>كل صديق يسجّل برابطك: <b style="display:inline;font-size:16px">إلك 100 نقطة</b> وإله 50 نقطة هدية.</p></div>
+<div class="code" data-hm-keep><span id="code">······</span><button id="cp">📋 نسخ الرابط</button></div>
+<div class="share" data-hm-keep><a class="s-wa" id="wa" href="#" target="_blank" rel="noopener">واتساب</a><button class="s-more" id="more">📤 مشاركة</button></div>
+<div class="stats"><div><b id="cnt">0</b><small>أصدقاء سجّلوا</small></div><div><b id="pts">0</b><small>نقاط ربحتها</small></div></div>
+<div class="ps-h">شلون تشتغل؟</div><ol class="steps ps-card"><li>دز رابطك لصديقك بالواتساب أو أي تطبيق</li><li>صديقك يفتح الرابط وينشئ حساب جديد</li><li>توصلك 100 نقطة وإشعار فوراً 🎉</li></ol>
+<div class="ps-h">أصدقائي</div><div id="fr"><div class="ps-card muted center">بعد محد سجّل برابطك</div></div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+let LINK='';
+const msg=()=>'تعال جرّب تطبيق HA Marketing 🎓🎮 دراسة وألعاب ورسائل وخدمات بمكان واحد. سجّل برابطي وخذ 50 نقطة هدية:\n'+LINK;
+(async()=>{if(!await me())return;try{const r=await rpc('ha_my_ref');LINK='https://hakrb.cc/HA-Marketing/login.html?welcome=1&ref='+r.code;
+  $('code').textContent=r.code;$('cnt').textContent=r.count;$('pts').textContent=r.points;$('wa').href='https://wa.me/?text='+encodeURIComponent(msg());
+  if(r.friends.length)$('fr').innerHTML=r.friends.map(f=>`<div class="fr"><b>👤 ${esc(f.name)}</b><span class="muted">${new Date(f.at).toLocaleDateString('ar-IQ')} • +100</span></div>`).join('')}catch(e){toast(errMsg(e))}})();
+$('cp').onclick=async()=>{if(!LINK)return;try{await navigator.clipboard.writeText(LINK);toast('📋 انتسخ الرابط')}catch{prompt('انسخ الرابط:',LINK)}};
+$('more').onclick=async()=>{if(!LINK)return;if(navigator.share){try{await navigator.share({title:'HA Marketing',text:msg()})}catch{}}else $('cp').click()};
+</script>
+<script src="ha-role-bottom-nav.js?v=20261230-1" defer></script>
+</body></html>

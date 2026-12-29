@@ -515,3 +515,24 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
  }
  addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',apply);apply();setTimeout(apply,1500);
 })();
+
+/* ادعُ صديق (2026-12-30): نحفظ كود الدعوة من الرابط، وبعد ما الصديق يسجّل نثبّته مرة وحدة */
+(function(){
+ 'use strict';if(window.__haRef)return;window.__haRef=1;
+ const K='ha_ref_code';
+ try{const c=new URLSearchParams(location.search).get('ref');if(c&&/^[A-Za-z2-9]{6}$/.test(c))localStorage.setItem(K,JSON.stringify({code:c.toUpperCase(),at:Date.now()}));}catch(_){}
+ function claim(){
+  let s=null,a=null;try{s=JSON.parse(localStorage.getItem(K)||'null');a=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');}catch(_){}
+  if(!s)return;if(Date.now()-s.at>14*864e5){localStorage.removeItem(K);return;}
+  if(!a?.access_token||a.user?.is_anonymous)return;
+  const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+  fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_ref_claim',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_code:s.code})})
+   .then(r=>r.ok?r.json():null).then(r=>{
+    if(!r)return;if(r.why!=='login')localStorage.removeItem(K);
+    if(r.ok){const t=document.createElement('div');t.textContent='🎁 أخذت 50 نقطة هدية لأنك سجّلت بدعوة صديق';
+     t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;background:#4c1d95;color:#fff;padding:12px 16px;border-radius:14px;font:800 14px Tahoma,Arial;box-shadow:0 8px 24px #0004;direction:rtl;max-width:90%';
+     document.body.appendChild(t);setTimeout(()=>t.remove(),5000);}
+   }).catch(()=>{});
+ }
+ setTimeout(claim,3500);
+})();
