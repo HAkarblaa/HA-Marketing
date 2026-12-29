@@ -91,7 +91,7 @@
           <label for="fullName">الاسم</label><input id="fullName" maxlength="60" autocomplete="name" placeholder="اسمك الظاهر للناس">
           <label for="username">المعرّف (اليوزر)</label><input id="username" minlength="6" maxlength="40" autocapitalize="none" autocomplete="username" dir="ltr" placeholder="حروف إنكليزية + أرقام + رموز">
           <div id="usernameHint" class="hint">يتغيّر مرة وحدة كل 30 يوم. حروف إنكليزية وأرقام ورموز بدون مسافات.</div>
-          <label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="11" dir="ltr" placeholder="07XXXXXXXXX">
+          <label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="17" dir="ltr" placeholder="07XXXXXXXXX أو 09XXXXXXXXX">
           <label for="bio">نبذة عنك (تطلع ببروفايلك)</label><input id="bio" maxlength="160" placeholder="مثلاً: طالب سادس علمي 📚">
           <button class="ps-btn block" type="button" id="saveBtn">حفظ التغييرات</button>
           <div id="profileMsg" class="ps-msg" hidden></div>
@@ -155,8 +155,15 @@ function migrateLegacyAuth(){
 }
 migrateLegacyAuth();
 const db=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
-function normalizePhone(v){let p=String(v||'').replace(/\D/g,'');if(p.startsWith('0'))p='964'+p.slice(1);if(!p.startsWith('964'))p='964'+p;return p}
-function localPhone(v){const d=String(v||'').replace(/\D/g,'');if(d.startsWith('964'))return '0'+d.slice(3);return d}
+// أرقام العراق (07…) وإيران (09…) — تنحفظ دولياً: 9647XXXXXXXXX و 989XXXXXXXXX
+function toLatin(v){return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
+function normalizePhone(v){const d=toLatin(v).trim().replace(/^(\+|00)/,'').replace(/\D/g,'');
+ if(/^964\d+$/.test(d)||/^98\d{10}$/.test(d))return d;
+ if(/^07\d{9}$/.test(d))return '964'+d.slice(1);if(/^09\d{9}$/.test(d))return '98'+d.slice(1);
+ if(/^7\d{9}$/.test(d))return '964'+d;if(/^9\d{9}$/.test(d))return '98'+d;
+ if(d.startsWith('0'))return '964'+d.slice(1);return d}
+function validPhone(p){return /^9647\d{9}$/.test(p)||/^989\d{9}$/.test(p)}
+function localPhone(v){const d=normalizePhone(v);if(/^9647\d{9}$/.test(d))return '0'+d.slice(3);if(/^989\d{9}$/.test(d))return '0'+d.slice(2);return toLatin(v).replace(/\D/g,'')}
 function authEmail(p){return 'u'+p+'@ha.local'}
 function validUsername(v){return /^[\x21-\x7E]{6,40}$/.test(v)}
 function say(el,text,kind){el.hidden=!text;el.textContent=text||'';el.className='ps-msg'+(kind?' '+kind:'')}
@@ -299,7 +306,7 @@ async function saveProfile(){
   const name=$('fullName').value.trim().replace(/\s+/g,' '),user=$('username').value.trim(),lp=localPhone($('phone').value.trim());
   if(name&&name.length<2)return say(msg,'الاسم قصير.','err');
   if(!validUsername(user))return say(msg,'المعرّف لازم يكون 6 إلى 40 خانة، حروف إنكليزية أو أرقام أو رموز، بدون مسافات.','err');
-  if(!/^07\d{9}$/.test(lp))return say(msg,'رقم الموبايل لازم يبدي بـ 07 ويكون 11 رقم.','err');
+  if(!validPhone(normalizePhone(lp)))return say(msg,'رقم الموبايل لازم يكون عراقي يبدي بـ 07 أو إيراني يبدي بـ 09، و11 رقم.','err');
   btn.disabled=true;say(msg,'جاري الحفظ...');
   try{
     const session=await getLiveSession();

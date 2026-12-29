@@ -60,7 +60,7 @@
         <option value="صلاح الدين">صلاح الدين</option>
         <option value="دهوك">دهوك</option>
         <option value="السليمانية">السليمانية</option>
-        <option value="حلبجة">حلبجة</option>
+        <option value="حلبجة">حلبجة</option><option value="إيران">إيران</option><option value="خارج العراق">خارج العراق</option>
       </select>
 
       <label>المعرّف *</label>
@@ -68,7 +68,7 @@
       <div class="note">6 إلى 40 خانة، حروف إنكليزية أو أرقام أو رموز، بدون مسافات.</div>
 
       <label>رقم الموبايل *</label>
-      <input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="07XXXXXXXXX">
+      <input id="phone" type="tel" inputmode="tel" maxlength="17" dir="ltr" placeholder="07XXXXXXXXX أو 09XXXXXXXXX">
       <div class="note">يبدأ بـ 07 ويتكون من 11 رقم.</div>
 
       <label>الرقم السري *</label>
@@ -95,8 +95,16 @@ const SB_URL='https://marketing.hakrb.cc';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 const db=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
 
-function localPhone(v){const d=String(v||'').replace(/\D/g,'');if(d.startsWith('964'))return '0'+d.slice(3);return d}
-function normalizePhone(v){let p=String(v||'').replace(/\D/g,'');if(p.startsWith('0'))p='964'+p.slice(1);if(!p.startsWith('964'))p='964'+p;return p}
+// أرقام العراق (07…) وإيران (09…) — تنحفظ دولياً: 9647XXXXXXXXX و 989XXXXXXXXX
+function toLatin(v){return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
+function normalizePhone(v){const d=toLatin(v).trim().replace(/^(\+|00)/,'').replace(/\D/g,'');
+ if(/^964\d+$/.test(d)||/^98\d{10}$/.test(d))return d;
+ if(/^07\d{9}$/.test(d))return '964'+d.slice(1);if(/^09\d{9}$/.test(d))return '98'+d.slice(1);
+ if(/^7\d{9}$/.test(d))return '964'+d;if(/^9\d{9}$/.test(d))return '98'+d;
+ if(d.startsWith('0'))return '964'+d.slice(1);return d}
+document.addEventListener('DOMContentLoaded',()=>{const ph=document.getElementById('phone'),gv=document.getElementById('governorate');if(ph&&gv)ph.addEventListener('input',()=>{const n=normalizePhone(ph.value);if(/^989\d{9}$/.test(n)&&!gv.value)gv.value='إيران';});});
+function validPhone(p){return /^9647\d{9}$/.test(p)||/^989\d{9}$/.test(p)}
+function localPhone(v){const d=normalizePhone(v);if(/^9647\d{9}$/.test(d))return '0'+d.slice(3);if(/^989\d{9}$/.test(d))return '0'+d.slice(2);return toLatin(v).replace(/\D/g,'')}
 function authEmail(p){return 'u'+p+'@ha.local'}
 function validUsername(v){return /^[\x21-\x7E]{6,40}$/.test(v)}
 function showLoading(t){haLoadText.textContent=t||'جاري التحميل...';haLoading.classList.add('show')}
@@ -117,7 +125,7 @@ function collectAndValidate(){
   if(!g){alert('اختر الجنس.');gender.focus();return null}
   if(!gov){alert('اختر المحافظة.');governorate.focus();return null}
   if(!validUsername(user)){alert('المعرّف لازم يكون من 6 إلى 40 خانة إنكليزية/أرقام/رموز وبدون مسافات.');username.focus();return null}
-  if(!/^07\d{9}$/.test(lp)){alert('رقم الموبايل يجب أن يبدأ بـ 07 ويتكون من 11 رقم حصراً.');phone.focus();return null}
+  if(!validPhone(normalizePhone(phone.value.trim()))){alert('اكتب رقم موبايل صحيح: عراقي يبدأ بـ 07 أو إيراني يبدأ بـ 09، ويتكون من 11 رقم.');phone.focus();return null}
   if(!/^[\x21-\x7E]{6,72}$/.test(p)){passError.textContent='الرقم السري من 6 إلى 72 خانة إنكليزية/أرقام/رموز، بدون مسافات أو حروف عربية.';password.focus();return null}
   if(p!==cp){passError.textContent='الرقم السري وتأكيده غير متطابقين.';confirm_password.focus();return null}
   return {name,age:a,gender:g,governorate:gov,username:user,localPhone:lp,phone:normalizePhone(lp),password:p};
