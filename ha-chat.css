@@ -354,3 +354,7 @@ body{background:var(--hc-bg)}
 .hc-cnote{color:#64748b;font-size:13px;margin:0 0 8px}
 .hc-cadded{color:#078a63;font-weight:bold;font-size:13px;white-space:nowrap}
 #acRes .hc-btn{background:#078a63;color:#fff;border-radius:12px;padding:7px 12px;font-size:13px;white-space:nowrap}
+
+/* طلب باقة داخل محادثة الدعم: أزرار قبول/رفض للإدارة */
+.hc-cr{display:flex;gap:6px;margin-top:8px}.hc-cr button{flex:1;border:0;border-radius:10px;padding:8px 6px;font:800 13px Tahoma,sans-serif;cursor:pointer;background:#078a63;color:#fff}
+.hc-cr button[data-ok="0"]{background:#fee2e2;color:#b91c1c}.hc-cr-done{margin-top:6px;font-size:12.5px;font-weight:800;color:#475569}

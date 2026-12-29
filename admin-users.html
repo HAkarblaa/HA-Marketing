@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المستخدمين - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261229-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.sum button{background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer;font-family:inherit}
+.sum button b{display:block;font-size:20px;color:#0f172a}.sum button span{font-size:12px;color:var(--ps-muted)}.sum button.on{border-color:#078a63;box-shadow:0 0 0 2px #078a6333}
+.sum button.red b{color:#dc2626}.sum button.grn b{color:#078a63}
+.srch{display:flex;gap:8px;margin-bottom:10px}.srch input{flex:1}
+.u{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:10px;margin-bottom:8px;cursor:pointer}
+.u .av{width:44px;height:44px;border-radius:50%;background:#e2f5ee center/cover;display:grid;place-items:center;font-weight:800;color:#078a63;flex:none;position:relative}
+.u .av.on::after{content:"";position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.u .nf{flex:1;min-width:0}.u .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.u .sb{font-size:12px;color:var(--ps-muted);direction:rtl}
+.u .ls{font-size:11.5px;font-weight:700;color:#078a63;text-align:left;flex:none}.u .ls.old{color:#94a3b8}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-inline-start:4px;background:#eef2ff;color:#4338ca}.tag.ban{background:#fee2e2;color:#b91c1c}.tag.adm{background:#fef3c7;color:#92400e}.tag.pl{background:#dcfce7;color:#166534}
+.more{width:100%;margin:6px 0 20px}
+.usheet{position:fixed;inset:0;background:#0007;z-index:9999;display:flex;align-items:flex-end;justify-content:center}.usheet[hidden]{display:none}
+.usheet .bx{background:#fff;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 24px}
+.usheet h3{margin:0 0 4px;font-size:18px}.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px;margin:10px 0;background:#f8fafc;border-radius:12px;padding:10px}.kv b{color:#475569}
+.grp{margin-top:12px}.grp>div{font-weight:800;font-size:14px;margin-bottom:6px}.grp .btns{display:flex;flex-wrap:wrap;gap:6px}.grp .btns .ps-btn{height:36px;font-size:13px;padding:0 12px}
+.plan-row{display:flex;gap:6px}.plan-row select{flex:1}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>👥 المستخدمين</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="sum" data-hm-keep id="sum">
+  <button data-f="all"><b id="sTotal">–</b><span>👥 كل الحسابات</span></button>
+  <button data-f="online" class="grn"><b id="sOnline">–</b><span>🟢 متصل هسه</span></button>
+  <button data-f="today"><b id="sToday">–</b><span>📅 دخلوا اليوم</span></button>
+  <button data-f="new"><b id="sNew">–</b><span>🆕 جدد بالأسبوع</span></button>
+  <button data-f="banned" class="red"><b id="sBan">–</b><span>⛔ ممنوعين</span></button>
+  <button data-f="admins"><b>⭐</b><span>المشرفين</span></button>
+</div>
+<div class="srch"><input id="q" type="search" placeholder="🔍 اسم، يوزر أو رقم موبايل"><button class="ps-btn" id="go">بحث</button></div>
+<div class="muted" id="cnt" style="margin:0 2px 6px"></div>
+<div id="list"><div class="ps-card">جاري التحميل…</div></div>
+<button class="ps-btn light more" id="more" hidden>عرض المزيد</button>
+</div>
+<div class="usheet" data-hm-keep id="sheet" hidden><div class="bx" id="bx"></div></div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+let U,F='all',Q='',OFF=0,ROWS=[],PLANS=[];const LIM=40;
+const ago=t=>{if(!t)return'';const s=(Date.now()-new Date(t))/1000;if(s<600)return'متصل هسه';if(s<3600)return'قبل '+Math.round(s/60)+' دقيقة';if(s<86400)return'قبل '+Math.round(s/3600)+' ساعة';if(s<86400*30)return'قبل '+Math.round(s/86400)+' يوم';return new Date(t).toLocaleDateString('ar-IQ')};
+const dt=t=>t?new Date(t).toLocaleString('ar-IQ',{dateStyle:'medium',timeStyle:'short'}):'—';
+const ph=p=>{p=String(p||'');if(/^9647\d{9}$/.test(p))return'0'+p.slice(3);if(/^989\d{9}$/.test(p))return'0'+p.slice(2);return p};
+const last=u=>u.last_seen_at||u.last_sign_in_at;
+const planLbl=k=>(PLANS.find(p=>p.kind===k)||{}).label||k;
+function card(u){const on=u.last_seen_at&&(Date.now()-new Date(u.last_seen_at))<6e5;const ini=esc((u.name||u.username||'؟').trim().charAt(0));
+  return `<div class="u" data-id="${u.id}"><div class="av ${on?'on':''}" ${u.avatar_url?`style="background-image:url('${esc(u.avatar_url)}')"`:''}>${u.avatar_url?'':ini}</div>
+  <div class="nf"><div class="nm">${esc(u.name||u.username||'بدون اسم')}${u.is_main_admin?'<span class="tag adm">أدمن رئيسي</span>':u.is_admin?'<span class="tag adm">مشرف</span>':''}${u.banned_until?'<span class="tag ban">ممنوع</span>':''}${u.plans.map(p=>`<span class="tag pl">${esc(planLbl(p.kind))}</span>`).join('')}</div>
+  <div class="sb">${esc(ph(u.phone))}${u.username?' • @'+esc(u.username):''}${u.governorate?' • '+esc(u.governorate):''}</div></div>
+  <div class="ls ${on?'':'old'}">${last(u)?esc(ago(last(u))):'ما دخل'}</div></div>`}
+async function sum(){try{const s=await rpc('ha_admin_users_summary');$('sTotal').textContent=s.total;$('sOnline').textContent=s.online;$('sToday').textContent=s.today;$('sNew').textContent=s.new_week;$('sBan').textContent=s.banned}catch(e){}}
+async function load(reset){if(reset){OFF=0;ROWS=[];$('list').innerHTML='<div class="ps-card">جاري التحميل…</div>'}
+  try{const r=await rpc('ha_admin_users',{p_q:Q,p_filter:F,p_limit:LIM,p_offset:OFF});ROWS=ROWS.concat(r.rows);OFF+=r.rows.length;
+    $('cnt').textContent=r.total+' حساب';$('list').innerHTML=ROWS.length?ROWS.map(card).join(''):'<div class="ps-card muted center">ماكو نتائج</div>';$('more').hidden=OFF>=r.total}
+  catch(e){$('list').innerHTML='<div class="ps-card">'+esc(errMsg(e))+'</div>'}}
+document.querySelectorAll('#sum button').forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll('#sum button').forEach(x=>x.classList.toggle('on',x===b));load(true)});
+$('go').onclick=()=>{Q=$('q').value.trim();load(true)};$('q').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('more').onclick=()=>load(false);
+function close(){$('sheet').hidden=true}
+$('sheet').onclick=e=>{if(e.target.id==='sheet')close()};
+function open(id){const u=ROWS.find(x=>x.id===id);if(!u)return;const self=u.id===U.id;
+  $('bx').innerHTML=`<h3>${esc(u.name||u.username||'بدون اسم')}</h3><div class="muted">${u.banned_until?'⛔ ممنوع لحد '+esc(dt(u.banned_until)):'✅ الحساب شغّال'}</div>
+  <div class="kv"><b>الموبايل</b><span dir="ltr" style="text-align:right">${esc(ph(u.phone)||'—')}</span><b>اليوزر</b><span>${u.username?'@'+esc(u.username):'—'}</span>
+  <b>المحافظة</b><span>${esc(u.governorate||'—')}</span><b>النوع</b><span>${esc(u.account_type||'customer')}</span>
+  <b>آخر ظهور</b><span>${esc(dt(u.last_seen_at))}</span><b>آخر تسجيل دخول</b><span>${esc(dt(u.last_sign_in_at))}</span><b>تاريخ التسجيل</b><span>${esc(dt(u.created_at))}</span>
+  <b>الباقات</b><span>${u.plans.length?u.plans.map(p=>esc(planLbl(p.kind))+' لحد '+esc(new Date(p.active_until).toLocaleDateString('ar-IQ'))).join('<br>'):'—'}</span></div>
+  <div class="grp"><div>💬 تواصل</div><div class="btns"><a class="ps-btn light" href="messages.html?profile=${u.id}">الملف والرسائل</a>${u.phone?`<a class="ps-btn light" href="tel:+${esc(u.phone)}">اتصال</a>`:''}</div></div>
+  ${self||u.is_main_admin?'<p class="muted">ما تكدر تمنع أو تحذف هذا الحساب.</p>':`
+  <div class="grp"><div>⛔ منع من الدخول</div><div class="btns">
+   <button class="ps-btn light" data-ban="1">يوم</button><button class="ps-btn light" data-ban="7">أسبوع</button><button class="ps-btn light" data-ban="30">شهر</button><button class="ps-btn red" data-ban="-1">للأبد</button>
+   ${u.banned_until?'<button class="ps-btn" data-ban="0">✅ رفع المنع</button>':''}</div></div>`}
+  <div class="grp"><div>🎟️ إعطاء باقة</div><div class="plan-row"><select id="pk">${PLANS.map(p=>`<option value="${p.kind}">${esc(p.icon+' '+p.label)}</option>`).join('')}</select>
+   <select id="pd" style="max-width:110px"><option value="30">شهر</option><option value="7">أسبوع</option><option value="90">3 شهور</option><option value="365">سنة</option><option value="0">شيل الباقة</option></select><button class="ps-btn" id="pg">تطبيق</button></div></div>
+  ${self||u.is_admin?'':'<div class="grp"><div>🗑️ حذف الحساب</div><button class="ps-btn red" id="del">حذف نهائي</button><p class="muted" style="margin:6px 0 0">يتقفل الحساب للأبد ويتحرر الرقم حتى يكدر ينسجل من جديد.</p></div>'}
+  <button class="ps-btn light block" id="cl">إغلاق</button>`;
+  $('sheet').hidden=false;$('cl').onclick=close;
+  $('bx').querySelectorAll('[data-ban]').forEach(b=>b.onclick=async()=>{const d=+b.dataset.ban;const w=d===0?'ترفع المنع عن':'تمنع';const t=d===-1?' للأبد':d>0?' لمدة '+b.textContent:'';
+    if(!confirm(`متأكد ${w} ${u.name||'هذا الحساب'}${t}؟`))return;try{await rpc('ha_admin_user_ban',{p_user:u.id,p_days:d,p_reason:null});toast(d===0?'✅ انرفع المنع':'⛔ انمنع الحساب وطلع من كل الأجهزة');close();load(true);sum()}catch(e){toast(errMsg(e))}});
+  $('pg').onclick=async()=>{try{await rpc('ha_admin_plan_set',{p_user:u.id,p_kind:$('pk').value,p_days:+$('pd').value});toast('✅ تم');close();load(true)}catch(e){toast(errMsg(e))}};
+  const del=$('del');if(del)del.onclick=async()=>{if(!confirm('⚠️ تحذف حساب '+(u.name||ph(u.phone))+' نهائياً؟'))return;const w=prompt('للتأكيد اكتب كلمة: حذف');if(w==null)return;
+    try{await rpc('ha_admin_user_delete',{p_user:u.id,p_confirm:w.trim()});toast('🗑️ انحذف الحساب');close();load(true);sum()}catch(e){toast(errMsg(e))}};
+}
+$('list').onclick=e=>{const c=e.target.closest('.u');if(c)open(c.dataset.id)};
+(async()=>{U=await me();if(!U)return;const {data:ok}=await db.rpc('is_super_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;
+  const {data:pl}=await db.from('ha_plan_settings').select('kind,label,icon').order('sort');PLANS=pl||[];
+  document.querySelector('#sum [data-f="all"]').classList.add('on');sum();load(true)})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>

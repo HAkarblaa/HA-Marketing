@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الأكواد والباقات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261229-1">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--ps-line);background:#fff;border-radius:999px;padding:7px 12px;font:700 13px Tahoma;color:#334155;cursor:pointer}.chips button.on{background:#078a63;border-color:#078a63;color:#fff}
+.muted{color:var(--ps-muted);font-size:13px}.row2{display:flex;gap:8px;align-items:center}.row2>*{flex:1}.center{text-align:center}
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:4px;margin-bottom:10px;position:sticky;top:58px;z-index:5}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 2px;font:800 13px Tahoma;color:#475569;cursor:pointer;position:relative}.tabs button.on{background:#078a63;color:#fff}
+.tabs .bd{position:absolute;top:2px;left:6px;background:#dc2626;color:#fff;border-radius:999px;font-size:10.5px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+.it{background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:11px 12px;margin-bottom:8px}.it.off{opacity:.55}
+.it .t{font-weight:800}.it .m{font-size:12.5px;color:var(--ps-muted);margin-top:3px}.it .acts{display:flex;gap:6px;margin-top:9px}.it .acts .ps-btn{flex:1;height:38px}
+.code{font:800 17px/1 monospace;letter-spacing:1px;direction:ltr;display:inline-block;background:#f1f5f9;border-radius:8px;padding:6px 9px}
+.uses{font-size:12.5px;margin-top:6px;background:#f8fafc;border-radius:10px;padding:6px 9px}
+.out{display:flex;flex-direction:column;gap:6px;margin-top:10px}.out .code{width:100%;text-align:center;box-sizing:border-box}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f2 label,.fl{font-size:12.5px;font-weight:700;color:#475569;display:block;margin:8px 0 3px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.sw input{width:22px;height:22px;accent-color:#078a63}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🎟️ الأكواد والباقات</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="tabs" data-hm-keep><button data-t="req" class="on">📨 الطلبات<span class="bd" id="bdReq" hidden></span></button><button data-t="gen">➕ توليد</button><button data-t="list">🎟️ الأكواد</button><button data-t="set">⚙️ الباقات</button></div>
+<section data-p="req">
+  <div class="chips" data-hm-keep id="rs" style="margin-bottom:8px"><button data-s="pending" class="on">تنتظر</button><button data-s="accepted">مقبولة</button><button data-s="rejected">مرفوضة</button></div>
+  <div id="reqs"></div>
+</section>
+<section data-p="gen" hidden><div class="ps-card">
+  <label class="fl">نوع الكود</label><select id="gk"></select>
+  <div class="f2"><div><label>المدة</label><select id="gd"><option value="7">أسبوع</option><option value="30" selected>شهر</option><option value="90">3 شهور</option><option value="180">6 شهور</option><option value="365">سنة</option></select></div>
+  <div><label>عدد الأكواد</label><input id="gc" type="number" min="1" max="200" value="1"></div></div>
+  <div class="f2"><div><label>كم شخص يستعمل الكود الواحد</label><input id="gm" type="number" min="1" max="10000" value="1"></div>
+  <div><label>الكود يبقى صالح</label><select id="gv"><option value="30">شهر</option><option value="90" selected>3 شهور</option><option value="365">سنة</option><option value="0">بدون انتهاء</option></select></div></div>
+  <label class="fl">ملاحظة (اختياري)</label><input id="gn" maxlength="200" placeholder="مثلاً: طلاب جامعة بغداد">
+  <button class="ps-btn block" id="gb">توليد الأكواد</button>
+  <div class="out" data-hm-keep id="gout"></div>
+</div></section>
+<section data-p="list" hidden>
+  <div class="chips" data-hm-keep id="lk" style="margin-bottom:8px"></div>
+  <div id="codes" data-hm-keep></div>
+</section>
+<section data-p="set" hidden>
+  <p class="muted">إذا فعّلت <b>إجباري</b> لباقة، صاحب هذا الشغل ما يكدر يستقبل طلبات إلا إذا عنده باقة فعّالة (بكود أو بموافقتك). إذا مطفي كلشي يشتغل مثل هسه.</p>
+  <div id="sets"></div>
+</section>
+</div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
+let U,PLANS=[],RS='pending',LK='';
+const P=k=>PLANS.find(p=>p.kind===k)||{label:k,icon:'🎟️'};
+const dt=t=>t?new Date(t).toLocaleString('ar-IQ',{dateStyle:'medium',timeStyle:'short'}):'—';
+const ph=p=>{p=String(p||'');if(/^9647\d{9}$/.test(p))return'0'+p.slice(3);if(/^989\d{9}$/.test(p))return'0'+p.slice(2);return p};
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('[data-p]').forEach(s=>s.hidden=s.dataset.p!==t);
+  if(t==='req')loadReq();if(t==='list')loadCodes();if(t==='set')loadSets();history.replaceState(null,'','#'+t)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+async function loadReq(){$('reqs').innerHTML='<div class="ps-card">جاري التحميل…</div>';
+  try{const r=await rpc('ha_admin_code_requests',{p_status:RS});if(RS==='pending'){$('bdReq').hidden=!r.length;$('bdReq').textContent=r.length}
+    $('reqs').innerHTML=r.length?r.map(x=>`<div class="it"><div class="t">${esc(P(x.kind).icon+' '+P(x.kind).label)} • ${x.days} يوم</div>
+    <div class="m">👤 ${esc(x.name)} • <span dir="ltr">${esc(ph(x.phone))}</span><br>🕒 ${esc(dt(x.created_at))}</div>${x.note?`<div class="uses">${esc(x.note)}</div>`:''}
+    ${x.status==='pending'?`<div class="acts"><button class="ps-btn" data-ok="${x.id}">✅ قبول</button><button class="ps-btn red" data-no="${x.id}">❌ رفض</button></div>`:`<div class="m">${x.status==='accepted'?'✅ مقبول':'❌ مرفوض'}${x.admin_note?' • '+esc(x.admin_note):''}</div>`}</div>`).join(''):'<div class="ps-card muted center">ماكو طلبات '+(RS==='pending'?'تنتظر 👌':'')+'</div>'}
+  catch(e){$('reqs').innerHTML='<div class="ps-card">'+esc(errMsg(e))+'</div>'}}
+document.querySelectorAll('#rs button').forEach(b=>b.onclick=()=>{RS=b.dataset.s;document.querySelectorAll('#rs button').forEach(x=>x.classList.toggle('on',x===b));loadReq()});
+$('reqs').onclick=async e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(!ok&&!no)return;let note=null;
+  if(no){note=prompt('سبب الرفض (اختياري):','');if(note===null)return}
+  try{await rpc('ha_code_review',{p_id:+(ok||no).dataset[ok?'ok':'no'],p_accept:!!ok,p_days:null,p_note:note});toast(ok?'✅ انقبل وتفعّلت الباقة':'❌ انرفض');loadReq()}catch(er){toast(errMsg(er))}};
+$('gb').onclick=async()=>{$('gb').disabled=true;try{const c=await rpc('ha_code_generate',{p_kind:$('gk').value,p_days:+$('gd').value,p_count:+$('gc').value||1,p_max_uses:+$('gm').value||1,p_note:$('gn').value,p_valid_days:+$('gv').value});
+  $('gout').innerHTML='<div class="muted">اضغط على الكود حتى تنسخه 👇</div>'+c.map(x=>`<button class="code" data-c="${x}">${x}</button>`).join('')+(c.length>1?'<button class="ps-btn light" id="cpAll">📋 نسخ الكل</button>':'');
+  const cp=$('cpAll');if(cp)cp.onclick=()=>copy(c.join('\n'));toast('✅ تولّد '+c.length+' كود')}catch(e){toast(errMsg(e))}$('gb').disabled=false};
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('📋 انتسخ')}catch{prompt('انسخ:',t)}}
+$('gout').onclick=e=>{const b=e.target.closest('[data-c]');if(b)copy(b.dataset.c)};
+async function loadCodes(){$('codes').innerHTML='<div class="ps-card">جاري التحميل…</div>';
+  try{const r=await rpc('ha_admin_codes',{p_kind:LK||null,p_limit:200});
+    $('codes').innerHTML=r.length?r.map(x=>`<div class="it ${x.is_active?'':'off'}"><button class="code" data-c="${x.code}">${x.code}</button>
+     <div class="m">${esc(P(x.kind).icon+' '+P(x.kind).label)} • ${x.days} يوم • استعمل ${x.used_count} من ${x.max_uses}${x.expires_at?' • صالح لحد '+new Date(x.expires_at).toLocaleDateString('ar-IQ'):''}${x.note?' • '+esc(x.note):''}</div>
+     ${x.uses.length?`<div class="uses">${x.uses.map(u=>`👤 ${esc(u.name)} <span dir="ltr">${esc(ph(u.phone))}</span> • ${esc(dt(u.used_at))}`).join('<br>')}</div>`:''}
+     <div class="acts"><button class="ps-btn light" data-tg="${x.id}" data-v="${!x.is_active}">${x.is_active?'⏸️ إيقاف الكود':'▶️ تشغيل'}</button></div></div>`).join(''):'<div class="ps-card muted center">ماكو أكواد بعد</div>'}
+  catch(e){$('codes').innerHTML='<div class="ps-card">'+esc(errMsg(e))+'</div>'}}
+$('codes').onclick=async e=>{const c=e.target.closest('[data-c]');if(c)return copy(c.dataset.c);const t=e.target.closest('[data-tg]');if(!t)return;
+  try{await rpc('ha_code_set_active',{p_id:+t.dataset.tg,p_active:t.dataset.v==='true'});loadCodes()}catch(er){toast(errMsg(er))}};
+async function loadSets(){const {data}=await db.from('ha_plan_settings').select('*').order('sort');PLANS=data||PLANS;
+  $('sets').innerHTML=PLANS.map(p=>`<label class="sw"><span><b>${esc(p.icon+' '+p.label)}</b><br><span class="muted">${esc(p.benefit)}</span></span><span class="muted">إجباري <input type="checkbox" data-k="${p.kind}" ${p.required?'checked':''}></span></label>`).join('')}
+$('sets').onchange=async e=>{const c=e.target.closest('[data-k]');if(!c)return;if(c.checked&&!confirm('متأكد؟ اللي ما عنده باقة ما يكدر يستقبل طلبات بهذا القسم.')){c.checked=false;return}
+  try{await rpc('ha_plan_settings_set',{p_kind:c.dataset.k,p_required:c.checked});toast('✅ انحفظ')}catch(er){toast(errMsg(er));c.checked=!c.checked}};
+(async()=>{U=await me();if(!U)return;const {data:ok}=await db.rpc('is_super_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;
+  const {data}=await db.from('ha_plan_settings').select('*').order('sort');PLANS=data||[];
+  $('gk').innerHTML=PLANS.map(p=>`<option value="${p.kind}">${esc(p.icon+' '+p.label)} — ${esc(p.benefit)}</option>`).join('');
+  $('lk').innerHTML='<button data-k="" class="on">الكل</button>'+PLANS.map(p=>`<button data-k="${p.kind}">${esc(p.icon+' '+p.label.replace('باقة ',''))}</button>`).join('');
+  $('lk').onclick=e=>{const b=e.target.closest('button');if(!b)return;LK=b.dataset.k;$('lk').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));loadCodes()};
+  tab(['req','gen','list','set'].includes(location.hash.slice(1))?location.hash.slice(1):'req')})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261220-1" defer></script>
+</body></html>

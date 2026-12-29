@@ -110,8 +110,24 @@ async function balance(role,{force=false}={}){
   cache[role]={userId:user.id,amount,at:Date.now(),error:null};
   return amount;
 }
+// الأكواد والباقات (2026-12-29): بدل الرصيد، إذا الأدمن خلّى الباقة إجبارية لازم تكون فعّالة
+const planCache={};
+async function planActive(role){
+  const hit=planCache[role];if(hit&&Date.now()-hit.at<60000)return hit.v;
+  let v=true;
+  try{const c=await readyDb();const {data,error}=await c.rpc('ha_plan_active',{p_kind:role});if(!error&&data===false)v=false;}catch(_){}
+  planCache[role]={v,at:Date.now()};return v;
+}
+function mountPlanBar(role){
+  if(document.querySelector('.ha-plan-need'))return;ensureStyles();
+  const bar=document.createElement('section');bar.className='ha-role-balance-bar zero ha-plan-need';bar.dataset.role=role;
+  bar.innerHTML=`<div class="ha-role-balance-main"><span class="ha-role-balance-icon">🎟️</span><div class="ha-role-balance-copy"><b>تحتاج باقة ${LABELS[role]||role}</b><small>ما تصلك طلبات جديدة حتى تفعّل الباقة بكود أو تطلبها من الإدارة.</small></div></div>
+  <div class="ha-role-balance-actions"><a href="my-codes.html" style="text-decoration:none"><button type="button">🎟️ عندي كود / اطلب باقة</button></a></div>`;
+  const top=document.querySelector('.ha-family-strip,.ha-section-top,.ha-top,.driver-simple-hero,.topbar,header');
+  if(top)top.insertAdjacentElement('afterend',bar);else document.body.insertAdjacentElement('afterbegin',bar);
+}
 async function hasPositive(role,opts){
-  if(PAUSED_ROLES.has(role))return true;
+  if(PAUSED_ROLES.has(role))return planActive(role);
   return (await balance(role,opts))>0;
 }
 
@@ -215,13 +231,13 @@ async function mountOnce(role,opts={}){
   await refreshMounted(role);
 }
 
-window.HA_BalanceGate={balance,hasPositive,mount,redeem,refresh:refreshMounted};
+window.HA_BalanceGate={balance,hasPositive,planActive,mount,redeem,refresh:refreshMounted};
 ensureStyles();
 
 async function autoMount(){
   const page=location.pathname.split('/').pop().toLowerCase();
   const role=PAGE_ROLES[page];
-  if(!role||PAUSED_ROLES.has(role))return;
+  if(!role)return;
   try{
     const c=await readyDb();
     const {data:{session}}=await c.auth.getSession();
@@ -234,6 +250,7 @@ async function autoMount(){
       approved=data?.status==='approved'&&DRIVER_ROLES.includes(data.role_type);
     }
     if(!approved)return;
+    if(PAUSED_ROLES.has(role)){if(!(await planActive(role)))mountPlanBar(role);return;}
     const target=page==='seller-dashboard.html'||page==='provider-dashboard.html'||page==='shop-courier.html'?'#gate':null;
     await mount(role,target?{targetSelector:target,position:'after'}:{});
   }catch(e){console.warn('تعذر تحميل شريط الرصيد',e);}

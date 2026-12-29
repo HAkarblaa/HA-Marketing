@@ -9,6 +9,7 @@
 <title>تسجيل الدخول - HA Marketing</title>
 <link rel="icon" href="ha-logo-transparent.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HA Marketing"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ha-human-check.js?v=20261229-1"></script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -88,6 +89,7 @@ html[dir=ltr] .lg3 .f input{padding:0 14px 0 44px}html[dir=ltr] .lg3 .f span{rig
     <div class="f"><span>📱</span><input id="identifier" autocomplete="username" inputmode="text" placeholder="رقم الموبايل (07… أو 09…) أو اسم المستخدم"></div>
     <div class="f"><span>🔒</span><input id="password" type="password" autocomplete="current-password" placeholder="الرقم السري"></div>
     <div class="row"><a href="forgot-password.html">نسيت الرقم السري؟</a><button type="button" id="showPw">👁️ إظهار</button></div>
+    <div id="humanBox"></div>
     <button class="bl" id="loginBtn" type="button" onclick="login()">دخول</button>
     <div class="or">أو</div>
     <a class="bg2" href="register.html">إنشاء حساب جديد</a>
@@ -136,8 +138,11 @@ async function login(){
   showLoading('جاري تسجيل الدخول...');
   try{
     const email=await resolveEmail(raw);
-    const {data,error}=await db.auth.signInWithPassword({email,password:pass});
-    if(error||!data?.session) throw new Error('بيانات الدخول غير صحيحة.');
+    const captchaToken=await HAHumanCheck.token();
+    const {data,error}=await db.auth.signInWithPassword({email,password:pass,options:captchaToken?{captchaToken}:undefined});
+    HAHumanCheck.reset();
+    if(error) throw new Error(HAHumanCheck.message(error,'بيانات الدخول غير صحيحة.'));
+    if(!data?.session) throw new Error('بيانات الدخول غير صحيحة.');
     if(data.user?.is_anonymous){await db.auth.signOut();throw new Error('الدخول كضيف غير متاح.');}
     localStorage.setItem('ha_logged_in','1');
     try{localStorage.removeItem('ha_guest_mode')}catch(e){}
@@ -150,6 +155,7 @@ async function login(){
 
 identifier.addEventListener('keydown',e=>{if(e.key==='Enter')password.focus()});
 password.addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+HAHumanCheck.mount(document.getElementById('humanBox'));
 showPw.onclick=()=>{const t=password.type==='password';password.type=t?'text':'password';showPw.textContent=t?'🙈 إخفاء':'👁️ إظهار'};
 
 /* اللغة: نحفظها حتى ما تطلع نافذة اختيار اللغة بعدين */

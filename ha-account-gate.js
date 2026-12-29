@@ -475,10 +475,23 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
  function bump(k){try{localStorage.setItem(key(k),String(used(k)+1));}catch(_){}}
  let filesTurn=false;
  const page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
- window.HAAdPolicy={rewardedLeft:()=>Math.max(0,LIM.reward-used('reward')),filesLeft:()=>Math.max(0,LIM.files-used('files'))};
+ /* باقة الطالب أو "بلا إعلانات": ما يطلع إعلان أدوات الملفات */
+ async function plans(){
+  const k='ha_plans_'+uid();try{const c=JSON.parse(localStorage.getItem(k)||'null');if(c&&Date.now()-c.at<36e5)return c.kinds;}catch(_){}
+  let kinds=[];
+  try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');if(!a?.access_token)return kinds;
+   const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+   const r=await fetch('https://marketing.hakrb.cc/rest/v1/ha_user_plans?select=kind&active_until=gt.'+encodeURIComponent(new Date().toISOString()),{headers:{apikey:key,Authorization:'Bearer '+a.access_token}});
+   if(r.ok)kinds=(await r.json()).map(x=>x.kind);
+  }catch(_){}
+  try{localStorage.setItem(k,JSON.stringify({at:Date.now(),kinds}));}catch(_){}
+  return kinds;
+ }
+ window.HAAdPolicy={rewardedLeft:()=>Math.max(0,LIM.reward-used('reward')),filesLeft:()=>Math.max(0,LIM.files-used('files')),plans};
  window.HAContentAds={breakAfterWork:async function(){
   const api=window.HAAndroid;if(!api||api.adsApiVersion<2||!api.adBreak)return;
   if(page!=='file-tools.html'||used('files')>=LIM.files)return;
+  const pk=await plans();if(pk.includes('student')||pk.includes('premium'))return;
   filesTurn=true;try{await api.adBreak();bump('files');}catch(_){}finally{filesTurn=false;}
  }};
  function apply(){
