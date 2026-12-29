@@ -99,3 +99,7 @@ body.ps{--ps-pri:#078a63;--ps-pri-soft:#e7f6ef}
 .ps .ps-top{background:linear-gradient(135deg,#087b59,#06946a 55%,#08a974)!important;box-shadow:0 6px 18px rgba(8,120,85,.18)!important;border-radius:0 0 18px 18px}
 .ps input:focus,.ps select:focus,.ps textarea:focus{outline:none;border-color:#078a63;box-shadow:0 0 0 3px rgba(7,138,99,.15)}
 .ps .chips button.on,.ps .tabs button.on{background:#078a63!important;border-color:#078a63!important}
+
+/* الدفعة 3 (2026-12-30): صفحات الأقسام الكبيرة أبسط، بدون شارة "موقعك الحالي" وبدون صورة الغلاف المكررة */
+html.ha-hm-hub .ha-header .ha-location{display:none!important}
+html.ha-hm-hub .ha-main > .ha-section-cover{display:none!important}
