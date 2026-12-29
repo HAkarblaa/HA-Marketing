@@ -577,6 +577,7 @@ function msgHtml(m) {
       case 'call': inner += `<div class="hc-call-row"><i>${meta.media === 'video' ? '📹' : '📞'}</i><span>${esc(m.body || 'مكالمة')}</span></div>`; break;
     }
     if (m.body && !['call', 'game', 'gift'].includes(m.kind)) inner += `<div class="txt">${linkify(m.body)}</div>`;
+    if (meta.type === 'game_room' && !m.deleted_at) inner += gameCard(meta, me);
     if (meta.type === 'code_request' && !me && !m.deleted_at) {
       const done = [...S.msgs.values()].find((x) => x.meta?.type === 'code_review' && x.meta?.request_id === meta.request_id);
       inner += done ? `<div class="hc-cr-done">${done.meta.accepted ? '✅ انقبل' : '❌ انرفض'}</div>`
@@ -753,9 +754,23 @@ $('emoji').onclick = (e) => { const b = e.target.closest('button'); if (!b) retu
 $('btnEmoji').onclick = () => $('emoji').classList.toggle('on');
 function closeEmoji() { $('emoji').classList.remove('on'); }
 
+// ---------- غرفة لعبة من المحادثة (2026-12-31) ----------
+const GAMES = [['ludo', 'ludo.html', '🎲', 'لودو'], ['chess', 'chess.html', '♟️', 'شطرنج'], ['domino', 'domino.html', '🁫', 'دومينو'], ['dama', 'dama.html', '⛀', 'دامة'], ['xo', 'tic-tac-toe.html', '❌', 'XO']];
+function gameRoom() {
+  if (!S.open) return;
+  openSheet('<div style="font-weight:800;font-size:17px;margin-bottom:4px">🎮 اختار اللعبة</div><p style="margin:0 0 10px;color:#64748b;font-size:13px">نسوي غرفة ونرسل لصاحبك زر يدخل بيه مباشرة</p><div class="hc-grid3">' +
+    GAMES.map(([k, u, e, t]) => `<button class="hc-op" data-g="${u}"><i style="background:#0ea5e9">${e}</i>${t}</button>`).join('') + '</div>');
+  $('sheet').querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { closeSheet(); location.href = b.dataset.g + '?chat=' + encodeURIComponent(S.open.id); }; });
+}
+function gameCard(meta, me) {
+  const g = GAMES.find((x) => x[0] === meta.game); const c = String(meta.code || '').toUpperCase();
+  if (!g || !/^[A-F0-9]{8}$/.test(c)) return '';
+  return `<a class="hc-gamecard" href="${g[1]}?join=${c}"><span>${g[2]}</span><b>${me ? 'غرفتك جاهزة' : 'ادخل اللعبة'}</b><small>${g[3]} • كود ${c}</small></a>`;
+}
+
 // ---------- المرفقات ----------
 $('btnAttach').onclick = () => {
-  openSheet('<div class="hc-grid3">' + [['img', '🖼️', 'صورة', '#8b5cf6'], ['cam', '📷', 'كاميرا', '#ec4899'], ['file', '📄', 'ملف', '#3b82f6'], ['loc', '📍', 'الموقع', '#16a34a'], ['order', '📦', 'طلب من طلباتي', '#f59e0b'], ['contact', '👤', 'جهة اتصال', '#0ea5e9'], ['video', '🎬', 'فيديو', '#ef4444'], ['live', '📡', 'موقع مباشر', '#dc2626'], ['xo', '❌', 'تحدي XO', '#7c3aed'], ['gift', '🎁', 'هدية', '#db2777']]
+  openSheet('<div class="hc-grid3">' + [['img', '🖼️', 'صورة', '#8b5cf6'], ['cam', '📷', 'كاميرا', '#ec4899'], ['file', '📄', 'ملف', '#3b82f6'], ['loc', '📍', 'الموقع', '#16a34a'], ['order', '📦', 'طلب من طلباتي', '#f59e0b'], ['contact', '👤', 'جهة اتصال', '#0ea5e9'], ['video', '🎬', 'فيديو', '#ef4444'], ['live', '📡', 'موقع مباشر', '#dc2626'], ['xo', '❌', 'تحدي XO', '#7c3aed'], ['gift', '🎁', 'هدية', '#db2777'], ['game', '🎮', 'غرفة لعبة', '#0ea5e9']]
     .map(([k, e, t, c]) => `<button class="hc-op" data-a="${k}"><i style="background:${c}">${e}</i>${t}</button>`).join('') + '</div>');
   $('sheet').querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => { closeSheet(); attach(b.dataset.a); }; });
 };
@@ -767,6 +782,7 @@ function attach(k) {
   else if (k === 'video') $('fVideo').click();
   else if (k === 'loc') shareLocation();
   else if (k === 'order') shareOrder();
+  else if (k === 'game') gameRoom();
   else if (k === 'contact') shareContact();
   else if (k === 'live') shareLive();
   else if (k === 'gift') giftSheet();
