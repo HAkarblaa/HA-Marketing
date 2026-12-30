@@ -1,0 +1,74 @@
+/* واجهة السائق v2 (2026-12-31): بطاقة حالة واضحة، تبويبات منظمة، خريطة كبيرة، وبطاقة الطلب تحت */
+html body.ha-dv2.ha-driver-layout{background:#f3f6f5!important;padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+html body.ha-dv2.ha-driver-layout .app{max-width:640px;margin:0 auto;padding:0 12px!important}
+html body.ha-dv2.ha-driver-layout #haTicker{display:none!important}
+
+/* بطاقة الحالة */
+html body.ha-dv2.ha-driver-layout .driver-simple-hero{margin:10px 0 0!important;padding:14px!important;border-radius:20px!important;border:0!important;
+  background:linear-gradient(135deg,#078a63,#0aa37a)!important;color:#fff!important;box-shadow:0 8px 22px #078a6333!important;transition:background .3s}
+html body.ha-dv2.ha-driver-layout .driver-simple-hero.dv2-off{background:linear-gradient(135deg,#55615d,#76827e)!important;box-shadow:0 8px 22px #0002!important}
+html body.ha-dv2.ha-driver-layout .driver-simple-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:nowrap!important}
+html body.ha-dv2.ha-driver-layout .driver-profile-box{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;flex:1 1 auto!important}
+html body.ha-dv2.ha-driver-layout .driver-avatar{width:48px!important;height:48px!important;min-width:48px!important;border-radius:50%!important;background:#ffffff26!important;color:#fff!important;display:grid!important;place-items:center!important;border:2px solid #ffffff55!important}
+html body.ha-dv2.ha-driver-layout .driver-avatar svg{width:26px;height:26px}
+html body.ha-dv2.ha-driver-layout .driver-profile-box strong{display:block!important;color:#fff!important;font-size:17px!important;font-weight:900!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.ha-dv2.ha-driver-layout .driver-profile-box span{display:flex!important;align-items:center;gap:6px;color:#e8fff6!important;font-size:12.5px!important;font-weight:700!important;margin-top:2px}
+html body.ha-dv2.ha-driver-layout .driver-profile-box span::before{content:"";width:8px;height:8px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 0 3px #7cffb240;animation:dv2pulse 1.6s infinite}
+html body.ha-dv2.ha-driver-layout .dv2-off .driver-profile-box span::before{background:#d6d6d6;box-shadow:none;animation:none}
+@keyframes dv2pulse{50%{box-shadow:0 0 0 6px #7cffb200}}
+/* زر التشغيل كمفتاح */
+html body.ha-dv2.ha-driver-layout .status-toggle{flex:0 0 auto!important;width:auto!important}
+html body.ha-dv2.ha-driver-layout #availabilityBtn{position:relative!important;width:64px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:20px!important;
+  border:0!important;background:#ffffff!important;color:transparent!important;font-size:0!important;box-shadow:inset 0 0 0 2px #ffffff55!important;overflow:hidden!important}
+html body.ha-dv2.ha-driver-layout #availabilityBtn::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#078a63;box-shadow:0 2px 6px #0003;transition:left .25s,background .25s}
+html body.ha-dv2.ha-driver-layout #availabilityBtn.off{background:#ffffff40!important}
+html body.ha-dv2.ha-driver-layout #availabilityBtn.off::after{left:32px;background:#fff}
+html body.ha-dv2.ha-driver-layout .dv2-toggle-lbl{display:block;text-align:center;font-size:10.5px;font-weight:800;color:#fff;margin-top:4px}
+
+/* أرقام سريعة */
+html body.ha-dv2.ha-driver-layout .dv2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+html body.ha-dv2.ha-driver-layout .dv2-stats div{background:#ffffff1f;border-radius:14px;padding:8px 6px;text-align:center}
+html body.ha-dv2.ha-driver-layout .dv2-stats small{display:block;font-size:11px;color:#e3fff4;font-weight:700}
+html body.ha-dv2.ha-driver-layout .dv2-stats b{display:block;font-size:16px;color:#fff;font-weight:900;margin-top:1px}
+
+/* التبويبات */
+html body.ha-dv2.ha-driver-layout .ha-driver-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;margin:12px 0 10px!important;padding:4px!important;background:#e3ebe8!important;border-radius:14px!important}
+html body.ha-dv2.ha-driver-layout .ha-driver-tabs button{min-height:40px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#4d6660!important;font-size:13px!important;font-weight:800!important;box-shadow:none!important}
+html body.ha-dv2.ha-driver-layout .ha-driver-tabs button[aria-selected="true"]{background:#fff!important;color:#078a63!important;box-shadow:0 2px 8px #0000001a!important}
+
+/* الخريطة */
+html body.ha-dv2.ha-driver-layout .map-shell{position:relative!important;height:min(50vh,420px)!important;min-height:300px!important;margin:0!important;border-radius:20px!important;overflow:hidden!important;border:0!important;box-shadow:0 6px 18px #0000001f!important}
+html body.ha-dv2.ha-driver-layout #map{position:absolute!important;inset:0!important;height:100%!important;width:100%!important;border-radius:0!important}
+html body.ha-dv2.ha-driver-layout .leaflet-control-zoom{border:0!important;box-shadow:0 2px 10px #0002!important;border-radius:12px!important;overflow:hidden}
+html body.ha-dv2.ha-driver-layout .leaflet-control-zoom a{width:34px!important;height:34px!important;line-height:34px!important;font-size:18px!important;color:#24443b!important}
+html body.ha-dv2.ha-driver-layout .leaflet-control-attribution{font-size:9px!important;opacity:.7}
+html body.ha-dv2.ha-driver-layout .driver-external-map-btn{left:12px!important;bottom:12px!important;height:44px!important;min-height:44px!important;border-radius:22px!important;padding:0 16px!important;background:#078a63!important}
+
+/* الطلب القريب */
+html body.ha-dv2.ha-driver-layout #requestsSection{margin:12px 0 0!important;padding:14px!important;background:#fff!important;border-radius:20px!important;border:0!important;box-shadow:0 4px 14px #0000000f!important}
+html body.ha-dv2.ha-driver-layout .request-section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 10px!important}
+html body.ha-dv2.ha-driver-layout .request-section-head h2{font-size:16px!important;font-weight:900!important;color:#16302a!important;margin:0!important}
+html body.ha-dv2.ha-driver-layout .request-pager{background:#eef6f3!important;color:#078a63!important;border-radius:10px!important;padding:3px 10px!important;font-size:12px!important;font-weight:800!important}
+html body.ha-dv2.ha-driver-layout .summary{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin:0 0 10px!important}
+html body.ha-dv2.ha-driver-layout .summary .box{background:#f4f8f6!important;border:0!important;border-radius:12px!important;padding:8px!important;text-align:center!important;box-shadow:none!important}
+html body.ha-dv2.ha-driver-layout .summary .box small{font-size:11px!important;color:#6b7f79!important}
+html body.ha-dv2.ha-driver-layout .summary .box b{font-size:15px!important;color:#16302a!important}
+html body.ha-dv2.ha-driver-layout .request-empty{border:0!important;background:#f7faf9!important;border-radius:16px!important;padding:18px 12px!important}
+html body.ha-dv2.ha-driver-layout .request-empty b{font-size:14px!important;color:#24443b!important}
+html body.ha-dv2.ha-driver-layout .request-empty small{font-size:12px!important;color:#7a8c87!important}
+
+/* الإعدادات */
+html body.ha-dv2.ha-driver-layout .ha-driver-settings-card{background:#fff!important;border:0!important;border-radius:18px!important;padding:14px!important;margin:0 0 10px!important;box-shadow:0 4px 14px #0000000f!important}
+html body.ha-dv2.ha-driver-layout .ha-driver-settings-card h2{font-size:15px!important;font-weight:900!important;color:#16302a!important;margin:0 0 10px!important}
+html body.ha-dv2.ha-driver-layout #requestsSection .summary{display:none!important}
+html body.ha-dv2.ha-driver-layout .driver-simple-hero .status-toggle{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important}
+html body.ha-dv2.ha-driver-layout .driver-simple-hero .status-toggle #availabilityBtn{min-width:0!important;width:64px!important}
+html body.ha-dv2.ha-driver-layout .driver-simple-hero .status-toggle #availabilityBtn::before{content:none!important;display:none!important}
+html body.ha-dv2.ha-driver-layout .driver-simple-hero .driver-profile-box span{color:#e8fff6!important;font-size:12.5px!important}
+html body.ha-dv2.ha-driver-layout .driver-simple-hero .driver-profile-box strong{color:#fff!important;font-size:17px!important}
+html body.ha-dv2.ha-driver-layout .driver-simple-hero .dv2-stats small{color:#e3fff4!important}
+html body.ha-dv2.ha-driver-layout .driver-simple-hero .dv2-stats b{color:#fff!important}
+/* أقوى من طبقات الألوان العامة */
+html body.ha-dv2 #driverExternalMapBtn#driverExternalMapBtn{background:#078a63!important;color:#fff!important;border:2px solid #fff!important}
+html body.ha-dv2 .ha-driver-tabs #haDriverTab-requests#haDriverTab-requests,html body.ha-dv2 .ha-driver-tabs #haDriverTab-settings#haDriverTab-settings{background:transparent!important;color:#4d6660!important;border:0!important;box-shadow:none!important}
+html body.ha-dv2 .ha-driver-tabs #haDriverTab-requests#haDriverTab-requests[aria-selected="true"],html body.ha-dv2 .ha-driver-tabs #haDriverTab-settings#haDriverTab-settings[aria-selected="true"]{background:#fff!important;color:#078a63!important;box-shadow:0 2px 8px #0000001a!important}
