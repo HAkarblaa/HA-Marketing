@@ -1,0 +1,23 @@
+/* واجهة بداية موحّدة للألعاب (2026-12-31): نفس روح اللودو والدومينو الجديدة — خلفية ليلية خضرا، عنوان ذهبي، أزرار ملوّنة كبيرة */
+html.ha-arcade-lobby body[data-ha-arcade]{background:radial-gradient(120% 70% at 50% 0%,#1d5f4f 0%,#0b2f2a 50%,#06171a 100%)!important;color:#e9f6f1!important}
+html.ha-arcade-lobby body[data-ha-arcade]::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:22px 22px}
+html body #haArcadeLobby{position:relative;color:#e9f6f1!important;padding:14px 16px 28px!important}
+html body #haArcadeLobby header a,html body #haArcadeLobby header button{background:#ffffff14!important;border:1px solid #ffffff26!important;color:#ffe9a8!important;border-radius:14px!important}
+html body #haArcadeLobby header strong{color:#ffe9a8!important;font-weight:900}
+html body #haArcadeLobby h1{background:linear-gradient(180deg,#fff3c4,#f5c95b 55%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:900!important;filter:drop-shadow(0 3px 0 #5a3d06) drop-shadow(0 8px 14px #0008);margin:6px 0 2px!important}
+html body #haArcadeLobby>p:not(.ha-arcade-note){color:#bfe3d6!important;text-align:center;margin:0 0 14px!important}
+html body #haArcadeLobby>img{display:block;width:100%!important;max-width:520px;margin:0 auto 16px!important;border-radius:22px!important;box-shadow:0 0 0 3px #d4a94a,0 14px 30px #000a!important}
+html body #haArcadeLobby .ha-arcade-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+html body #haArcadeLobby .ha-arcade-grid button{min-height:86px!important;border:0!important;border-radius:20px!important;color:#fff!important;font:900 18px Tahoma,Arial,sans-serif!important;box-shadow:0 6px 0 #0005,0 12px 22px #0006!important;text-shadow:0 2px 3px #0005}
+html body #haArcadeLobby .ha-arcade-grid button:active{transform:translateY(3px) scale(.98)!important;box-shadow:0 3px 0 #0005!important}
+html body #haArcadeLobby .ha-arcade-start{grid-column:1/-1;min-height:96px!important;font-size:22px!important;background:linear-gradient(180deg,#ffd45a,#e3a20f)!important;color:#3b2a06!important;text-shadow:none!important}
+html body #haArcadeLobby .ha-arcade-ranking{background:linear-gradient(135deg,#a855f7,#6d28d9)!important}
+html body #haArcadeLobby .ha-arcade-settings{background:linear-gradient(135deg,#38bdf8,#1d4ed8)!important}
+html body #haArcadeLobby .ha-arcade-help{background:linear-gradient(135deg,#34d399,#047857)!important}
+html body #haArcadeLobby .ha-arcade-resume{width:100%;min-height:58px;margin:0 0 12px;border:2px solid #f5c95b!important;border-radius:18px!important;background:#ffffff12!important;color:#ffe9a8!important;font:900 17px Tahoma!important}
+html body #haArcadeLobby .ha-arcade-note{color:#9fc3b8!important;text-align:center;font-size:12px!important;margin-top:16px!important}
+html body #haArcadeLobby header,html body #haArcadeLobby header *{background-color:transparent}
+html body #haArcadeLobby header{background:transparent!important;border:0!important;box-shadow:none!important}
+html body #haArcadeLobby .ha-arcade-grid{grid-template-columns:repeat(3,1fr)!important}
+html body #haArcadeLobby .ha-arcade-grid .ha-arcade-start{grid-column:1/-1}
+html body #haArcadeLobby .ha-arcade-grid button:not(.ha-arcade-start){min-height:78px!important;font-size:15px!important}

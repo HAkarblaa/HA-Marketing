@@ -1,0 +1,43 @@
+/* تحسينات شكل الألعاب (2026-12-31). شكل فقط؛ اللعب ما تغيّر. */
+
+/* ===== الشطرنج: لوحة خشب وإطار ذهبي، وآخر نقلة مضيئة ===== */
+html body #board.board .square.light{background:#f0d9b5!important}
+html body #board.board .square.dark{background:#b07a4a!important}
+html body #board.board{border-radius:14px!important;overflow:hidden!important;box-shadow:0 0 0 5px #6b3a16,0 0 0 8px #d4a94a,0 0 0 10px #4a2508,0 16px 34px #000a!important}
+html body #board.board .square .coordinate{color:#6b3a16!important;opacity:.7}
+html body #board.board .square.dark .coordinate{color:#f6e6c8!important}
+html body #board.board .square.selected{background:#f6e27a!important;box-shadow:inset 0 0 0 3px #e0b400!important}
+html body #board.board .square.destination::after{content:"";position:absolute;left:50%;top:50%;width:28%;height:28%;transform:translate(-50%,-50%);border-radius:50%;background:#2e7d3288}
+html body #board.board .square.hg-last{box-shadow:inset 0 0 0 100px #f5d76e66!important}
+html body #board.board .chess-piece{filter:drop-shadow(0 2px 1px #0007)}
+html body #board.board .chess-piece.white{color:#fffaf0!important;-webkit-text-stroke:1.2px #3b2410}
+html body #board.board .chess-piece.black{color:#1a1410!important;-webkit-text-stroke:.6px #000}
+.hg-check{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:9999;padding:14px 28px;border-radius:18px;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;font:900 30px Tahoma;box-shadow:0 10px 30px #0008;opacity:0;pointer-events:none;transition:.25s}
+.hg-check.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ===== إكس أو: الرسمة تنرسم، والصف الفايز ذهبي ===== */
+html body #board .cell{transition:background .2s}
+html body #board .cell .mark{display:inline-block;animation:hgPop .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes hgPop{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
+html body #board .cell .mark.x{color:#ff5a6e!important;text-shadow:0 0 14px #ff5a6e88}
+html body #board .cell .mark.o{color:#4fa3ff!important;text-shadow:0 0 14px #4fa3ff88}
+html body #board .cell.hg-win{background:linear-gradient(135deg,#fff3c4,#f5c95b)!important;box-shadow:0 0 0 3px #e3a20f,0 0 18px #f5c95b!important;animation:hgWin .9s ease-in-out infinite alternate}
+@keyframes hgWin{to{transform:scale(1.06)}}
+
+/* ===== أزرار التحكم فوق الألعاب (ليفل ديفل، الطائر، الدبابات): تنطوي بزر ⚙️ ===== */
+html body .ha-game-polish{display:none!important}
+html body.hg-tools-open .ha-game-polish{display:block!important;position:fixed!important;left:10px;right:10px;top:58px;z-index:9998;border-radius:18px!important;box-shadow:0 14px 34px #0008!important}
+#hgToolsBtn{position:fixed;top:10px;left:10px;z-index:9999;width:44px;height:44px;border-radius:14px;border:1px solid #ffffff33;background:#0b2f2acc;color:#ffe9a8;font-size:22px;box-shadow:0 4px 12px #0006;backdrop-filter:blur(6px)}
+
+/* ===== البيانو: يشتغل والتلفون واقف ===== */
+@media(orientation:portrait){
+ html body.hg-piano main{transform:none!important;left:0!important;top:0!important;width:100vw!important;height:100dvh!important;position:fixed!important;padding:8px!important}
+ html body.hg-piano main .panel{height:100%!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+ html body.hg-piano main .tools,html body.hg-piano main .lessonTools{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important}
+ html body.hg-piano main .tools button,html body.hg-piano main .lessonTools button,html body.hg-piano main select{font-size:13px!important;padding:8px 10px!important;min-height:40px!important}
+ html body.hg-piano main .scroll{flex:1 1 auto!important;overflow-x:auto!important;overflow-y:hidden!important}
+ html body.hg-piano main #keys{height:100%!important;min-height:0!important}
+}
+
+/* ===== برج الأحلام: زر نزّل الطابق بألوان التطبيق ===== */
+html body #dropBtn,html body .drop-btn,html body #towerDrop#towerDrop{background:linear-gradient(180deg,#ffd45a,#e3a20f)!important;color:#3b2a06!important;border:0!important;box-shadow:0 5px 0 #9a6a05,0 10px 20px #0005!important;font-weight:900!important}
