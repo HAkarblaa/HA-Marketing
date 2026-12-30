@@ -1,0 +1,31 @@
+/* دومينو v4 «القهوة» (2026-12-31): جو مقهى بغدادي دافي، طاولة جوخ أخضر بإطار خشب ماهوغاني وزوايا نحاس،
+   قطع عاجية. يشتغل فوق v2 و v3، شكل فقط. */
+html:root:has(body.dm3),html.gfit:root:has(body.dm3){background:#2a1608!important}
+html:root body.dm3::before{background:
+   radial-gradient(300px 220px at 50% 0%,rgba(255,196,110,.55),transparent 70%),
+   radial-gradient(160px 160px at 12% 18%,rgba(255,170,80,.22),transparent 70%),
+   radial-gradient(160px 160px at 88% 18%,rgba(255,170,80,.22),transparent 70%),
+   repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 46px),
+   linear-gradient(180deg,#5a3216 0%,#3d200c 40%,#24120a 100%)!important}
+html:root body.dm3::after{content:"";top:0;height:6px;background:linear-gradient(90deg,#8a5a2b,#e0b46a,#8a5a2b)!important}
+html:root body.dm3.yl-on .yl-top{background:linear-gradient(180deg,rgba(36,18,8,.9),transparent)!important}
+html:root body.dm3.yl-on .yl-top .t{color:#ffe4b0!important}
+html:root body.dm3 .yl-seat{background:linear-gradient(135deg,rgba(70,38,16,.85),rgba(40,20,8,.85))!important;border:1.5px solid #c8964e88!important;border-radius:18px!important}
+html:root body.dm3 .yl-seat.turn{border-color:#f0c070!important;box-shadow:0 0 18px #f0c07066!important}
+html:root body.dm3 .yl-seat .who b{color:#fff1d6!important}html:root body.dm3 .yl-seat .who small{color:#e1c49a!important}
+html:root body.dm3 .yl-seat .sc{background:#e0b46a!important;color:#3a1f06!important}
+html:root body.dm3 #status{color:#ffe4b0!important}
+/* الطاولة: جوخ أخضر وإطار خشب */
+html:root body.dm3 #game .table{border:14px solid #6b2f12!important;border-radius:26px!important;
+  background:radial-gradient(120% 90% at 50% 40%,#2f8a4f 0%,#1d6b3a 45%,#124a28 100%)!important;
+  box-shadow:inset 0 0 0 3px #e0b46a,inset 0 0 0 6px #4a1d08,inset 0 0 60px rgba(0,0,0,.45),0 0 0 2px #e0b46a,0 -2px 0 #8a4a22,0 28px 44px rgba(0,0,0,.6),0 7px 0 #3a1606!important}
+html:root body.dm3 #game .table::before{opacity:.18!important;background-image:radial-gradient(rgba(255,255,255,.25) 1px,transparent 1.2px)!important;background-size:6px 6px!important}
+html:root body.dm3 #game .table::after{color:rgba(224,180,106,.10)!important}
+html:root body.dm3 #game .table-info span{background:rgba(40,20,8,.75)!important;color:#ffe4b0!important;border:1px solid #c8964e66!important}
+/* قطع الخصم */
+html:root body.dm3 #game .rival .backtile{background:linear-gradient(180deg,#7a3a16,#4a1d08)!important;border:2px solid #e0b46a!important}
+/* قطعي: عاج */
+html:root body.dm3 #game .hand{background:linear-gradient(180deg,rgba(60,30,12,.0),rgba(60,30,12,.55))!important;border-radius:18px!important}
+html:root body.dm3 #game .hand .tile{filter:drop-shadow(0 4px 0 #b89a6a) drop-shadow(0 8px 10px rgba(0,0,0,.45))!important}
+html:root body.dm3 #game .hand .tile.playable{filter:drop-shadow(0 4px 0 #b89a6a) drop-shadow(0 0 10px #ffd36a)!important}
+html:root body.dm3 .actions button.secondary,html:root body.dm3 .yl-dock button,html:root body.dm3 .yl-bar button{background:rgba(70,38,16,.75)!important;border:1px solid #c8964e66!important;color:#ffe9c7!important}

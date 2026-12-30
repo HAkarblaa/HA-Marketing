@@ -1,0 +1,43 @@
+/* لودو v3 «القصر» (2026-12-31): خلفية ليلية فخمة، إطار خشب وذهب، ألوان جواهر، بيادق مثل الحقيقية، نرد ذهبي.
+   شكل فقط؛ اللعب والأونلاين ما تغيّروا. */
+html body.yl-on{background:radial-gradient(120% 70% at 50% 0%,#1d5f4f 0%,#0b2f2a 45%,#06171a 100%)!important}
+html body.yl-on::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:22px 22px;z-index:0}
+html body.yl-on main,html body.yl-on .app{position:relative;z-index:1}
+/* الشريط العلوي */
+html body.yl-on .yl-top{background:transparent!important}
+html body.yl-on .yl-top button{background:#ffffff14!important;border:1px solid #ffffff22!important;color:#ffe9a8!important}
+html body.yl-on .yl-top .t{color:#ffe9a8!important;text-shadow:0 2px 6px #0008}
+html body.yl-on .yl-top .t small{color:#bfe3d6!important}
+/* بطاقات اللاعبين */
+html body.yl-on .yl-seat{background:linear-gradient(135deg,#123d36ee,#0b2622ee)!important;border:1.5px solid #d4a94a66!important;border-radius:18px!important;box-shadow:0 6px 18px #0006,inset 0 1px 0 #ffffff14!important}
+html body.yl-on .yl-seat.turn{border-color:#f5c95b!important;box-shadow:0 0 0 2px #f5c95b55,0 0 22px #f5c95b55,0 6px 18px #0006!important}
+html body.yl-on .yl-seat .who b{color:#fff7df!important}html body.yl-on .yl-seat .who small{color:#b9d8cd!important}
+html body.yl-on .yl-seat .sc{background:#f5c95b!important;color:#3b2a06!important;font-weight:900!important;border-radius:12px!important}
+html body.yl-on .yl-seat .av{box-shadow:0 0 0 3px #d4a94a!important}
+html body.yl-on #status{color:#ffe9a8!important;font-weight:900!important;text-shadow:0 0 12px #f5c95b88}
+/* اللوحة: إطار خشب وذهب */
+html body.yl-on #board{background:#fdf6e3!important;border-radius:22px!important;padding:10px!important;border:0!important;margin-top:14px!important;margin-bottom:12px!important;
+  box-shadow:0 0 0 6px #7a4a1e,0 0 0 9px #d4a94a,0 0 0 11px #5b3412,0 18px 40px #000a,inset 0 0 18px #c9a46a55!important}
+html body.yl-on #board svg>rect:first-of-type{fill:#fdf6e3!important}
+html body.yl-on #board svg rect[fill="#fff"]{fill:#fffaf0!important}
+html body.yl-on #board svg rect[stroke="#d9dce6"]{stroke:#e6d7b5!important}
+html body.yl-on #board svg #lcell stop:first-child{stop-color:#fffdf6!important}html body.yl-on #board svg #lcell stop:last-child{stop-color:#f6ecd6!important}
+/* ألوان جواهر */
+html body.yl-on #board svg #lgr stop:first-child{stop-color:#ff4d5e!important}html body.yl-on #board svg #lgr stop:last-child{stop-color:#a50e26!important}
+html body.yl-on #board svg #lgg stop:first-child{stop-color:#22d39a!important}html body.yl-on #board svg #lgg stop:last-child{stop-color:#05744f!important}
+html body.yl-on #board svg #lgy stop:first-child{stop-color:#ffd54a!important}html body.yl-on #board svg #lgy stop:last-child{stop-color:#d98a00!important}
+html body.yl-on #board svg #lgb stop:first-child{stop-color:#4fa3ff!important}html body.yl-on #board svg #lgb stop:last-child{stop-color:#1239a8!important}
+html body.yl-on #board svg #lmed stop:first-child{stop-color:#fff4c2!important}html body.yl-on #board svg #lmed stop:last-child{stop-color:#c08a00!important}
+/* البيادق: رأس مدوّر وقاعدة ذهبية */
+html body.yl-on #board .token{width:6.6%!important;height:6.6%!important;border:2px solid #f5d27a!important;box-shadow:0 3px 0 #0006,0 7px 10px #0007,inset 0 -4px 6px #0004!important}
+html body.yl-on #board .token::before{content:"";position:absolute;left:50%;bottom:-18%;width:118%;height:34%;transform:translateX(-50%);border-radius:50%;background:linear-gradient(#f5d27a,#b8860b);box-shadow:0 2px 3px #0007;z-index:-1}
+html body.yl-on #board .token::after{background:radial-gradient(circle at 35% 30%,#fffffff0,#ffffff30 60%,transparent 70%)!important;width:44%!important;height:44%!important;left:40%!important;top:36%!important}
+html body.yl-on #board .token.playable{filter:drop-shadow(0 0 7px #ffd65a) drop-shadow(0 0 2px #fff)!important}
+/* النرد الذهبي */
+html body.yl-on #die{background:linear-gradient(145deg,#fffdf4,#f1e4c2)!important;box-shadow:0 0 0 3px #d4a94a,0 6px 0 #8a6a2a,0 12px 22px #000a,inset 0 0 0 2px #fff!important;border-radius:16px!important}
+html body.yl-on #die .dg i.on{background:radial-gradient(circle at 35% 30%,#b91c1c,#5f0b0b)!important}
+html body.yl-on #roll{background:linear-gradient(180deg,#ffd45a,#e3a20f)!important;color:#3b2a06!important;box-shadow:0 5px 0 #9a6a05,0 10px 20px #0007!important;border:0!important}
+html body.yl-on #roll:disabled{filter:grayscale(.5) brightness(.8)}
+/* الأزرار السفلية */
+html body.yl-on .yl-bar button,html body.yl-on .actions .secondary{background:#ffffff12!important;border:1px solid #ffffff24!important;color:#e9f6f1!important}
+html body.yl-on #status{position:relative;z-index:4;margin-bottom:16px!important;display:block}html body.yl-on .yl-seat.top,html body.yl-on .yl-seat:first-of-type{margin-bottom:6px!important}
