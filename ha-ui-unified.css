@@ -130,3 +130,23 @@ body.ha-family-services .ha-main .ha-cats>.ha-cat .ico{position:static!important
 body.ha-family-services .ha-main .ha-cats>.ha-cat strong{position:static!important;font-size:15px!important;line-height:1.35!important;margin:0!important;color:#fff!important;transform:none!important}
 body.ha-family-services .ha-main .ha-cats>.ha-cat small{position:static!important;font-size:11.5px!important;line-height:1.45!important;margin:0!important;color:#ffffffe6!important;transform:none!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 body.ha-family-services .ha-main .ha-cats>.ha-cat .ha-feature-chevron,body.ha-family-services .ha-main .ha-cats>.ha-cat .ha-card-arrow{display:none!important}
+
+/* ===== 2026-12-31: مسافات بين الحقول، ضغطة واضحة، كتابة واضحة ===== */
+/* مسافة بين الحقول والمربعات */
+html body :is(form,.box,.card,.panel,.field,.form,.modal,.ps-card,.c) > :is(label,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) + :is(label,input:not([type=checkbox]):not([type=radio]),select,textarea){margin-top:10px}
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea){margin-bottom:4px}
+html body label > :is(input:not([type=checkbox]):not([type=radio]),select,textarea){margin-top:6px}
+html body :is(.field,.form-group,.row2 > *,.two > *){margin-bottom:10px}
+html body :is(.ha-cats,.ps-tiles,.grid,.cards){gap:12px}
+/* الضغطة تبين */
+html body :is(button,a.ps-btn,a.btn,.ha-cat,.ps-tile,.card[onclick],[role=button],a.box,.chips button,.tile){-webkit-tap-highlight-color:transparent;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+html body :is(button,a.ps-btn,a.btn,.ha-cat,.ps-tile,.card[onclick],[role=button],a.box,.chips button,.tile):not(:disabled):active{transform:scale(.96)!important;filter:brightness(.92)!important}
+html body :is(input,select,textarea):focus{outline:none!important;border-color:#078a63!important;box-shadow:0 0 0 3px #078a6326!important}
+html body :is(button,a):focus-visible{outline:3px solid #078a6366!important;outline-offset:2px}
+/* كتابة واضحة ومتناسقة */
+html body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html body :is(input,select,textarea){color:#16302a!important;font-size:15px}
+html body :is(input,textarea)::placeholder{color:#8a9b96!important;opacity:1}
+html body :is(label){color:#24443b}
+html body small,html body .muted{color:#5f736e}
+html:not([data-ha-dark]) body :is(.ha-cat,.ps-tile,.card,.box) :is(strong,b,h2,h3){color:inherit}

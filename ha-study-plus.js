@@ -18,17 +18,22 @@ html body .ha-cat.ha-plus-card::before{background-image:none!important}
 html body .ha-cat.ha-plus-card .ico{font-size:46px;line-height:1;margin-bottom:8px;display:block}
 html body .ha-cat.ha-plus-card strong,html body .ha-cat.ha-plus-card small{color:#fff!important;opacity:1!important}
 html body .ha-cat.ha-plus-card[href="study-focus.html"]{background:linear-gradient(135deg,#f97316,#c2410c)!important}
-html body .ha-cat.ha-plus-card[href="study-flashcards.html"]{background:linear-gradient(135deg,#7c3aed,#4338ca)!important}
-html body .ha-cat.ha-plus-card[href="study-quiz.html"]{background:linear-gradient(135deg,#0284c7,#1d4ed8)!important}`;
+html body .ha-cat.ha-plus-card[href="ministerial-questions.html"]{background:linear-gradient(135deg,#0284c7,#1d4ed8)!important}
+html body .ha-cat.ha-plus-card[href="study-library.html"]{background:linear-gradient(135deg,#7c3aed,#4338ca)!important}
+html body .ha-cat.ha-plus-card[href="study-notes.html"]{background:linear-gradient(135deg,#0d9488,#0f766e)!important}
+html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyToolsGrid a[href="study-flashcards.html"]{display:none!important}`;
   document.head.appendChild(css);
 
+  // 2026-12-31: شلنا بطاقات الحفظ وملفاتي الدراسية، وضفنا الكتب والملازم، والوزاري صار «الحلول الوزارية»
   const CARDS = [
-    ['study-focus.html', '⏱️', 'مؤقت الدراسة', 'ادرس 25 دقيقة واجمع نقاط', 'مؤقت بومودورو دراسة سلسلة تذكير'],
-    ['study-flashcards.html', '📇', 'بطاقات الحفظ', 'احفظ بسرعة وراجع بذكاء', 'بطاقات حفظ فلاش كارد مراجعة'],
-    ['study-quiz.html', '📝', 'حل الوزاري', 'أسئلة وزارية وتشوف درجتك', 'وزاري أسئلة وزارية اختبار امتحان حل'],
+    ['study-focus.html', '⏱️', 'مؤقت الدراسة', 'مؤقت أو حساب وقت دراستك', 'مؤقت بومودورو دراسة حساب وقت ساعة'],
+    ['ministerial-questions.html', '📝', 'الحلول الوزارية', 'ابتدائية • متوسطة • إعدادية', 'وزاري أسئلة وزارية حلول امتحان'],
+    ['study-library.html', '📚', 'الكتب', 'الكتب المنهجية والمصادر', 'كتب منهج مكتبة مصادر'],
+    ['study-notes.html', '📒', 'الملازم والملخصات', 'ملازم وملخصات لكل مرحلة', 'ملازم ملخصات ملزمة'],
   ];
   function addCards() {
     const grid = document.getElementById('haStudyToolsGrid');
+    if (grid) grid.querySelectorAll('a[href="study-my-files.html"],a[href="study-flashcards.html"]').forEach((a) => { a.hidden = true; a.style.setProperty('display', 'none', 'important'); });
     if (!grid || grid.querySelector('.ha-plus-card')) return !!grid;
     CARDS.slice().reverse().forEach(([href, ico, t, s, q]) => {
       const a = document.createElement('a');
@@ -55,7 +60,7 @@ html body .ha-cat.ha-plus-card[href="study-quiz.html"]{background:linear-gradien
       const { data } = await db.from('ha_study_settings').select('value').eq('key', 'exam_dates').maybeSingle();
       const now = new Date(); now.setHours(0, 0, 0, 0);
       (data?.value || []).map((x) => ({ ...x, d: Math.round((new Date(x.date + 'T00:00:00') - now) / 864e5) })).filter((x) => x.d >= 0).sort((a, b) => a.d - b.d)
-        .forEach((x) => chips.push(`<a class="sp-chip sp-ex" href="study-quiz.html"><span class="e">⏳</span><span><b>${x.d === 0 ? 'اليوم!' : x.d + ' يوم'}</b><small>على وزاري ${esc(x.label)}</small></span></a>`));
+        .forEach((x) => chips.push(`<a class="sp-chip sp-ex" href="ministerial-questions.html"><span class="e">⏳</span><span><b>${x.d === 0 ? 'اليوم!' : x.d + ' يوم'}</b><small>على وزاري ${esc(x.label)}</small></span></a>`));
     } catch {}
     try {
       const { data: { session } } = await db.auth.getSession();

@@ -32,7 +32,7 @@
     var d = document.createElement('div');
     d.id = 'haAiSoon';
     d.innerHTML = '<div class="b"><div class="e">🔜</div><h2>قريباً</h2><p>أدوات الذكاء الاصطناعي (التلخيص والترجمة وإنشاء الأسئلة) دا نجهزها وترجع قريباً إن شاء الله.</p>' +
-      '<a href="study-focus.html">⏱️ مؤقت الدراسة</a><a href="study-flashcards.html" class="l">📇 بطاقات الحفظ</a><a href="study.html" class="l">→ رجوع للدراسة</a></div>';
+      '<a href="study-focus.html">⏱️ مؤقت الدراسة</a><a href="study-library.html" class="l">📚 الكتب</a><a href="study.html" class="l">→ رجوع للدراسة</a></div>';
     document.body.appendChild(d);
     document.body.classList.add('ha-ai-soon-on');
   }

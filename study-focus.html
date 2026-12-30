@@ -19,16 +19,19 @@
 .bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:6px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.bars i{display:block;width:70%;background:#078a63;border-radius:5px 5px 0 0;min-height:3px}.bars small{font-size:10px;color:var(--ps-muted)}
 .done{background:linear-gradient(135deg,#16a34a,#0f766e);color:#fff;border-radius:16px;padding:14px;text-align:center;margin-bottom:10px}.done b{font-size:18px}
 </style>
-</head>
+<style>.fz-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#e3ebe8;border-radius:14px;margin:0 0 12px}.fz-modes button{border:0!important;background:transparent!important;color:#4d6660!important;border-radius:11px!important;min-height:40px;font:800 13.5px inherit!important;box-shadow:none!important}.fz-modes button.on{background:#fff!important;color:#078a63!important;box-shadow:0 2px 8px #0000001a!important}.fz-custom{display:grid;grid-template-columns:1fr 90px;gap:8px;margin:10px 0 0}.fz-custom input{padding:11px;border:1px solid #d9e7e1;border-radius:12px;font:inherit;text-align:center}body.fz-up #presets,body.fz-up #customBox{display:none!important}</style></head>
 <body class="ps">
 <header class="ps-top"><a href="study.html" aria-label="رجوع">→</a><h1>⏱️ مؤقت الدراسة</h1></header>
 <main class="ps-wrap">
 <div id="doneBox" class="done" hidden></div>
 <section class="ps-card center">
-  <div class="chips" id="presets" style="justify-content:center"><button data-m="25" class="on">25 دقيقة</button><button data-m="45">45 دقيقة</button><button data-m="60">ساعة</button><button data-m="5">☕ استراحة 5</button></div>
+  <div class="fz-modes" id="modes"><button data-mode="down" class="on">⏳ مؤقت</button><button data-mode="up">⏱️ حساب وقت الدراسة</button></div>
+  <div class="chips" id="presets" style="justify-content:center"><button data-m="25" class="on">25 دقيقة</button><button data-m="45">45 دقيقة</button><button data-m="60">ساعة</button><button data-m="5">☕ استراحة 5</button><button data-m="custom" id="customBtn">✏️ وقت ثاني</button></div>
+  <div class="fz-custom" id="customBox" hidden><input id="customMin" type="number" inputmode="numeric" min="1" max="240" placeholder="كم دقيقة؟"><button class="ps-btn" id="customOk" type="button">تم</button></div>
   <div class="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10"/><circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#078a63" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="t"><div><b id="clock">25:00</b><small id="phase">جاهز تبدي؟</small></div></div></div>
   <input id="subject" placeholder="المادة (اختياري) مثلاً: رياضيات" maxlength="60">
   <div class="row2" style="margin-top:10px"><button class="ps-btn" id="go">▶️ ابدأ</button><button class="ps-btn light" id="stop" hidden>⏹️ إنهاء</button></div>
+  <p class="muted" id="upHint" hidden>العدّاد يبدي من الصفر ويحسب كم درست. اضغط «إنهاء» لمن تخلص حتى ينحفظ وقتك.</p>
   <p class="muted">كل 5 دقايق دراسة = نقطة ⭐ (لحد 60 باليوم). خلي التطبيق مفتوح أو ارجعله، الوقت يستمر.</p>
 </section>
 <div class="ps-h">إنجازك</div>
@@ -56,22 +59,26 @@ const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 let mins=25,st=JSON.parse(localStorage.getItem(K)||'null'),tm;
 $('rDays').innerHTML=DN.map((d,i)=>`<button data-d="${i}" class="on">${d}</button>`).join('');
 $('rDays').onclick=e=>{const b=e.target.closest('[data-d]');if(b)b.classList.toggle('on')};
-$('presets').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||st)return;mins=+b.dataset.m;document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on',x===b));paint(mins*60,mins*60)};
-const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+$('presets').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||st)return;if(b.dataset.m==='custom'){document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on',x===b));$('customBox').hidden=false;$('customMin').focus();return}$('customBox').hidden=true;mins=+b.dataset.m;document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on',x===b));paint(mins*60,mins*60)};
+const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
+let upMode=false;
+function setMode(up){if(st)return;upMode=up;document.body.classList.toggle('fz-up',up);document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',(b.dataset.mode==='up')===up));$('upHint').hidden=!up;if(up){$('clock').textContent='00:00';$('ring').style.strokeDashoffset=String(C);$('phase').textContent='من الصفر'}else{$('phase').textContent='جاهز تبدي؟';paint(mins*60,mins*60);if(upMode||wasUp)setMode(true)}}
+$('modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode==='up')};
+$('customOk').onclick=()=>{const v=Math.round(+$('customMin').value);if(!(v>=1&&v<=240))return toast('اكتب من 1 إلى 240 دقيقة');mins=v;$('customBtn').textContent='✏️ '+v+' دقيقة';$('customBox').hidden=true;paint(mins*60,mins*60)};
 function paint(left,total){$('clock').textContent=fmt(Math.max(0,left));$('ring').style.strokeDashoffset=String(C*(1-left/total))}
 function beep(){try{const a=new AudioContext();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.2)})}catch{}navigator.vibrate?.([300,150,300])}
-function tick(){if(!st)return;const total=st.m*60,left=Math.round((st.end-Date.now())/1000);paint(left,total);$('phase').textContent=st.m===5?'☕ استراحة':'📖 وقت الدراسة';if(left<=0)finish(st.m,true)}
+function tick(){if(!st)return;if(st.up){const el=Math.floor((Date.now()-st.start)/1000);$('clock').textContent=fmt(el);$('ring').style.strokeDashoffset=String(C*(1-(el%3600)/3600));$('phase').textContent='📖 تدرس هسه';return}const total=st.m*60,left=Math.round((st.end-Date.now())/1000);paint(left,total);$('phase').textContent=st.m===5?'☕ استراحة':'📖 وقت الدراسة';if(left<=0)finish(st.m,true)}
 function run(){$('go').hidden=true;$('stop').hidden=false;document.querySelectorAll('#presets button').forEach(b=>b.disabled=true);clearInterval(tm);tm=setInterval(tick,500);tick()}
-function reset(){st=null;localStorage.removeItem(K);clearInterval(tm);$('go').hidden=false;$('stop').hidden=true;document.querySelectorAll('#presets button').forEach(b=>b.disabled=false);$('phase').textContent='جاهز تبدي؟';paint(mins*60,mins*60)}
-$('go').onclick=()=>{st={m:mins,start:Date.now(),end:Date.now()+mins*60000,sub:$('subject').value.trim()};localStorage.setItem(K,JSON.stringify(st));$('doneBox').hidden=true;run()};
-$('stop').onclick=()=>{const done=Math.floor((Date.now()-st.start)/60000);if(st.m!==5&&done>=5){if(confirm('تسجّل '+done+' دقيقة درستها؟'))return finish(done,false)}else if(!confirm('توقف الجلسة؟'))return;reset()};
+function reset(){const wasUp=st&&st.up;st=null;localStorage.removeItem(K);clearInterval(tm);$('go').hidden=false;$('stop').hidden=true;document.querySelectorAll('#presets button').forEach(b=>b.disabled=false);$('phase').textContent='جاهز تبدي؟';paint(mins*60,mins*60)}
+$('go').onclick=()=>{if(upMode){st={up:1,m:0,start:Date.now(),sub:$('subject').value.trim()};localStorage.setItem(K,JSON.stringify(st));$('doneBox').hidden=true;run();return}st={m:mins,start:Date.now(),end:Date.now()+mins*60000,sub:$('subject').value.trim()};localStorage.setItem(K,JSON.stringify(st));$('doneBox').hidden=true;run()};
+$('stop').onclick=()=>{const done=Math.floor((Date.now()-st.start)/60000);if(st.up){if(done>=1){if(confirm('تسجّل '+done+' دقيقة درستها؟'))return finish(done,false)}else if(!confirm('أقل من دقيقة، توقف بدون حفظ؟'))return;return reset()}if(st.m!==5&&done>=5){if(confirm('تسجّل '+done+' دقيقة درستها؟'))return finish(done,false)}else if(!confirm('توقف الجلسة؟'))return;reset()};
 async function finish(m,full){const s=st;reset();if(full)beep();if(s.m===5){$('doneBox').innerHTML='<b>خلصت الاستراحة ☕</b><div>يلا نرجع للدراسة!</div>';$('doneBox').hidden=false;return}
   try{const r=await rpc('ha_study_log',{p_minutes:m,p_subject:s.sub||null});show(r);$('doneBox').innerHTML=`<b>عاشت إيدك 👏 ${m} دقيقة</b><div>🔥 سلسلتك ${r.streak} يوم • خذلك استراحة 5 دقايق</div>`;$('doneBox').hidden=false;
   if(full){mins=5;document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on',x.dataset.m==='5'));paint(300,300)}}catch(e){toast(errMsg(e))}}
 function show(r){if(!r)return;$('sStreak').textContent=r.streak;$('sToday').textContent=r.today;$('sWeek').textContent=r.week;const mx=Math.max(30,...r.days.map(d=>d.minutes));$('bars').innerHTML=r.days.map(d=>`<div title="${d.minutes} دقيقة"><small>${d.minutes||''}</small><i style="height:${d.minutes/mx*100}%"></i><small>${['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'][new Date(d.day+'T12:00').getDay()]}</small></div>`).join('')}
 $('rSave').onclick=async()=>{const u=await me();if(!u)return;const days=[...document.querySelectorAll('#rDays .on')].map(b=>+b.dataset.d);if(!days.length)return toast('اختار يوم واحد على الأقل');
   const {error}=await db.from('ha_study_reminders').upsert({user_id:u.id,at_time:$('rTime').value||'19:00',days,enabled:$('rOn').checked,updated_at:new Date().toISOString()});toast(error?errMsg(error):($('rOn').checked?'✅ انحفظ التذكير':'انطفى التذكير'))};
-(async()=>{const u=await me();if(!u)return;if(st)run();else paint(mins*60,mins*60);
+(async()=>{const u=await me();if(!u)return;if(st&&st.up){upMode=true;document.body.classList.add('fz-up');document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode==='up'))}if(st)run();else paint(mins*60,mins*60);
   rpc('ha_study_stats').then(show).catch(()=>{});
   const {data:r}=await db.from('ha_study_reminders').select('*').eq('user_id',u.id).maybeSingle();
   if(r){$('rOn').checked=r.enabled;$('rTime').value=String(r.at_time).slice(0,5);document.querySelectorAll('#rDays button').forEach(b=>b.classList.toggle('on',r.days.includes(+b.dataset.d)))}else $('rOn').checked=true})();
