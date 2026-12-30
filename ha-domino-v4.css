@@ -29,3 +29,9 @@ html:root body.dm3 #game .hand{background:linear-gradient(180deg,rgba(60,30,12,.
 html:root body.dm3 #game .hand .tile{filter:drop-shadow(0 4px 0 #b89a6a) drop-shadow(0 8px 10px rgba(0,0,0,.45))!important}
 html:root body.dm3 #game .hand .tile.playable{filter:drop-shadow(0 4px 0 #b89a6a) drop-shadow(0 0 10px #ffd36a)!important}
 html:root body.dm3 .actions button.secondary,html:root body.dm3 .yl-dock button,html:root body.dm3 .yl-bar button{background:rgba(70,38,16,.75)!important;border:1px solid #c8964e66!important;color:#ffe9c7!important}
+/* 2026-12-31: بدون أزرار يمين/يسار؛ تسحب القطعة لعلامة ＋ */
+html body #endActions{display:none!important}
+html body #board .dm-end circle{animation:dmPick 1.1s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+html body #board .dm-end.hot circle{fill:rgba(255,214,90,.7)!important;stroke-width:3.5!important;animation:none}
+@keyframes dmPick{50%{transform:scale(1.18);opacity:.75}}
+.dm-ghost{filter:drop-shadow(0 14px 16px rgba(0,0,0,.5))}

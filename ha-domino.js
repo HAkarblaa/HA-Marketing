@@ -26,15 +26,21 @@ function dmNewIndex(chain,v){const prev=dmPrev,cur={k:chain.map(t=>t.join('')).j
  const rest=chain.map(t=>t.join(''));if(rest.slice(1).join(',')===prev.k)return{i:0,by};if(rest.slice(0,-1).join(',')===prev.k)return{i:cur.n-1,by};return null}
 function drawChain(chain,v){const nw=dmNewIndex(chain,v);
  if(!chain.length){$('board').innerHTML=`<div class="empty">${endHint.right?'<button class="dm-start" data-end="right">ضع القطعة هنا ⬇</button>':'اختار قطعة من قطعك حتى تبدي'}</div>`;return}
- const ROW=318,GAP=2.5,RH=58;let x=0,row=0,dir=1,out='',pos=[];
+ // 2026-12-31: لمن يمتلي السطر، القطعة تنعطف لتحت عند الحافة (واقفة وملزوگة) والسطر الجاي يكمل جنبها، مثل الدومينو الحقيقي
+ const ROW=318,GAP=2.5;let x=0,dir=1,base=0,out='',pos=[],maxY=0,turnAt=-1;
  chain.forEach(([a,b],i)=>{const dbl=a===b,w=dbl?26:52;
-  if((dir>0&&x+w>ROW)||(dir<0&&x-w<0)){row++;dir=-dir;x=dir>0?0:ROW}
-  const tx=dir>0?x:x-w,ty=row*RH+(dbl?0:13);
+  const fits=dir>0?x+w<=ROW:x-w>=0;
+  if(!fits&&i>0){const prev=pos[i-1],pDbl=chain[i-1][0]===chain[i-1][1]&&!prev.turn;
+   const tx=dir>0?prev.x+prev.w-26:prev.x,ty=base+(pDbl?52:39);
+   out+=`<g class="dm-t${nw&&nw.i===i?' dm-new dm-'+nw.by:''}">`+tileMarkup(a,b,tx,ty,true)+'</g>';
+   pos.push({x:tx,y:ty,w:26,h:52,turn:true});maxY=Math.max(maxY,ty+52);
+   base=ty+52-39;dir=-dir;x=dir>0?tx+26+GAP:tx-GAP;turnAt=i;return}
+  const tx=dir>0?x:x-w,ty=base+(dbl?0:13);
   out+=`<g class="dm-t${nw&&nw.i===i?' dm-new dm-'+nw.by:''}">`+(dbl?tileMarkup(a,b,tx,ty,true):tileMarkup(dir>0?a:b,dir>0?b:a,tx,ty,false))+'</g>';
-  pos.push({x:tx,y:ty,w,h:dbl?52:26});x+=dir*(w+GAP)});
- const H=(row+1)*RH+6,f=pos[0],l=pos.at(-1);
+  pos.push({x:tx,y:ty,w,h:dbl?52:26});maxY=Math.max(maxY,ty+(dbl?52:26));x+=dir*(w+GAP)});
+ const row=0,H=maxY+6,f=pos[0],l=pos.at(-1);
  const mark=(p,side)=>`<g class="dm-end" data-end="${side}"><circle cx="${p.x+p.w/2}" cy="${p.y+p.h/2}" r="18" fill="rgba(255,214,90,.25)" stroke="#ffd65a" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2+5}" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd65a">＋</text></g>`;
- let marks='';if(endHint.left)marks+=mark({x:f.x-30,y:f.y,w:26,h:f.h},'left');if(endHint.right){const rowDir=(Math.floor(chain.length?row:0)%2)?-1:1;marks+=mark({x:rowDir>0?l.x+l.w+4:l.x-30,y:l.y,w:26,h:l.h},'right')}
+ let marks='';if(endHint.left)marks+=mark({x:f.x-30,y:f.y,w:26,h:f.h},'left');if(endHint.right){const ly=l.turn?l.y+26:l.y,lh=l.turn?26:l.h;marks+=mark({x:dir>0?l.x+l.w+4:l.x-30,y:ly,w:26,h:lh},'right')}
  $('board').innerHTML=`<svg viewBox="-34 -6 ${ROW+68} ${H+6}" role="img" aria-label="سلسلة من ${chain.length} قطعة، اليسار ${chain[0][0]} واليمين ${chain.at(-1)[1]}">${TILE_DEFS}${out}${marks}</svg>`}
 $('board')?.addEventListener('click',e=>{const el=e.target.closest('[data-end]');if(el){const b=$(el.dataset.end+'End');if(b&&!b.disabled)b.click()}});
 
@@ -58,7 +64,7 @@ $('rival').replaceChildren();for(let i=0;i<Math.min(v.rival_count,10);i++){const
 const moves=E.moves(v.hand,v.chain),active=canAct(v);$('hand').replaceChildren();$('hand').hidden=handoff;$('handoff').hidden=!handoff;$('handoffText').textContent='سلّم الموبايل إلى '+(v.turn===1?name():'اللاعب الثاني')+'، وبعدين اضغط جاهز.';
 if(!handoff)v.hand.forEach(id=>{const b=document.createElement('button'),ok=moves.some(m=>m.tile===id);b.className='tile '+(ok?'playable':'unplayable')+(selected===id?' selected':'')+(hintMove?.tile===id?' rewarded':'');b.dataset.tile=id;b.setAttribute('aria-label','قطعة '+E.ends(id).join(' و '));b.innerHTML=tileSVG(id);b.disabled=!active||!ok;if(active&&ok)b.addEventListener('pointerdown',e=>dragStart(e,id,v),{passive:false});b.onclick=()=>{selected=id;sound(380);render();const sides=[...new Set(moves.filter(m=>m.tile===id).map(m=>m.side))];if(sides.length===1&&(v.chain.length||sides[0]==='right'))setTimeout(()=>{const eb=$(sides[0]+'End');if(eb&&!eb.disabled&&selected===id)eb.click()},140)};$('hand').append(b)});
 for(const side of ['left','right']){const button=$(side+'End');button.disabled=!active||!moves.some(m=>m.tile===selected&&m.side===side);button.classList.toggle('rewarded',hintMove?.side===side&&hintMove?.tile===selected);button.textContent=!v.chain.length?(side==='right'?'ابدأ بهذه القطعة':'الطرف الأيسر'):(side==='left'?'← اليسار: '+v.chain[0][0]:'اليمين: '+v.chain.at(-1)[1]+' →')}
-$('draw').disabled=!active||moves.length>0||v.stock_count===0;$('pass').disabled=!active||moves.length>0||v.stock_count>0;$('handHint').textContent=finished?(v.end_pips?'النقاط المتبقية: '+v.end_pips[0]+' — '+v.end_pips[1]:'انتهت الجولة'):handoff?'قطع كل لاعب مخفية إلى أن يستلم الجهاز':!moves.length&&active?(v.stock_count?'ما عندك قطعة مناسبة؛ اسحب قطعة':'السحب فارغ؛ مرّر دورك'):'اسحب قطعة مضيئة وحطها جنب السلسلة';
+$('draw').disabled=!active||moves.length>0||v.stock_count===0;$('pass').disabled=!active||moves.length>0||v.stock_count>0;$('handHint').textContent=finished?(v.end_pips?'النقاط المتبقية: '+v.end_pips[0]+' — '+v.end_pips[1]:'انتهت الجولة'):handoff?'قطع كل لاعب مخفية إلى أن يستلم الجهاز':!moves.length&&active?(v.stock_count?'ما عندك قطعة مناسبة؛ اسحب قطعة':'السحب فارغ؛ مرّر دورك'):(endHint.left&&endHint.right?'اسحب القطعة لعلامة ＋ يمين أو يسار السلسلة':'اسحب قطعة مضيئة وحطها جنب السلسلة');
 $('connection').textContent=online?(conn||(!v.ranked?'الجولة خارج التصنيف بسبب انقطاع الاتصال':'متصل • النتيجة تدخل تصنيف الدومينو')):(mode==='local'?'لاعبان بنفس الجهاز • بدون نقاط تصنيف':'اللعب الفردي يُحسب مع النت طوال الجولة • الأوفلاين بدون نقاط');$('hintReward').hidden=!['cpu','levels'].includes(mode)||finished;$('hintReward').disabled=!active||!moves.length;$('again').disabled=busy||adBusy||(online&&!finished);$('again').textContent=online?(v.votes?.includes(v.me)?'بانتظار موافقة صديقك':'طلب جولة جديدة'):mode==='levels'&&finished&&v.winner===1?(level<12?'المستوى التالي ←':'إعادة المستوى 12'):'جولة جديدة ↻';for(const id of ['menu','settings','reveal'])$(id).disabled=busy||adBusy;$('levelLabel').textContent='وصلت للمستوى '+saved.unlocked+' / 12';}
 function startLocal(which,lvl=0){stopPolling();mode=which;room=null;roomCode='';level=lvl;round=1;difficulty=lvl?(lvl<=4?'easy':lvl<=8?'medium':'hard'):$('difficulty').value;saved.name=name();save();$('lobby').hidden=true;$('onlinePanel').hidden=true;$('game').hidden=false;newLocal()}
 let identitySolo=null;
