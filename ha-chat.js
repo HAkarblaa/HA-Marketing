@@ -1212,10 +1212,27 @@ async function bubbleCard() {
   const A = window.HAAndroid, card = $('bubCard');
   if (!card || !A || !(A.bubbleApiVersion >= 1) || /HABubble/.test(navigator.userAgent)) return;
   try { if (localStorage.getItem('ha_bub_card_off') === '1') return; } catch {}
+  // 1.6.1+: فقاعة التطبيق فوق كل التطبيقات (تشتغل حتى على تلفونات بدون فقاعات أندرويد مثل تكنو)
+  if (A.chatHeadApiVersion >= 1) {
+    let h = null; try { h = await A.chatHeadState(); } catch { return; }
+    card.dataset.mode = 'head';
+    card.hidden = !(h && h.supported && !(h.granted && h.on));
+    return;
+  }
   let st = null; try { st = await A.bubbleState(); } catch { return; }
   card.hidden = !(st && st.supported && !st.all);
 }
-$('bubGo').onclick = () => { try { window.HAAndroid.openBubbleSettings(); } catch {} };
+$('bubGo').onclick = async () => {
+  const A = window.HAAndroid;
+  try {
+    if ($('bubCard').dataset.mode === 'head') {
+      const h = await A.chatHeadState();
+      if (!h.on) await A.setChatHeads(true);
+      if (!h.granted) { toast('اختار HA Marketing وفعّل «السماح بالظهور فوق التطبيقات»'); A.openChatHeadSettings(); }
+      bubbleCard();
+    } else A.openBubbleSettings();
+  } catch {}
+};
 $('bubX').onclick = () => { $('bubCard').hidden = true; try { localStorage.setItem('ha_bub_card_off', '1'); } catch {} };
 addEventListener('ha:native-resume', bubbleCard); addEventListener('ha:native-ready', bubbleCard); setTimeout(bubbleCard, 1500);
 boot().catch((e) => { $('list').innerHTML = `<div class="hc-empty"><b>ما انفتحت الرسائل</b>${esc(errMsg(e))}</div>`; });

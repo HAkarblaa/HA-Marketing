@@ -62,6 +62,10 @@ async function maybePrompt(s){
    if(go&&can)HAAndroid.openBubbleSettings();else localStorage.setItem(SNOOZE,String(Date.now()+DAY));}
   return;
  }
+ if(HAAndroid.chatHeadApiVersion>=1){if(snoozed(BSNOOZE))return;let h=null;try{h=await HAAndroid.chatHeadState()}catch(e){return}
+  if(!h||!h.supported||(h.granted&&h.on))return;prompted=true;
+  const ok=await ask({icon:'💬',title:'فقاعة المحادثات',text:'تريد الرسائل تطلعلك فقاعة فوق الشاشة مثل الماسنجر حتى وانت بتطبيق ثاني؟ بالصفحة الجاية اختار HA Marketing وفعّل «السماح بالظهور فوق التطبيقات».',ok:'موافق',later:'لاحقاً'});
+  localStorage.setItem(BSNOOZE,String(Date.now()+(ok?1:3)*DAY));if(ok){try{if(!h.on)await HAAndroid.setChatHeads(true)}catch(e){}HAAndroid.openChatHeadSettings();}return;}
  if(!(HAAndroid.bubbleApiVersion>=1)||snoozed(BSNOOZE))return;
  let st=null;try{st=await HAAndroid.bubbleState()}catch(e){return}
  if(!st||!st.supported||st.all)return;prompted=true;
