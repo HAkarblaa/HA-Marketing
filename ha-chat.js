@@ -121,7 +121,8 @@ function bubbleSettings() {
   ]);
 }
 if (window.HABubble) {
-  for (const h of document.querySelectorAll('#vList .hc-hd, #vChat .hc-ch')) {
+  // بالمحادثة ماكو ⚙️ (صارت داخل ⋮)، بس بالقائمة يبقى
+  for (const h of document.querySelectorAll('#vList .hc-hd')) {
     const g = document.createElement('button'); g.className = 'hc-ib plain hc-gear'; g.setAttribute('aria-label', 'إعدادات الفقاعات'); g.textContent = '⚙️'; g.onclick = bubbleSettings; h.appendChild(g);
   }
 }
@@ -153,6 +154,7 @@ function renderList() {
   $('stories').hidden = S.tab !== 'chats';
   if (S.tab === 'calls') return renderCalls();
   if (S.tab === 'contacts') return renderContacts();
+  try { drawChips(); } catch {}
   const reqs = S.convs.filter((c) => c.request);
   let rows = S.convs.filter((c) => S.tab === 'groups' ? ['group', 'channel'].includes(c.kind) : true);
   if (S.filter === 'requests') rows = reqs; else rows = rows.filter((c) => !c.request);
@@ -160,6 +162,7 @@ function renderList() {
   else if (S.filter === 'archived') rows = rows.filter((c) => c.archived); else rows = rows.filter((c) => !c.archived);
   if (S.filter === 'unread') rows = rows.filter((c) => c.unread > 0);
   if (S.filter === 'pinned') rows = rows.filter((c) => c.pinned);
+  if (String(S.filter).startsWith('f:')) { const f = folders().find((x) => 'f:' + x.id === S.filter); rows = f ? rows.filter((c) => f.convs.includes(c.id)) : rows; }
   let html = '';
   if (S.tab === 'chats' && S.filter === 'requests') html += `<button class="hc-reqbar" data-reqback>→ رجوع • طلبات المراسلة (${reqs.length})</button>`;
   else if (S.tab === 'chats' && reqs.length) html += `<button class="hc-reqbar" data-reqs>📩 طلبات المراسلة <b>${reqs.length}</b></button>`;
@@ -193,7 +196,45 @@ $('list').addEventListener('click', async (e) => {
   const open = e.target.closest('[data-open]'); if (open) return go('#c=' + open.dataset.open);
 });
 document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { S.tab = b.dataset.tab; renderList(); }; });
-$('chips').addEventListener('click', (e) => { const c = e.target.closest('[data-f]'); if (!c) return; S.filter = c.dataset.f; $('chips').querySelectorAll('.hc-chip').forEach((x) => x.classList.toggle('on', x === c)); renderList(); });
+// 2026-12-31: مجلدات يسويها المستخدم بنفسه (الأهل، الدراسة، العمل…) بدل «غير مقروءة/المثبّتة/المؤرشفة». محفوظة على هذا الجهاز.
+const FKEY = 'ha_chat_folders_v1';
+function folders() { try { const v = JSON.parse(localStorage.getItem(FKEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
+function saveFolders(v) { try { localStorage.setItem(FKEY, JSON.stringify(v)); } catch {} drawChips(); }
+function drawChips() {
+  const fs = folders(), cur = S.filter;
+  $('chips').innerHTML = `<button class="hc-chip ${cur === 'all' ? 'on' : ''}" data-f="all">الكل</button>` +
+    fs.map((f) => { const n = S.convs.filter((c) => f.convs.includes(c.id) && c.unread > 0).length; return `<button class="hc-chip ${cur === 'f:' + f.id ? 'on' : ''}" data-f="f:${f.id}">${esc(f.emoji || '📁')} ${esc(f.name)}${n ? ` <em>${n}</em>` : ''}</button>`; }).join('') +
+    '<button class="hc-chip hc-chip-add" data-fadd>＋ مجلد</button>';
+}
+function folderSheet(conv) {
+  const fs = folders();
+  const sug = [['👨‍👩‍👧', 'الأهل'], ['📚', 'الدراسة'], ['💼', 'العمل'], ['🤝', 'الأصدقاء']].filter(([, n]) => !fs.some((f) => f.name === n));
+  openSheet(`<h3>${conv ? '📁 أضف «' + esc(conv.title) + '» لمجلد' : '📁 مجلد جديد'}</h3>` +
+    (conv && fs.length ? '<div class="hc-menu">' + fs.map((f) => `<button data-ft="${f.id}">${f.convs.includes(conv.id) ? '✅' : '⬜'} ${esc(f.emoji || '📁')} ${esc(f.name)}</button>`).join('') + '</div>' : '') +
+    (sug.length ? '<div class="hc-fsug">' + sug.map(([e, n]) => `<button data-fs="${e}|${n}">${e} ${n}</button>`).join('') + '</div>' : '') +
+    '<div class="hc-fnew"><input id="fName" maxlength="20" placeholder="أو اكتب اسم مجلد"><button class="hc-btn" id="fMake">إضافة</button></div>');
+  const make = (emoji, name) => { name = (name || '').trim(); if (!name) return; const v = folders(); if (v.some((f) => f.name === name)) return toast('المجلد موجود'); v.push({ id: Date.now().toString(36), name, emoji, convs: conv ? [conv.id] : [] }); saveFolders(v); closeSheet(); toast(conv ? '✅ انضافت للمجلد' : '✅ انضاف المجلد'); renderList(); };
+  $('sheet').onclick = (e) => {
+    const t = e.target.closest('[data-ft]'), sg = e.target.closest('[data-fs]');
+    if (t) { const v = folders(), f = v.find((x) => x.id === t.dataset.ft); if (f) { f.convs = f.convs.includes(conv.id) ? f.convs.filter((x) => x !== conv.id) : [...f.convs, conv.id]; saveFolders(v); } closeSheet(); renderList(); return; }
+    if (sg) { const [e2, n] = sg.dataset.fs.split('|'); make(e2, n); return; }
+    if (e.target.id === 'fMake') make('📁', $('fName').value);
+  };
+}
+function folderMenu(id) {
+  const v = folders(), f = v.find((x) => x.id === id); if (!f) return;
+  menu([
+    { icon: '✏️', t: 'تغيير الاسم', fn: () => { const n = prompt('اسم المجلد', f.name); if (n && n.trim()) { f.name = n.trim().slice(0, 20); saveFolders(v); } } },
+    { icon: '🗑️', t: 'حذف المجلد (المحادثات تبقى)', red: true, fn: () => { saveFolders(v.filter((x) => x.id !== id)); if (S.filter === 'f:' + id) S.filter = 'all'; drawChips(); renderList(); } },
+  ]);
+}
+$('chips').addEventListener('click', (e) => {
+  if (e.target.closest('[data-fadd]')) return folderSheet(null);
+  const c = e.target.closest('[data-f]'); if (!c) return; S.filter = c.dataset.f; $('chips').querySelectorAll('.hc-chip').forEach((x) => x.classList.toggle('on', x === c)); renderList(); });
+$('chips').addEventListener('contextmenu', (e) => { const c = e.target.closest('[data-f^="f:"]'); if (!c) return; e.preventDefault(); folderMenu(c.dataset.f.slice(2)); });
+{ let t = null; $('chips').addEventListener('touchstart', (e) => { const c = e.target.closest('[data-f^="f:"]'); if (!c) return; t = setTimeout(() => { t = null; folderMenu(c.dataset.f.slice(2)); }, 600); }, { passive: true });
+  ['touchend', 'touchmove', 'touchcancel'].forEach((ev) => $('chips').addEventListener(ev, () => { if (t) { clearTimeout(t); t = null; } }, { passive: true })); }
+drawChips();
 $('openSearch').onclick = () => go('#search'); $('btnSearch').onclick = () => storyComposer();
 $('fab').onclick = () => menu([
   { icon: '👤', t: 'إضافة جهة اتصال', fn: () => addContactSheet() },
@@ -224,6 +265,7 @@ function rowMenu(id) {
   if (c.kind === 'direct' && c.peer) items.push({ icon: '👤', t: 'الملف الشخصي', fn: () => showProfile(c.peer.id) });
   items.push(c.muted ? { icon: '🔔', t: 'إلغاء الكتم', fn: () => prefs({ muted_until: null }) } : { icon: '🔕', t: 'كتم الإشعارات', fn: () => prefs({ muted_until: '2999-01-01T00:00:00Z' }) });
   items.push({ icon: '📌', t: c.pinned ? 'إلغاء التثبيت' : 'تثبيت فوق', fn: () => prefs({ pinned: !c.pinned }) });
+  items.push({ icon: '📁', t: 'إضافة لمجلد', fn: () => folderSheet(c) });
   items.push({ icon: '🗂️', t: c.archived ? 'إرجاع من الأرشيف' : 'أرشفة', fn: () => prefs({ archived: !c.archived }) });
   if (c.unread && c.last) items.push({ icon: '✅', t: 'تعليم كمقروءة', fn: async () => { await rpc('ha_chat_mark_read', { conv: c.id, upto: c.last.id }).catch(() => {}); loadList(); } });
   if (c.kind === 'direct' && c.peer) items.push(c.peer.blocked
@@ -470,13 +512,22 @@ function showTyping(p) {
   S.typingName = S.open.kind === 'direct' ? '' : (p.n || '').split(' ')[0];
   if (S.open.kind === 'direct') S.typingName = 'هسه';
   renderHeader(); if (S.open.kind === 'direct') $('chatSub').textContent = 'يكتب…';
-  const te = $('typingEl'); if (te) { const w = $('wall'), atEnd = w.scrollHeight - w.scrollTop - w.clientHeight < 80; te.innerHTML = (S.open.kind === 'direct' ? '' : `<b>${esc(S.typingName)}</b>`) + '<i></i><i></i><i></i>'; te.classList.add('on'); if (atEnd) w.scrollTop = w.scrollHeight; }
-  clearTimeout(S.typingTimer); S.typingTimer = setTimeout(() => { S.typingName = ''; renderHeader(); $('typingEl')?.classList.remove('on'); }, 4000);
+  const te = $('typingEl'); if (te) { const w = $('wall'), atEnd = w.scrollHeight - w.scrollTop - w.clientHeight < 80;
+    if (typeof p.t === 'string' && !p.t.trim()) { S.typingName = ''; renderHeader(); te.classList.remove('on', 'live'); return; }
+    const who = S.open.kind === 'direct' ? '' : `<b>${esc(S.typingName)}</b>`;
+    te.innerHTML = typeof p.t === 'string' ? who + `<span class="hc-livetxt">${esc(p.t)}<u></u></span>` : who + '<i></i><i></i><i></i>';
+    te.classList.add('on'); te.classList.toggle('live', typeof p.t === 'string'); if (atEnd) w.scrollTop = w.scrollHeight; }
+  clearTimeout(S.typingTimer); S.typingTimer = setTimeout(() => { S.typingName = ''; renderHeader(); $('typingEl')?.classList.remove('on', 'live'); }, 6000);
 }
-function sendTyping() {
-  if (!chatChannel || Date.now() - S.lastTyping < 2500) return;
-  S.lastTyping = Date.now();
-  chatChannel.send({ type: 'broadcast', event: 'typing', payload: { u: S.me.id, n: S.myName } }).catch(() => {});
+// 2026-12-31: الطرف الثاني يشوف شنو تكتب حرف حرف (مثل imo)، ويختفي لمن تمسح أو ترسل
+function sendTyping(force) {
+  if (!chatChannel) return;
+  const now = Date.now(), wait = 220 - (now - S.lastTyping);
+  clearTimeout(S.typingSendT);
+  if (wait > 0 && !force) { S.typingSendT = setTimeout(() => sendTyping(true), wait); return; }
+  S.lastTyping = now;
+  const t = ($('text')?.value || '').slice(-160);
+  chatChannel.send({ type: 'broadcast', event: 'typing', payload: { u: S.me.id, n: S.myName, t } }).catch(() => {});
 }
 async function loadMessages(before) {
   const id = S.open.id;
@@ -663,7 +714,7 @@ $('wall').addEventListener('click', async (e) => {
     return;
   }
   if (e.target.closest('a,button,video')) return;
-  const msg = e.target.closest('.hc-msg'); if (msg) msgMenu(+msg.dataset.id);
+  const msg = e.target.closest('.hc-msg'); if (msg) msgStrip(msg);
 });
 $('wall').addEventListener('contextmenu', (e) => { const msg = e.target.closest('.hc-msg'); if (msg) { e.preventDefault(); msgMenu(+msg.dataset.id); } });
 $('viewerX').onclick = () => $('viewer').classList.remove('on');
@@ -675,6 +726,8 @@ function msgMenu(id) {
   if (m.body) items.push({ icon: '📋', t: 'نسخ', fn: () => navigator.clipboard?.writeText(m.body).then(() => toast('انسخت')) });
   if (me && m.kind === 'text' && Date.now() - Date.parse(m.created_at) < 48 * 3600e3) items.push({ icon: '✏️', t: 'تعديل', fn: () => editMsg(m) });
   if (!me && m.kind !== 'system') items.push({ icon: '🚩', t: 'إبلاغ عن الرسالة', red: true, fn: () => reportSheet('message', m.id, 'الرسالة') });
+  if (m.body && m.kind === 'text') items.push({ icon: '🌐', t: 'ترجمة', fn: () => translateMsg(m) });
+  items.push({ icon: '🙈', t: 'حذف عندي بس', red: true, fn: () => hideForMe(m) });
   if (me || (admin && S.open.kind !== 'direct')) items.push({ icon: '🗑️', t: 'حذف للجميع', red: true, fn: () => confirmBox('تحذف الرسالة للجميع؟', 'حذف', async () => { try { await rpc('ha_chat_delete', { p_id: id }); } catch (e) { toast(errMsg(e)); } }) });
   if (S.open.kind === 'channel' && !admin && !items.length) return;
   menu(items);
@@ -704,6 +757,11 @@ $('btnChatMenu').onclick = () => {
   items.push({ icon: '🗑️', t: 'حذف المحادثة', red: true, fn: () => clearChat(c) });
   if (c.kind === 'direct' && c.peer) items.push({ icon: '⛔', t: 'حظر', red: true, fn: () => confirmBox('تحظر ' + c.title + '؟ ما يكدر يراسلك أو يتصل بيك.', 'حظر', async () => { try { await rpc('ha_chat_block', { target: c.peer.id, do_block: true }); toast('انحظر'); } catch (e) { toast(errMsg(e)); } }) });
   if (['group', 'channel'].includes(c.kind)) items.push({ icon: '🚪', t: 'مغادرة', red: true, fn: () => confirmBox('تطلع من ' + c.title + '؟', 'مغادرة', async () => { try { await rpc('ha_chat_leave', { conv: c.id }); await loadList(); go(''); } catch (e) { toast(errMsg(e)); } }) });
+  // 2026-12-31: إعدادات الفقاعة صارت هنا بدل زر ⚙️
+  if (window.HABubble) { const B = window.HABubble; const on = (() => { try { return B.enabled(); } catch { return true; } })();
+    items.push({ icon: on ? '🔕' : '💬', t: on ? 'إيقاف الفقاعات' : 'تشغيل الفقاعات', fn: () => { try { B.setEnabled(!on); } catch {} toast(on ? 'وقفت الفقاعات' : 'اشتغلت الفقاعات'); } });
+    items.push({ icon: '⚙️', t: 'إعدادات الفقاعات بالتلفون', fn: () => { try { B.settings(); } catch {} } });
+    items.push({ icon: '📱', t: 'فتح التطبيق', fn: () => { try { B.openApp(); } catch {} } }); }
   menu(items);
 };
 $('chatWho').onclick = () => { if (S.open) go('#info=' + S.open.id); };
@@ -725,7 +783,7 @@ async function setPrefs(p) {
 const text = $('text');
 function autosize() { text.style.height = 'auto'; text.style.height = Math.min(text.scrollHeight, 130) + 'px'; }
 function setSendIcon() { $('btnSend').innerHTML = text.value.trim() ? ICON.send : ICON.mic; $('btnSend').setAttribute('aria-label', text.value.trim() ? 'إرسال' : 'رسالة صوتية'); }
-text.addEventListener('input', () => { autosize(); setSendIcon(); if (text.value.trim()) sendTyping(); });
+text.addEventListener('input', () => { autosize(); setSendIcon(); sendTyping(); });
 text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); sendText(); } });
 $('qr').onclick = (e) => { const b = e.target.closest('button'); if (!b || !S.open) return; text.value = b.textContent; sendText(); };
 function syncQr() { const q = $('qr'); if (!q) return; q.hidden = !!(text.value.trim() || S.rec || !S.open || ($('readonly') && !$('readonly').hidden) || S.open.kind === 'channel'); }
@@ -1239,4 +1297,96 @@ $('bubGo').onclick = async () => {
 $('bubX').onclick = () => { $('bubCard').hidden = true; try { localStorage.setItem('ha_bub_card_off', '1'); } catch {} };
 addEventListener('ha:native-resume', bubbleCard); addEventListener('ha:native-ready', bubbleCard); setTimeout(bubbleCard, 1500);
 boot().catch((e) => { $('list').innerHTML = `<div class="hc-empty"><b>ما انفتحت الرسائل</b>${esc(errMsg(e))}</div>`; });
+
+// ===== 2026-12-31: الستوريات تنسحب لتحت (مخفية لحد ما تسحب القائمة لتحت) =====
+(() => {
+  const sc = document.querySelector('#vList .hc-scroll'), st = $('stories'); if (!sc || !st) return;
+  document.documentElement.classList.add('hc-pull');
+  let y0 = null, pulled = 0;
+  const hint = document.createElement('div'); hint.className = 'hc-pullhint'; hint.textContent = '⬇ اسحب لتحت حتى تشوف الستوريات'; st.after(hint);
+  const open = (on) => { document.documentElement.classList.toggle('hc-st-open', on); };
+  sc.addEventListener('touchstart', (e) => { y0 = sc.scrollTop <= 0 ? e.touches[0].clientY : null; pulled = 0; }, { passive: true });
+  sc.addEventListener('touchmove', (e) => { if (y0 == null) return; pulled = e.touches[0].clientY - y0; if (pulled > 0) { hint.style.transform = `translateY(${Math.min(pulled / 3, 24)}px)`; hint.classList.toggle('go', pulled > 70); } }, { passive: true });
+  sc.addEventListener('touchend', () => { hint.style.transform = ''; hint.classList.remove('go'); if (y0 != null && pulled > 70) open(true); y0 = null; }, { passive: true });
+  sc.addEventListener('scroll', () => { if (sc.scrollTop > 40 && document.documentElement.classList.contains('hc-st-open')) open(false); }, { passive: true });
+  // بالكمبيوتر: عجلة الماوس لفوق وانت بأول القائمة
+  sc.addEventListener('wheel', (e) => { if (sc.scrollTop <= 0 && e.deltaY < -30) open(true); }, { passive: true });
+  hint.onclick = () => open(true);
+})();
+
+// ===== 2026-12-31: تسحب الرسالة لجنب حتى ترد عليها =====
+(() => {
+  const wall = $('wall'); if (!wall) return;
+  let m = null, x0 = 0, y0 = 0, dx = 0, lock = '';
+  wall.addEventListener('touchstart', (e) => { const el = e.target.closest('.hc-msg'); if (!el || el.classList.contains('del')) return; m = el; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; lock = ''; }, { passive: true });
+  wall.addEventListener('touchmove', (e) => {
+    if (!m) return; const ddx = e.touches[0].clientX - x0, ddy = e.touches[0].clientY - y0;
+    if (!lock) { if (Math.abs(ddx) > 12 && Math.abs(ddx) > Math.abs(ddy) * 1.4) lock = 'x'; else if (Math.abs(ddy) > 10) lock = 'y'; }
+    if (lock !== 'x') return; dx = Math.max(0, Math.min(90, ddx)); // نسحب لليمين مثل الواتساب
+    m.style.transform = `translateX(${dx}px)`; m.style.transition = 'none'; m.classList.add('hc-swiping'); m.dataset.go = dx > 60 ? '1' : '';
+  }, { passive: true });
+  const end = () => {
+    if (!m) return; const el = m; m = null; el.style.transition = 'transform .2s'; el.style.transform = ''; setTimeout(() => el.classList.remove('hc-swiping'), 200);
+    if (lock === 'x' && el.dataset.go === '1') { const msg = S.msgs.get(+el.dataset.id); if (msg && !(S.open?.kind === 'channel' && !['owner', 'admin'].includes(S.open?.role))) { S.reply = msg; renderReply(); $('text').focus(); navigator.vibrate?.(15); } }
+    el.dataset.go = '';
+  };
+  wall.addEventListener('touchend', end, { passive: true }); wall.addEventListener('touchcancel', end, { passive: true });
+})();
+
+// ===== 2026-12-31: لمن يطلع الكيبورد، المحادثة تصعد لآخر رسالة =====
+(() => {
+  const wall = $('wall'), text = $('text'); if (!wall || !text) return;
+  let near = true;
+  const toEnd = () => { wall.scrollTop = wall.scrollHeight; };
+  wall.addEventListener('scroll', () => { near = wall.scrollHeight - wall.scrollTop - wall.clientHeight < 140; }, { passive: true });
+  text.addEventListener('focus', () => { [60, 250, 500].forEach((t) => setTimeout(toEnd, t)); });
+  const onResize = () => { if (near || document.activeElement === text) setTimeout(toEnd, 30); };
+  window.addEventListener('resize', onResize);
+  window.visualViewport?.addEventListener('resize', onResize);
+})();
+
+// ===== 2026-12-31: خيارات صغيرة جوّة الرسالة (رد، ترجمة، نسخ، حذف عندي) + الترجمة + الحذف من طرف واحد =====
+const HKEY = 'ha_chat_hidden_v1';
+function hiddenMap() { try { return JSON.parse(localStorage.getItem(HKEY) || '{}') || {}; } catch { return {}; } }
+function isHidden(id) { const h = hiddenMap(); return !!(S.open && (h[S.open.id] || []).includes(id)); }
+function hideForMe(m) {
+  confirmBox('تحذف الرسالة من عندك بس؟ الطرف الثاني تبقى عنده.', 'حذف عندي', () => {
+    const h = hiddenMap(), k = S.open.id; h[k] = [...new Set([...(h[k] || []), m.id])].slice(-2000);
+    try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch {}
+    $('wall').querySelector(`.hc-msg[data-id="${m.id}"]`)?.remove(); toast('🙈 انحذفت من عندك');
+  });
+}
+new MutationObserver(() => { if (!S.open) return; const h = (hiddenMap()[S.open.id] || []); if (!h.length) return; $('wall').querySelectorAll('.hc-msg[data-id]').forEach((el) => { if (h.includes(+el.dataset.id)) el.remove(); }); }).observe($('wall'), { childList: true, subtree: true });
+
+const TR = new Map();
+async function translateMsg(m) {
+  const el = $('wall').querySelector(`.hc-msg[data-id="${m.id}"]`); if (!el) return;
+  let box = el.querySelector('.hc-tr'); if (box && !box.classList.contains('err')) { box.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.className = 'hc-tr'; el.querySelector('.hc-meta')?.before(box) || el.append(box); }
+  box.classList.remove('err');
+  if (TR.has(m.id)) { box.innerHTML = '<b>🌐 الترجمة</b>' + esc(TR.get(m.id)); return; }
+  box.innerHTML = '<b>🌐 جاري الترجمة…</b>';
+  const arabic = /[\u0600-\u06FF]/.test(m.body), to = arabic ? 'الإنگليزية' : 'العربية';
+  try {
+    const { data, error } = await db.functions.invoke('ai-assistant', { body: { message: `ترجم النص التالي إلى ${to}. اكتب الترجمة فقط بدون أي شرح:\n\n${m.body}` } });
+    if (error || data?.error) throw new Error(data?.error || error.message);
+    const out = String(data?.answer || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+    if (!out) throw new Error('empty'); TR.set(m.id, out); box.innerHTML = '<b>🌐 الترجمة</b>' + esc(out);
+  } catch { box.classList.add('err'); box.innerHTML = '<b>🌐 ما تمت الترجمة</b>جرّب مرة ثانية بعد شوية'; }
+}
+function msgStrip(el) {
+  const id = +el.dataset.id, m = S.msgs.get(id); if (!m || m.deleted_at) return;
+  const old = $('wall').querySelector('.hc-strip'); const same = old && old.dataset.for === String(id); old?.remove(); if (same) return;
+  const canReply = !(S.open.kind === 'channel' && !['owner', 'admin'].includes(S.open.role));
+  const st = document.createElement('div'); st.className = 'hc-strip ' + (m.sender_id === S.me.id ? 'me' : 'th'); st.dataset.for = id;
+  st.innerHTML = (canReply ? '<button data-a="reply">↩️ رد</button>' : '') + (m.body && m.kind === 'text' ? '<button data-a="tr">🌐 ترجمة</button>' : '') + (m.body ? '<button data-a="copy">📋 نسخ</button>' : '') + '<button data-a="hide">🙈 حذف عندي</button><button data-a="more">⋯</button>';
+  st.onclick = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; e.stopPropagation(); st.remove();
+    if (a === 'reply') { S.reply = m; renderReply(); $('text').focus(); }
+    else if (a === 'tr') translateMsg(m);
+    else if (a === 'copy') navigator.clipboard?.writeText(m.body).then(() => toast('انسخت'));
+    else if (a === 'hide') hideForMe(m);
+    else msgMenu(id); };
+  el.after(st);
+  const w = $('wall'); if (st.getBoundingClientRect().bottom > w.getBoundingClientRect().bottom) st.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
 })();
