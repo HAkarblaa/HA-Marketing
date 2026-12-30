@@ -2363,7 +2363,7 @@ body.ha-driver-layout .driver-external-map-menu{position:fixed!important;z-index
   const observer=new MutationObserver(moveExtras);observer.observe(app,{childList:true});observer.observe(document.body,{childList:true});moveExtras();show(hashView());
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ha-ride-contact.js?v=20261231-1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="transport-profile.js"></script><script src="ha-nearby.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -2878,6 +2878,7 @@ acceptBtn.onclick=async()=>{
       ride.status='accepted';
       ride.acceptedAt=Date.now();
       ride.driverUid=firebaseDriverUser.uid;
+      ride.driverSbId=(window.haSbUid&&haSbUid())||'';
       ride.driver=driverProfile;
       return ride;
     }

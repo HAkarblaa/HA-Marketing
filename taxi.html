@@ -1275,7 +1275,7 @@ html[data-ha-theme="light"] .extra-address-confirm{color:#fff!important}
 </div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ha-ride-contact.js?v=20261231-1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="transport-push-dispatch.js?v=20261009-driver-push1"></script>
 
 <script>
@@ -1992,6 +1992,7 @@ order.onclick=async()=>{
 
   const rideData={
     customerUid:fbUser.uid,
+    customerSbId:(window.haSbUid&&haSbUid())||'',
     status:'searching',
     createdAt:firebase.database.ServerValue.TIMESTAMP,
     customer:{
@@ -2273,6 +2274,7 @@ function listenToRide(rideId){
   activeRideRef.on('value',snapShot=>{
     const ride=snapShot.val();
     if(!ride)return;
+    try{if(ride.driverSbId&&window.haRideParty)haRideParty(ride.driverSbId,'راسل السائق','customer')}catch(_e){}
 
     // نحفظ كل تغيير مهم بحالة الرحلة في مركز الإشعارات.
     const haRideNotice={
