@@ -2,6 +2,9 @@
 (function(){
   const page=(location.pathname.split('/').pop()||'').replace('.html','');
   if(page==='piano')document.body.classList.add('hg-piano');
+  if(page==='bird-game')document.body.classList.add('hg-bird');
+  // رسالة التصنيف تختفي بعد 3 ثواني
+  new MutationObserver(()=>{const n=document.getElementById('haGameRankingNotice');const t=n&&!n.hidden?n.textContent.trim():'';if(t&&n.dataset.hgt!==t){n.dataset.hgt=t;n.classList.remove('hg-gone');clearTimeout(n._hg);n._hg=setTimeout(()=>n.classList.add('hg-gone'),3000)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
   // زر ⚙️ يطوي أزرار التحكم المزدحمة فوق اللعبة
   function tools(){const pol=document.querySelector('.ha-game-polish');if(!pol||document.getElementById('hgToolsBtn'))return;
     const b=document.createElement('button');b.id='hgToolsBtn';b.type='button';b.textContent='⚙️';b.setAttribute('aria-label','أزرار التحكم');

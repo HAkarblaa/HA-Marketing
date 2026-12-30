@@ -41,3 +41,19 @@ html body.hg-tools-open .ha-game-polish{display:block!important;position:fixed!i
 
 /* ===== برج الأحلام: زر نزّل الطابق بألوان التطبيق ===== */
 html body #dropBtn,html body .drop-btn,html body #towerDrop#towerDrop{background:linear-gradient(180deg,#ffd45a,#e3a20f)!important;color:#3b2a06!important;border:0!important;box-shadow:0 5px 0 #9a6a05,0 10px 20px #0005!important;font-weight:900!important}
+
+/* ===== الطائر (2026-12-31): ساحة تملي الشاشة، الأزرار العلوية تختفي وقت اللعب، ورسالة التصنيف تحت وصغيرة ===== */
+html body.hg-bird #haArcadeToolbar{display:none!important}
+html body.hg-bird.hg-tools-open #haArcadeToolbar,html body.hg-bird:has(dialog[open]) #haArcadeToolbar{display:flex!important}
+html body.hg-bird main.page{padding-top:0!important;margin-top:0!important}
+html body.hg-bird .game-grid,html body.hg-bird .stage{padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:100%!important;max-width:none!important}
+html body.hg-bird .stage{min-height:100dvh!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+  background:linear-gradient(180deg,#6cc3ef 0%,#a9dcf6 45%,#d9f1ff 62%,#7cc56a 80%,#4f9a3f 100%)!important}
+html body.hg-bird canvas#game{height:calc(100dvh - 64px)!important;width:auto!important;max-width:100%!important;border-radius:0!important;box-shadow:0 0 30px #0002!important}
+html body.hg-bird .stage .controls{position:fixed!important;left:8px;right:8px;bottom:8px;z-index:5;margin:0!important}
+html body.hg-bird .stage .controls button{border-radius:14px!important;box-shadow:0 4px 10px #0003!important}
+html body.hg-bird #hgToolsBtn{top:auto!important;bottom:64px!important;left:10px!important}
+html body #haGameRankingNotice{top:auto!important;bottom:72px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:86vw!important;padding:6px 12px!important;font-size:11.5px!important;line-height:1.5!important;border-radius:12px!important;opacity:.92;transition:opacity .4s}
+html body #haGameRankingNotice.hg-gone{opacity:0!important;pointer-events:none}
+html body.hg-bird{padding-top:0!important;margin-top:0!important;background:#05070d!important}html:has(body.hg-bird){background:#05070d!important}html body.hg-bird main.page,html body.hg-bird .game-grid{top:0!important;transform:none!important}
+html body.hg-bird .stage .controls{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;width:auto!important}html body.hg-bird .stage .controls button{width:100%!important;min-width:0!important;padding:0 4px!important;font-size:13px!important}
