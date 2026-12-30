@@ -1520,9 +1520,9 @@ const map=L.map('map',{zoomControl:false}).setView([33.2232,43.6793],6);
 
 // خريطة فاتحة وأقل تفاصيل
 // خريطة OpenStreetMap الفاتحة - مجانية وبدون API Key
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',detectRetina:false,
   maxZoom:19,
-  attribution:'&copy; OpenStreetMap contributors'
+  attribution:'&copy; OpenStreetMap &copy; CARTO'
 }).addTo(map);
 
 L.control.zoom({position:'topright'}).addTo(map);
@@ -2249,9 +2249,9 @@ function openPostOrder(){
         start ? [start.lat,start.lng] : [33.3152,44.3661],14
       );
       // خريطة OpenStreetMap الفاتحة - مجانية وبدون API Key
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',detectRetina:false,
   maxZoom:19,
-  attribution:'&copy; OpenStreetMap contributors'
+  attribution:'&copy; OpenStreetMap &copy; CARTO'
 }).addTo(trackingMap);
       L.control.zoom({position:'topright'}).addTo(trackingMap);
     }else trackingMap.invalidateSize();

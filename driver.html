@@ -2396,9 +2396,9 @@ window.addEventListener('load',()=>{
 });
 window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(true),120));
 // خريطة OpenStreetMap الفاتحة - مجانية وبدون API Key
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',detectRetina:false,
   maxZoom:19,
-  attribution:'&copy; OpenStreetMap contributors'
+  attribution:'&copy; OpenStreetMap &copy; CARTO'
 }).addTo(map);
 
 
