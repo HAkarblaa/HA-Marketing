@@ -97,6 +97,7 @@ async function route() {
   if (p.get('info')) return openInfo(p.get('info'));
   if (h === 'new-group' || h === 'new-channel') { openNew(h === 'new-channel' ? 'channel' : 'group'); return; }
   show('vList'); renderList();
+  try { const B = window.HABubble; if (B && typeof B.list === 'function') B.list(); } catch {}
 }
 window.addEventListener('popstate', route);
 document.addEventListener('click', (e) => { if (e.target.closest('[data-back]')) { e.preventDefault(); back(); } });
@@ -424,6 +425,8 @@ async function openChat(id) {
   if (!conv) { $('wall').innerHTML = '<div class="hc-empty"><b>ما تكدر تفتح هاي المحادثة</b>يمكن طلعت منها أو انحذفت.</div>'; return; }
   S.open = conv;
   renderHeader();
+  // فقاعة التطبيق (1.6.1): المحادثة اللي تنفتح من القائمة تصير فقاعة
+  try { const B = window.HABubble; if (B && typeof B.opened === 'function') B.opened(conv.id, conv.kind === 'support' && conv.role === 'member' ? 'دعم HA Marketing' : (conv.title || ''), conv.avatar || ''); } catch {}
   const canPost = conv.kind !== 'channel' || ['owner', 'admin'].includes(conv.role);
   $('bar').hidden = !canPost; $('readonly').hidden = canPost;
   if (!canPost) $('readonly').innerHTML = conv.muted ? '🔕 القناة مكتومة • <button class="hc-btn ghost" id="roUnmute" style="padding:5px 10px">إلغاء الكتم</button>' : '📢 قناة: بس المشرفين ينشرون • <button class="hc-btn ghost" id="roMute" style="padding:5px 10px">كتم</button>';
