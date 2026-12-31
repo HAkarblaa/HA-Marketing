@@ -63,11 +63,14 @@ ins.forEach((e,i)=>{
   e.addEventListener('input',()=>{const v=lat(e.value);if(v.length>1){v.slice(0,6-i).split('').forEach((c,j)=>ins[i+j].value=c);(ins[Math.min(5,i+v.length)]).focus()}else{e.value=v;if(v&&i<5)ins[i+1].focus()}box.classList.remove('bad');$('msg').textContent='';if(ins.every(x=>x.value))go()});
   e.addEventListener('keydown',ev=>{if(ev.key==='Backspace'&&!e.value&&i>0)ins[i-1].focus()});
 });
-function done(){$('card').innerHTML='<div class="done">🎉</div><h2>تفعّل حسابك</h2><p class="t">أهلاً بيك بـ HA Marketing</p>';try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth'));localStorage.setItem('ha_signup_ok_'+a.user.id,'1')}catch(_){}setTimeout(()=>location.replace('index.html'),1400)}
+function done(){$('card').innerHTML=LOGIN?'<div class="done">✅</div><h2>تم الدخول</h2><p class="t">هذا الجهاز صار موثوق</p>':'<div class="done">🎉</div><h2>تفعّل حسابك</h2><p class="t">أهلاً بيك بـ HA Marketing</p>';try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth'));if(LOGIN){localStorage.removeItem('ha_devchk_'+a.user.id);localStorage.setItem('ha_devok_'+a.user.id+'_'+DEV(),'1')}else localStorage.setItem('ha_signup_ok_'+a.user.id,'1')}catch(_){}setTimeout(()=>location.replace('index.html'),1400)}
+const LOGIN=new URLSearchParams(location.search).get('login')==='1';
+const DEV=()=>{try{return localStorage.getItem('ha_device_id')||''}catch(_){return ''}};
+if(LOGIN){document.querySelector('.hd b').textContent='دخول من جهاز جديد 🔐';document.querySelector('#card h2').textContent='اكتب كود الدخول';document.querySelector('#card .t').innerHTML='دخلت من جهاز جديد. الإدارة راح تدزلك كود من 6 أرقام واتساب على رقمك <span class="ph" id="myPh"></span>';$('go').textContent='دخول'}
 async function go(){
   const c=ins.map(x=>x.value).join('');if(c.length<6){$('msg').className='msg2 b';$('msg').textContent='اكتب الـ 6 أرقام';return}
   $('go').disabled=true;
-  const {data,error}=await db.rpc('ha_signup_verify',{p_code:c});$('go').disabled=false;
+  const {data,error}=LOGIN?await db.rpc('ha_device_verify',{p_device:DEV(),p_code:c}):await db.rpc('ha_signup_verify',{p_code:c});$('go').disabled=false;
   if(error){$('msg').className='msg2 b';$('msg').textContent='صار خطأ، جرّب مرة ثانية';return}
   if(data.ok)return done();
   box.classList.add('bad');ins.forEach(x=>x.value='');ins[0].focus();$('msg').className='msg2 b';
@@ -77,7 +80,7 @@ $('go').onclick=go;
 $('out').onclick=async e=>{e.preventDefault();await db.auth.signOut();localStorage.removeItem('ha_logged_in');location.replace('login.html')};
 (async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html');return}
   const ph=session.user.user_metadata?.phone||'';$('myPh').textContent=ph.startsWith('964')?'0'+ph.slice(3):ph.startsWith('98')?'0'+ph.slice(2):ph;
-  async function st(){const {data}=await db.rpc('ha_signup_status');if(data==='verified'||data==='none')done();else if(data==='rejected'){$('msg').className='msg2 b';$('msg').textContent='❌ طلبك مرفوض. راسل الإدارة.'}}
+  async function st(){if(LOGIN){const {data}=await db.rpc('ha_device_check',{p_device:DEV(),p_label:null});if(data==='trusted')done();else if(data==='rejected'){$('msg').className='msg2 b';$('msg').textContent='❌ الإدارة رفضت الدخول من هذا الجهاز. راسل الإدارة.'}return}const {data}=await db.rpc('ha_signup_status');if(data==='verified'||data==='none')done();else if(data==='rejected'){$('msg').className='msg2 b';$('msg').textContent='❌ طلبك مرفوض. راسل الإدارة.'}}
   st();setInterval(st,20000);ins[0].focus();
 })();
 </script>

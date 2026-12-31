@@ -1,3 +1,7 @@
+/* رقم الجهاز (يبقى حتى بعد تسجيل الخروج) — للدخول من جهاز جديد بكود من الإدارة (2026-12-31) */
+(function(){if(window.HADevice)return;function id(){try{let v=localStorage.getItem('ha_device_id');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('ha_device_id',v)}return v}catch(e){return 'nostore'}}
+function label(){const u=navigator.userAgent;const app=/HAAndroid\//.test(u)?'تطبيق HA':/Android/.test(u)?'متصفح أندرويد':/iPhone|iPad/.test(u)?'آيفون':/Windows/.test(u)?'كمبيوتر ويندوز':/Mac/.test(u)?'ماك':'متصفح';const m=u.match(/Android [\d.]+; ([^;)]+)/);return (app+(m?' • '+m[1].replace(/ Build.*$/,''):'')).slice(0,110)}
+window.HADevice={id:id,label:label}})();
 /* مكتبة الاتصال مرة وحدة بس لكل صفحة (2026-12-31): قبلها كل ملف يحمّل نسخته (213KB) فتنزل 2-4 مرات */
 (function(){if(window.HASupabaseReady)return;var base=(document.currentScript&&document.currentScript.src)||location.href,p=null;
 function have(){return !!(window.supabase&&window.supabase.createClient)}
@@ -613,4 +617,26 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
    }).catch(()=>{busy=false;});
  }
  addEventListener('ha:account-ready',check);setTimeout(check,800);
+})();
+
+/* الدخول من جهاز جديد يحتاج كود من الإدارة (2026-12-31) */
+(function(){'use strict';if(window.__haDeviceGate)return;window.__haDeviceGate=1;
+ const file=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');
+ if(/^(verify|login|register|forgot-password|privacy-policy|terms)$/.test(file))return;
+ const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+ let busy=false;
+ function call(fn,a){return fetch('https://marketing.hakrb.cc/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_device:HADevice.id(),p_label:HADevice.label()})}).then(r=>r.ok?r.json():null)}
+ function check(){
+  let a=null;try{a=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');}catch(_){}
+  if(!a?.access_token||!a.user?.id||a.user.is_anonymous||busy||!window.HADevice)return;
+  const flag='ha_devchk_'+a.user.id,ok='ha_devok_'+a.user.id+'_'+HADevice.id();
+  const need=localStorage.getItem(flag)==='1';
+  if(!need&&localStorage.getItem(ok)==='1')return;
+  busy=true;
+  call(need?'ha_device_check':'ha_device_trust',a).then(st=>{busy=false;
+    if(st==='trusted'){localStorage.setItem(ok,'1');localStorage.removeItem(flag);return}
+    if(st==='pending'||st==='rejected'){localStorage.setItem(flag,'1');location.replace('verify.html?login=1');}
+  }).catch(()=>{busy=false;});
+ }
+ addEventListener('ha:account-ready',check);setTimeout(check,900);
 })();
