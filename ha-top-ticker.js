@@ -3,7 +3,7 @@
 (function () {
   if (window.__haTicker) return; window.__haTicker = 1;
   var file = (location.pathname.split('/').pop() || 'index.html').toLowerCase().replace(/\.html$/, '');
-  if (/^(login|register|forgot-password|verify|messages|chat|ha-calls|index-offline|ha-entertainment-offline|backgammon|bird-game|brick-breaker|car-dodge|car-racing|chess|coin-runner|dama|domino|jumper|level-devil|ludo|penaltie|penalties|piano|snake|sniper-battle|sniper-lobby|stoota|tic-tac-toe|tower-builder|war-game|yugioh|ha-generator|taxi|delivery)$/.test(file)) return;
+  if (/^(login|register|forgot-password|verify|admin-panel|messages|chat|ha-calls|index-offline|ha-entertainment-offline|backgammon|bird-game|brick-breaker|car-dodge|car-racing|chess|coin-runner|dama|domino|jumper|level-devil|ludo|penaltie|penalties|piano|snake|sniper-battle|sniper-lobby|stoota|tic-tac-toe|tower-builder|war-game|yugioh|ha-generator|taxi|delivery)$/.test(file)) return;
   var URL_ = 'https://marketing.hakrb.cc', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
   var CACHE = 'ha_ticker_v1';
   var css = document.createElement('style');
