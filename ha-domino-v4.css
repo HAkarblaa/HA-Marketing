@@ -45,3 +45,14 @@ html body #game .hand .tile.dm-lift{opacity:.35!important;transform:scale(.92)!i
 html body #game .hand .tile{touch-action:none;cursor:grab}
 html body #game .hand .tile.selected{transform:translateY(-16px)!important;filter:drop-shadow(0 0 12px #ffd36a) drop-shadow(0 6px 0 #b89a6a)!important}
 html body #handHint{font-weight:800!important;color:#ffe4b0!important}
+/* 2026-12-31: ساحة اللعب أكبر — الطاولة تاخذ كل المساحة الفاضية والسلسلة تكبر وياها */
+html.gfit.gfit-domino body.dm3 #game .table,html:root body.dm3 #game .table{flex:1 1 auto!important;min-height:0!important;margin:4px -6px 2px!important;padding:10px 8px 28px!important}
+html:root body.dm3 #game .table .board{flex:1 1 auto!important;min-height:0!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:4px 0!important}
+html:root body.dm3 #game .board svg{width:100%!important;height:100%!important;max-height:none!important;min-height:0!important}
+html:root body.dm3 #game .board .empty{font-size:15px!important;padding:30px 18px!important}
+html:root body.dm3 #game #status,html:root body.dm3 #game .status{margin:2px 0!important}
+html:root body.dm3 #game .hint{margin:2px 0!important;font-size:11px!important}
+html:root body.dm3 #game{display:flex!important;flex-direction:column!important;height:100dvh!important;box-sizing:border-box!important;overflow:hidden!important}
+html:root body.dm3 #game .table:not(.dm-over){transform:perspective(1400px) rotateX(5deg)!important}
+html:root body.dm3 #game{padding-top:50px!important}
+html:root body.dm3 #game .yl-seat{margin:0!important}

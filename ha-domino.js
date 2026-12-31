@@ -41,7 +41,8 @@ function drawChain(chain,v){const nw=dmNewIndex(chain,v);
  const row=0,H=maxY+6,f=pos[0],l=pos.at(-1);
  const mark=(p,side)=>`<g class="dm-end" data-end="${side}"><circle cx="${p.x+p.w/2}" cy="${p.y+p.h/2}" r="23" fill="rgba(255,214,90,.28)" stroke="#ffd65a" stroke-width="3" stroke-dasharray="6 4"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2+5}" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd65a">＋</text></g>`;
  let marks='';if(endHint.left)marks+=mark({x:f.x-30,y:f.y,w:26,h:f.h},'left');if(endHint.right){const ly=l.turn?l.y+26:l.y,lh=l.turn?26:l.h;marks+=mark({x:dir>0?l.x+l.w+4:l.x-30,y:ly,w:26,h:lh},'right')}
- $('board').innerHTML=`<svg viewBox="-34 -6 ${ROW+68} ${H+6}" role="img" aria-label="سلسلة من ${chain.length} قطعة، اليسار ${chain[0][0]} واليمين ${chain.at(-1)[1]}">${TILE_DEFS}${out}${marks}</svg>`}
+ const mnX=Math.min(...pos.map(p=>p.x))-34,mxX=Math.max(...pos.map(p=>p.x+p.w))+34,vw=Math.max(mxX-mnX,210),vx=mnX-(vw-(mxX-mnX))/2;
+ $('board').innerHTML=`<svg viewBox="${vx} -6 ${vw} ${H+6}" role="img" aria-label="سلسلة من ${chain.length} قطعة، اليسار ${chain[0][0]} واليمين ${chain.at(-1)[1]}">${TILE_DEFS}${out}${marks}</svg>`}
 $('board')?.addEventListener('click',e=>{const el=e.target.closest('[data-end]');let side=el?el.dataset.end:null;
  // 2026-12-31: تختار الحجر، وبعدين تضغط على الجهة اللي تريدها بالطاولة
  if(!side&&(endHint.left||endHint.right)){side=endHint.left&&endHint.right?nearestEnd(e.clientX,e.clientY)||null:(endHint.left?'left':'right')}
