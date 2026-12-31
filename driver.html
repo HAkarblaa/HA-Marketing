@@ -3005,6 +3005,8 @@ finishTripBtn.onclick=async()=>{
   if(currentRideId){
     await db.ref('rides/'+currentRideId).update({status:'finished',finishedAt:Date.now()});
     const finishedRideId=currentRideId;
+    // 2026-12-31: نحفظ الرحلة بأرباح السائق بالسيرفر
+    try{const r=currentRide||{},tok=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null')?.access_token,K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';if(tok)fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_ride_record',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({p_rows:[{id:finishedRideId,kind:r.serviceType==='delivery'?'delivery':'taxi',price:+r.price||0,km:+r.distanceKm||null,customer:r.customerSbId||null,at:Date.now()}]})}).catch(()=>{})}catch(_e){}
     const customerName=currentRide?.customer?.name||'الزبون';
     HA_Rating.show({rideId:finishedRideId,role:'driver',targetName:customerName});
     localStorage.removeItem('ha_driver_active_ride');

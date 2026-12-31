@@ -28,7 +28,7 @@
 <main class="ps-wrap">
 <div class="per" data-hm-keep id="per"><button data-p="today" class="on">اليوم</button><button data-p="week">7 أيام</button><button data-p="month">30 يوم</button></div>
 <div id="out"><div class="ps-card">جاري الحساب…</div></div>
-<p class="muted center">الأرقام من الطلبات المكتملة بس. أرباح السائق تنحسب من رحلات هذا الجهاز.</p>
+<p class="muted center">الأرقام من الطلبات المكتملة بس. أرباح السائق محفوظة بالسيرفر، ما تروح إذا غيّرت الموبايل.</p>
 </main>
 <div class="ps-toast" id="toast" hidden></div>
 <script>
@@ -39,13 +39,14 @@ const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'
 async function me(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()));return null}return session.user}
 async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
 async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
-let P='today',DATA=null,RIDES=null;
+let P='today',DATA=null,RIDES=null,SRV=null;
 const money=v=>Math.round(+v||0).toLocaleString('en-US')+' د.ع';
 const per={today:'اليوم',week:'آخر 7 أيام',month:'آخر 30 يوم'};
 function since(p){const d=new Date();d.setHours(0,0,0,0);if(p==='week')d.setDate(d.getDate()-6);if(p==='month')d.setDate(d.getDate()-29);return d.getTime()}
 function bars(days){const mx=Math.max(1,...days.map(x=>+x.amount||0));return '<div class="bars">'+days.map(x=>`<i class="${+x.amount?'':'z'}" style="height:${Math.max(3,(+x.amount||0)/mx*100)}%" title="${x.d}: ${money(x.amount)}"></i>`).join('')+'</div><div class="bl"><span>قبل أسبوعين</span><span>اليوم</span></div>'}
 function paint(){let h='';const s=DATA?.shop,v=DATA?.service;
-  if(RIDES){const t=since(P),r=RIDES.filter(x=>x.status==='finished'&&(+x.createdAt||0)>=t);const days=[...Array(14)].map((_,i)=>{const a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-13+i);const b=a.getTime()+864e5;return{d:a.toISOString().slice(0,10),amount:RIDES.filter(x=>x.status==='finished'&&x.createdAt>=a.getTime()&&x.createdAt<b).reduce((m,x)=>m+(+x.price||0),0)}});
+  if(SRV&&(SRV.total?.rides||!RIDES)){const x=SRV[P]||{};h+=`<div class="sec"><h3>🚗 التوصيل والتكسي <a href="driver.html">واجهة السائق ←</a></h3><div class="big"><div><b>${money(x.amount)}</b><small>الربح ${per[P]}</small></div><div class="alt"><b>${x.rides||0}</b><small>رحلة مكتملة</small></div>${+SRV.pct?`<div class="alt"><b>${money(x.commission)}</b><small>عمولة التطبيق (${+SRV.pct}%)</small></div>`:''}<div class="alt"><b>${money(SRV.total?.amount)}</b><small>المجموع الكلي (${SRV.total?.rides||0} رحلة)</small></div></div>${bars(SRV.days||[])}</div>`}
+  else if(RIDES){const t=since(P),r=RIDES.filter(x=>x.status==='finished'&&(+x.createdAt||0)>=t);const days=[...Array(14)].map((_,i)=>{const a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-13+i);const b=a.getTime()+864e5;return{d:a.toISOString().slice(0,10),amount:RIDES.filter(x=>x.status==='finished'&&x.createdAt>=a.getTime()&&x.createdAt<b).reduce((m,x)=>m+(+x.price||0),0)}});
     h+=`<div class="sec"><h3>🚗 التوصيل والتكسي <a href="driver.html">واجهة السائق ←</a></h3><div class="big"><div><b>${money(r.reduce((m,x)=>m+(+x.price||0),0))}</b><small>الربح ${per[P]}</small></div><div class="alt"><b>${r.length}</b><small>رحلة مكتملة</small></div></div>${bars(days)}</div>`}
   if(s){const x=s[P];h+=`<div class="sec"><h3>🏪 متجري <a href="seller-dashboard.html">لوحة المتجر ←</a></h3><div class="big"><div><b>${money(x.amount)}</b><small>المبيعات ${per[P]}</small></div><div class="alt"><b>${x.orders}</b><small>طلب مكتمل</small></div><div class="alt"><b>${s.open}</b><small>طلبات مفتوحة هسه</small></div><div class="alt"><b>${s.cancelled}</b><small>ملغية (30 يوم)</small></div></div>${bars(s.days)}</div>`}
   if(v)h+=`<div class="sec"><h3>🛠️ خدماتي <a href="provider-dashboard.html">لوحة الخدمات ←</a></h3><div class="big"><div><b>${v[P]}</b><small>شغلة خلصت ${per[P]}</small></div><div class="alt"><b>${v.open}</b><small>شغلات جارية</small></div></div></div>`;
@@ -53,11 +54,16 @@ function paint(){let h='';const s=DATA?.shop,v=DATA?.service;
 $('per').onclick=e=>{const b=e.target.closest('button');if(!b)return;P=b.dataset.p;$('per').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));paint()};
 function js(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function rides(U){const {data:tp}=await db.from('transport_profiles').select('status').eq('user_id',U.id).maybeSingle();if(tp?.status!=='approved')return;
+  try{SRV=await rpc('ha_my_ride_earnings');paint()}catch(e){}
   try{await js('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');await js('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js');await js('https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js');await js('firebase-auth-secure.js');
     if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyAPmaCbhJCh1a7DyDos1HyM95HDKe4L6sE",authDomain:"ha-marketing.firebaseapp.com",databaseURL:"https://ha-marketing-default-rtdb.europe-west1.firebasedatabase.app",projectId:"ha-marketing",storageBucket:"ha-marketing.firebasestorage.app",messagingSenderId:"558520139704",appId:"1:558520139704:web:526f8026dac658403b594d"});
     const u=await HA_FirebaseAuth.ready(),fdb=firebase.database();const ix=(await fdb.ref('driverRides/'+u.uid).limitToLast(300).once('value')).val()||{};
-    const ids=Object.keys(ix);const out=[];for(let i=0;i<ids.length;i+=20){const part=await Promise.all(ids.slice(i,i+20).map(id=>fdb.ref('rides/'+id).once('value').then(s=>s.val()).catch(()=>null)));part.forEach(r=>{if(r)out.push({status:r.status,price:r.price,createdAt:r.finishedAt||r.createdAt})})}
-    RIDES=out;paint()}catch(e){console.warn('rides',e)}}
+    const ids=Object.keys(ix);const out=[];for(let i=0;i<ids.length;i+=20){const part=await Promise.all(ids.slice(i,i+20).map(id=>fdb.ref('rides/'+id).once('value').then(s=>s.val()).catch(()=>null)));part.forEach((r,j)=>{if(r)out.push({id:ids[i+j],status:r.status,price:r.price,createdAt:r.finishedAt||r.createdAt,kind:r.serviceType,km:r.distanceKm,customer:r.customerSbId})})}
+    RIDES=out;paint();
+    // 2026-12-31: نرفع الرحلات القديمة من هذا الجهاز للسيرفر (مرة وحدة لكل رحلة) ونعرض أرقام السيرفر
+    const fin=out.filter(x=>x.status==='finished').map(x=>({id:x.id,kind:x.kind==='delivery'?'delivery':'taxi',price:+x.price||0,km:+x.km||null,customer:x.customer||null,at:+x.createdAt||null}));
+    if(fin.length){try{await rpc('ha_ride_record',{p_rows:fin});SRV=await rpc('ha_my_ride_earnings');paint()}catch(e){}}
+  }catch(e){console.warn('rides',e)}}
 (async()=>{const U=await me();if(!U)return;try{DATA=await rpc('ha_my_earnings')}catch(e){DATA={}}paint();rides(U)})();
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
