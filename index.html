@@ -102,7 +102,16 @@ html[data-ha-dark] .hm3 .sug{background:#2a2310;border-color:#5b4610}html[data-h
 .hm3 .dr a:active{background:#e7f6ef}.hm3 .dr a span{width:26px;text-align:center}
 .hm3 .dr hr{border:0;border-top:1px solid #e2e8f0;margin:8px 4px}
 .hm3 .dr .adm{display:none}.hm3.admin .dr .adm{display:block}
-.hm3 .dr .gt{font-size:12px;color:#94a3b8;margin:4px 10px}
+#dMe#dMe{background:linear-gradient(135deg,#078a63,#06a271)!important;color:#fff!important;border-radius:18px;padding:12px!important;margin-bottom:6px;display:flex!important;flex-direction:row!important;align-items:center;gap:10px;min-height:0!important;height:auto!important}#dMe#dMe .dtx{flex:1;min-width:0}#dMe#dMe .dtx b,#dMe#dMe .dtx small{color:#fff!important}
+.hm3 .dr .dme .dav{width:46px!important;height:46px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:22px;overflow:hidden;flex:none}
+.hm3 .dr .dme .dav img{width:100%;height:100%;object-fit:cover}
+.hm3 .dr .dme .dtx b{display:block;font-size:15px}.hm3 .dr .dme .dtx small{font-size:12px;opacity:.9;font-weight:600}
+.hm3 .dr .gt{font-size:12px;font-weight:800;color:#94a3b8;margin:12px 10px 4px}
+.hm3 .dr .dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 2px 4px}
+.hm3 .dr .dgrid a{flex-direction:column;gap:4px;padding:10px 4px;background:#f8fafc;border:1px solid #eef2f1;font-size:12px;text-align:center}
+.hm3 .dr .dgrid a span{font-size:22px;width:auto}
+.hm3 .dr .dadm{background:#fef3c7}.hm3 .dr .dadm em{margin-inline-start:auto;font-style:normal;font-size:11.5px;color:#92400e}
+
 /* الوضع الليلي */
 html[data-ha-dark] body.hm3{background:#0b1620;color:#e2e8f0}
 html[data-ha-dark] .hm3 .stats a,html[data-ha-dark] .hm3 .gst,html[data-ha-dark] .hm3 .news a,html[data-ha-dark] .hm3 .dr{background:#13222f;color:#e2e8f0}
@@ -155,37 +164,30 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
 <aside class="dr" id="dr" aria-label="القائمة">
   <div class="dh"><img src="ha-logo-transparent.png" alt=""><b>HA Marketing</b><button type="button" id="mClose" aria-label="إغلاق">✕</button></div>
   <div id="workGrp" hidden><div class="gt">💼 شغلي</div><div id="workList"></div><hr></div>
-  <a href="account.html"><span>👤</span>الحساب الشخصي</a>
-  <a href="notifications-center.html"><span>🔔</span>الإشعارات</a>
-  <a href="ha-identity.html"><span>🪪</span>هويتي ورسائل الإدارة</a>
+  <a class="dme" href="profile.html" id="dMe"><span class="dav" id="dAv">👤</span><span class="dtx"><b id="dNm">صفحتي الشخصية</b><small>شوف صفحتك ومنشوراتك ‹</small></span></a>
+  <div class="gt">حسابي</div>
+  <a href="account.html"><span>⚙️</span>الحساب والإعدادات</a>
   <a href="orders-center.html"><span>📦</span>طلباتي</a>
   <a href="my-codes.html"><span>🎟️</span>أكوادي وباقاتي</a>
+  <a href="ha-identity.html"><span>🪪</span>هويتي ورسائل الإدارة</a>
   <a href="invite.html"><span>🎁</span>ادعُ صديق واربح نقاط</a>
-  <a href="messages.html"><span>💬</span>الرسائل</a>
+  <div class="gt">الأقسام</div>
+  <div class="dgrid">
+    <a href="study.html"><span>🎓</span>الدراسة</a>
+    <a href="entertainment.html"><span>🎮</span>الترفيه</a>
+    <a href="shop.html"><span>🛒</span>التسوق</a>
+    <a href="services.html"><span>🛠️</span>الخدمات</a>
+    <a href="transport.html"><span>🚕</span>النقل</a>
+    <a href="rentals.html"><span>🏠</span>الإيجارات</a>
+  </div>
+  <div class="gt">المساعدة</div>
   <a href="ha-contact.html"><span>☎️</span>تواصل معنا</a>
   <a href="suggestions.html"><span>💡</span>مقترحاتكم</a>
   <a href="ha-calls.html" id="callsLink" hidden><span>📞</span>مكالمات الدعم</a>
-  <hr>
-  <a href="study.html"><span>🎓</span>الدراسة</a>
-  <a href="entertainment.html"><span>🎮</span>الترفيه والألعاب</a>
   <a href="privacy-policy.html"><span>🛡️</span>سياسة الخصوصية</a>
   <div class="adm">
-    <hr><div class="gt">الإدارة</div>
-    <a href="admin-panel.html"><span>🛡️</span>لوحة الإدارة</a>
-    <a href="admin-users.html"><span>👥</span>المستخدمين</a>
-    <a href="admin-growth.html"><span>📈</span>نمو التطبيق</a>
-    <a href="admin-codes.html"><span>🎟️</span>الأكواد والباقات</a>
-    <a href="admin-rentals.html"><span>🏠</span>إعلانات الإيجار</a>
-    <a href="admin-marketplace.html"><span>📥</span>طلبات الانضمام والصلاحيات</a>
-    <a href="admin-broadcast.html"><span>📢</span>إشعار جماعي للمستخدمين</a>
-    <a href="admin-stats.html"><span>📊</span>الإحصائيات</a>
-    <a href="admin-reports.html"><span>🚩</span>البلاغات</a>
-    <a href="admin-study-plus.html"><span>🎓</span>الوزاري والعدّاد</a>
-    <a href="admin-tournaments.html"><span>🏆</span>البطولات</a>
-    <a href="admin-home-ticker.html"><span>📰</span>شريط الأخبار</a>
-    <a href="admin-suggestions.html"><span>💡</span>مقترحات المستخدمين</a>
-    <a href="shop.html"><span>🛒</span>التسوق (مخفي)</a>
-    <a href="taxi-delivery.html"><span>🚕</span>النقل والتكسي (مخفي)</a>
+    <div class="gt">الإدارة</div>
+    <a class="dadm" href="admin-panel.html"><span>🛡️</span>لوحة الإدارة<em>كل الأدوات ‹</em></a>
   </div>
 </aside>
 
@@ -197,7 +199,7 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
   $('greet').textContent=(h>=4&&h<12?'صباح الخير':'مساء الخير')+' 👋';
   // الاسم والصورة من آخر فتحة، حتى ما يطلع «HA Marketing» لحظة وبعدين يتبدل
   try{var me=JSON.parse(localStorage.getItem('ha_home_me_v1')||'null'),ss=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');
-    if(me&&ss&&ss.user&&ss.user.id===me.u&&me.n){$('uname').textContent=me.n;var av0=$('av');if(av0){if(me.a){var i0=new Image();i0.alt='';i0.src=me.a;av0.textContent='';av0.appendChild(i0)}else av0.textContent=String(me.n).charAt(0)}}}catch(_){}
+    if(me&&ss&&ss.user&&ss.user.id===me.u&&me.n){try{$('dNm').textContent=me.n;if(me.a)$('dAv').innerHTML='<img alt="" src="'+String(me.a).replace(/"/g,'')+'">';}catch(_){}$('uname').textContent=me.n;var av0=$('av');if(av0){if(me.a){var i0=new Image();i0.alt='';i0.src=me.a;av0.textContent='';av0.appendChild(i0)}else av0.textContent=String(me.n).charAt(0)}}}catch(_){}
   // القائمة
   var body=document.body;
   function menu(on){body.classList.toggle('menu',on)}
@@ -237,7 +239,7 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
       if(!p)return;
       try{localStorage.setItem('ha_home_me_v1',JSON.stringify({u:uid,n:p.name||'',a:p.avatar||''}))}catch(_){}
       var n=String(p.name||'').trim()||'مستخدم';
-      $('uname').textContent=n;
+      $('uname').textContent=n;try{$('dNm').textContent=n;if(p.avatar)$('dAv').innerHTML='<img alt="" src="'+String(p.avatar).replace(/"/g,'')+'">';$('dMe').href='profile.html';}catch(_){}
       var av=$('av');
       if(p.avatar){var im=new Image();im.alt='';im.src=p.avatar;im.onload=function(){av.textContent='';av.appendChild(im)}}
       else av.textContent=n.charAt(0);

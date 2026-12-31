@@ -1311,4 +1311,33 @@ document.addEventListener('input',function(event){
  document.querySelectorAll('#haEntertainmentDirect>a').forEach(card=>{const ok=!term||(card.dataset.search+' '+card.textContent).toLowerCase().includes(term);card.hidden=!ok;card.style.removeProperty('display');if(ok)shown++});
  document.getElementById('haEmpty').style.display=term&&!shown?'block':'none';
 },true);
-</script></body></html>
+</script><style id="ent-cats">
+.ent-q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.ent-q a{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:1px solid #eef2f1;border-radius:16px;padding:10px 4px;text-decoration:none;color:#0f172a;font-weight:800;font-size:12.5px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.ent-q a span{font-size:24px}
+.ent-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}.ent-chips::-webkit-scrollbar{display:none}
+.ent-chips button{flex:none;border:1.5px solid #e2e8f0!important;background:#fff!important;background-image:none!important;color:#334155!important;border-radius:999px!important;padding:7px 14px!important;font-weight:800!important;font-size:13px!important;box-shadow:none!important;min-height:0!important;height:auto!important;width:auto!important;margin:0!important}
+.ent-chips button.on{background:#6d28d9!important;border-color:#6d28d9!important;color:#fff!important}
+.ent-grp>h3{font-size:16px;margin:14px 4px 8px;display:flex;align-items:center;gap:6px}
+.ent-grp>h3 small{font-size:12px;color:#94a3b8;font-weight:700;margin-inline-start:auto}
+.ent-grp a.ha-ent-direct-card{border-radius:18px!important;overflow:hidden;min-height:0!important;padding:0!important}
+.ent-grp a.ha-ent-direct-card img,.ent-grp a.ha-ent-direct-card picture,.ent-grp a.ha-ent-direct-card .ha-ent-direct-media{height:118px!important;max-height:118px!important;width:100%!important;object-fit:cover;aspect-ratio:auto!important}
+.ent-grp a.ha-ent-direct-card p,.ent-grp a.ha-ent-direct-card .ha-ent-direct-open{display:none!important}.ent-grp .ha-ent-direct-body{padding:0!important}
+.ent-grp a.ha-ent-direct-card h2{font-size:14.5px!important;margin:8px 10px 10px!important;text-align:center}
+.ent-grp .ha-ent-direct-grid{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:10px!important}
+@media(min-width:700px){.ent-grp .ha-ent-direct-grid{grid-template-columns:repeat(4,1fr)!important}}
+</style>
+<script id="ent-cats-js">
+(function(){function go(){var box=document.getElementById('haEntertainmentDirect');if(!box||box.__cat)return;box.__cat=1;
+var G=[['board','🎲 ألعاب أونلاين وياه أصدقائك',['ludo','chess','domino','dama','tic-tac-toe']],['arcade','🕹️ ألعاب سريعة',['snake','level-devil','bird-game','war-game','tower-builder']],['more','⚽ رياضة وموسيقى',['penalties','piano']]];
+var cards={};box.querySelectorAll('a.ha-ent-direct-card').forEach(function(a){cards[(a.getAttribute('href')||'').replace('.html','')]=a});
+var wrap=document.createElement('div');wrap.id='entCats';
+wrap.innerHTML='<div class="ent-q"><a href="tournaments.html" data-hm-keep><span>🏟️</span>البطولات</a><a href="games-league.html" data-hm-keep><span>🏆</span>الدوري</a><a href="games-daily.html" data-hm-keep><span>🎡</span>العجلة والمهام</a></div><div class="ent-chips" data-hm-keep><button type="button" data-c="" class="on">الكل</button>'+G.map(function(g){return '<button type="button" data-c="'+g[0]+'">'+({board:'🎲 أونلاين',arcade:'🕹️ سريعة',more:'⚽ رياضة وموسيقى'})[g[0]]+'</button>'}).join('')+'</div>';
+G.forEach(function(g){var sec=document.createElement('section');sec.className='ent-grp';sec.dataset.c=g[0];var list=g[2].map(function(k){return cards[k]}).filter(Boolean);sec.innerHTML='<h3>'+g[1]+'<small>'+list.length+' ألعاب</small></h3>';var grid=document.createElement('div');grid.className='ha-ent-direct-grid';list.forEach(function(c){grid.appendChild(c)});sec.appendChild(grid);wrap.appendChild(sec)});
+var left=box.querySelectorAll('a.ha-ent-direct-card');if(left.length){var sec=document.createElement('section');sec.className='ent-grp';sec.dataset.c='more';var grid=document.createElement('div');grid.className='ha-ent-direct-grid';left.forEach(function(c){grid.appendChild(c)});sec.appendChild(grid);wrap.appendChild(sec)}
+box.replaceWith(wrap);
+wrap.querySelector('.ent-chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});wrap.querySelectorAll('.ent-grp').forEach(function(s){s.hidden=!!b.dataset.c&&s.dataset.c!==b.dataset.c})};
+var sl=document.querySelector('[data-ha-slider="entertainment"]');if(sl)sl.style.display='none';}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+</script>
+</body></html>
