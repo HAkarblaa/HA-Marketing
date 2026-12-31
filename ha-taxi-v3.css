@@ -1,0 +1,103 @@
+/* تصميم التكسي والتوصيل الجديد (2026-12-31) — شكل «ورقة» تطلع من تحت فوق الخريطة.
+   طبقة شكل بس: نفس الأزرار والمنطق القديم، بدون تغيير بطريقة الطلب. */
+
+/* ===== الخريطة ===== */
+html body.ha-ui-final .map-wrap .leaflet-control-zoom{display:none!important}
+html body.ha-ui-final .province-bar button{border-radius:999px!important;box-shadow:0 4px 14px rgba(0,0,0,.25)!important;border:0!important;background:#fff!important}
+html body.ha-ui-final .locate-btn{width:46px!important;height:46px!important;border-radius:50%!important;background:#fff!important;border:0!important;box-shadow:0 4px 14px rgba(0,0,0,.3)!important;bottom:34px!important}
+
+/* ===== الورقة السفلية (قبل الطلب) ===== */
+html body.ha-ui-final:not(.trip-ready) .single-search-wrap{position:relative;z-index:600;margin-top:-22px!important;border-radius:24px 24px 0 0!important;box-shadow:0 -8px 24px rgba(0,0,0,.18)!important;padding:20px 14px 4px!important;background:#fff!important}
+html body.ha-ui-final:not(.trip-ready) .single-search-wrap::before{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:#d6dee3}
+html body.ha-ui-final .single-search-row{display:flex!important;align-items:center;gap:0!important;background:#f1f5f4!important;border-radius:16px!important;padding:0 6px 0 0!important;border:1.5px solid transparent}
+html body.ha-ui-final .single-search-row:focus-within{border-color:#078a63;background:#fff!important}
+html body.ha-ui-final .single-search-row::before{content:"🔍";font-size:16px;padding:0 8px 0 4px;opacity:.6}
+html body.ha-ui-final #placeSearch{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;height:48px!important;font-size:15px!important;padding:0 4px!important;outline:none}
+html body.ha-ui-final #placeSearchBtn{border:0!important;background:#078a63!important;color:#fff!important;border-radius:12px!important;height:38px!important;padding:0 14px!important;margin:5px!important;font-weight:800!important;box-shadow:none!important}
+html body.ha-ui-final #haPlaceChips{margin:2px 0 10px!important}
+html body.ha-ui-final #haPlaceChips button{border-radius:999px!important;background:#f1f5f4!important;border:1px solid #e3ebe8!important;font-weight:800!important}
+html body.ha-ui-final #haPlaceChips button.fav{background:#ecfdf5!important;border-color:#bbf7d0!important;color:#065f46!important}
+html body.ha-ui-final:not(.trip-ready) #selectionPanel{margin:0!important;padding:4px 14px 14px!important;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body.ha-ui-final #stepSelectBtn{height:54px!important;border-radius:16px!important;background:#078a63!important;color:#fff!important;font-size:16px!important;font-weight:900!important;border:0!important;box-shadow:0 8px 20px rgba(7,138,99,.3)!important;width:100%!important}
+
+/* ===== اختيار نوع السيارة ===== */
+html body.ha-ui-final #tripSheet.open{border-radius:24px 24px 0 0!important;box-shadow:0 -8px 24px rgba(0,0,0,.18)!important;padding-top:18px!important;position:relative;background:#fff!important}
+html body.ha-ui-final #tripSheet.open::before{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:#d6dee3}
+html body.ha-ui-final #tripSheet .trip-sheet-title,html body.ha-ui-final #tripSheet .vehicle-title{display:none!important}
+html body.ha-ui-final #vehicleStep .type{display:flex!important;align-items:center!important;gap:12px!important;border:2px solid #eef2f1!important;border-radius:18px!important;padding:10px 12px!important;margin:0 0 8px!important;background:#fff!important;box-shadow:none!important;min-height:66px}
+html body.ha-ui-final #vehicleStep .type.selected{border-color:#078a63!important;background:#f0fdf7!important}
+html body.ha-ui-final #vehicleStep .type .vehicle{width:56px!important;height:44px!important;font-size:30px!important;background:none!important;display:flex;align-items:center;justify-content:center;flex:none}
+html body.ha-ui-final #vehicleStep .type .info{flex:1}
+html body.ha-ui-final #vehicleStep .type .info b{font-size:15.5px!important;color:#0f172a}
+html body.ha-ui-final #vehicleStep .type .info small{display:block;color:#64748b!important;font-size:12.5px!important}
+html body.ha-ui-final #vehicleStep .type .price{font-size:16px!important;font-weight:900!important;color:#0f172a!important;white-space:nowrap}
+html body.ha-ui-final #vehicleStep .type.selected .price{color:#078a63!important}
+html body.ha-ui-final #tripSheet .metrics{display:flex!important;gap:6px!important;justify-content:center;margin:4px 0 8px!important}
+html body.ha-ui-final #tripSheet .metric{flex:none!important;background:#f1f5f4!important;border:0!important;border-radius:999px!important;padding:5px 11px!important;display:flex!important;gap:5px;align-items:center;box-shadow:none!important}
+html body.ha-ui-final #tripSheet .metric small{font-size:11.5px!important;color:#64748b!important}
+html body.ha-ui-final #tripSheet .metric b{font-size:12.5px!important}
+html body.ha-ui-final #tripSheet .notice{font-size:12.5px!important;background:none!important;border:0!important;color:#64748b!important;text-align:center;padding:2px!important;margin:0 0 6px!important}
+html body.ha-ui-final #orderArea{display:grid!important;grid-template-columns:auto 1fr;gap:8px!important;align-items:center}
+html body.ha-ui-final #extraOptionsBtn{height:54px!important;border-radius:16px!important;background:#f1f5f4!important;color:#334155!important;border:0!important;font-weight:800!important;padding:0 14px!important;box-shadow:none!important;font-size:13px!important}
+html body.ha-ui-final #order{height:54px!important;border-radius:16px!important;background:#078a63!important;color:#fff!important;border:0!important;font-weight:900!important;font-size:16px!important;box-shadow:0 8px 20px rgba(7,138,99,.3)!important}
+html body.ha-ui-final #order:disabled{opacity:.5}
+
+/* ===== بعد الطلب ===== */
+html body .post-order-screen .post-panel{border-radius:24px 24px 0 0!important;box-shadow:0 -8px 24px rgba(0,0,0,.18)!important;margin-top:-22px!important;position:relative;z-index:600;background:#fff!important;padding-top:20px!important}
+html body .post-order-screen .post-panel::before{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:#d6dee3}
+/* البحث عن سائق */
+html body .searching-box .loader{width:96px!important;height:96px!important;border:0!important;border-radius:50%!important;margin:4px auto 10px!important;animation:none!important;position:relative;background:#ecfdf5 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 72'%3E%3Crect x='6' y='3' width='28' height='64' rx='11' fill='%23facc15' stroke='rgba(0,0,0,.25)'/%3E%3Cpath d='M10 22 Q20 16 30 22 L28 30 Q20 27 12 30 Z' fill='%231e293b'/%3E%3Crect x='12' y='31' width='16' height='20' rx='4' fill='%23fde047'/%3E%3Crect x='14' y='37' width='12' height='7' rx='1.5' fill='%23111827'/%3E%3C/svg%3E") center/26px 46px no-repeat!important}
+html body .searching-box .loader::before,html body .searching-box .loader::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #078a63;animation:txPulse 1.8s ease-out infinite;opacity:0}
+html body .searching-box .loader::after{animation-delay:.9s}
+@keyframes txPulse{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+html body .searching-box .status-title{font-size:18px!important;font-weight:900!important}
+html body .searching-box .status-sub{font-size:13px!important;color:#64748b!important}
+html body .search-cancel-trip,html body .cancel-trip{background:none!important;border:0!important;color:#dc2626!important;font-weight:800!important;box-shadow:none!important;height:auto!important;padding:10px!important}
+/* بطاقة السائق */
+html body .driver-card{padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+html body .driver-card #customerTripStatus{background:#078a63!important;color:#fff!important;border-radius:14px!important;font-size:14.5px!important;padding:10px!important}
+html body .driver-card .driver-top{display:flex!important;align-items:center;gap:12px;margin:6px 0 10px}
+html body .driver-card .driver-avatar img{width:56px!important;height:56px!important;border-radius:50%!important;object-fit:cover;border:3px solid #ecfdf5}
+html body .driver-card .driver-info b{font-size:16.5px!important}
+html body .driver-card .driver-info span{font-size:13px!important;color:#64748b!important}
+html body .driver-card .driver-top strong{margin-inline-start:auto;background:#fef9c3;border-radius:999px;padding:4px 10px;font-size:13px}
+html body .driver-card .driver-details{display:flex!important;gap:8px;flex-wrap:wrap;margin:0 0 10px!important}
+html body .driver-card .driver-detail{display:none!important}
+html body .driver-card .driver-detail:first-child{display:flex!important;align-items:center;gap:0;border:2.5px solid #0f172a!important;border-radius:9px!important;padding:0!important;overflow:hidden;background:#fff!important;box-shadow:none!important}
+html body .driver-card .driver-detail:first-child small{display:none}
+html body .driver-card .driver-detail:first-child b{font:900 17px/1 'HA Plex',Tahoma,sans-serif!important;letter-spacing:2px;padding:7px 12px!important;direction:ltr}
+html body .driver-card .driver-meta{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px!important;margin-bottom:10px!important}
+html body .driver-card .driver-meta>div{background:#f1f5f4!important;border-radius:14px!important;padding:8px!important;text-align:center;border:0!important;box-shadow:none!important}
+html body .driver-card .driver-meta b{font-size:15px!important}
+html body .driver-card .post-actions{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important}
+html body .driver-card .post-actions button{height:50px!important;border-radius:16px!important;border:0!important;box-shadow:none!important;font-weight:800!important;font-size:13px!important}
+html body .driver-card .call-driver{background:#ecfdf5!important;color:#078a63!important}
+html body .driver-card .whatsapp-driver{background:#dcfce7!important;color:#15803d!important}
+html body .driver-card .chat-driver{background:#eff6ff!important;color:#1d4ed8!important}
+html body .driver-card .cancel-trip{grid-column:1/-1}
+/* نهاية الرحلة */
+html body .finish-box .finish-icon{width:84px!important;height:84px!important;line-height:84px!important;font-size:40px!important;background:#078a63!important;color:#fff!important;border-radius:50%!important;box-shadow:0 0 0 10px #ecfdf5!important;margin:6px auto 14px!important}
+html body .finish-box h3{font-size:20px!important}
+html body .finish-box .finish-price{font-size:26px!important;font-weight:900!important;color:#078a63!important;background:#f0fdf7!important;border-radius:16px!important}
+html body .finish-box .finish-actions{display:grid!important;grid-template-columns:2fr 1fr;gap:8px}
+html body .finish-box .finish-rate{background:#078a63!important;color:#fff!important;border:0!important;height:52px!important;border-radius:16px!important;font-weight:900!important}
+html body .finish-box .finish-home{background:#f1f5f4!important;color:#334155!important;border:0!important;height:52px!important;border-radius:16px!important}
+
+/* أقوى من طبقة الألوان العامة */
+html body.ha-ui-final.trip-ready .single-search-wrap{display:none!important}
+#callDriverBtn#callDriverBtn,#whatsappDriverBtn#whatsappDriverBtn,#chatDriverBtn#chatDriverBtn{height:50px!important;border-radius:16px!important;border:0!important;box-shadow:none!important;font-weight:800!important;font-size:13px!important;width:100%!important;margin:0!important;background-image:none!important}
+#callDriverBtn#callDriverBtn{background:#ecfdf5!important;color:#078a63!important}
+#whatsappDriverBtn#whatsappDriverBtn{background:#dcfce7!important;color:#15803d!important}
+#chatDriverBtn#chatDriverBtn{background:#eff6ff!important;color:#1d4ed8!important}
+html body .driver-card .post-actions.post-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#cancelTripBtn#cancelTripBtn,#searchCancelTripBtn#searchCancelTripBtn{background:none!important;background-image:none!important;border:0!important;color:#dc2626!important;font-weight:800!important;box-shadow:none!important;height:auto!important;padding:10px!important;width:100%!important;grid-column:1/-1}
+#finishRateBtn#finishRateBtn{background:#078a63!important;background-image:none!important;color:#fff!important;border:0!important;height:52px!important;border-radius:16px!important;font-weight:900!important;width:100%!important;margin:0!important}
+#finishHomeBtn#finishHomeBtn{display:block!important;background:#f1f5f4!important;background-image:none!important;color:#334155!important;border:0!important;height:52px!important;border-radius:16px!important;width:100%!important;margin:0!important;font-weight:800!important}
+html body .finish-box .finish-actions.finish-actions{display:grid!important;grid-template-columns:2fr 1fr!important;gap:8px!important}
+html body.ha-ui-final #vehicleStep .type .vehicle img.hv-list{width:28px!important;height:50px!important}
+html body.ha-ui-final.trip-ready #tripSheet.open{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+html body.ha-ui-final.trip-ready #orderArea{position:sticky!important;bottom:0!important;background:#fff!important;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))!important;z-index:3;margin:0!important}
+html body.ha-ui-final.trip-ready #tripSheet .notice{display:none!important}
+html body.ha-ui-final.trip-ready #vehicleStep .type{min-height:58px!important;padding:7px 12px!important}
+#order#order{background:#078a63!important;background-image:none!important;color:#fff!important;border:0!important;border-radius:16px!important;height:54px!important;font-weight:900!important;box-shadow:0 8px 20px rgba(7,138,99,.3)!important}
+#extraOptionsBtn#extraOptionsBtn{background:#f1f5f4!important;background-image:none!important;color:#334155!important;border:0!important;border-radius:16px!important;height:54px!important;box-shadow:none!important}
