@@ -164,7 +164,8 @@ async function checkDuplicates(data){
 async function saveProfile(user,data){
   const base={id:user.id,full_name:data.name,phone:data.phone,username:data.username,governorate:data.governorate,account_type:'customer'};
   // نحاول حفظ العمر والجنس إذا أضيفت الأعمدة، ونرجع تلقائياً للتوافق مع المخطط القديم إذا لم تكن موجودة.
-  let {error}=await db.from('profiles').upsert({...base,age:data.age,gender:data.gender});
+  const extra={};if(data.age!=null)extra.age=data.age;if(data.gender)extra.gender=data.gender;
+  let {error}=await db.from('profiles').upsert({...base,...extra});
   if(error && /(age|gender)/i.test(error.message||'')){
     const r=await db.from('profiles').upsert(base);error=r.error;
   }
@@ -205,16 +206,24 @@ async function createAccount(){
 
     const email=authEmail(data.phone);
     const captchaToken=await HAHumanCheck.token();
+    let rec=null;
     const {data:s,error:se}=await db.auth.signUp({
       email,
       password:data.password,
       options:captchaToken?{data:meta,captchaToken}:{data:meta}
     });
     HAHumanCheck.reset();
-    if(se) throw se;
+    // 2026-12-31: لو الحساب انسوى قبل بس ملفه ما انحفظ (خطأ سابق)، ندخل بنفس كلمة السر ونكمّله
+    if(se && /already|registered|exists/i.test(se.message||'')){
+      const ct0=await HAHumanCheck.token();
+      const {data:l0,error:le0}=await db.auth.signInWithPassword({email,password:data.password,options:ct0?{captchaToken:ct0}:undefined});
+      HAHumanCheck.reset();
+      if(le0) throw se;
+      rec=l0;
+    } else if(se) throw se;
 
-    let session=s?.session||null;
-    let user=s?.user||null;
+    let session=s?.session||rec?.session||null;
+    let user=s?.user||rec?.user||null;
 
     if(!session){
       const ct2=await HAHumanCheck.token();
@@ -327,7 +336,7 @@ html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .botto
     if(!/^[\x21-\x7E]{6,72}$/.test(p)){passError.textContent='كلمة السر 6 خانات أو أكثر، بدون مسافات أو حروف عربية.';password.focus();return null}
     if(p!==cp){passError.textContent='كلمة السر وإعادتها غير متطابقين.';confirm_password.focus();return null}
     const lp=localPhone(raw);
-    return {name,age:null,gender:null,governorate:/^98/.test(ph)?'إيران':null,username:user,localPhone:lp,phone:normalizePhone(lp),password:p};
+    return {name,age:null,gender:null,governorate:/^98/.test(ph)?'إيران':'غير محدد',username:user,localPhone:lp,phone:normalizePhone(lp),password:p};
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
