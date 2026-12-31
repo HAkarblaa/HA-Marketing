@@ -111,6 +111,7 @@ html body #accountBox label.ps-row .sw{flex:none;margin:0!important}
           <label for="username">المعرّف (اليوزر)</label><input id="username" minlength="6" maxlength="40" autocapitalize="none" autocomplete="username" dir="ltr" placeholder="حروف إنكليزية + أرقام + رموز">
           <div id="usernameHint" class="hint">يتغيّر مرة وحدة كل 30 يوم. حروف إنكليزية وأرقام ورموز بدون مسافات.</div>
           <label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="17" dir="ltr" placeholder="07XXXXXXXXX أو 09XXXXXXXXX">
+          <div id="phonePassWrap" hidden><label for="phonePass">كلمة السر الحالية (لازمة لتغيير الرقم)</label><input id="phonePass" type="password" maxlength="72" autocomplete="current-password" dir="ltr"></div>
           <label for="bio">نبذة عنك (تطلع ببروفايلك)</label><input id="bio" maxlength="160" placeholder="مثلاً: طالب سادس علمي 📚">
           <button class="ps-btn block" type="button" id="saveBtn">حفظ التغييرات</button>
           <div id="profileMsg" class="ps-msg" hidden></div>
@@ -118,6 +119,7 @@ html body #accountBox label.ps-row .sw{flex:none;margin:0!important}
       </details>
       <details id="dPass"><summary class="ps-row"><span class="ic">🔑</span><span class="tx"><b>تغيير الرقم السري</b></span><span class="go">‹</span></summary>
         <div class="ps-pane">
+          <label for="passOld">الرقم السري الحالي</label><input id="passOld" type="password" maxlength="72" autocomplete="current-password" dir="ltr">
           <label for="password">الرقم السري الجديد</label><input id="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" dir="ltr">
           <label for="password2">تأكيد الرقم السري</label><input id="password2" type="password" minlength="8" maxlength="72" autocomplete="new-password" dir="ltr">
           <div class="hint">8 خانات على الأقل، بدون مسافات أو حروف عربية.</div>
@@ -341,13 +343,14 @@ async function saveProfile(){
     if(dupePhone?.length) throw new Error('هذا الرقم مستخدم بحساب آخر.');
     const changes={username:user,phone:np};if(name)changes.full_name=name;
     try{await db.rpc('ha_set_profile_extra',{p_bio:$('bio').value,p_show_last_seen:$('showSeen').checked})}catch(_e){}
-    const {error:profileErr}=await db.from('profiles').update(changes).eq('id',currentUser.id);
-    if(profileErr) throw profileErr;
     const authChanges={data:{...(currentUser.user_metadata||{}),username:user,phone:np,...(name?{full_name:name}:{})}};
     const oldPhone=normalizePhone(currentProfile?.phone||currentUser.user_metadata?.phone||'');
-    if(oldPhone!==np) authChanges.email=authEmail(np);
+    if(oldPhone!==np){const pw=$('phonePass').value;if(!pw){$('phonePassWrap').hidden=false;$('phonePass').focus();throw new Error('NEED_PW')}authChanges.email=authEmail(np);authChanges.current_password=pw}
     const {data:authData,error:authErr}=await db.auth.updateUser(authChanges);
     if(authErr) throw authErr;
+    const {error:profileErr}=await db.from('profiles').update(changes).eq('id',currentUser.id);
+    if(profileErr) throw profileErr;
+    $('phonePass').value='';$('phonePassWrap').hidden=true;
     currentUser=authData.user||currentUser;
     currentProfile={...(currentProfile||{}),...changes};
     $('username').value=user;$('phone').value=lp;
@@ -355,30 +358,37 @@ async function saveProfile(){
     say(msg,'تم الحفظ ✓','ok');
   }catch(e){
     const m=e?.message||String(e);
-    if(/username.*used|اسم المستخدم|المعر/i.test(m)) say(msg,'هذا المعرّف مستخدم بحساب آخر.','err');
+    if(m==='NEED_PW') say(msg,'حتى تغيّر الرقم اكتب كلمة السر الحالية.','err');
+    else if(/current password is wrong/i.test(m)) say(msg,'❌ كلمة السر الحالية غلط.','err');
+    else if(/Too many/i.test(m)) say(msg,'🔒 محاولات كثيرة، انتظر ربع ساعة.','err');
+    else if(/username.*used|اسم المستخدم|المعر/i.test(m)) say(msg,'هذا المعرّف مستخدم بحساب آخر.','err');
     else if(/phone.*used|رقم الموبايل|الهاتف|الرقم مستخدم/i.test(m)) say(msg,'هذا الرقم مستخدم بحساب آخر.','err');
     else say(msg,'تعذر حفظ البيانات: '+m,'err');
   }finally{btn.disabled=false}
 }
 async function changePassword(){
   const msg=$('passMsg'),btn=$('passBtn');
-  const p=$('password').value,p2=$('password2').value;
+  const p=$('password').value,p2=$('password2').value,old=$('passOld').value;
+  if(!old)return say(msg,'اكتب الرقم السري الحالي.','err');
+  if(old===p)return say(msg,'الرقم السري الجديد لازم يختلف عن الحالي.','err');
   if(p!==p2)return say(msg,'تأكيد الرقم السري غير مطابق.','err');
   if(!/^[\x21-\x7E]{8,72}$/.test(p))return say(msg,'الرقم السري لازم يكون 8 إلى 72 خانة، حروف إنكليزية وأرقام ورموز، بدون مسافات أو حروف عربية.','err');
   btn.disabled=true;say(msg,'جاري التغيير...');
   try{
     const session=await getLiveSession();
     if(!session) throw new Error('جلسة الحساب غير فعالة. سجل الدخول من جديد.');
-    let {error}=await db.auth.updateUser({password:p});
-    if(error){try{await authUpdateDirect({password:p});error=null}catch(_e){throw error}}
-    $('password').value='';$('password2').value='';
+    let {error}=await db.auth.updateUser({password:p,current_password:old});
+    if(error&&!/current|reauth|rate|Too many/i.test(error.message||'')){try{await authUpdateDirect({password:p,current_password:old});error=null}catch(_e){throw error}}
+    if(error)throw error;
+    $('passOld').value='';$('password').value='';$('password2').value='';
     say(msg,'تم تغيير الرقم السري ✓','ok');
-  }catch(e){say(msg,'تعذر تغيير الرقم السري: '+(e?.message||e),'err')}
+  }catch(e){const m=String(e?.message||e);say(msg,/current password is wrong/i.test(m)?'❌ الرقم السري الحالي غلط.':/Too many/i.test(m)?'🔒 محاولات كثيرة، انتظر ربع ساعة.':/current password required/i.test(m)?'اكتب الرقم السري الحالي.':'تعذر تغيير الرقم السري: '+m,'err')}
   finally{btn.disabled=false}
 }
 async function logout(){if(!confirm('تريد تسجّل خروج؟'))return;localStorage.removeItem('ha_logged_in');await db.auth.signOut();location.replace('login.html')}
 async function switchAccount(){localStorage.removeItem('ha_logged_in');await db.auth.signOut();location.replace('login.html')}
 $('saveBtn').addEventListener('click',saveProfile);
+$('phone').addEventListener('input',()=>{const old=normalizePhone(currentProfile?.phone||currentUser?.user_metadata?.phone||'');$('phonePassWrap').hidden=normalizePhone(localPhone($('phone').value.trim()))===old});
 $('passBtn').addEventListener('click',changePassword);
 $('logoutBtn').addEventListener('click',logout);
 $('switchBtn').addEventListener('click',switchAccount);

@@ -7,7 +7,7 @@
   function tok() { try { return JSON.parse(localStorage.getItem('ha-marketing-auth') || 'null').access_token; } catch (e) { return null; } }
   function rpc(fn, args) { var t = tok(); if (!t) return Promise.resolve(null); return fetch('https://marketing.hakrb.cc/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   var css = document.createElement('style');
-  css.textContent = '.st-map{height:170px;border-radius:16px;overflow:hidden;margin:8px 0;position:relative;background:#1f2124}.st-chip{position:absolute;top:8px;right:8px;z-index:500;background:#fff;border-radius:999px;padding:5px 10px;font:800 12px Tahoma;box-shadow:0 3px 10px rgba(0,0,0,.25)}.st-send{display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;color:#065f46;border-radius:999px;padding:5px 10px;font:800 12px Tahoma;margin-top:6px}';
+  css.textContent = '.st-map{height:170px;border-radius:16px;overflow:hidden;margin:8px 0;position:relative;background:#e8eef0}.st-chip{position:absolute;top:8px;right:8px;z-index:500;background:#fff;border-radius:999px;padding:5px 10px;font:800 12px Tahoma;box-shadow:0 3px 10px rgba(0,0,0,.25)}.st-send{display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;color:#065f46;border-radius:999px;padding:5px 10px;font:800 12px Tahoma;margin-top:6px}';
   document.head.appendChild(css);
 
   // ===== الفني =====
