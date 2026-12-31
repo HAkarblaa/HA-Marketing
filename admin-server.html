@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ضغط السيرفر - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.big{border-radius:20px;padding:18px;text-align:center;margin-bottom:12px;color:#fff}
+.big b{display:block;font-size:24px;margin:4px 0}.big small{opacity:.9;font-size:13px}
+.ok{background:linear-gradient(135deg,#059669,#10b981)}.mid{background:linear-gradient(135deg,#d97706,#f59e0b)}.hi{background:linear-gradient(135deg,#b91c1c,#ef4444)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.m{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px}
+.m span{font-size:12px;color:#64748b}.m b{display:block;font-size:20px;color:#0f172a;margin:3px 0}
+.bar{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px}
+.card{background:#fff;border:1px solid var(--ps-line);border-radius:18px;padding:13px;margin-bottom:12px}.card h3{margin:0 0 6px;font-size:15px}
+.ch{display:flex;align-items:flex-end;gap:2px;height:110px}.ch div{flex:1;border-radius:3px 3px 0 0;min-height:2px}
+.ax{display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8;margin-top:3px}
+.muted{color:#64748b;font-size:12.5px;line-height:1.8}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🖥️ ضغط السيرفر</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="big ok" id="state"><small>الحالة</small><b>…</b><small id="stateSub"></small></div>
+<div class="grid" id="grid"></div>
+<div class="card"><h3>📈 الطلبات بالدقيقة (آخر ساعتين)</h3><div class="ch" id="chReq"></div><div class="ax"><span>قبل ساعتين</span><span>هسة</span></div></div>
+<div class="card"><h3>⚙️ المعالج والذاكرة %</h3><div class="ch" id="chCpu"></div><div class="ax"><span>قبل ساعتين</span><span>هسة</span></div><div class="muted">🟩 المعالج • 🟦 الذاكرة</div></div>
+<div class="card muted" id="info"></div>
+<div class="muted" style="text-align:center">تتحدث كل 15 ثانية • الرسم يبدي يمتلي من آخر تشغيل للسيرفر</div>
+</div>
+</main>
+<script>
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+const db=supabase.createClient('https://marketing.hakrb.cc',KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),fmt=v=>Number(v||0).toLocaleString('en-US');
+const gb=b=>(b/1073741824).toFixed(1)+' GB',mb=b=>Math.round(b/1048576)+' MB';
+const dur=s=>s<3600?Math.round(s/60)+' دقيقة':s<86400?Math.round(s/3600)+' ساعة':Math.round(s/86400)+' يوم';
+const col=p=>p<60?'#10b981':p<85?'#f59e0b':'#ef4444';
+function metric(name,val,pct,sub){return `<div class="m"><span>${name}</span><b>${val}</b>${pct!=null?`<div class="bar"><i style="width:${Math.min(100,pct)}%;background:${col(pct)}"></i></div>`:''}<span>${sub||''}</span></div>`}
+async function load(){
+  const {data:{session}}=await db.auth.getSession();if(!session)return;
+  let d;try{const r=await fetch('https://marketing.hakrb.cc/ha/stats',{headers:{Authorization:'Bearer '+session.access_token,apikey:KEY}});d=await r.json();if(!r.ok)throw new Error(d.message||r.status)}catch(e){$('state').className='big mid';$('state').innerHTML='<small>الحالة</small><b>ما وصلت البيانات</b><small>'+(String(e.message).includes('404')||String(e.message)==='Not found'?'لازم تحديث السيرفر (deploy.sh)':String(e.message))+'</small>';return}
+  const cpuPct=Math.round(d.load[0]/d.cpus*100),memPct=Math.round((1-d.mem_free/d.mem_total)*100),diskPct=d.disk?Math.round((1-d.disk.free/d.disk.total)*100):null,dbPct=Math.round(d.db.conns/d.db.max_conns*100);
+  const lastErr=(d.minutes||[]).slice(-5).reduce((s,m)=>s+m.err,0);
+  const worst=Math.max(cpuPct,memPct,diskPct||0,dbPct);
+  const lvl=worst>=85||lastErr>20?'hi':worst>=60||lastErr>5?'mid':'ok';
+  $('state').className='big '+lvl;
+  $('state').innerHTML='<small>الحالة</small><b>'+(lvl==='ok'?'✅ مرتاح، ماكو ضغط':lvl==='mid'?'⚠️ ضغط متوسط':'🔥 ضغط عالي')+'</small><b style="font-size:15px">'+fmt(d.rpm)+' طلب بالدقيقة • '+(d.online??'—')+' متصل هسة</b><small>'+(lastErr?'أخطاء آخر 5 دقايق: '+lastErr:'ماكو أخطاء بآخر 5 دقايق')+'</small>';
+  $('grid').innerHTML=metric('⚙️ المعالج',cpuPct+'%',cpuPct,d.cpus+' أنوية • حمل '+d.load[0].toFixed(2))
+   +metric('🧠 الذاكرة',memPct+'%',memPct,gb(d.mem_total-d.mem_free)+' من '+gb(d.mem_total))
+   +metric('💾 المساحة',diskPct!=null?diskPct+'%':'—',diskPct,d.disk?gb(d.disk.free)+' فارغة':'')
+   +metric('🗄️ قاعدة البيانات',d.db.conns+' اتصال',dbPct,'نشط '+d.db.active+' • حجمها '+mb(d.db.size))
+   +metric('👥 متصلين هسة',fmt(d.online??0),null,'آخر 5 دقايق')
+   +metric('🔑 دخول آخر ربع ساعة',fmt(d.db.signins_15m),null,'')
+   +metric('📡 اتصالات مباشرة',fmt(d.realtime?.sockets??0),null,'دردشة وإشعارات')
+   +metric('🐢 طلبات بطيئة',fmt((d.minutes||[]).slice(-5).reduce((s,m)=>s+m.slow,0)),null,'أكثر من ثانيتين • آخر 5 د');
+  const ms=d.minutes||[],mx=Math.max(1,...ms.map(m=>m.req));
+  $('chReq').innerHTML=ms.length?ms.map(m=>`<div title="${new Date(m.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} • ${m.req} طلب${m.err?' • '+m.err+' خطأ':''}" style="height:${Math.round(m.req/mx*100)}%;background:${m.err?'#ef4444':'#10b981'}"></div>`).join(''):'<div class="muted" style="flex:1;align-self:center;text-align:center">يبدي يمتلي بعد دقيقة</div>';
+  $('chCpu').innerHTML=ms.length?ms.map(m=>`<div style="display:flex;flex-direction:column;justify-content:flex-end;gap:1px;background:none"><i style="display:block;height:${m.cpu}px;background:#10b981;border-radius:2px"></i><i style="display:block;height:${Math.round(m.mem/2)}px;background:#3b82f6;border-radius:2px"></i></div>`).join(''):'';
+  $('info').innerHTML='⏱️ السيرفر شغال من '+dur(d.up_host)+' • خدمة التطبيق من '+dur(d.up_api)+'<br>🧩 ذاكرة خدمة التطبيق: '+mb(d.rss)+(d.db.long_q?'<br>⚠️ استعلامات طويلة هسة: '+d.db.long_q:'');
+}
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-server.html');return}const {data:ok}=await db.rpc('is_super_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;load();setInterval(()=>{if(!document.hidden)load()},15000)})();
+</script>
+</body>
+</html>
