@@ -546,6 +546,26 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
  addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',apply);apply();setTimeout(apply,1500);
 })();
 
+/* كود الدعوة من رابط Google Play (2026-12-31، التطبيق 1.6.4): التطبيق يقرا referrer=biz=CODE أو ref=CODE بعد التثبيت،
+   نحفظه هنا ونفس كود الربط اللي تحت يكمّل الانضمام بعد التسجيل (زبائن، موظفين، طلاب، دوري، دعوة صديق) */
+(function(){'use strict';if(window.__haInstallRef)return;window.__haInstallRef=1;
+ function take(){const b=window.HAAndroid;if(!b||typeof b.installReferrer!=='function')return;
+  try{if(localStorage.getItem('ha_install_ref_done')==='1')return;}catch(_){return}
+  Promise.resolve(b.installReferrer()).then(function(r){
+   r=String(r||'');const m=r.match(/^(biz|ref)=([A-Z0-9]{5,10})$/);
+   try{localStorage.setItem('ha_install_ref_done','1');}catch(_){}
+   try{b.clearInstallReferrer&&b.clearInstallReferrer();}catch(_){}
+   if(!m)return;
+   const v=JSON.stringify({code:m[2],at:Date.now()});
+   try{localStorage.setItem(m[1]==='ref'?'ha_ref_code':'ha_biz_join',v);}catch(_){}
+   dispatchEvent(new Event('ha:pending-invite'));
+   const t=document.createElement('div');t.textContent='🎁 دعوتك انحفظت، سجّل حساب وتنضاف تلقائياً';
+   t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;background:#065f46;color:#fff;padding:12px 16px;border-radius:14px;font:800 14px inherit;box-shadow:0 8px 24px #0004;direction:rtl;max-width:90vw;text-align:center';
+   (document.body||document.documentElement).appendChild(t);setTimeout(()=>t.remove(),5000);
+  }).catch(function(){});}
+ addEventListener('ha:native-ready',take);setTimeout(take,1200);setTimeout(take,4000);
+})();
+
 /* زبائني (2026-12-31): إذا فتح رابط دعوة شغيل (j.html?c=) قبل ما يسجّل، نربطه بعد التسجيل مرة وحدة */
 (function(){'use strict';if(window.__haBizJoin)return;window.__haBizJoin=1;
  const K='ha_biz_join';if(/(^|\/)j\.html$/.test(location.pathname))return;
@@ -560,7 +580,7 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
     if(r.ok&&!r.already){const t=document.createElement('div');t.textContent=r.staff?'👷 انبعث طلبك كموظف عند '+r.name:'🤝 صرت من زبائن '+r.name+' — تلگاه بـ «حساباتي»';
      t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;background:#065f46;color:#fff;padding:12px 16px;border-radius:14px;font:800 14px inherit;box-shadow:0 8px 24px #0004;direction:rtl;max-width:90vw;text-align:center';
      document.body.appendChild(t);setTimeout(()=>t.remove(),5000);}}).catch(()=>{});}
- addEventListener('ha:account-ready',go);setTimeout(go,2500);
+ addEventListener('ha:account-ready',go);addEventListener('ha:pending-invite',go);setTimeout(go,2500);
 })();
 
 /* ادعُ صديق (2026-12-30): نحفظ كود الدعوة من الرابط، وبعد ما الصديق يسجّل نثبّته مرة وحدة */
@@ -581,7 +601,7 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
      document.body.appendChild(t);setTimeout(()=>t.remove(),5000);}
    }).catch(()=>{});
  }
- setTimeout(claim,3500);
+ setTimeout(claim,3500);addEventListener('ha:pending-invite',claim);addEventListener('ha:account-ready',claim);
 })();
 
 /* تذكير السلة (2026-12-31): إذا بالسلة غراض من ساعتين وأكثر، يطلع شريط صغير مرة باليوم */
