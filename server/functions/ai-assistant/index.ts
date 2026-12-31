@@ -1,5 +1,5 @@
 // مساعد الذكاء الاصطناعي لأدوات الدراسة (التلخيص، الترجمة، إنشاء الأسئلة، بطاقات الحفظ).
-// الترتيب: ذكاء محلي على السيرفر (AI_BASE_URL، أي خادم يحچي بطريقة OpenAI مثل Ollama)، ثم Claude (ANTHROPIC_API_KEY)، ثم OpenAI (OPENAI_API_KEY).
+// الترتيب (2026-12-31): Claude (ANTHROPIC_API_KEY) أولاً، ثم OpenAI (OPENAI_API_KEY)، والذكاء المحلي (AI_BASE_URL) بس إذا ماكو مفتاح أو فشل المفتاح.
 // الموديل: ANTHROPIC_MODEL (الافتراضي claude-opus-5-6).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@1";
@@ -73,7 +73,14 @@ Deno.serve(async (req) => {
     if (!lim.error && lim.data === false) return json({ error: "خلصت محاولاتك لليوم، ارجع باچر 🙏" }, 429);
     const lb = Deno.env.get("AI_BASE_URL"), ak = Deno.env.get("ANTHROPIC_API_KEY"), ok = Deno.env.get("OPENAI_API_KEY");
     if (!lb && !ak && !ok) throw new Error("مفتاح الذكاء الاصطناعي مو مضبوط بالسيرفر");
-    const answer = lb ? await askLocal(lb, msgs) : ak ? await askClaude(ak, msgs) : await askOpenAI(ok!, msgs);
+    let answer: string;
+    try {
+      answer = ak ? await askClaude(ak, msgs) : ok ? await askOpenAI(ok, msgs) : await askLocal(lb!, msgs);
+    } catch (e) {
+      // إذا Claude/OpenAI فشل (رصيد، شبكة) والذكاء المحلي موجود نجرّبه
+      if ((ak || ok) && lb && !/رفض/.test(String((e as any)?.message))) answer = await askLocal(lb, msgs);
+      else throw e;
+    }
     return json({ answer });
   } catch (e) {
     return json({ error: String((e as any)?.message || e) }, 500);
