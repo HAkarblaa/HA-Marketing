@@ -109,3 +109,4 @@ end $$;
 grant execute on function public.ha_admin_set_commission(numeric) to authenticated;
 
 commit;
+notify pgrst, 'reload schema';
