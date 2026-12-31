@@ -101,3 +101,11 @@ html body.ha-ui-final.trip-ready #tripSheet .notice{display:none!important}
 html body.ha-ui-final.trip-ready #vehicleStep .type{min-height:58px!important;padding:7px 12px!important}
 #order#order{background:#078a63!important;background-image:none!important;color:#fff!important;border:0!important;border-radius:16px!important;height:54px!important;font-weight:900!important;box-shadow:0 8px 20px rgba(7,138,99,.3)!important}
 #extraOptionsBtn#extraOptionsBtn{background:#f1f5f4!important;background-image:none!important;color:#334155!important;border:0!important;border-radius:16px!important;height:54px!important;box-shadow:none!important}
+/* 2026-12-31: زر الطلب يبقى ظاهر دائماً بأسفل اللوحة، وأنواع السيارات صف واحد بالشاشات العريضة */
+html body.ha-ui-final #tripSheet.open #orderArea{position:sticky!important;bottom:0!important;z-index:30!important;background:#fff!important;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))!important;margin-top:4px!important;box-shadow:0 -8px 14px -10px rgba(15,23,42,.25)!important}
+@media (min-width:700px){
+ html body.ha-ui-final #vehicleStep[style*="block"],html body.ha-ui-final #vehicleStep:not([style*="none"]){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+ html body.ha-ui-final #vehicleStep .type{margin:0!important;min-height:58px!important;padding:8px 10px!important}
+ html body.ha-ui-final #vehicleStep>:not(.type){grid-column:1/-1!important}
+}
+@media (max-height:760px){html body.ha-ui-final #vehicleStep .type{min-height:54px!important;padding:6px 10px!important;margin-bottom:6px!important}}
