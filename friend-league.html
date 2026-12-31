@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="ha-vendor-supabase.js"></script>
+<script src="ha-vendor-qrcode.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.bz{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.bz::-webkit-scrollbar{display:none}
+.bz a{flex:none;text-decoration:none;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;color:#334155;white-space:nowrap}.bz a.on{background:#078a63;color:#fff;border-color:#078a63}.bz a.new{border-style:dashed;color:#078a63}
+.hd{background:linear-gradient(135deg,#078a63,#0b6b50);color:#fff;border-radius:20px;padding:14px;margin-bottom:10px}
+.hd .n{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.hd .n button{background:#ffffff26!important;border:0!important;color:#fff!important;border-radius:8px!important;padding:2px 8px!important;font-size:12px!important}
+.hd .s{opacity:.9;font-size:12.5px;margin-top:2px}
+.ac{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+html body .ac button,html body .ac a{background:#ffffff1f!important;border:0!important;color:#fff!important;border-radius:12px!important;padding:8px 2px!important;font:800 11px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}
+.ac i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px}.kp b{display:block;font-size:18px}.kp small{color:#64748b;font-size:11.5px;font-weight:700}.kp .r b{color:#b91c1c}
+.fl{display:flex;gap:6px;margin-bottom:8px}.fl input{flex:1;min-width:0;height:40px;border:1px solid #cbd5e1;border-radius:12px;padding:0 10px;font:600 13px inherit}
+.ch{display:flex;gap:6px;margin-bottom:10px}html body .ch button{flex:1;background:#fff!important;border:1px solid #e2e8f0!important;border-radius:10px!important;padding:7px 2px!important;font:800 12px inherit!important;color:#334155!important;box-shadow:none!important}html body .ch button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+.ls{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:2px 12px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9;cursor:pointer}.it:first-child{border-top:0}
+.av{width:42px;height:42px;border-radius:50%;background:#d1fae5;display:grid;place-items:center;font-size:20px;flex:none;object-fit:cover}
+.it .t{flex:1;min-width:0}.it b{display:block;font-size:14px}.it small{color:#64748b;font-size:11.5px}
+.db{font-weight:800;font-size:13.5px;text-align:left;color:#b91c1c;white-space:nowrap}.db small{display:block;color:#64748b;font-weight:600;font-size:10.5px;text-align:left}.db.z{color:#047857}
+.empty{text-align:center;color:#64748b;padding:22px 10px;font-size:13.5px;line-height:1.8}
+.tx{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #f1f5f9;font-size:13px}.tx:first-child{border-top:0}.tx small{display:block;color:#64748b;font-size:11px}
+.tx b{white-space:nowrap}.tx .p{color:#b91c1c}.tx .m{color:#047857}
+.bal{font-size:30px;font-weight:800;text-align:center;margin:2px 0;color:#b91c1c}.bal.z{color:#047857}
+.ga{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}html body .ga button,html body .ga a{background:#e8f5ef!important;color:#065f46!important;border:0!important;border-radius:12px!important;padding:9px 2px!important;font:800 11.5px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}.ga i{display:block;font-style:normal;font-size:19px}
+.post{background:#f8fafc;border-radius:12px;padding:9px 11px;margin-bottom:6px;font-size:13px;line-height:1.7}.post small{display:block;color:#64748b;font-size:11px}
+</style>
+<title>الدوري - HA Marketing</title>
+<style>.tb{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;font-size:13px}.tb th{background:#f8fafc;color:#64748b;font-size:11.5px;padding:8px 4px}.tb td{padding:9px 4px;text-align:center;border-top:1px solid #f1f5f9}.tb td.nm{text-align:right;font-weight:800;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb tr.me td{background:#ecfdf5}.tb td.pts{font-weight:900;color:#065f46}.mt{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;margin-bottom:8px}.mt.mine{border-color:#078a63}.mt .r{display:flex;align-items:center;gap:6px}.mt .p{flex:1;font-weight:800;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt .p.a{text-align:left}.mt .sc{font-size:18px;font-weight:900;min-width:64px;text-align:center;direction:rtl;unicode-bidi:isolate}.mt .st{font-size:11.5px;color:#64748b;text-align:center;margin-top:4px}.mt .bt{display:flex;gap:6px;margin-top:8px}.mt .bt .hb-btn{margin-top:0;padding:8px!important;font-size:12.5px!important}.rd{font-size:12.5px;font-weight:800;color:#64748b;margin:12px 4px 6px}.champ{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-radius:18px;padding:16px;text-align:center;margin-bottom:10px;font-weight:800;font-size:16px}</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="friend-leagues.html" aria-label="رجوع">→</a><h1>🏆 الدوري</h1></header>
+<main class="ps-wrap"><div id="app"><div class="empty">جاري التحميل…</div></div></main>
+<script src="ha-biz.js?v=20261231-2"></script>
+<script>
+const H=window.HABiz,{rpc,esc,err,toast,sheet}=H,$=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search),ID=q.get('id');let D=null,TAB='table';
+const GI={ludo:'🎲',domino:'🁫',chess:'♟️',dama:'⛀',xo:'❌'},GP={ludo:'ludo.html',domino:'domino.html',chess:'chess.html',dama:'dama.html',xo:'tic-tac-toe.html'};
+function nm(id){const m=D.members.find(x=>x.id===id);return m?(m.team||m.name||'لاعب'):'لاعب'}
+function invite(){const l=D.league;H.invite({code:l.code,name:l.name,noPrint:true,title:'📲 ادعُ أصدقاءك للدوري',sub:'أي واحد يفتح الرابط وينضم يدخل الدوري والكروب',
+  msg:'🏆 تعال انضم لدوري «'+l.name+'» ('+l.game_label+') بتطبيق HA Marketing!\nنزّل التطبيق: {play}\nوبعدين افتح: {link}\nأو اكتب الكود: '+l.code})}
+function paint(){const l=D.league,me=l.me,mine=D.matches.filter(m=>m.home===me||m.away===me);
+  document.querySelector('.ps-top h1').textContent=(l.kind==='football'?'⚽ ':(GI[l.game]||'🎮')+' ')+l.name;
+  let h='';
+  if(l.status==='done'&&l.winner)h+=`<div class="champ">🏆 البطل: ${esc(nm(l.winner))} 🎉</div>`;
+  h+=`<div class="hd"><div class="n">${esc(l.name)}</div><div class="s">${esc(l.game_label)} • ${D.members.length}/${l.max} ${l.kind==='football'?'فريق':'لاعب'}${l.double_round?' • ذهاب وإياب':''} • ${l.status==='open'?'يجمع لاعبين':l.status==='running'?'شغّال':'خلص'}</div>
+   <div class="ac" data-hm-keep>${l.status==='open'?'<button id="inv"><i>📲</i>ادعُ أصدقاء</button>':'<span></span>'}<a href="messages.html#c=${l.chat_id}"><i>💬</i>الكروب</a>${l.kind==='game'&&l.status==='running'?`<a href="${GP[l.game]}?chat=${l.chat_id}"><i>🎮</i>العب مباراة</a>`:'<span></span>'}${l.owner&&l.status==='open'?'<button id="start"><i>🚀</i>ابدأ الدوري</button>':l.owner?'<button id="del"><i>🗑️</i>حذف</button>':'<span></span>'}</div></div>`;
+  if(l.status==='open'){h+=`<div class="ps-card"><b>⏳ الدوري يجمع لاعبين</b><div class="hb-mut">دز الكود <b style="letter-spacing:2px">${esc(l.code)}</b> لأصدقائك. ${l.owner?'لما يكتملون اضغط «🚀 ابدأ الدوري» وينطلع جدول المباريات.':'صاحب الدوري يبديه لما يكتملون.'}</div></div>`}
+  h+=`<div class="ch" data-hm-keep><button data-t="table" class="${TAB==='table'?'on':''}">📊 الترتيب</button><button data-t="mine" class="${TAB==='mine'?'on':''}">⚡ مبارياتي${mine.some(m=>m.status==='reported'&&m.reported_by!==me)?' 🔴':''}</button><button data-t="all" class="${TAB==='all'?'on':''}">📅 كل المباريات</button><button data-t="mem" class="${TAB==='mem'?'on':''}">👥 الأعضاء</button></div>`;
+  if(TAB==='table')h+=`<table class="tb"><tr><th>#</th><th style="text-align:right">${l.kind==='football'?'الفريق':'اللاعب'}</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>${l.kind==='football'?'+/-':'فرق'}</th><th>نقاط</th></tr>${D.table.map((t,i)=>`<tr class="${t.id===me?'me':''}"><td>${i===0&&+t.pts>0?'🥇':i===1&&+t.pts>0?'🥈':i===2&&+t.pts>0?'🥉':i+1}</td><td class="nm">${esc(t.name)}</td><td>${t.pl}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td dir="ltr">${t.gd>0?'+':''}${t.gd}</td><td class="pts">${t.pts}</td></tr>`).join('')}</table><p class="hb-mut" style="text-align:center">فوز 3 نقاط • تعادل نقطة • ف=فوز ت=تعادل خ=خسارة</p>`;
+  if(TAB==='mine'||TAB==='all'){const list=TAB==='mine'?mine:D.matches;if(!list.length)h+='<div class="empty">'+(l.status==='open'?'الجدول ينطلع لما يبدي الدوري':'ماكو مباريات')+'</div>';let rd=0;
+    list.forEach(m=>{if(TAB==='all'&&m.round!==rd){rd=m.round;h+=`<div class="rd">الجولة ${rd}</div>`}
+      const isMine=m.home===me||m.away===me,canRep=l.status==='running'&&((isMine&&m.status!=='confirmed')||(l.owner&&!isMine)),canConf=isMine&&m.status==='reported'&&m.reported_by!==me;
+      const st=m.status==='confirmed'?'✅ متأكدة':m.status==='reported'?(m.reported_by===me?'⏳ تنتظر تأكيد خصمك':'🔴 خصمك سجّلها، أكدها'):m.status==='disputed'?'⚠️ خلاف، صاحب الدوري يثبّتها':'لسه ما انلعبت';
+      h+=`<div class="mt ${isMine?'mine':''}"><div class="r"><span class="p">${esc(nm(m.home))}</span><span class="sc">${m.hs!=null?m.hs+' - '+m.as:'vs'}</span><span class="p a">${esc(nm(m.away))}</span></div><div class="st">${TAB==='mine'?'الجولة '+m.round+' • ':''}${st}</div>
+        ${canConf||canRep?`<div class="bt" data-hm-keep>${canConf?`<button class="hb-btn" data-ok="${m.id}">✅ صحيحة</button><button class="hb-btn hb-r" data-no="${m.id}">❌ غلط</button>`:''}${canRep&&!canConf?`<button class="hb-btn hb-l" data-rep="${m.id}">📝 سجّل النتيجة</button>`:''}${isMine&&l.kind==='game'&&m.status==='pending'?`<a class="hb-btn" href="${GP[l.game]}?chat=${l.chat_id}">🎮 العب</a>`:''}</div>`:''}</div>`})}
+  if(TAB==='mem')h+='<div class="ls">'+D.members.map(m=>`<div class="it">${m.avatar_url?`<img class="av" src="${esc(m.avatar_url)}">`:'<div class="av">👤</div>'}<div class="t"><b>${esc(m.team||m.name)}</b><small>${m.team?esc(m.name):''}${m.id===l.owner_id?' 👑 صاحب الدوري':''}</small></div>${l.owner&&l.status==='open'&&m.id!==me?`<button class="hb-btn hb-g" data-kick="${m.id}" style="width:auto;margin:0;padding:6px 10px!important">شيل</button>`:''}</div>`).join('')+'</div>'+(!l.owner&&l.status==='open'?'<button class="hb-btn hb-g" id="leave">طلوع من الدوري</button>':'');
+  $('app').innerHTML=h;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('inv',invite);on('start',async()=>{if(!confirm('تبدي الدوري؟ بعدها ما ينضم أحد جديد'))return;try{const n=await rpc('ha_fleague_start',{p_id:ID});toast('🚀 بدأ! '+n+' مباراة');TAB='mine';load()}catch(e){toast(err(e))}});
+  on('del',async()=>{if(!confirm('تحذف الدوري نهائياً؟'))return;try{await rpc('ha_fleague_delete',{p_id:ID});location.href='friend-leagues.html'}catch(e){toast(err(e))}});
+  on('leave',async()=>{if(!confirm('تطلع من الدوري؟'))return;try{await rpc('ha_fleague_leave',{p_id:ID});location.href='friend-leagues.html'}catch(e){toast(err(e))}});
+  document.querySelectorAll('.ch [data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;paint()});
+  document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=async()=>{if(!confirm('تشيله من الدوري؟'))return;try{await rpc('ha_fleague_leave',{p_id:ID,p_user:b.dataset.kick});load()}catch(e){toast(err(e))}});
+  document.querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{try{const r=await rpc('ha_fleague_confirm',{p_match:+(b.dataset.ok||b.dataset.no),p_ok:!!b.dataset.ok});toast(r==='confirmed'?'✅ انحسبت النتيجة':'⚠️ انبعثت لصاحب الدوري');load()}catch(e){toast(err(e))}});
+  document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{const m=D.matches.find(x=>x.id===+b.dataset.rep);const w=sheet(`<h3 style="margin:0 0 8px">📝 نتيجة المباراة</h3><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;text-align:center"><b style="font-size:13px">${esc(nm(m.home))}</b><input class="hb-in" id="hs" type="number" min="0" max="99" inputmode="numeric" style="text-align:center;font-size:22px"></div><b>-</b><div style="flex:1;text-align:center"><b style="font-size:13px">${esc(nm(m.away))}</b><input class="hb-in" id="as" type="number" min="0" max="99" inputmode="numeric" style="text-align:center;font-size:22px"></div></div><p class="hb-mut">${l.kind==='game'?'الفوز = 1، الخسارة = 0. ':''}${l.owner&&m.home!==me&&m.away!==me?'إنت صاحب الدوري، النتيجة تنثبت مباشرة.':'خصمك يأكدها وبعدين تنحسب.'}</p><button class="hb-btn" id="sv">حفظ</button>`);
+    w.querySelector('#sv').onclick=async()=>{const a=w.querySelector('#hs').value,c=w.querySelector('#as').value;if(a===''||c==='')return toast('اكتب النتيجة');try{const r=await rpc('ha_fleague_report',{p_match:m.id,p_home:+a,p_away:+c});toast(r==='confirmed'?'✅ انحسبت':'⏳ انبعثت لخصمك يأكدها');w.remove();load()}catch(e){toast(err(e))}}})}
+async function load(){try{D=await rpc('ha_fleague_get',{p_id:ID});paint();if(q.get('new')==='1'){history.replaceState(null,'','?id='+ID);invite()}}catch(e){$('app').innerHTML='<div class="empty">'+esc(err(e))+'</div>'}}
+(async()=>{const u=await H.me();if(!u)return;if(!ID)return location.replace('friend-leagues.html');load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

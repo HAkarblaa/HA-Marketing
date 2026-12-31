@@ -553,8 +553,10 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
   if(!s||!s.code)return;if(Date.now()-s.at>14*864e5){localStorage.removeItem(K);return;}
   if(!a?.access_token||a.user?.is_anonymous)return;
   const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
-  fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_biz_join',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_code:s.code})})
+  const lg=/^L[A-Z0-9]{6}$/.test(s.code);
+  fetch('https://marketing.hakrb.cc/rest/v1/rpc/'+(lg?'ha_fleague_join':'ha_biz_join'),{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_code:s.code})})
    .then(r=>r.ok?r.json():null).then(r=>{if(!r||r.why==='login')return;localStorage.removeItem(K);
+    if(lg){if(r.why==='team')location.href='j.html?c='+encodeURIComponent(s.code);else if(r.ok&&!r.already)location.href='friend-league.html?id='+r.id;return}
     if(r.ok&&!r.already){const t=document.createElement('div');t.textContent=r.staff?'👷 انبعث طلبك كموظف عند '+r.name:'🤝 صرت من زبائن '+r.name+' — تلگاه بـ «حساباتي»';
      t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;background:#065f46;color:#fff;padding:12px 16px;border-radius:14px;font:800 14px inherit;box-shadow:0 8px 24px #0004;direction:rtl;max-width:90vw;text-align:center';
      document.body.appendChild(t);setTimeout(()=>t.remove(),5000);}}).catch(()=>{});}

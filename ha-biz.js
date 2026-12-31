@@ -30,16 +30,17 @@
       ? 'هلا 👋 انضم كموظف عندي (' + opt.name + ') بتطبيق HA Marketing.\nنزّل التطبيق: ' + play + '\nوبعدين افتح هذا الرابط: ' + link + '\nأو اكتب الكود: ' + opt.code
       : opt.kind === 'teacher' ? 'هلا 👋 هذا ' + opt.name + ' صار بتطبيق HA Marketing. نزّل التطبيق وسجّل حتى توصلك أخبار الدروس وتتابع حسابك ويايه:\n' + play + '\nوبعد التسجيل افتح: ' + link + '\nأو اكتب الكود: ' + opt.code
       : 'هلا 👋 هذا ' + opt.name + ' صار بتطبيق HA Marketing. نزّل التطبيق وسجّل حتى تطلب مني وتتابع حسابك:\n' + play + '\nوبعد التسجيل افتح: ' + link + '\nأو اكتب الكود: ' + opt.code;
+    if (opt.msg) msg = opt.msg.replace('{play}', play).replace('{link}', link);
     var qr = '';
     try { var q = window.qrcode(0, 'M'); q.addData(link); q.make(); qr = q.createDataURL(6, 8); } catch (e) {}
-    var w = sheet('<h3 style="margin:0 0 4px;text-align:center">' + (opt.staff ? '👷 دعوة موظف' : '📲 ادعُ ' + W(opt.kind).many + 'ك') + '</h3>' +
-      '<p class="hb-mut" style="text-align:center;margin:0 0 6px">' + (opt.staff ? 'الموظف يسجّل بهذا الكود، وإنت توافق عليه وتختار صلاحياته' : 'أي واحد يسجّل من هذا الرابط يصير من ' + W(opt.kind).many + 'ك') + '</p>' +
+    var w = sheet('<h3 style="margin:0 0 4px;text-align:center">' + (opt.title ? esc(opt.title) : opt.staff ? '👷 دعوة موظف' : '📲 ادعُ ' + W(opt.kind).many + 'ك') + '</h3>' +
+      '<p class="hb-mut" style="text-align:center;margin:0 0 6px">' + (opt.sub ? esc(opt.sub) : opt.staff ? 'الموظف يسجّل بهذا الكود، وإنت توافق عليه وتختار صلاحياته' : 'أي واحد يسجّل من هذا الرابط يصير من ' + W(opt.kind).many + 'ك') + '</p>' +
       (qr ? '<img class="hb-qr" src="' + qr + '" alt="QR">' : '') +
       '<div class="hb-code">' + esc(opt.code) + '</div>' +
       '<a class="hb-btn hb-wa" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">مشاركة بالواتساب</a>' +
       '<button class="hb-btn hb-l" data-a="copy">📋 نسخ الرسالة</button>' +
       (navigator.share ? '<button class="hb-btn hb-l" data-a="share">↗️ مشاركة بتطبيق ثاني</button>' : '') +
-      (qr && !opt.staff ? '<button class="hb-btn hb-l" data-a="print">🖨️ طباعة ملصق QR</button>' : '') +
+      (qr && !opt.staff && !opt.noPrint ? '<button class="hb-btn hb-l" data-a="print">🖨️ طباعة ملصق QR</button>' : '') +
       (opt.onRegen ? '<button class="hb-btn hb-g" data-a="regen">🔄 كود جديد (القديم يبطل)</button>' : ''));
     w.addEventListener('click', function (e) {
       var a = e.target.closest('[data-a]'); if (!a) return; a = a.dataset.a;
