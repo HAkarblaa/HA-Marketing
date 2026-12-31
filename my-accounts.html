@@ -41,7 +41,7 @@ html body .ac button,html body .ac a{background:#ffffff1f!important;border:0!imp
 <body class="ps">
 <header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>📒 حساباتي</h1></header>
 <main class="ps-wrap"><div id="app"><div class="empty">جاري التحميل…</div></div></main>
-<script src="ha-biz.js?v=20261231-2"></script>
+<script src="ha-biz.js?v=20261231-3"></script>
 <script>
 const H=window.HABiz,{rpc,esc,money,ph,err,toast,sheet}=H,$=id=>document.getElementById(id);
 let A=[];
@@ -56,11 +56,13 @@ async function open(b){let L,P;try{[L,P]=await Promise.all([rpc('ha_ledger_list'
   const w=sheet(`<div style="display:flex;align-items:center;gap:10px">${b.avatar_url?`<img class="av" src="${esc(b.avatar_url)}">`:`<div class="av">${H.ICON[b.kind]||'💼'}</div>`}<div><b style="font-size:16px">${esc(b.name)}</b><div class="hb-mut">${esc(b.label)}</div></div></div>
    <div class="hb-mut" style="text-align:center;margin-top:10px">حسابي عنده</div><div class="bal ${bal>0?'':'z'}">${money(Math.abs(bal))} د.ع</div><div class="hb-mut" style="text-align:center">${bal>0?'عليّ':bal<0?'إلي عنده':'ما عليّ شي ✅'}</div>
    ${bal>=250?`<button class="hb-btn" data-a="pay">💳 سدّد من المحفظة</button>`:''}
+   <button class="hb-btn hb-l" data-a="stmt">📄 كشف حسابي</button>
    <div class="ga" style="grid-template-columns:repeat(3,1fr)"><a href="messages.html?to=${b.owner_id}"><i>💬</i>راسله</a>${b.owner_phone?`<a href="tel:0${esc(ph(b.owner_phone).slice(1))}"><i>📞</i>اتصل</a>`:'<span></span>'}<a href="pro.html?u=${b.owner_id}"><i>👤</i>ملفه</a></div>
    ${P.length?'<h4 style="margin:12px 0 6px">📢 أخباره</h4>'+P.slice(0,5).map(p=>`<div class="post">${esc(p.body)}<small>${new Date(p.at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):''}
    <h4 style="margin:12px 0 4px">📒 دفتر الحساب</h4>${L.items.length?L.items.map(i=>`<div class="tx"><span>${i.kind==='debt'?'➕':i.kind==='wallet'?'💳':'✅'} ${esc(i.note||(i.kind==='debt'?'دين':i.kind==='wallet'?'دفعت من المحفظة':'دفعة'))}<small>${new Date(i.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></span><b class="${i.amount>0?'p':'m'}">${i.amount>0?'+':''}${money(i.amount)}</b></div>`).join(''):'<div class="empty">ماكو حركات</div>'}
    <button class="hb-btn hb-g" data-a="leave" style="margin-top:14px">فك الارتباط</button>`);
   w.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='stmt'){H.statement({bizName:b.name,otherName:(JSON.parse(localStorage.getItem('ha-marketing-auth')||'{}').user?.user_metadata?.full_name)||'أنا',otherId:b.owner_id,items:L.items,mine:true,canChat:true});return}
     if(a.dataset.a==='pay'){const v=Math.round(+(prompt('شگد تريد تسدّد؟ (عليك '+money(bal)+' د.ع)',bal)||0));if(!v)return;
       try{const r=await rpc('ha_ledger_pay_wallet',{p_biz:b.id,p_amount:v});toast('✅ تسدّد '+money(v)+' د.ع، باقي '+money(r.due));w.remove();load()}catch(x){toast(err(x))}}
     if(a.dataset.a==='leave'&&confirm('تفك ارتباطك ويا '+b.name+'؟ الدفتر يبقى محفوظ')){try{await rpc('ha_biz_leave',{p_biz:b.id});w.remove();load()}catch(x){toast(err(x))}}})}

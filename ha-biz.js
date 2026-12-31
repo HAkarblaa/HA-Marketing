@@ -54,6 +54,61 @@
       if (a === 'regen' && confirm('تسوي كود جديد؟ الكود القديم والرابط القديم يبطلون')) opt.onRegen().then(function () { w.remove(); });
     });
   }
+  // 📄 كشف حساب: نص للرسائل/واتساب + صفحة طباعة PDF
+  // opt = { bizName, otherName, otherId, otherPhone, items, mine (true = الزبون يشوف حسابه), canChat }
+  function statement(opt) {
+    var D2 = function (d) { return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+    var per = 'all';
+    function pick() {
+      var now = new Date(), from = per === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1) : per === '30' ? new Date(Date.now() - 30 * 864e5) : null;
+      return (opt.items || []).filter(function (i) { return !from || new Date(i.created_at) >= from; }).slice().reverse();
+    }
+    function sums(list) {
+      var debt = 0, paid = 0; list.forEach(function (i) { if (i.amount > 0) debt += +i.amount; else paid += -i.amount; });
+      var all = (opt.items || []).reduce(function (m, i) { return m + (+i.amount); }, 0);
+      return { debt: debt, paid: paid, bal: all };
+    }
+    function label(i) { return i.note || (i.kind === 'debt' ? 'دين' : i.kind === 'wallet' ? 'دفع من المحفظة' : 'دفعة'); }
+    function text() {
+      var L = pick(), S = sums(L), rows = L.slice(-30);
+      var t = '📄 كشف حساب — ' + opt.bizName + '\n👤 ' + (opt.mine ? 'باسم: ' : 'الزبون: ') + opt.otherName + '\n📅 ' + (L.length ? D2(L[0].created_at) + ' ← ' + D2(L[L.length - 1].created_at) : 'ماكو حركات') + '\n━━━━━━━━━━\n';
+      if (L.length > rows.length) t += '(آخر ' + rows.length + ' حركة من ' + L.length + ')\n';
+      rows.forEach(function (i) { t += new Date(i.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' }) + ' ' + (i.amount > 0 ? '➕ ' : '✅ ') + label(i) + ': ' + money(Math.abs(i.amount)) + '\n'; });
+      t += '━━━━━━━━━━\nمجموع الديون: ' + money(S.debt) + '\nمجموع المدفوع: ' + money(S.paid) + '\n💰 ' + (S.bal > 0 ? (opt.mine ? 'الباقي عليّ: ' : 'الباقي عليك: ') : S.bal < 0 ? 'الك عندنا: ' : 'الحساب: ') + money(Math.abs(S.bal)) + ' د.ع' + (S.bal === 0 ? ' ✅ مسدّد' : '') + '\n\nمن تطبيق HA Marketing';
+      return t;
+    }
+    function html() {
+      var L = pick(), S = sums(L);
+      return '<html dir="rtl"><head><meta charset="utf-8"><title>كشف حساب</title><style>body{font-family:Tahoma,Arial;padding:24px;color:#0f172a}h1{margin:0;color:#065f46}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:right}th{background:#ecfdf5}.p{color:#b91c1c}.m{color:#047857}.t{margin-top:14px;font-size:15px;line-height:1.9}.b{font-size:20px;font-weight:bold}</style></head><body>' +
+        '<h1>📄 كشف حساب</h1><div>' + esc(opt.bizName) + '</div><div>' + (opt.mine ? 'باسم: ' : 'الزبون: ') + '<b>' + esc(opt.otherName) + '</b></div><div>تاريخ الكشف: ' + D2(Date.now()) + '</div>' +
+        '<table><tr><th>التاريخ</th><th>البيان</th><th>دين</th><th>دفعة</th></tr>' + L.map(function (i) { return '<tr><td>' + D2(i.created_at) + '</td><td>' + esc(label(i)) + '</td><td class="p">' + (i.amount > 0 ? money(i.amount) : '') + '</td><td class="m">' + (i.amount < 0 ? money(-i.amount) : '') + '</td></tr>'; }).join('') + '</table>' +
+        '<div class="t">مجموع الديون: <b>' + money(S.debt) + '</b><br>مجموع المدفوع: <b>' + money(S.paid) + '</b><br><span class="b">' + (S.bal > 0 ? 'الباقي: ' : S.bal < 0 ? 'له: ' : 'الحساب مسدّد ✅ ') + (S.bal ? money(Math.abs(S.bal)) + ' د.ع' : '') + '</span></div><p style="color:#64748b;margin-top:24px">HA Marketing</p><script>setTimeout(function(){print()},400)<\/script></body></html>';
+    }
+    var w = sheet('<h3 style="margin:0 0 6px">📄 كشف حساب</h3><div class="hb-mut">' + esc(opt.bizName) + ' ↔ ' + esc(opt.otherName) + '</div>' +
+      '<div style="display:flex;gap:6px;margin:10px 0" data-hm-keep>' + [['all', 'كل الحركات'], ['month', 'هذا الشهر'], ['30', 'آخر 30 يوم']].map(function (p, i) { return '<button class="hb-btn ' + (i ? 'hb-g' : '') + '" data-p="' + p[0] + '" style="margin:0;padding:8px!important;font-size:12.5px!important">' + p[1] + '</button>'; }).join('') + '</div>' +
+      '<pre id="stTx" style="white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;font-family:inherit;font-size:13px;line-height:1.8;max-height:38vh;overflow:auto;direction:rtl;text-align:right"></pre>' +
+      (opt.canChat && opt.otherId ? '<button class="hb-btn" data-a="chat">💬 أرسله بالرسائل</button>' : '') +
+      (opt.otherPhone ? '<a class="hb-btn hb-wa" data-a="wa" target="_blank">واتساب</a>' : '') +
+      '<button class="hb-btn hb-l" data-a="print">🖨️ طباعة / PDF</button><button class="hb-btn hb-g" data-a="copy">📋 نسخ</button>');
+    function draw() {
+      var t = text(); w.querySelector('#stTx').textContent = t;
+      var wa = w.querySelector('[data-a=wa]'); if (wa) wa.href = 'https://wa.me/964' + String(ph(opt.otherPhone)).replace(/^0/, '') + '?text=' + encodeURIComponent(t);
+      w.querySelectorAll('[data-p]').forEach(function (b) { b.classList.toggle('hb-g', b.dataset.p !== per); });
+    }
+    w.addEventListener('click', function (e) {
+      var p = e.target.closest('[data-p]'); if (p) { per = p.dataset.p; draw(); return; }
+      var a = e.target.closest('[data-a]'); if (!a) return; a = a.dataset.a;
+      if (a === 'chat') { a = e.target.closest('[data-a]'); a.disabled = true;
+        rpc('ha_chat_open_direct', { other: opt.otherId }).then(function (c) { return rpc('ha_chat_send', { conv: c, p_kind: 'text', p_body: text().slice(0, 3900), p_meta: {} }).then(function () { return c; }); })
+          .then(function () { toast('✅ انبعث الكشف بالرسائل'); w.remove(); }).catch(function (x) { a.disabled = false; toast(err(x)); }); }
+      if (a === 'copy') (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject()).then(function () { toast('✅ انْنسخ'); }).catch(function () { prompt('انسخ الكشف', text()); });
+      if (a === 'print') {
+        if (window.HAAndroid && typeof HAAndroid.printHtml === 'function') { HAAndroid.printHtml(html().replace(/<script>[\s\S]*?<\/script>/, ''), 'كشف حساب'); return; }
+        var pw = window.open('', '_blank'); if (!pw) return toast('اسمح بفتح النوافذ'); pw.document.write(html()); pw.document.close();
+      }
+    });
+    draw();
+  }
   var st = document.createElement('style');
   st.textContent =
     '.hb-sheet{position:fixed;inset:0;z-index:10080;display:flex;align-items:flex-end;justify-content:center}.hb-dim{position:absolute;inset:0;background:#0007}' +
@@ -64,5 +119,5 @@
     '.hb-mut{color:#64748b;font-size:12.5px;line-height:1.7}.hb-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:10090;background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font:700 13px inherit;max-width:90vw}' +
     '.hb-in{width:100%;box-sizing:border-box;height:46px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px;font:600 15px inherit;margin-top:8px}';
   document.head.appendChild(st);
-  window.HABiz = { db: db, rpc: rpc, esc: esc, money: money, ph: ph, err: err, toast: toast, sheet: sheet, me: me, invite: invite, ICON: ICON, LABEL: LABEL, W: W, SITE: SITE, PLAY: PLAY };
+  window.HABiz = { db: db, rpc: rpc, esc: esc, money: money, ph: ph, err: err, toast: toast, sheet: sheet, me: me, invite: invite, statement: statement, ICON: ICON, LABEL: LABEL, W: W, SITE: SITE, PLAY: PLAY };
 })();

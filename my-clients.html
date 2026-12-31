@@ -44,7 +44,7 @@ html body .ac button,html body .ac a{background:#ffffff1f!important;border:0!imp
 <div class="bz" id="bz" data-hm-keep></div>
 <div id="app"><div class="empty">جاري التحميل…</div></div>
 </main>
-<script src="ha-biz.js?v=20261231-2"></script>
+<script src="ha-biz.js?v=20261231-3"></script>
 <script>
 const H=window.HABiz,{rpc,esc,money,ph,err,toast,sheet}=H,$=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);let BIZ=q.get('b'),D=null,F='all',S='';
@@ -77,9 +77,11 @@ async function openCustomer(c){const b=D.biz;let L;try{L=await rpc('ha_ledger_li
   const w=sheet(`<div style="display:flex;align-items:center;gap:10px">${c.avatar_url?`<img class="av" src="${esc(c.avatar_url)}">`:'<div class="av">👤</div>'}<div><b style="font-size:16px">${esc(c.name)}</b><div class="hb-mut">${c.phone?esc(ph(c.phone)):'الرقم مخفي'}</div></div></div>
    <div class="hb-mut" style="text-align:center;margin-top:10px">الحساب الحالي</div><div class="bal ${bal>0?'':'z'}">${money(Math.abs(bal))} د.ع</div><div class="hb-mut" style="text-align:center">${bal>0?'عليه':bal<0?'إله (دافع زيادة)':'ما عليه شي'}</div>
    <div class="ga">${b.can_chat?`<a href="messages.html?to=${c.id}"><i>💬</i>راسله</a>`:'<span></span>'}${c.phone?`<a href="tel:0${esc(ph(c.phone).slice(1))}"><i>📞</i>اتصل</a>`:'<span></span>'}${b.can_ledger?'<button data-a="debt"><i>➕</i>دين</button><button data-a="payment"><i>✅</i>دفعة</button>':''}</div>
+   <button class="hb-btn" data-a="stmt">📄 كشف حساب (رسالة، واتساب، PDF)</button>
    ${b.can_ledger&&bal>0?'<button class="hb-btn hb-l" data-a="remind">🔔 ذكّره بالدين</button>':''}
    <h4 style="margin:14px 0 4px">📒 دفتر الحساب</h4>${L.items.length?L.items.map(i=>`<div class="tx"><span>${i.kind==='debt'?'➕':i.kind==='wallet'?'💳':'✅'} ${esc(i.note||(i.kind==='debt'?'دين':i.kind==='wallet'?'دفع من المحفظة':'دفعة'))}<small>${new Date(i.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${i.by_name?' • سجّلها: '+esc(i.by_name):''}</small></span><b class="${i.amount>0?'p':'m'}">${i.amount>0?'+':''}${money(i.amount)}</b></div>`).join(''):'<div class="empty">ماكو حركات بعد</div>'}`);
   w.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+    if(k==='stmt'){H.statement({bizName:b.name,otherName:c.name||'زبون',otherId:c.id,otherPhone:c.phone,items:L.items,canChat:b.can_chat});return}
     if(k==='remind'){try{await rpc('ha_ledger_remind',{p_biz:b.id,p_customer:c.id});toast('✅ وصله تذكير')}catch(x){toast(err(x))}return}
     const amt=Math.round(+(prompt(k==='debt'?'مبلغ الدين (د.ع)':'مبلغ الدفعة (د.ع)')||0));if(!amt)return;const note=prompt('ملاحظة (اختياري) — مثلاً: مواد غذائية، اشتراك شهر 1')||null;
     try{await rpc('ha_ledger_add',{p_biz:b.id,p_customer:c.id,p_amount:amt,p_kind:k,p_note:note});toast('✅ انسجلت ووصله إشعار');w.remove();await load();openCustomer(D.list.find(x=>x.id===c.id)||c)}catch(x){toast(err(x))}})}
