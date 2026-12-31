@@ -1,3 +1,4 @@
+/* خط التطبيق الموحّد (2026-12-31) */(function(){try{if(document.getElementById('haFontCss'))return;var s=document.currentScript&&document.currentScript.src||location.href;var l=document.createElement('link');l.id='haFontCss';l.rel='stylesheet';l.href=new URL('ha-font.css?v=20261231-1',s).href;(document.head||document.documentElement).appendChild(l);var p=document.createElement('link');p.rel='preload';p.as='font';p.type='font/woff2';p.crossOrigin='anonymous';p.href=new URL('fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2',s).href;(document.head||document.documentElement).appendChild(p)}catch(e){}})();
 /* أرقام إنگليزية بكل التطبيق (2026-12-31): التواريخ والأسعار والأوقات تطلع 0-9 بدل ٠-٩. */
 (function(){if(window.__haLatn)return;window.__haLatn=1;
 var AR=/^(ar|fa|ckb|ku|ur|ps)\b/i;
