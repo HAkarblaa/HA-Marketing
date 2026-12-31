@@ -54,17 +54,17 @@ function save(){try{localStorage.setItem('ha_biz_join',JSON.stringify({code:C,at
   const {data:{session}}=await H.db.auth.getSession();
   const inApp=!!(window.HAAndroid||/HAMarketingApp|; wv\)/.test(navigator.userAgent));
   $('app').innerHTML=`<div class="jh">${b.avatar?`<img class="av" src="${esc(b.avatar)}" style="border-radius:50%;object-fit:cover">`:`<div class="av" style="border-radius:50%;display:grid;place-items:center">${H.ICON[b.kind]||'💼'}</div>`}
-     <b>${esc(b.name)}</b><small>${esc(b.label)}${b.governorate&&b.governorate.length>2?' • '+esc(b.governorate):''}${b.customers?' • '+b.customers+' زبون':''}</small>
-     <div style="margin-top:10px;font-size:14px">${b.staff?'يدعوك تنضم كموظف عنده 👷':'يدعوك تنضم لزبائنه 🤝'}</div></div>
+     <b>${esc(b.name)}</b><small>${esc(b.label)}${b.governorate&&b.governorate.length>2?' • '+esc(b.governorate):''}${b.customers?' • '+b.customers+' '+H.W(b.kind).one:''}</small>
+     <div style="margin-top:10px;font-size:14px">${b.staff?'يدعوك تنضم كموظف عنده 👷':'يدعوك تنضم ل'+H.W(b.kind).his+' 🤝'}</div></div>
    ${session?`<button class="hb-btn" id="go" data-hm-keep>${b.staff?'أرسل طلب الانضمام كموظف':'انضم هسه'}</button>`:
      `${inApp?'':`<a class="hb-btn play" href="${H.PLAY}&referrer=${encodeURIComponent('biz='+C)}">▶️ حمّل التطبيق من Google Play</a>`}
       <a class="hb-btn ${inApp?'':'hb-l'}" href="register.html" id="reg">سوّي حساب جديد</a><a class="hb-btn hb-l" href="login.html?next=${encodeURIComponent('j.html?c='+C)}" id="lg">عندي حساب — سجّل دخول</a>
       <p class="hb-mut" style="text-align:center">احفظ الكود: <b style="letter-spacing:2px">${esc(C)}</b> — إذا نزّلت التطبيق من سوق بلي اكتبه بصفحة «حساباتي»، أو افتح هذا الرابط مرة ثانية.</p>`}
-   <div class="ps-card" style="margin-top:12px"><b>${b.staff?'شنو يصير بعدين؟':'شنو تستفيد؟'}</b><ul class="bn">${b.staff?'<li>✅ صاحب الشغل يوافق عليك ويختار صلاحياتك</li><li>✅ يطلعلك «شغلي عند '+esc(b.name)+'» بالرئيسية</li><li>✅ حسابك الشخصي يبقى مثل ما هو</li>':'<li>✅ تراسله أو تتصل بي بضغطة</li><li>✅ تشوف حسابك وديونك عنده</li><li>✅ توصلك أخباره وعروضه</li><li>✅ تسدّد من المحفظة</li><li>✅ وكل أقسام التطبيق مفتوحة إلك</li>'}</ul></div>`;
+   <div class="ps-card" style="margin-top:12px"><b>${b.staff?'شنو يصير بعدين؟':'شنو تستفيد؟'}</b><ul class="bn">${b.staff?'<li>✅ صاحب الشغل يوافق عليك ويختار صلاحياتك</li><li>✅ يطلعلك «شغلي عند '+esc(b.name)+'» بالرئيسية</li><li>✅ حسابك الشخصي يبقى مثل ما هو</li>':(b.kind==='teacher'?'<li>✅ توصلك أخبار الدروس والامتحانات</li><li>✅ تراسل الأستاذ بسهولة</li><li>✅ تشوف حسابك ويّاه (الأجور والأقساط)</li>':'<li>✅ تراسله أو تتصل بي بضغطة</li><li>✅ تشوف حسابك وديونك عنده</li><li>✅ توصلك أخباره وعروضه</li>')+'<li>✅ تسدّد من المحفظة</li><li>✅ وكل أقسام التطبيق مفتوحة إلك</li>'}</ul></div>`;
   save();
   const go=$('go');if(go)go.onclick=async()=>{go.disabled=true;try{const r=await rpc('ha_biz_join',{p_code:C});localStorage.removeItem('ha_biz_join');
     if(!r.ok){toast(r.why==='self'?'هذا كودك إنت 🙂':'تعذر الانضمام');go.disabled=false;return}
-    $('app').insertAdjacentHTML('afterbegin',`<div class="ps-card" style="background:#ecfdf5;border-color:#a7f3d0;text-align:center"><b>${r.staff?'✅ انبعث طلبك، ينتظر موافقة صاحب الشغل':'✅ صرت من زبائن '+esc(r.name)}</b></div>`);
+    $('app').insertAdjacentHTML('afterbegin',`<div class="ps-card" style="background:#ecfdf5;border-color:#a7f3d0;text-align:center"><b>${r.staff?'✅ انبعث طلبك، ينتظر موافقة صاحب الشغل':'✅ صرت من '+H.W(b.kind).many+' '+esc(r.name)}</b></div>`);
     go.remove();setTimeout(()=>location.href=r.staff?'index.html':'my-accounts.html?b='+r.biz,1600)}catch(e){toast(err(e));go.disabled=false}};
 })();
 </script>

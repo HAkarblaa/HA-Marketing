@@ -30,11 +30,12 @@
     }
     var cust = (d.owned || []).reduce(function (m, b) { return m + (+b.customers || 0); }, 0);
     var pend = (d.owned || []).reduce(function (m, b) { return m + (+b.pending_staff || 0); }, 0);
+    var tOnly = (d.owned || []).concat(d.eligible || []).every(function (b) { return b.kind === 'teacher'; }), wm = tOnly ? 'طلابي' : 'زبائني', wi = tOnly ? 'ادعُ طلاب' : 'ادعُ زبائن', wo = tOnly ? ' طالب' : ' زبون';
     var h = '';
     if (owner) {
-      h += '<a href="my-clients.html"><i>👥</i>زبائني<small>' + (cust ? cust + ' زبون' : 'ابدي ادعُ') + '</small></a>' +
+      h += '<a href="my-clients.html"><i>' + (tOnly ? '🎓' : '👥') + '</i>' + wm + '<small>' + (cust ? cust + wo : 'ابدي ادعُ') + '</small></a>' +
            '<a href="my-staff.html">' + (pend ? '<span class="bd">' + pend + '</span>' : '') + '<i>👷</i>موظفيني<small>' + (pend ? pend + ' ينتظر' : 'ضيف موظف') + '</small></a>' +
-           '<a href="my-clients.html?invite=1"><i>📲</i>ادعُ زبائن<small>رابط + QR</small></a>';
+           '<a href="my-clients.html?invite=1"><i>📲</i>' + wi + '<small>رابط + QR</small></a>';
     }
     staff.forEach(function (b) { h += '<a class="w" href="my-clients.html?b=' + b.id + '"><i>🏢</i><span>شغلي عند ' + esc(b.name) + '<small>' + esc(b.title || 'موظف') + '</small></span></a>'; });
     if (acc) h += '<a class="w" href="my-accounts.html">' + (+d.due > 0 ? '<span class="bd">!</span>' : '') + '<i>📒</i><span>حساباتي<small>' + acc + (acc === 1 ? ' محل/سايق' : ' محلات وسواق') + (+d.due > 0 ? ' • عليك ' + Math.round(d.due).toLocaleString('en-US') + ' د.ع' : '') + '</small></span></a>';
