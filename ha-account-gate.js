@@ -606,7 +606,10 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
   fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_signup_status',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:'{}'})
    .then(r=>r.ok?r.json():null).then(st=>{busy=false;
     if(st==='pending'||st==='rejected'){location.replace('verify.html');return;}
-    if(st==='verified'||st==='none')localStorage.setItem(ok,'1');
+    if(st==='verified'){localStorage.setItem(ok,'1');return;}
+    // 2026-12-31: حساب جديد بدون طلب تفعيل (مثلاً انسوى بس التسجيل ما كمل): نسوّيله طلب هسة
+    if(st==='none'){busy=true;fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_signup_request',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:'{}'})
+      .then(r=>r.ok?r.json():null).then(x=>{busy=false;if(x&&x.status==='pending'){location.replace('verify.html');return;}if(x&&(x.status==='none'||x.status==='verified'))localStorage.setItem(ok,'1');}).catch(()=>{busy=false;});}
    }).catch(()=>{busy=false;});
  }
  addEventListener('ha:account-ready',check);setTimeout(check,800);
