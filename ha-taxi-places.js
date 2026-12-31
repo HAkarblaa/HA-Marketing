@@ -30,6 +30,13 @@
     'html body #haPlaceChips#haPlaceChips .oft{display:flex!important;align-items:center;gap:12px;width:100%;padding:10px 4px!important;border:0!important;border-bottom:1px solid #eef2f1!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:start;max-width:none!important;min-height:0!important;white-space:normal!important;color:inherit!important}'+
     'html body #haPlaceChips#haPlaceChips .oft i{flex:none;font-style:normal;font-size:18px;width:34px;height:34px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center}'+
     'html body #haPlaceChips#haPlaceChips .oft b{display:block;font-size:14px;color:#0f172a}#haPlaceChips .oft small{display:block;font-size:12px;color:#64748b;font-weight:600}';
+  css.textContent+='html body #haPlaceChips#haPlaceChips .favs{gap:8px;padding:2px 2px 6px;align-items:flex-start}'+
+    'html body #haPlaceChips#haPlaceChips .fv{width:48px;max-width:48px;gap:2px;font-size:10.5px!important}'+
+    'html body #haPlaceChips#haPlaceChips .fv i{width:34px;height:34px;font-size:16px}'+
+    'html body #haPlaceChips#haPlaceChips .fv span{max-width:50px;-webkit-line-clamp:1}'+
+    'html body #haPlaceChips#haPlaceChips .fv.add i{font-size:18px}'+
+    'html body #haPlaceChips#haPlaceChips .op{flex:0 0 auto;align-self:center;display:flex!important;align-items:center;gap:4px;max-width:150px;padding:6px 10px!important;border-radius:999px!important;border:1px solid #e2e8f0!important;background:#fff!important;box-shadow:none!important;color:#334155!important;font:700 12px/1.2 inherit!important;white-space:nowrap!important;min-height:0!important}'+
+    'html body #haPlaceChips#haPlaceChips .op span{overflow:hidden;text-overflow:ellipsis}';
   document.head.appendChild(css);
 
   const wrap=document.querySelector('.single-search-wrap');if(!wrap)return;
@@ -41,9 +48,9 @@
     const order={home:0,work:1};favs.sort((a,b)=>(order[a.kind]??2)-(order[b.kind]??2));
     const rec=load(RK).filter(ok).filter(r=>r.name&&r.name!=='مكان سابق'&&!/موقعك الحالي/.test(r.name)&&!favs.some(f=>near(f,r)));
     const often=rec.slice().sort((a,b)=>((b.n||1)-(a.n||1))||((b.t||0)-(a.t||0))).slice(0,3);
-    let h='<div class="favs">'+favs.map((f,i)=>`<button type="button" class="fv" data-f="${i}" data-hm-keep><i>${f.kind==='home'?'🏠':f.kind==='work'?'💼':'⭐'}</i><span>${esc(f.name)}</span></button>`).join('')+
-      '<button type="button" class="fv add" data-add data-hm-keep><i>＋</i><span>'+(favs.length?'إضافة':'احفظ مكان')+'</span></button></div>';
-    if(often.length)h+='<div class="often">'+often.map((r,i)=>`<button type="button" class="oft" data-r="${i}" data-hm-keep><i>🕘</i><span><b>${esc(String(r.name).split('،')[0])}</b><small>${esc(r.sub||String(r.name).split('،').slice(1).join('،')||((r.n||1)>1?'رحت عليه '+r.n+' مرات':'آخر مكان'))}</small></span></button>`).join('')+'</div>';
+    let h='<div class="favs">'+favs.map((f,i)=>`<button type="button" class="fv" data-f="${i}" data-hm-keep title="${esc(f.name)}"><i>${f.kind==='home'?'🏠':f.kind==='work'?'💼':'⭐'}</i><span>${esc(f.name)}</span></button>`).join('')+
+      '<button type="button" class="fv add" data-add data-hm-keep title="احفظ مكان"><i>＋</i><span>حفظ</span></button>'+
+      often.map((r,i)=>`<button type="button" class="op" data-r="${i}" data-hm-keep title="${esc(r.name)}">🕘<span>${esc(String(r.name).split('،')[0])}</span></button>`).join('')+'</div>';
     row.innerHTML=h;
     row.querySelectorAll('[data-f]').forEach(b=>{const f=favs[+b.dataset.f];b.onclick=()=>go(f);holdToDelete(b,f);});
     row.querySelectorAll('[data-r]').forEach(b=>{b.onclick=()=>go(often[+b.dataset.r]);});
