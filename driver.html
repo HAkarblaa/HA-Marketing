@@ -2554,6 +2554,7 @@ function rideDistanceFromDriver(ride){
 function sortPendingByNearest(){
   if(!Array.isArray(pendingEntries)||!pendingEntries.length)return;
   pendingEntries.sort((a,b)=>{
+    if(!!a[1].urgent!==!!b[1].urgent)return a[1].urgent?-1:1; // ⚡ المستعجل أول
     const da=rideDistanceFromDriver(a[1]);
     const dbb=rideDistanceFromDriver(b[1]);
     if(da!==dbb)return da-dbb;
@@ -2668,6 +2669,7 @@ function renderPendingRide(index){
   requestCustomerName.textContent=ride.customer?.name||'الزبون';
   if(window.requestCustomerPhone) requestCustomerPhone.textContent=ride.customer?.phone||'—';
   requestVehicle.textContent=rideDisplayLabel(ride);
+  if(ride.urgent){requestVehicle.innerHTML='<span style="background:#f59e0b;color:#fff;border-radius:999px;padding:1px 8px;margin-inline-end:6px;font-weight:900">⚡ مستعجل</span>'+String(rideDisplayLabel(ride)).replace(/[<>&]/g,'')}
   haRenderRideAddresses(ride);
   requestTripTime.textContent=ride.tripMinutes ? Math.round(ride.tripMinutes)+' دقيقة' : '—';
   fare.textContent=ride.price ? Number(ride.price).toLocaleString('ar-IQ')+' د.ع' : '—';
@@ -2742,7 +2744,7 @@ async function watchPendingRides(){
     nearbyCount.textContent=String(pendingEntries.length);
 
     if(pendingEntries.length>lastPendingCount && available){
-      try{if(navigator.vibrate)navigator.vibrate([70,45,70]);}catch(e){}
+      try{if(navigator.vibrate)navigator.vibrate(pendingEntries.some(([,r])=>r.urgent)?[200,80,200,80,200]:[70,45,70]);}catch(e){}
       const section=document.getElementById('requestsSection');
       if(section){
         section.classList.remove('request-pop-in');

@@ -1211,6 +1211,7 @@ body:not(.trip-ready) #orderArea{display:none !important;}
   <input id="notes" placeholder="ملاحظة مختصرة للمندوب">
 </div>
 
+<button type="button" id="haUrgent" data-hm-keep aria-pressed="false" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:4px 0 2px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;border-radius:14px;padding:9px;font:800 14px inherit;cursor:pointer">⚡ أنا مستعجل <small style="font-weight:600">— نبلّغ السواق فوراً ونكرر التبليغ</small></button>
 <div class="order" id="orderArea">
   <button id="extraOptionsBtn" class="extra-options-btn" type="button" disabled>⚙️ خيارات إضافية</button>
   <button id="order" disabled>تأكيد طلب المندوب</button>
@@ -1270,7 +1271,7 @@ body:not(.trip-ready) #orderArea{display:none !important;}
 
 
 <script src="ha-ride-contact.js?v=20261231-1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="transport-push-dispatch.js?v=20261009-driver-push1"></script>
+<script src="transport-push-dispatch.js?v=20261231-1"></script>
 <script src="transport-profile.js"></script>
 
 <script>
@@ -1742,9 +1743,24 @@ setTimeout(autoCenterOnCurrentLocation,180);
 window.addEventListener('load',()=>setTimeout(autoCenterOnCurrentLocation,120));
 
 
+async function haGeoSearch(q){
+ // 2026-12-31: بحث بأسماء المناطق والأحياء: OpenStreetMap + Photon (يفهم الاسم الناقص)، ويفضّل اللي قريب من الخريطة
+ const c=map.getCenter(),d=0.6,vb=[c.lng-d,c.lat+d,c.lng+d,c.lat-d].join(',');
+ const jobs=[
+  fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&countrycodes=iq&accept-language=ar&viewbox='+vb+'&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>(j||[]).map(x=>{const a=x.address||{};return {lat:+x.lat,lng:+x.lon,title:x.name||String(x.display_name).split(',')[0],sub:[a.neighbourhood||a.suburb||a.quarter,a.city_district||a.town||a.village,a.city||a.state].filter(Boolean).filter((v,i,s)=>s.indexOf(v)===i&&v!==x.name).slice(0,2).join('، '),full:x.display_name}})).catch(()=>[]),
+  fetch('https://photon.komoot.io/api/?limit=8&lat='+c.lat+'&lon='+c.lng+'&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>(j.features||[]).filter(f=>(f.properties.countrycode||'IQ')==='IQ').map(f=>{const p=f.properties;return {lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],title:p.name||p.street||p.district||'',sub:[p.district||p.locality,p.city||p.county,p.state].filter(Boolean).filter((v,i,s)=>s.indexOf(v)===i&&v!==p.name).slice(0,2).join('، '),full:[p.name,p.district,p.city,p.state].filter(Boolean).join('، ')}})).catch(()=>[])
+ ];
+ const all=[].concat(...await Promise.all(jobs)).filter(x=>x.title&&isFinite(x.lat));
+ const seen=new Set(),out=[];
+ all.sort((a,b)=>map.distance(c,[a.lat,a.lng])-map.distance(c,[b.lat,b.lng]));
+ for(const x of all){const k=x.title+'|'+x.lat.toFixed(3)+','+x.lng.toFixed(3);if(seen.has(k))continue;seen.add(k);out.push(x);if(out.length>=8)break}
+ return out;
+}
+let haSearchSeq=0;
 async function searchCurrentPlace(){
  const q=document.getElementById('placeSearch').value.trim();
- if(!q)return;
+ if(q.length<2)return;
+ const my=++haSearchSeq;
 
  const kind=haExtraAddressMode?'extra':mode;
  const box=document.getElementById('placeResults');
@@ -1752,29 +1768,28 @@ async function searchCurrentPlace(){
  box.innerHTML='<button disabled>جاري البحث...</button>';
 
  try{
-   const r=await fetch(
-     'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=7&addressdetails=1&countrycodes=iq&accept-language=ar&q='
-     +encodeURIComponent(q)
-   );
-   const j=await r.json();
+   const j=await haGeoSearch(q);
+   if(my!==haSearchSeq)return;
    box.innerHTML='';
 
    if(!j.length){
-     box.innerHTML='<button disabled>ماكو نتيجة</button>';
+     box.innerHTML='<button disabled>ماكو نتيجة — جرّب اسم المنطقة أو أقرب مكان معروف</button>';
      return;
    }
 
    j.forEach(x=>{
      const b=document.createElement('button');
-     b.textContent=x.display_name;
+     b.innerHTML='<b style="display:block">📍 '+String(x.title).replace(/[<>&]/g,'')+'</b>'+(x.sub?'<small style="display:block;color:#64748b;font-weight:600">'+String(x.sub).replace(/[<>&]/g,'')+'</small>':'');
+     b.style.textAlign='start';
 
      b.onclick=async()=>{
-       const p=await snap(L.latLng(+x.lat,+x.lon));
+       const p=await snap(L.latLng(x.lat,x.lng));
        detectProvinceFromPoint(p);
+       const label=x.full||x.title;
 
        // البحث فقط ينقل الخريطة والدبوس، ولا يثبت النقطة.
        if(kind==='extra'){
-         haExtraAddressLabel=x.display_name;
+         haExtraAddressLabel=label;
          map.setView(p,16);
          centerPin.classList.add('show','extra-address');
          box.style.display='none';
@@ -1787,10 +1802,10 @@ async function searchCurrentPlace(){
        startMapPick();
 
        if(kind==='start'){
-         window.pendingStartLabel=x.display_name;
+         window.pendingStartLabel=label;
          
        }else{
-         window.pendingEndLabel=x.display_name;
+         window.pendingEndLabel=label;
          
        }
 
@@ -1807,6 +1822,7 @@ async function searchCurrentPlace(){
 }
 
 document.getElementById('placeSearchBtn').onclick=searchCurrentPlace;
+let haSearchT=null;document.getElementById('placeSearch').addEventListener('input',()=>{clearTimeout(haSearchT);const v=document.getElementById('placeSearch').value.trim();if(v.length<2){document.getElementById('placeResults').style.display='none';return}haSearchT=setTimeout(searchCurrentPlace,500)});
 document.getElementById('placeSearch').addEventListener('keydown',e=>{
  if(e.key==='Enter')searchCurrentPlace();
 });
@@ -2127,6 +2143,7 @@ order.onclick=async()=>{
     tripMinutes:Number(routeMin||0),
     routeIndex:routeIdx,
     routeCoords:routeCoords(),
+    urgent:!!window.haUrgentOn,
     pricing:{
       routeBase:Number(selected.dataset.basePrice||selected.dataset.price||0),
       extras:Number(selected.dataset.extraPrice||0),
@@ -2150,6 +2167,8 @@ order.onclick=async()=>{
   try{
     await rideRef.set(rideData);
     if(window.HA_TransportPush){HA_TransportPush.dispatch(activeRideId,rideData).catch(()=>{});}
+    // ⚡ مستعجل: نعيد تبليغ السواق كل 40 ثانية لحد 3 مرات اذا محد قبل
+    if(rideData.urgent&&window.HA_TransportPush){const rid=activeRideId;let n=0;const t=setInterval(async()=>{n++;try{const st=(await db.ref('rides/'+rid+'/status').once('value')).val();if(st!=='searching'||n>3){clearInterval(t);return}HA_TransportPush.dispatch(rid,rideData).catch(()=>{})}catch(_e){clearInterval(t)}},40000)}
     await db.ref('userRides/'+fbUser.uid+'/'+activeDeliveryRideId).set(true).catch(()=>{});
     localStorage.setItem('ha_active_delivery',activeDeliveryRideId);
     openDeliveryPostOrder();
@@ -2838,5 +2857,6 @@ window.addEventListener('load',()=>{
 <script src="ha-offline-qalat-map.js?v=20261008-all-iraq2"></script>
 <script src="ha-order-fit.js?v=20261231-2" defer></script><script src="ha-taxi-places.js?v=20261231-1" defer></script><script src="ha-role-bottom-nav.js?v=20261231-2" defer></script><script src="ha-lux-icons.js?v=20260930-1" defer></script><script src="ha-card-customizer.js?v=20261001-1" defer></script>
 <script src="ha-taxi-v3.js?v=20261231-1"></script>
+<script>(function(){const b=document.getElementById('haUrgent');if(!b)return;window.haUrgentOn=false;b.style.setProperty('background','#fffbeb','important');b.style.setProperty('color','#92400e','important');b.style.setProperty('border','2px dashed #f59e0b','important');b.onclick=()=>{window.haUrgentOn=!window.haUrgentOn;b.setAttribute('aria-pressed',String(window.haUrgentOn));b.style.setProperty('background',window.haUrgentOn?'#f59e0b':'#fffbeb','important');b.style.setProperty('color',window.haUrgentOn?'#fff':'#92400e','important');b.style.setProperty('border-style',window.haUrgentOn?'solid':'dashed','important');b.firstChild.textContent=window.haUrgentOn?'⚡ مستعجل ✓ ':'⚡ أنا مستعجل ';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}})();</script>
 </body>
 </html>

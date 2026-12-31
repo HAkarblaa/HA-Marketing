@@ -12,20 +12,22 @@
  function read(){try{return JSON.parse(localStorage.getItem(QUEUE)||'[]').filter(x=>Date.now()-x.created<10*60000).slice(-10)}catch(e){return [];}}
  function write(q){try{localStorage.setItem(QUEUE,JSON.stringify(q));}catch(e){}}
  function remove(id,uid){write(read().filter(x=>x.rideId!==id||x.uid!==uid));}
+ // 2026-12-31: رسالة صغيرة فوق تختفي لوحدها؛ إعادة التبليغ صارت أوتوماتيك بدل زر مزعج
+ let autoT=null;
  function status(msg,retry){
   if(!document.body)return;
   let box=document.getElementById('haTransportDispatchStatus');
-  if(!box){box=document.createElement('div');box.id='haTransportDispatchStatus';box.setAttribute('role','status');box.style.cssText='position:fixed;bottom:110px;left:12px;right:12px;z-index:9995;max-width:680px;margin:auto;padding:12px;border:1px solid #b9d4ec;border-radius:14px;background:#fff;color:#15283b;box-shadow:0 5px 20px #0002;display:flex;gap:8px;align-items:center;flex-wrap:wrap';document.body.appendChild(box);}
-  clearTimeout(status.timer);box.hidden=false;box.style.display='flex';box.replaceChildren();const text=document.createElement('span');text.textContent=msg;text.style.flex='1';box.appendChild(text);
-  if(retry){const b=document.createElement('button');b.type='button';b.textContent='إعادة تبليغ السائق';b.style.cssText='border:0;padding:9px;border-radius:10px;background:#1769e0;color:#fff';b.onclick=async()=>{b.disabled=true;try{await flush();}finally{b.disabled=false}};box.appendChild(b);}
-  else status.timer=setTimeout(()=>{box.hidden=true;box.style.display='none';},6500);
+  if(!box){box=document.createElement('div');box.id='haTransportDispatchStatus';box.setAttribute('role','status');box.setAttribute('data-hm-keep','');box.style.cssText='position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9995;max-width:92vw;padding:7px 14px;border-radius:999px;background:rgba(15,23,42,.88);color:#fff;font:700 12.5px inherit;box-shadow:0 4px 14px #0003;pointer-events:none;text-align:center;transition:opacity .3s';document.body.appendChild(box);}
+  clearTimeout(status.timer);box.hidden=false;box.style.display='block';box.style.opacity='1';box.textContent=msg;
+  status.timer=setTimeout(()=>{box.style.opacity='0';setTimeout(()=>{box.hidden=true;box.style.display='none'},350)},retry?4500:3500);
+  if(retry){clearTimeout(autoT);autoT=setTimeout(()=>{flush().catch(()=>{})},45000);}
  }
  async function send(item){
   const {data,error}=await bounded(client().rpc('transport_notify_nearby_drivers_v2',{p_ride_id:item.rideId,p_dispatch_type:normalizeDispatch(item.ride),p_pickup_lat:Number(item.ride.pickup.lat),p_pickup_lng:Number(item.ride.pickup.lng),p_destination_lat:Number(item.ride.destination.lat),p_destination_lng:Number(item.ride.destination.lng),p_vehicle_type:String(item.ride.vehicleType||'')}));
   if(error)throw error;
   if(data?.ok===false){remove(item.rideId,item.uid);return data;}
-  if(Number(data?.notified)>0){remove(item.rideId,item.uid);status('تم تبليغ السائقين القريبين بطلبك.',false);return data;}
-  status('طلبك محفوظ. ننتظر سائقًا متصلًا وقريبًا من نقطة الانطلاق.',true);
+  if(Number(data?.notified)>0){remove(item.rideId,item.uid);status('✅ وصل طلبك للسواق القريبين',false);return data;}
+  status('🔎 ندوّر لك على سائق قريب…',true);
   return data||{ok:false,reason:'empty_response'};
  }
  async function dispatch(rideId,ride){
@@ -40,7 +42,7 @@
     item=old||{rideId:id,uid:session.user.id,created:Date.now(),ride:{pickup:ride.pickup,destination:ride.destination,dispatchType:normalizeDispatch(ride),vehicleType:ride.vehicleType||''}};
     write([...read().filter(x=>x.rideId!==id||x.uid!==item.uid),item]);last=item;
     return await send(item);
-   }catch(e){status('طلبك محفوظ، لكن تعذر تبليغ السائق. اضغط إعادة تبليغ السائق.',true);console.warn('transport notification pending',e);return {ok:false,reason:'notification_pending'};}
+   }catch(e){status('طلبك محفوظ، راح نعيد تبليغ السواق تلقائياً',true);console.warn('transport notification pending',e);return {ok:false,reason:'notification_pending'};}
   })().finally(()=>active.delete(id));active.set(id,task);return task;
  }
  async function flush(){
@@ -55,7 +57,7 @@
      const snap=await bounded(window.firebase.database().ref('rides/'+item.rideId).once('value'),8000);
      if(snap.val()?.status!=='searching'){remove(item.rideId,item.uid);continue;}
      await dispatch(item.rideId,item.ride);
-    }catch(e){status('طلبك محفوظ، لكن تعذر تبليغ السائق. اضغط إعادة تبليغ السائق.',true);}
+    }catch(e){status('طلبك محفوظ، راح نعيد تبليغ السواق تلقائياً',true);}
    }
   }finally{flushing=false;}
  }
