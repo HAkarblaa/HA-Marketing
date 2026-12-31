@@ -1864,6 +1864,28 @@ async function route(a,b){
  return j.routes[0];
 }
 
+// 2026-12-31: أكثر من طريق (لحد 3) والزبون يختار
+let routeOpts=[],routeIdx=0,routeKey='';
+async function routes(a,b){
+ const k=[a.lat,a.lng,b.lat,b.lng].map(v=>(+v).toFixed(5)).join(',');
+ if(k===routeKey&&routeOpts.length)return routeOpts;
+ const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson&alternatives=3`);
+ const j=await r.json();if(j.code!=='Ok'||!j.routes?.length)throw 0;
+ routeOpts=j.routes.slice(0,3);routeKey=k;routeIdx=0;return routeOpts;
+}
+function routeChips(){
+ let box=document.getElementById('haRouteOpts');
+ if(!box){box=document.createElement('div');box.id='haRouteOpts';box.setAttribute('data-hm-keep','');
+   const st=document.createElement('style');st.textContent='#haRouteOpts{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:none}#haRouteOpts::-webkit-scrollbar{display:none}#haRouteOpts button{flex:0 0 auto;border:2px solid #e2e8f0!important;background:#fff!important;color:#0f172a!important;border-radius:14px!important;padding:7px 12px!important;font:800 12.5px inherit;line-height:1.5;text-align:start;box-shadow:none!important}#haRouteOpts button small{display:block;font-weight:600;color:#64748b;font-size:11.5px}#haRouteOpts button.on{border-color:#078a63!important;background:#ecfdf5!important}#haRouteOpts button.on b{color:#047857}';document.head.appendChild(st);
+   const anchor=document.getElementById('distance')?.closest('.metric')?.parentElement||document.getElementById('tripSheet')||document.body;anchor.parentElement.insertBefore(box,anchor);}
+ if(routeOpts.length<2){box.hidden=true;return}
+ box.hidden=false;
+ const fastest=Math.min(...routeOpts.map(r=>r.duration)),shortest=Math.min(...routeOpts.map(r=>r.distance));
+ box.innerHTML=routeOpts.map((r,i)=>`<button type="button" data-ri="${i}" class="${i===routeIdx?'on':''}"><b>${r.duration===fastest?'🟢 الأسرع':r.distance===shortest?'📏 الأقصر':'🛣️ طريق '+(i+1)}</b><small>${fm(r.duration/60)} • ${(r.distance/1000).toFixed(1)} كم</small></button>`).join('');
+ box.onclick=e=>{const b=e.target.closest('[data-ri]');if(!b)return;routeIdx=+b.dataset.ri;calc()};
+}
+function routeCoords(){const r=routeOpts[routeIdx];if(!r)return null;const c=r.geometry.coordinates,step=Math.max(1,Math.ceil(c.length/150));const out=[];for(let i=0;i<c.length;i+=step)out.push([+c[i][1].toFixed(5),+c[i][0].toFixed(5)]);const l=c[c.length-1];out.push([+l[1].toFixed(5),+l[0].toFixed(5)]);return out}
+
 function fm(x){
  x=Math.max(1,Math.round(x));
  return x<60?x+' د':Math.floor(x/60)+' س '+x%60+' د';
@@ -1888,14 +1910,18 @@ async function calc(){
  notice.textContent='جاري حساب الطريق...';
 
  try{
-   const r=await route(start,end);
+   const rs=await routes(start,end);
+   if(routeIdx>=rs.length)routeIdx=0;
+   const r=rs[routeIdx];
 
    routeKm=r.distance/1000;
    routeMin=r.duration/60;
 
-   line=L.geoJSON(r.geometry,{
-     style:{weight:5}
-   }).addTo(map);
+   line=L.featureGroup();
+   rs.forEach((x,i)=>{if(i===routeIdx)return;L.geoJSON(x.geometry,{style:{weight:6,color:'#94a3b8',opacity:.75}}).on('click',()=>{routeIdx=i;calc()}).addTo(line)});
+   L.geoJSON(r.geometry,{style:{weight:7,color:'#078a63',opacity:.95}}).addTo(line);
+   line.addTo(map);
+   routeChips();
 
    map.fitBounds(line.getBounds(),{
      padding:[35,35]
@@ -2010,6 +2036,8 @@ order.onclick=async()=>{
     price:Number(selected.dataset.price),
     distanceKm:Number(routeKm||0),
     tripMinutes:Number(routeMin||0),
+    routeIndex:routeIdx,
+    routeCoords:routeCoords(),
     extras:{
       extraDestination:extraDestinationCheck.checked ? (extraDestinationText.value.trim()+(extraDestinationText.dataset.lat?' | '+extraDestinationText.dataset.lat+','+extraDestinationText.dataset.lng:'')) : '',
       stop:stopCheck.checked ? stopText.value.trim() : '',

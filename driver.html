@@ -2972,6 +2972,8 @@ startTripBtn.onclick=async()=>{
   finishTripBtn.disabled=false;
   if(currentRideId) await db.ref('rides/'+currentRideId).update({status:'started',startedAt:Date.now()});
 
+  // 2026-12-31: الطريق اللي اختاره الزبون (اذا موجود)
+  try{if(currentRideId){const rc=(await db.ref('rides/'+currentRideId+'/routeCoords').once('value')).val();if(Array.isArray(rc)&&rc.length>1){const layer=L.polyline(rc,{color:'#f2b544',weight:6,opacity:.95}).addTo(map);map.fitBounds(layer.getBounds(),{padding:[30,30]});return}}}catch(_e){}
   fetch(`https://router.project-osrm.org/route/v1/driving/${customer.getLatLng().lng},${customer.getLatLng().lat};${destination.getLatLng().lng},${destination.getLatLng().lat}?overview=full&geometries=geojson`)
     .then(r=>r.json()).then(j=>{
       if(j.code==='Ok'){
