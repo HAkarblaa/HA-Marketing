@@ -45,6 +45,7 @@
     showReport(['accepted', 'arrived', 'started'].indexOf(st) >= 0);
     if (st === 'searching') { setChip(''); return; }
     if (st === 'arrived') { setChip('📍 ' + WHO + ' <b>وصل</b> — اطلع عليه', true); return; }
+    if (st === 'finished') offerPay(ride);
     if (st === 'finished' || st === 'cancelled' || st === 'rejected') { setChip(''); showReport(false); return; }
     if (!dl) { if (st === 'accepted') setChip('✅ ' + WHO + ' قبل طلبك وبالطريق'); return; }
     var target = st === 'started' ? ride.destination : ride.pickup; if (!target) return;
@@ -83,6 +84,42 @@
       send(pick, s.querySelector('#haRepTx').value.trim()).then(function () { s.remove(); toast('✅ وصل بلاغك للإدارة، راح نتابعه'); })
         .catch(function () { btn.disabled = false; btn.textContent = 'تعذر الإرسال، جرّب مرة ثانية'; });
     };
+  }
+  // 2026-12-31: الدفع من المحفظة بآخر الرحلة
+  function api(fn, body) {
+    var KEYA = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+    var tok = null; try { tok = JSON.parse(localStorage.getItem('ha-marketing-auth')).access_token; } catch (e) {}
+    if (!tok) return Promise.reject(new Error('سجّل دخول'));
+    return fetch('https://marketing.hakrb.cc/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEYA, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(String(j.message || 'تعذر').replace(/^.*?ERROR:\s*/, '')); return j; }); });
+  }
+  var payShown = {};
+  function offerPay(ride) {
+    var id = curId, price = Math.round(+ride.price || 0), to = ride.driverSbId;
+    if (!id || payShown[id] || !to || price < 250 || ride.paidWallet) return;
+    try { if (localStorage.getItem('ha_wpaid_' + id)) return; } catch (e) {}
+    payShown[id] = 1;
+    api('ha_wallet_me').then(function (w) {
+      var bal = +w.balance || 0, f = function (v) { return Math.round(v).toLocaleString('en-US'); };
+      var s = document.createElement('div'); s.id = 'haPaySheet'; s.setAttribute('data-hm-keep', '');
+      s.style.cssText = 'position:fixed;inset:auto 0 0 0;z-index:99990;display:flex;justify-content:center;padding:0 10px 10px';
+      s.innerHTML = '<div style="background:#fff;width:min(460px,100%);border-radius:20px;box-shadow:0 -6px 30px #0003;padding:14px;font-family:inherit">' +
+        '<b style="font-size:15px">💳 الدفع للسائق</b><div style="color:#64748b;font-size:13px;margin:4px 0 10px">الأجرة <b style="color:#0f172a">' + f(price) + ' د.ع</b> • رصيدك ' + f(bal) + ' د.ع</div>' +
+        (bal >= price ? '<button id="haPayGo" type="button" style="width:100%;height:46px;border:0;border-radius:12px;background:#078a63;color:#fff;font:800 14px inherit">ادفع من المحفظة</button>'
+          : '<a href="wallet.html" style="display:block;text-align:center;text-decoration:none;height:46px;line-height:46px;border-radius:12px;background:#ecfdf5;color:#047857;font:800 14px inherit">رصيدك ما يكفي — اشحن المحفظة</a>') +
+        '<button id="haPayCash" type="button" style="width:100%;height:42px;margin-top:6px;border:0;border-radius:12px;background:#f1f5f9;color:#334155;font:800 13px inherit">دفعت كاش</button></div>';
+      document.body.appendChild(s);
+      var close = function () { s.remove(); try { localStorage.setItem('ha_wpaid_' + id, '1'); } catch (e) {} };
+      s.querySelector('#haPayCash').onclick = close;
+      var go = s.querySelector('#haPayGo');
+      if (go) go.onclick = function () {
+        go.disabled = true; go.textContent = 'جاري الدفع…';
+        api('ha_wallet_pay', { p_to: to, p_amount: price, p_kind: isDelivery ? 'delivery' : 'taxi', p_ref: 'ride:' + id, p_note: isDelivery ? 'توصيل' : 'تكسي' }).then(function () {
+          try { firebase.database().ref('rides/' + id).update({ paidWallet: true, paidWalletAt: Date.now() }); } catch (e) {}
+          close(); toast('✅ انْدفعت ' + f(price) + ' د.ع من المحفظة');
+        }).catch(function (e) { go.disabled = false; go.textContent = e.message || 'تعذر الدفع'; });
+      };
+    }).catch(function () { payShown[id] = 0; });
   }
   function toast(t) { var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:10070;background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font:700 13px inherit'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3000); }
   function send(reason, details) {

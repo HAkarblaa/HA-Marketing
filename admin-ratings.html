@@ -1,28 +1,52 @@
-<!doctype html><html lang="ar" dir="rtl"><head>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
 <meta charset="utf-8">
-<!-- HA: account required for app pages -->
-<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate strong{font-size:24px}#haAccountGate p{max-width:420px;line-height:1.8}#haAccountGate button,#haAccountGate a{border:0;border-radius:12px;padding:12px 22px;background:#111;color:#fff;text-decoration:none;font:inherit;cursor:pointer}#haAccountGate [hidden]{display:none!important}</style>
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
 <script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
 <noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
-<script src="ha-account-gate.js?v=20261008-required1"></script>
-
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة التقييمات - HA Marketing</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:#f3f6f8;color:#15304b}.wrap{width:min(1050px,95%);margin:22px auto}.top{display:flex;justify-content:space-between;gap:10px}.top a{background:#fff;color:#087f61;text-decoration:none;padding:10px 14px;border-radius:12px}.card{background:#fff;border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 8px 24px #15304b0c}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.stars{color:#f6aa00}.muted{color:#657684}.danger{border:0;border-radius:10px;background:#b72d45;color:#fff;padding:9px 12px;cursor:pointer}</style></head><body>
-<div class="wrap"><div class="top"><a href="admin-panel.html">← لوحة الإدارة</a><h1>⭐ إدارة التقييمات</h1><a href="index.html">الرئيسية</a></div><div id="gate" class="card">جاري التحقق...</div><div id="list"></div></div>
-<script>
-const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.href='login.html';return}const {data:ok}=await db.rpc('is_super_admin');if(!ok){gate.textContent='هذه الصفحة للأدمن الرئيسي فقط.';return}gate.textContent='✅ صلاحية الأدمن الرئيسي فعالة';load()})();
-async function load(){const {data,error}=await db.from('app_ratings').select('*').order('created_at',{ascending:false}).limit(300);if(error){list.innerHTML='<div class="card">'+esc(error.message)+'</div>';return}list.innerHTML=(data||[]).map(x=>`<div class="card"><div class="row"><b>${esc(x.target_type)} — ${esc(x.target_key)}</b><span class="stars">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</span></div><div>${esc(x.comment||'بدون تعليق')}</div><div class="row"><small class="muted">${new Date(x.created_at).toLocaleString('ar-IQ')}</small><button class="danger" onclick="del(${x.id})">حذف التقييم</button></div></div>`).join('')||'<div class="card">لا توجد تقييمات بعد.</div>'}
-async function del(id){if(!confirm('حذف هذا التقييم؟'))return;const {error}=await db.from('app_ratings').delete().eq('id',id);if(error)return alert(error.message);load()}
-</script><style id="ha-hide-messages-ui">
-/* Hide messaging entry points, including links added after page load. */
-html body :is(#haMessagingHiddenOverride#haMessagingHiddenOverride,
-a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-premium,
-#driverChatBtn,#deliveryChatBtn,#chatDriverBtn,#driverChatSheet,#deliveryChatSheet,#chatSheet,
-[data-ha-messaging-hidden],[data-filter="chat"],.item[data-type="chat"]){display:none!important;visibility:hidden!important;pointer-events:none!important}
-html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
-html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>التقييمات الواطية - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;border:1px solid #e2e8f0!important;background:#fff!important;color:#334155!important;border-radius:12px!important;padding:9px!important;font:800 13px inherit!important}.tabs button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+.it{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:10px}
+.it .h{display:flex;align-items:center;gap:10px}.it .av{font-size:24px}.it .t{flex:1;min-width:0}.it .t b{display:block;font-size:15px}.it .t small{color:#64748b;font-size:12px}
+.sc{font-size:20px;font-weight:900;color:#b91c1c;text-align:center;min-width:56px}.sc small{display:block;font-size:11px;color:#64748b;font-weight:700}
+.sc.mid{color:#c2410c}
+.cm{margin-top:8px;background:#fef2f2;border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.8;color:#7f1d1d}
+.ac{display:flex;gap:6px;margin-top:8px}.ac a{flex:1;text-align:center;text-decoration:none;border:1px solid #e2e8f0;border-radius:10px;padding:8px;font-size:12.5px;font-weight:800;color:#078a63;background:#f8fafc}
+.empty{text-align:center;color:#64748b;padding:24px;background:#fff;border-radius:14px;border:1px solid #e2e8f0}
 </style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>⭐ التقييمات الواطية</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<p style="color:#64748b;font-size:12.5px;margin:0 0 8px">اللي معدل آخر 10 تقييمات إلهم واطي (3 تقييمات أو أكثر). يوصلك إشعار إذا واحد نزل معدله لـ 2.5 أو أقل.</p>
+<div class="tabs" data-hm-keep><button data-m="2.5" class="on">🔴 واطي كلش (2.5 أو أقل)</button><button data-m="3.5">🟠 تحت 3.5</button></div>
+<div id="list"></div>
+</div>
+</main>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TY={driver:['🚕','سائق'],person:['👤','حساب'],service_provider:['🛠️','فني / خدمة'],product:['📦','منتج'],rental:['🏠','إيجار']};
+let M=2.5;
+function link(x){if(x.type==='driver'||x.type==='person')return `<a href="pro.html?u=${encodeURIComponent(x.key)}">الملف</a><a href="messages.html?to=${encodeURIComponent(x.key)}">💬 راسله</a><a href="admin-users.html">الحسابات</a>`;
+  if(x.type==='rental')return '<a href="admin-rentals.html">الإيجارات</a>';if(x.type==='product')return '<a href="admin-shop.html">المتاجر</a>';if(x.type==='service_provider')return '<a href="admin-services.html">الخدمات</a>';return ''}
+async function load(){$('list').innerHTML='<div class="empty">جاري التحميل…</div>';
+  const {data,error}=await db.rpc('ha_admin_low_ratings',{p_max:M});
+  if(error){if(/allowed/i.test(error.message)){$('denied').hidden=false;return}$('list').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
+  $('app').hidden=false;
+  $('list').innerHTML=data.length?data.map(x=>{const t=TY[x.type]||['⭐',x.type];return `<div class="it"><div class="h"><div class="av">${t[0]}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(t[1])} • ${x.n} تقييم • آخر تقييم ${new Date(x.last_at).toLocaleDateString('en-GB')}</small></div><div class="sc ${+x.avg>2.5?'mid':''}">${(+x.avg).toFixed(1)}<small>من 5</small></div></div>${(x.comments||[]).length?`<div class="cm">${x.comments.map(c=>'⭐'.repeat(c.r)+' — '+esc(c.c)).join('<br>')}</div>`:''}<div class="ac">${link(x)}</div></div>`}).join(''):'<div class="empty">🎉 ماكو أحد تقييمه واطي</div>'}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;M=+b.dataset.m;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));load()};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-ratings.html');return}load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>

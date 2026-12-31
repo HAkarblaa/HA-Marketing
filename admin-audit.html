@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سجل الأدمنية - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.fl{display:flex;gap:6px;margin-bottom:10px}.fl select,.fl input{flex:1;min-width:0;height:42px;border:1px solid #cbd5e1;border-radius:12px;padding:0 10px;font:600 13px inherit;background:#fff}
+.ev{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.ev .h{display:flex;gap:8px;align-items:flex-start}.ev .i{font-size:20px;line-height:1}.ev .t{flex:1;min-width:0}
+.ev b{font-size:14px}.ev .w{color:#64748b;font-size:12px;margin-top:2px}
+.ev .c{margin-top:6px;font-size:12px;color:#334155;background:#f8fafc;border-radius:10px;padding:6px 8px;line-height:1.7;word-break:break-word}
+.ev .c span{display:inline-block;margin-left:8px}.ev .c i{font-style:normal;color:#64748b}
+.del b{color:#b91c1c}
+.more{display:block;width:100%;margin:8px 0;height:42px;border:1px solid #cbd5e1!important;background:#fff!important;color:#334155!important;border-radius:12px!important;font:800 13px inherit!important}
+.empty{text-align:center;color:#64748b;padding:24px;background:#fff;border-radius:14px;border:1px solid #e2e8f0}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🧾 سجل الأدمنية</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="fl" data-hm-keep><select id="adm"><option value="">كل الأدمنية</option></select><input id="q" placeholder="🔎 بحث (اسم، رقم، شي تغيّر)"></div>
+<div id="list"></div>
+<button class="more" id="more" hidden data-hm-keep>عرض أقدم</button>
+</div>
+</main>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T={app_admins:['🛡️','صلاحية أدمن'],app_admin_permissions:['🔑','أقسام أدمن'],shop_admin_permissions:['🔑','أقسام المتاجر لأدمن'],ha_plan_settings:['🎟️','إعدادات الباقات'],ha_transport_settings:['🚕','عمولة النقل'],home_ticker_news:['📰','شريط الأخبار'],home_slider_images:['🖼️','صور الرئيسية'],shop_coupons:['🏷️','كوبون'],shop_delivery_fees:['🚚','أجور توصيل'],balance_recharge_codes:['💳','كود شحن'],ha_access_codes:['🎫','كود باقة'],ha_tournaments:['🏆','بطولة'],service_categories:['🛠️','قسم خدمات'],product_categories:['📦','قسم منتجات'],study_materials:['📚','مادة دراسية'],study_banners:['📚','بانر الدراسة'],employees:['👷','موظف'],profiles:['👤','حساب'],ha_user_plans:['🎟️','باقة مستخدم'],ha_work_docs:['📎','وثيقة شغل'],ha_signup_codes:['🆕','تفعيل حساب'],ha_login_codes:['🔐','دخول جهاز جديد'],ha_rentals:['🏠','إيجار'],ha_classifieds:['🏷️','إعلان بيع'],transport_profiles:['🚗','سائق'],transport_directory:['📒','دليل النقل'],service_providers:['🛠️','فني'],shop_businesses:['🏪','متجر'],products:['📦','منتج'],ha_reports:['🚩','بلاغ'],role_balances:['💰','رصيد صلاحية'],study_access_profiles:['🎓','حساب دراسي'],ha_code_requests:['🎫','طلب كود'],password_reset_requests:['🔑','استرجاع حساب'],ha_profile_posts:['📝','منشور'],shop_orders:['🛒','طلب متجر'],service_requests:['🧰','طلب خدمة'],ha_wallet_tx:['💳','المحفظة']};
+const OP={insert:'أضاف',update:'عدّل',delete:'حذف'};
+const F={status:'الحالة',is_active:'فعّال',name:'الاسم',title:'العنوان',full_name:'الاسم',amount:'المبلغ',price:'السعر',balance:'الرصيد',approval_status:'الموافقة',commission_pct:'العمولة %',note:'ملاحظة',admin_note:'ملاحظة الإدارة',employee_status:'حالة الموظف',account_type:'نوع الحساب',is_super_admin:'أدمن رئيسي',role_type:'النوع',kind:'النوع',code:'الكود',phone:'الهاتف',username:'المعرف',governorate:'المحافظة',banned_until:'ممنوع لحد',is_verified:'موثّق',message:'الرسالة'};
+const V={approved:'مقبول',rejected:'مرفوض',pending:'ينتظر',ok:'مقبول',true:'نعم',false:'لا',verified:'تم',sent:'انبعث',cancelled:'ملغي',completed:'مكتمل',delivered:'انوصل',topup:'شحن',adjust:'سحب'};
+const ph=p=>{p=String(p||'');return p.startsWith('964')?'0'+p.slice(3):p.startsWith('98')?'0'+p.slice(2):p};
+let rows=[],last=null,tq;
+const A={ban:['⛔','منع حساب'],unban:['✅','رفع منع'],delete:['🗑️','حذف حساب'],purge:['💀','حذف نهائي لحساب'],purge_deleted:['💀','مسح الحسابات المحذوفة'],plan_set:['🎟️','إعطاء باقة'],plan_required:['🎟️','تغيير إلزام باقة'],'2fa_fail':['🔐','غلط بالمصادقة'],'2fa_reset':['🔐','تصفير المصادقة'],view_report_evidence:['🚩','فتح أدلة بلاغ']};
+function line(e){if(!(e.detail||{}).table){const k=String(e.action||'');const a=A[k]||(k.startsWith('delete_')?['🗑️','حذف '+k.slice(7)]:['📝',k]);
+  const tgt=e.target_name?` ← <b>${esc(ph(e.target_name))}</b>`:'';const dd=e.detail&&typeof e.detail==='object'?Object.keys(e.detail).slice(0,5).map(x=>`<span><i>${esc(F[x]||x)}:</i> ${esc(String(e.detail[x]).slice(0,80))}</span>`).join(''):'';
+  return `<div class="ev ${/delete|purge|ban/.test(k)?'del':''}"><div class="h"><div class="i">${a[0]}</div><div class="t"><b>${esc(e.admin_name||'أدمن')}</b> — <b>${esc(a[1])}</b>${tgt}<div class="w">${new Date(e.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div></div>${dd?`<div class="c">${dd}</div>`:''}</div>`}
+  const d=e.detail||{},t=T[d.table]||['📝',d.table||e.action],op=d.op||(e.action.split(':')[1]||''),ch=d.changes||{};
+  const who=esc(e.admin_name||'أدمن'),tgt=e.target_name?` ← <b>${esc(ph(e.target_name))}</b>`:'';
+  const c=Object.keys(ch).slice(0,8).map(k=>`<span><i>${esc(F[k]||k)}:</i> ${esc(V[ch[k]]||ch[k])}</span>`).join('');
+  return `<div class="ev ${op==='delete'?'del':''}"><div class="h"><div class="i">${t[0]}</div><div class="t"><b>${who}</b> ${OP[op]||esc(op)} <b>${esc(t[1])}</b>${tgt}<div class="w">${new Date(e.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${d.id?' • #'+esc(d.id):''}</div></div></div>${c?`<div class="c">${c}</div>`:''}</div>`}
+async function load(reset){if(reset){rows=[];last=null}
+  const {data,error}=await db.rpc('ha_admin_audit_list',{p_before:last,p_admin:$('adm').value||null,p_q:$('q').value.trim()||null,p_limit:80});
+  if(error){if(/allowed/i.test(error.message)){$('denied').hidden=false;return}$('list').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
+  $('app').hidden=false;rows=rows.concat(data);if(data.length)last=data[data.length-1].id;
+  $('list').innerHTML=rows.length?rows.map(line).join(''):'<div class="empty">ماكو شي مسجّل بعد</div>';$('more').hidden=data.length<80}
+$('adm').onchange=()=>load(true);$('q').oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>load(true),400)};$('more').onclick=()=>load(false);
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-audit.html');return}
+  const {data:ad}=await db.rpc('ha_admin_audit_admins');(ad||[]).forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=a.name||'أدمن';$('adm').appendChild(o)});load(true)})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

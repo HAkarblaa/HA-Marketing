@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المحافظ - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}@media(min-width:700px){.kp{grid-template-columns:repeat(4,1fr)}}
+.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px}.kp b{display:block;font-size:18px}.kp small{color:#64748b;font-size:12px;font-weight:700}.kp .g{background:#ecfdf5;border-color:#a7f3d0}.kp .g b{color:#047857}
+.box{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:10px}.box h3{margin:0 0 8px;font-size:15px}
+.box input{width:100%;box-sizing:border-box;height:44px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px;font:600 14px inherit}
+.u{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9}.u:first-child{border-top:0}.u .t{flex:1;min-width:0}.u .t b{display:block;font-size:14px}.u .t small{color:#64748b;font-size:12px}
+.u .b{font-weight:900;color:#047857;font-size:14px}
+html body .u button{border:0!important;border-radius:10px!important;background:#078a63!important;color:#fff!important;padding:8px 12px!important;font:800 12.5px inherit!important}
+.tx{display:flex;gap:8px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:13px}.tx:first-child{border-top:0}.tx .t{flex:1;min-width:0}.tx small{color:#64748b;font-size:11.5px;display:block}.tx .a{font-weight:900;direction:ltr}.p{color:#047857}.m{color:#b91c1c}
+#dlg{position:fixed;inset:0;background:#0007;z-index:10080;display:flex;align-items:flex-end;justify-content:center}#dlg[hidden]{display:none}
+#dlg .c{background:#fff;width:min(480px,100%);border-radius:22px 22px 0 0;padding:16px}
+#dlg input{width:100%;box-sizing:border-box;height:46px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px;font:600 15px inherit;margin-top:8px}
+#dlg .r{display:flex;gap:8px;margin-top:10px}
+html body #dlg .r button{flex:1;height:46px;border:0!important;border-radius:12px!important;font:800 14px inherit!important;background:#078a63!important;color:#fff!important}
+html body #dlg .r button.m2{background:#b91c1c!important}html body #dlg .r button.l{background:#f1f5f9!important;color:#334155!important}
+.empty{text-align:center;color:#64748b;padding:14px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>💳 المحافظ</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="kp" id="kp"></div>
+<div class="box"><h3>🔎 شحن أو سحب لحساب</h3><input id="q" placeholder="رقم الهاتف أو الاسم أو @المعرف" autocomplete="off"><div id="users" style="margin-top:6px"></div></div>
+<div class="box"><h3>🧾 آخر الحركات</h3><div id="recent"></div></div>
+</div>
+</main>
+<div id="dlg" hidden data-hm-keep><div class="c"><b id="dn"></b><div style="color:#64748b;font-size:12.5px" id="db"></div>
+<input id="da" type="number" inputmode="numeric" min="250" step="250" placeholder="المبلغ (د.ع)"><input id="dt" maxlength="100" placeholder="ملاحظة (مثلاً: دفع كاش)">
+<div class="r"><button id="dAdd" type="button">➕ شحن</button><button id="dSub" class="m2" type="button">➖ سحب</button></div><div class="r"><button id="dX" class="l" type="button">إلغاء</button></div></div></div>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>Math.round(+v||0).toLocaleString('en-US')+' د.ع';
+const ph=p=>{p=String(p||'');return p.startsWith('964')?'0'+p.slice(3):p.startsWith('98')?'0'+p.slice(2):p};
+const K={topup:'شحن',adjust:'سحب',pay:'دفع',receive:'استلام',refund:'استرجاع'};
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+let U=[],SEL=null,tq;
+async function load(){const {data,error}=await db.rpc('ha_admin_wallet_overview',{p_q:$('q').value.trim()||null});
+  if(error){if(/allowed/i.test(error.message)){$('denied').hidden=false;return}toast(error.message);return}
+  $('app').hidden=false;
+  $('kp').innerHTML=`<div class="g"><b>${money(data.total)}</b><small>مجموع أرصدة الناس</small></div><div><b>${data.wallets}</b><small>محفظة بيها رصيد</small></div><div><b>${money(data.topup_30)}</b><small>شحن آخر 30 يوم</small></div><div><b>${money(data.fees_30)}</b><small>عمولات آخر 30 يوم</small></div>`;
+  U=data.users||[];$('users').innerHTML=$('q').value.trim()?(U.length?U.map((u,i)=>`<div class="u"><div class="t"><b>${esc(u.name||'بدون اسم')}</b><small>${esc(ph(u.phone))}${u.username?' • @'+esc(u.username):''}</small></div><div class="b">${money(u.balance)}</div><button data-i="${i}" data-hm-keep>شحن/سحب</button></div>`).join(''):'<div class="empty">ما لكينا أحد</div>'):'';
+  $('recent').innerHTML=(data.recent||[]).length?data.recent.map(t=>`<div class="tx"><div class="t"><b>${esc(t.name)}</b> — ${esc(K[t.kind]||t.kind)}${t.cp_name?(t.kind==='pay'?' لـ ':' من ')+esc(t.cp_name):''}<small>${new Date(t.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${+t.fee?' • عمولة '+money(t.fee):''}${t.note?' • '+esc(t.note):''}</small></div><div class="a ${t.amount>0?'p':'m'}">${t.amount>0?'+':''}${Math.round(t.amount).toLocaleString('en-US')}</div></div>`).join(''):'<div class="empty">ماكو حركات بعد</div>'}
+$('q').oninput=()=>{clearTimeout(tq);tq=setTimeout(load,400)};
+$('users').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;SEL=U[+b.dataset.i];$('dn').textContent=SEL.name||'حساب';$('db').textContent=ph(SEL.phone)+' • الرصيد '+money(SEL.balance);$('da').value='';$('dt').value='';$('dlg').hidden=false;$('da').focus()};
+$('dX').onclick=()=>$('dlg').hidden=true;
+async function go(sign){const a=Math.round(+$('da').value||0);if(a<=0)return toast('اكتب المبلغ');
+  if(!confirm((sign>0?'تشحن ':'تسحب ')+money(a)+(sign>0?' لـ ':' من ')+(SEL.name||'هذا الحساب')+'؟'))return;
+  const {data,error}=await db.rpc('ha_admin_wallet_add',{p_user:SEL.id,p_amount:sign*a,p_note:$('dt').value.trim()||null});
+  if(error)return toast(String(error.message).replace(/^.*?ERROR:\s*/,''));toast('✅ الرصيد هسه '+money(data));$('dlg').hidden=true;load()}
+$('dAdd').onclick=()=>go(1);$('dSub').onclick=()=>go(-1);
+const q0=new URLSearchParams(location.search).get('q');if(q0)$('q').value=q0;
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-wallet.html');return}load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

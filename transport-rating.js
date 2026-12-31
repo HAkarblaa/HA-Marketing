@@ -57,6 +57,13 @@
         [`${role}RatingComment`]:note,
         [`${role}RatingAt`]:firebase.database.ServerValue.TIMESTAMP
       });
+      // 2026-12-31: نحفظ التقييم بالسيرفر هم (حتى الإدارة تشوف التقييمات الواطية)
+      try{const r=(await firebase.database().ref('rides/'+rideId).once('value')).val()||{};
+        const target=role==='customer'?r.driverSbId:r.customerSbId;
+        const tok=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null')?.access_token;
+        const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+        if(target&&tok)fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_ride_rate',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({p_ride:rideId,p_target:target,p_role:role,p_rating:score,p_comment:note||null})}).catch(()=>{});
+      }catch(_e){}
       ov.remove();
       alert('تم إرسال التقييم، شكراً.');
     };
