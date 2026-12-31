@@ -264,30 +264,68 @@ html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .botto
 </style>
 <script>HAHumanCheck.mount(document.getElementById('humanBox'));</script>
 <script>
-/* 2026-12-31: إنشاء حساب مختصر — الاسم، رقم الموبايل، الرمز السري بس. الباقي يكمّله من «حسابي» بعدين. */
+/* 2026-12-31: إنشاء حساب مرتب — اسم، معرّف، موبايل، رمز وتأكيده. فحص فوري للمعرّف والرقم + زر إظهار الرمز. */
 (function(){
-  function hide(id){const el=document.getElementById(id);if(!el)return;
-    const box=el.closest('.field,.form-group,.input-group,.row,.grid2,.two')||el;
-    const tgt=(box===el&&el.parentElement&&el.parentElement.tagName==='LABEL')?el.parentElement:box;tgt.style.display='none';
-    for(const sib of [tgt.previousElementSibling,tgt.nextElementSibling]){if(!sib)continue;
-      if(sib.tagName==='LABEL'&&(sib.htmlFor===id||!sib.querySelector('input,select'))&&!sib.htmlFor||sib.htmlFor===id)sib.style.display='none';
-      if(/^(SMALL|P)$/.test(sib.tagName)&&!sib.id&&sib.textContent.length<140&&sib===tgt.nextElementSibling)sib.style.display='none';}
-    document.querySelectorAll('label[for="'+id+'"]').forEach(l=>l.style.display='none');}
-  function run(){['age','gender','governorate','username','confirm_password'].forEach(hide);
-    [...document.querySelectorAll('p,small,div,span')].forEach(x=>{if(x.children.length)return;const t=x.textContent;
-      if(/اكتب جميع بيانات/.test(t))x.textContent='3 خانات بس وتبدي. باقي معلوماتك تكمّلها بعدين من «حسابي».';
-      else if(/6 إلى 40 خانة/.test(t))x.style.display='none';});
-    const w=[...document.querySelectorAll('div,section')].find(x=>/تأكيد واتساب معطّل/.test(x.textContent)&&x.textContent.length<260);if(w)w.style.display='none';}
+  const css=`#age,#gender,#governorate,.sub,.note,.wa{display:none!important}
+  .rg-lbl-hide{display:none!important}
+  .rg-wrap{position:relative}
+  .rg-wrap input{padding-left:46px!important}
+  .rg-wrap button.rg-eye.rg-eye.rg-eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:38px!important;height:38px;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:19px;line-height:38px;color:#64748b!important;border-radius:10px!important;background-image:none!important;min-height:0!important}
+  .rg-st{font-size:13px;font-weight:800;margin-top:6px;min-height:0}
+  .rg-st:empty{display:none}
+  .rg-st{background:none!important;padding:0!important;border:0!important}.rg-st.rg-g{color:#078a63}.rg-st.rg-b{color:#c62828}.rg-st.wait{color:#94a3b8}
+  input.rg-ok{border-color:#078a63!important}input.rg-bad{border-color:#c62828!important}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  function $(id){return document.getElementById(id)}
+  function stLine(inp){let d=inp.parentElement.classList.contains('rg-wrap')?inp.parentElement:inp;let n=d.nextElementSibling;
+    if(!n||!n.classList.contains('rg-st')){n=document.createElement('div');n.className='rg-st';d.after(n)}return n}
+  function setSt(inp,cls,txt){const n=stLine(inp);n.className='rg-st '+({ok:'rg-g',bad:'rg-b'}[cls]||cls||'');n.textContent=txt||'';
+    inp.classList.toggle('rg-ok',cls==='ok');inp.classList.toggle('rg-bad',cls==='bad')}
+  function eye(inp){const w=document.createElement('div');w.className='rg-wrap';inp.before(w);w.appendChild(inp);
+    const b=document.createElement('button');b.type='button';b.className='rg-eye';b.setAttribute('data-hm-keep','1');b.textContent='👁️';b.setAttribute('aria-label','إظهار الرمز');
+    b.onclick=()=>{const sh=inp.type==='password';inp.type=sh?'text':'password';b.textContent=sh?'🙈':'👁️'};w.appendChild(b)}
+  let tmr={},seq={};
+  function check(kind){const inp=$(kind);const raw=inp.value.trim();clearTimeout(tmr[kind]);
+    let val='';
+    if(kind==='username'){if(!raw){setSt(inp);return}
+      if(!/^[\x21-\x7E]{6,40}$/.test(raw)){setSt(inp,'bad',/\s/.test(raw)?'❌ بدون مسافات':(/[^\x21-\x7E]/.test(raw)?'❌ حروف إنكليزية وأرقام بس':'❌ 6 خانات أو أكثر'));return}
+      val=raw}
+    else{if(!raw){setSt(inp);return}const n=normalizePhone(raw);
+      if(!validPhone(n)){setSt(inp,'bad',toLatin(raw).replace(/\D/g,'').length<11?'':'❌ الرقم غير صحيح');if(toLatin(raw).replace(/\D/g,'').length<11)inp.classList.remove('rg-bad');return}
+      val=n}
+    setSt(inp,'wait','… جاري الفحص');const my=seq[kind]=(seq[kind]||0)+1;
+    tmr[kind]=setTimeout(async()=>{try{
+      const {data:r,error}=await db.rpc('ha_check_registration',{p_username:kind==='username'?val:'',p_phone:kind==='phone'?val:''});
+      if(my!==seq[kind])return;if(error||!r){setSt(inp);return}
+      const x=typeof r==='string'?JSON.parse(r):r;const taken=kind==='username'?x.username_taken:x.phone_taken;
+      setSt(inp,taken?'bad':'ok',taken?(kind==='username'?'❌ اسم المستخدم مأخوذ، جرّب غيره':'❌ الرقم مسجّل من قبل، سجّل دخول'):(kind==='username'?'✅ اسم المستخدم متاح':'✅ الرقم متاح'));
+    }catch(e){setSt(inp)}},450)}
+  function match(){const p=$('password').value,c=$('confirm_password').value;const inp=$('confirm_password');
+    if(!c){setSt(inp);return}setSt(inp,p===c?'ok':'bad',p===c?'✅ متطابق':'❌ غير متطابق')}
+  function pw(){const inp=$('password'),v=inp.value;if(!v){setSt(inp);return}
+    if(/\s/.test(v)||/[^\x21-\x7E]/.test(v))setSt(inp,'bad','❌ بدون مسافات أو حروف عربية');
+    else if(v.length<6)setSt(inp,'bad','❌ 6 خانات أو أكثر');else setSt(inp,'ok','✅ تمام');match()}
+  function run(){
+    document.querySelectorAll('#registerStep label').forEach(l=>{const n=l.nextElementSibling;if(n&&['age','gender','governorate'].includes(n.id))l.classList.add('rg-lbl-hide');
+      l.textContent=l.textContent.replace('الاسم الكامل *','الاسم').replace('المعرّف *','اسم المستخدم').replace('رقم الموبايل *','رقم الموبايل').replace('تأكيد الرقم السري *','إعادة كلمة السر').replace('الرقم السري *','كلمة السر')});
+    $('username').placeholder='مثال: hassan123';$('password').placeholder='';$('confirm_password').placeholder='';
+    $('phone').placeholder='07XXXXXXXXX';
+    eye($('password'));eye($('confirm_password'));
+    $('username').addEventListener('input',()=>check('username'));
+    $('phone').addEventListener('input',()=>check('phone'));
+    $('password').addEventListener('input',pw);$('confirm_password').addEventListener('input',match);
+  }
   window.collectAndValidate=function(){
     passError.textContent='';
-    const name=full_name.value.trim(),raw=phone.value.trim(),p=password.value;
+    const name=full_name.value.trim(),user=username.value.trim(),raw=phone.value.trim(),p=password.value,cp=confirm_password.value;
     if(name.length<2){alert('اكتب اسمك.');full_name.focus();return null}
+    if(!/^[\x21-\x7E]{6,40}$/.test(user)){alert('اسم المستخدم: 6 خانات أو أكثر، إنكليزي وأرقام، بدون مسافات.');username.focus();return null}
     const ph=normalizePhone(raw);
-    if(!validPhone(ph)){alert('اكتب رقم موبايل صحيح: عراقي يبدأ بـ 07 أو إيراني يبدأ بـ 09، ويتكون من 11 رقم.');phone.focus();return null}
-    if(!/^[\x21-\x7E]{6,72}$/.test(p)){passError.textContent='الرمز السري من 6 خانات أو أكثر، إنگليزي أو أرقام، بدون مسافات.';password.focus();return null}
+    if(!validPhone(ph)){alert('اكتب رقم موبايل صحيح يبدأ بـ 07 أو 09 ويتكون من 11 رقم.');phone.focus();return null}
+    if(!/^[\x21-\x7E]{6,72}$/.test(p)){passError.textContent='كلمة السر 6 خانات أو أكثر، بدون مسافات أو حروف عربية.';password.focus();return null}
+    if(p!==cp){passError.textContent='كلمة السر وإعادتها غير متطابقين.';confirm_password.focus();return null}
     const lp=localPhone(raw);
-    try{confirm_password.value=p}catch(e){}
-    return {name,age:null,gender:null,governorate:/^98/.test(ph)?'إيران':null,username:'ha'+ph,localPhone:lp,phone:normalizePhone(lp),password:p};
+    return {name,age:null,gender:null,governorate:/^98/.test(ph)?'إيران':null,username:user,localPhone:lp,phone:normalizePhone(lp),password:p};
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
