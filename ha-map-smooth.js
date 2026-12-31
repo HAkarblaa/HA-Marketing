@@ -45,15 +45,53 @@
       if (d > 3000) { orig.call(this, to); track(this); return this; } // قفزة كبيرة: بدون حركة
       var now = Date.now(), gap = this.__haLast ? now - this.__haLast : 1500;
       this.__haLast = now;
-      var dur = Math.max(400, Math.min(2500, gap * 0.9)), t0 = performance.now();
-      (function step(t) {
-        var k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        orig.call(self, L.latLng(from.lat + (to.lat - from.lat) * e, from.lng + (to.lng - from.lng) * e));
-        if (k < 1) self.__haRaf = requestAnimationFrame(step); else track(self);
-      })(t0);
+      var dur = Math.max(400, Math.min(2500, gap * 0.9));
       this.__haTarget = to;
+      var seq = this.__haSeq = (this.__haSeq || 0) + 1;
+      // 2026-12-31: السيارة تمشي على الشوارع (طريق OSRM بين النقطتين)، وإذا ما وصل الطريق تمشي خط مستقيم
+      roadPath(from, to, d, function (path) {
+        if (seq !== self.__haSeq) return; // وصل موقع أحدث
+        animate(self, path || [from, to], dur);
+      });
       return this;
     };
+
+    function animate(m, path, dur) {
+      var segs = [], total = 0;
+      for (var i = 1; i < path.length; i++) { var l = path[i - 1].distanceTo(path[i]); segs.push(l); total += l; }
+      if (!total) { orig.call(m, path[path.length - 1]); track(m); return; }
+      var t0 = performance.now(), lastHd = null;
+      (function step(t) {
+        var k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        var dist = total * e, j = 0;
+        while (j < segs.length - 1 && dist > segs[j]) { dist -= segs[j]; j++; }
+        var a = path[j], b = path[j + 1], f = segs[j] ? Math.min(1, dist / segs[j]) : 1;
+        orig.call(m, L.latLng(a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f));
+        if (m._icon && segs[j] > 2) { var hd = bearing(a, b).toFixed(0); if (hd !== lastHd) { m._icon.style.setProperty('--hd', hd + 'deg'); lastHd = hd; } }
+        if (k < 1) m.__haRaf = requestAnimationFrame(step); else track(m);
+      })(t0);
+    }
+
+    var lastAsk = 0, busy = false;
+    function roadPath(from, to, d, cb) {
+      // نسأل عن الطريق بس إذا الحركة أكثر من 20 م، ومو أكثر من مرة كل 3 ثواني
+      if (d < 20 || d > 2500 || busy || Date.now() - lastAsk < 3000 || !window.fetch) return cb(null);
+      lastAsk = Date.now(); busy = true;
+      var done = false, timer = setTimeout(function () { if (!done) { done = true; busy = false; cb(null); } }, 2500);
+      fetch('https://router.project-osrm.org/route/v1/driving/' + from.lng + ',' + from.lat + ';' + to.lng + ',' + to.lat + '?overview=full&geometries=geojson')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (done) return; done = true; clearTimeout(timer); busy = false;
+          var c = j && j.routes && j.routes[0] && j.routes[0].geometry && j.routes[0].geometry.coordinates;
+          var len = j && j.routes && j.routes[0] && j.routes[0].distance;
+          // نرفض الطريق إذا طويل بشكل غريب (مثلاً لفّة كاملة بسبب خطأ GPS)
+          if (!c || c.length < 2 || !len || len > d * 2.5 + 60) return cb(null);
+          var path = c.map(function (p) { return L.latLng(p[1], p[0]); });
+          path.unshift(from);
+          cb(path);
+        })
+        .catch(function () { if (!done) { done = true; clearTimeout(timer); busy = false; cb(null); } });
+    }
 
     // ── الشريط والمتابعة ──
     function goal(map, drv) {
