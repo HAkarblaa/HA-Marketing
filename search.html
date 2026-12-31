@@ -67,7 +67,7 @@ async function go(){const q=$('q').value.trim();history.replaceState(null,'',q?'
    +grp('👷 فنيين ومقدمي خدمات',(d.providers||[]).map(x=>row(x.owner?'pro.html?u='+x.owner:'services.html',x.image,'👷',x.name,[x.category,x.place].filter(Boolean).join(' • '),x.price?('من '+money(x.price)):'')),'services.html')
    +grp('🏠 إيجارات',(d.rentals||[]).map(x=>row('rentals.html?id='+x.id,rentImg(x.image),'🏠',x.title,x.place,money(x.price,x.currency)+' '+(PER[x.period]||''))),'rentals.html')
    +grp('🏷️ بيع وشراء',(d.classifieds||[]).map(x=>row('marketplace.html',clsImg(x.image),'🏷️',x.title,x.place,money(x.price,x.currency))),'marketplace.html')
-   +grp('👤 أشخاص',(d.people||[]).map(x=>row('pro.html?u='+x.id,x.avatar,'👤',x.name,x.username?'@'+x.username:'','',true)));
+   +grp('👤 أشخاص',(d.people||[]).map(x=>row('profile.html?u='+x.id,x.avatar,'👤',x.name,x.username?'@'+x.username:'','',true)));
   $('out').innerHTML=h||`<div class="none">🙁 ما لكينا شي لـ «${esc(q)}».<br>جرّب كلمة ثانية أو أقصر.</div>`}
 function bindHints(){const hb=$('hint');if(!hb)return;hb.innerHTML=HINTS.map(x=>`<button>${x}</button>`).join('');hb.onclick=e=>{const b=e.target.closest('button');if(b){$('q').value=b.textContent;go()}}}
 $('out').dataset.empty=$('out').innerHTML;bindHints();

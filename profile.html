@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الصفحة الشخصية - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.pf-hd{background:linear-gradient(135deg,#078a63,#06a271);color:#fff;border-radius:22px;padding:18px 14px 14px;text-align:center;position:relative}
+.pf-av{width:92px;height:92px;border-radius:50%;margin:0 auto 8px;background:rgba(255,255,255,.2);border:4px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:38px;font-weight:900;overflow:hidden}
+.pf-av img{width:100%;height:100%;object-fit:cover}
+.pf-hd h2{margin:0;font-size:20px;color:#fff}.pf-hd .u{font-size:13px;opacity:.9}
+.pf-hd .bio{font-size:13.5px;margin:8px auto 0;max-width:420px;line-height:1.7;opacity:.95}
+.pf-st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.pf-st div{background:rgba(255,255,255,.15);border-radius:14px;padding:8px 4px}.pf-st b{display:block;font-size:18px;color:#fff}.pf-st small{font-size:11.5px;color:#fff;opacity:.9}
+.pf-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pf-act a,.pf-act button{height:44px;border-radius:14px;border:0;font:800 14px 'HA Plex',Tahoma;display:grid;place-items:center;text-decoration:none;cursor:pointer}
+#pfFollow#pfFollow{background:#fff!important;color:#078a63!important;background-image:none!important}#pfFollow#pfFollow.on{background:rgba(255,255,255,.2)!important;color:#fff!important}
+#pfMsg#pfMsg,#pfEdit#pfEdit{background:rgba(255,255,255,.2)!important;color:#fff!important;background-image:none!important}
+.pf-new{background:#fff;border:1px solid #eef2f1;border-radius:20px;padding:12px;margin:12px 0}
+.pf-new textarea{width:100%;min-height:74px;border:0;background:#f4f8f6;border-radius:14px;padding:10px;font:15px 'HA Plex',Tahoma;resize:vertical;box-sizing:border-box}
+.pf-new .r{display:flex;align-items:center;gap:8px;margin-top:8px}
+.pf-new label{cursor:pointer;background:#f1f5f9;border-radius:12px;padding:9px 12px;font-weight:800;font-size:13px}
+#pfPost#pfPost{margin-inline-start:auto;background:#078a63!important;background-image:none!important;color:#fff!important;border:0;border-radius:12px;padding:10px 22px;font-weight:900;font-size:14px}
+.pf-prev{max-height:160px;border-radius:12px;margin-top:8px;display:none}
+.pf-post{background:#fff;border:1px solid #eef2f1;border-radius:20px;padding:12px;margin-bottom:10px}
+.pf-post .h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.pf-post .h .a{width:36px;height:36px;border-radius:50%;background:#078a63;color:#fff;display:grid;place-items:center;font-weight:900;overflow:hidden;flex:none}.pf-post .h .a img{width:100%;height:100%;object-fit:cover}
+.pf-post .h b{font-size:14px}.pf-post .h small{display:block;color:#94a3b8;font-size:11.5px}
+.pf-post .t{font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.pf-post img.im{width:100%;border-radius:14px;margin-top:8px;display:block}
+.pf-post .f{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px solid #f1f5f9;padding-top:8px}
+.pf-post .f button{border:0!important;background:none!important;background-image:none!important;box-shadow:none!important;font:800 14px 'HA Plex',Tahoma;color:#64748b!important;cursor:pointer;padding:4px 8px!important;width:auto!important;min-height:0!important;height:auto!important}
+.pf-post .f button.lk.on{color:#e11d48!important}.pf-post .f .del{margin-inline-start:auto;color:#dc2626!important}
+.pf-empty{text-align:center;color:#94a3b8;padding:30px 10px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="javascript:history.back()" aria-label="رجوع">→</a><h1 id="pfTtl">👤 الصفحة الشخصية</h1></header>
+<main class="ps-wrap">
+<div id="pfHd" class="pf-hd"><div class="pf-av">…</div></div>
+<div id="pfNew" class="pf-new" hidden><textarea id="pfText" maxlength="2000" placeholder="شنو ببالك؟ انشر بصفحتك…"></textarea><img id="pfPrev" class="pf-prev" alt=""><div class="r"><label data-hm-keep>🖼️ صورة<input id="pfImg" type="file" accept="image/*" hidden></label><button type="button" id="pfPost" data-hm-keep>نشر</button></div></div>
+<div id="pfList"></div>
+<button type="button" id="pfMore" class="ps-btn light" hidden style="width:100%">عرض المزيد</button>
+</main>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let U=null,ME=null,P=null,last=null,file=null;
+function ago(t){const s=(Date.now()-new Date(t))/1000;if(s<60)return 'هسة';if(s<3600)return 'قبل '+Math.floor(s/60)+' د';if(s<86400)return 'قبل '+Math.floor(s/3600)+' س';if(s<604800)return 'قبل '+Math.floor(s/86400)+' يوم';return new Date(t).toLocaleDateString('ar-IQ')}
+function av(p,big){return p.avatar?'<img alt="" src="'+esc(p.avatar)+'">':esc((p.name||'؟').charAt(0))}
+function head(d){const p=d.profile;P=p;$('pfTtl').textContent=d.me?'👤 صفحتي':'👤 '+(p.name||'');
+ $('pfHd').innerHTML='<div class="pf-av">'+av(p)+'</div><h2>'+esc(p.name)+'</h2>'+(p.username?'<div class="u">@'+esc(p.username)+(p.level?' • المستوى '+esc(p.level.level||p.level):'')+'</div>':'')+(p.bio?'<div class="bio">'+esc(p.bio)+'</div>':'')
+ +'<div class="pf-st"><div><b>'+d.count+'</b><small>منشور</small></div><div><b id="pfFw">'+(p.followers||0)+'</b><small>متابِع</small></div><div><b>'+(p.following||0)+'</b><small>يتابع</small></div></div>'
+ +(d.me?'<div class="pf-act" data-hm-keep><a id="pfEdit" href="account.html">✏️ تعديل الحساب</a><a id="pfMsg" href="messages.html">💬 رسائلي</a></div>'
+   :'<div class="pf-act" data-hm-keep><button type="button" id="pfFollow" class="'+(p.i_follow?'on':'')+'">'+(p.i_follow?'✓ تتابعه':'➕ متابعة')+'</button><a id="pfMsg" href="messages.html?to='+encodeURIComponent(p.id)+'">💬 رسالة</a></div>');
+ $('pfNew').hidden=!d.me;
+ const f=$('pfFollow');if(f)f.onclick=async()=>{const on=!f.classList.contains('on');f.disabled=true;const {error}=await db.rpc('ha_follow',{target:p.id,do_follow:on});f.disabled=false;if(error)return alert(error.message);f.classList.toggle('on',on);f.textContent=on?'✓ تتابعه':'➕ متابعة';$('pfFw').textContent=Math.max(0,(+$('pfFw').textContent)+(on?1:-1))};
+}
+function post(x,me){return '<div class="pf-post" data-id="'+x.id+'"><div class="h"><div class="a">'+av(P)+'</div><div><b>'+esc(P.name)+'</b><small>'+ago(x.created_at)+'</small></div></div>'+(x.body?'<div class="t">'+esc(x.body)+'</div>':'')+(x.image_url?'<img class="im" loading="lazy" alt="" src="'+esc(x.image_url)+'">':'')
+ +'<div class="f" data-hm-keep><button type="button" class="lk'+(x.liked?' on':'')+'">'+(x.liked?'❤️':'🤍')+' <span>'+x.likes+'</span></button>'+(me?'<button type="button" class="del">🗑️ حذف</button>':'')+'</div></div>'}
+async function load(more){
+ const {data,error}=await db.rpc('ha_profile_page',{p_user:U,p_before:more?last:null});
+ if(error){$('pfList').innerHTML='<div class="ps-card">'+esc(error.message)+'</div>';return}
+ if(data.blocked||data.missing){$('pfHd').innerHTML='<h2>هذي الصفحة مو متوفرة</h2>';$('pfList').innerHTML='';return}
+ if(!more)head(data);
+ const ps=data.posts||[];last=ps.length?ps[ps.length-1].id:last;
+ const h=ps.map(x=>post(x,data.me)).join('');
+ if(more)$('pfList').insertAdjacentHTML('beforeend',h);else $('pfList').innerHTML=h||'<div class="pf-empty">'+(data.me?'ما نشرت شي بعد. اكتب أول منشور ✍️':'ماكو منشورات بعد')+'</div>';
+ $('pfMore').hidden=ps.length<20;
+}
+$('pfMore').onclick=()=>load(true);
+$('pfList').onclick=async e=>{const card=e.target.closest('.pf-post');if(!card)return;const id=+card.dataset.id;
+ const lk=e.target.closest('.lk');if(lk){const on=!lk.classList.contains('on');const {data,error}=await db.rpc('ha_profile_post_like',{p_id:id,p_on:on});if(error)return;lk.classList.toggle('on',on);lk.innerHTML=(on?'❤️':'🤍')+' <span>'+data+'</span>';return}
+ if(e.target.closest('.del')){if(!confirm('تحذف المنشور؟'))return;const {error}=await db.rpc('ha_profile_post_delete',{p_id:id});if(error)return alert(error.message);card.remove();}
+};
+$('pfImg').onchange=()=>{file=$('pfImg').files[0]||null;const pv=$('pfPrev');if(file){pv.src=URL.createObjectURL(file);pv.style.display='block'}else pv.style.display='none'};
+async function shrink(f){try{const bm=await createImageBitmap(f);const sc=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch(_){return f}}
+$('pfPost').onclick=async()=>{const t=$('pfText').value.trim();if(!t&&!file)return;const b=$('pfPost');b.disabled=true;b.textContent='جاري النشر…';
+ try{let url=null;if(file){const blob=await shrink(file);const path=ME+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';const up=await db.storage.from('profile-posts').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;url=db.storage.from('profile-posts').getPublicUrl(path).data.publicUrl}
+  const {error}=await db.rpc('ha_profile_post_add',{p_body:t,p_image:url});if(error)throw error;
+  $('pfText').value='';file=null;$('pfImg').value='';$('pfPrev').style.display='none';await load(false);
+ }catch(e){alert('ما انتشر: '+(e.message||e))}finally{b.disabled=false;b.textContent='نشر'}};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next='+encodeURIComponent(location.pathname.split('/').pop()+location.search));return}
+ ME=session.user.id;U=new URLSearchParams(location.search).get('u')||ME;load(false)})();
+</script>
+</body>
+</html>

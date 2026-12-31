@@ -312,11 +312,12 @@ async function showProfile(uid) {
     <div class="hc-fstats"><button data-fl="followers"><b>${p.followers || 0}</b>متابِع</button><button data-fl="following"><b>${p.following || 0}</b>يتابع</button><div><b>⭐${p.level || 1}</b>المستوى</div><div><b>🎁${p.gifts || 0}</b>هدايا</div></div>
     <p class="hc-seen">${S.online.has(uid) ? '🟢 متصل الآن' : esc(lastSeen(p.last_seen) || '')}${p.follows_me && !me ? ' • يتابعك' : ''}</p>
     ${me ? '<a class="hc-btn block" href="account.html">✏️ تعديل ملفي</a>' : `<div class="hc-actions">
-      ${p.blocked ? '' : `<button class="hc-btn ${p.i_follow ? 'ghost' : ''}" data-pa="follow">${p.i_follow ? '✓ تتابعه' : '➕ متابعة'}</button><button class="hc-btn ghost" data-pa="msg">💬 مراسلة</button><button class="hc-btn ghost" data-pa="contact">${S.contacts.has(uid) ? '✓ بجهات اتصالك' : '👤 إضافة لجهات الاتصال'}</button>`}
+      ${p.blocked ? '' : `<button class="hc-btn ${p.i_follow ? 'ghost' : ''}" data-pa="follow">${p.i_follow ? '✓ تتابعه' : '➕ متابعة'}</button><button class="hc-btn ghost" data-pa="msg">💬 مراسلة</button><button class="hc-btn ghost" data-pa="page">📄 صفحته</button><button class="hc-btn ghost" data-pa="contact">${S.contacts.has(uid) ? '✓ بجهات اتصالك' : '👤 إضافة لجهات الاتصال'}</button>`}
       <button class="hc-btn ghost" data-pa="block" style="color:#c81e1e">${p.blocked ? '✅ إلغاء الحظر' : '⛔ حظر'}</button><button class="hc-btn ghost" data-pa="report" style="color:#c81e1e">🚩 إبلاغ</button></div>`}</div>`);
   $('sheet').onclick = async (e) => {
     const a = e.target.closest('[data-pa]')?.dataset.pa, fl = e.target.closest('[data-fl]')?.dataset.fl;
     if (fl) { const list = await rpc('ha_follow_list', { target: uid, p_kind: fl }).catch(() => []); openSheet(`<h3>${fl === 'followers' ? 'المتابعين' : 'يتابع'} (${list.length})</h3>` + (list.length ? list.map((x) => `<button class="hc-row" data-prof="${x.id}">${avatar(x.name, x.avatar, 'sm')}<span class="hc-rb"><b>${esc(x.name)}</b><span class="hc-rs"><p dir="ltr" style="text-align:end">${x.username ? '@' + esc(x.username) : ''}</p></span></span></button>`).join('') : '<div class="hc-empty">ماكو بعد</div>')); $('sheet').onclick = (ev) => { const r = ev.target.closest('[data-prof]'); if (r) showProfile(r.dataset.prof); }; return; }
+    if (a === 'page') { location.href = 'profile.html?u=' + encodeURIComponent(uid); return; }
     if (a === 'follow') { try { await rpc('ha_follow', { target: uid, do_follow: !p.i_follow }); showProfile(uid); } catch (er) { toast(errMsg(er)); } }
     if (a === 'contact') { if (S.contacts.has(uid)) return contactMenu(uid); await addContact(uid, p.name); return showProfile(uid); }
     if (a === 'report') return reportSheet('user', uid, p.name);
