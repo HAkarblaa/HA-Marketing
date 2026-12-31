@@ -245,6 +245,20 @@ async function applyUserUpdate(db, id, body, { admin = false } = {}) {
   const add = (sql, value) => { values.push(value); sets.push(sql.replace('$?', `$${values.length}`)); };
   const current = (await db.query('select * from auth.users where id = $1 and deleted_at is null for update', [id])).rows[0];
   if (!current) throw authError(404, 'user_not_found', 'User not found');
+  // 2026-12-31: تغيير كلمة السر أو الرقم (الإيميل) من حساب المستخدم يحتاج كلمة السر الحالية
+  if (!admin && current.encrypted_password) {
+    const changesLogin = (body.password !== undefined && body.password !== null)
+      || (body.email !== undefined && body.email !== null && normEmail(body.email) !== (current.email || ''))
+      || (body.phone !== undefined && body.phone !== null && (normPhone(body.phone) || null) !== (current.phone || null));
+    if (changesLogin) {
+      const key = 'pw:' + id;
+      const wait = lockedFor(key);
+      if (wait > 0) throw authError(429, 'over_request_rate_limit', `Too many failed attempts, try again in ${Math.ceil(wait / 60000)} minutes`);
+      if (typeof body.current_password !== 'string' || !body.current_password) throw authError(400, 'reauthentication_needed', 'current password required');
+      if (!await bcrypt.compare(body.current_password, current.encrypted_password)) { noteFail(key); throw authError(400, 'invalid_current_password', 'current password is wrong'); }
+      fails.delete(key);
+    }
+  }
   if (body.email !== undefined && body.email !== null) {
     const email = normEmail(body.email);
     add('email = $?', email || null);
