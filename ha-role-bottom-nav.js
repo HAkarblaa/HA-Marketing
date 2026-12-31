@@ -117,6 +117,7 @@
     if(c.teacher?.is_approved&&c.teacher?.is_active!==false)out.push({key:'classes',icon:'👨‍🏫',label:'صفوفي',href:'teacher-my-classes.html',sub:'صفوفك وطلابك'});
     if(roleApp(apps,'sports_manager')||c.canSports)out.push({key:'manage',icon:'🏟️',label:'ملاعبي',href:'sports-owner.html',sub:'الحجوزات والملاعب'});
     if(roleApp(apps,'games_manager'))out.push({key:'games',icon:'🎮',label:'إدارة الألعاب',href:'work-center.html',sub:'الألعاب والبطولات'});
+    if(out.length)out.push({key:'clients',icon:'👥',label:'زبائني وموظفيني',href:'my-clients.html',sub:'ادعُ زبائنك، دفتر الديون، الموظفين'});
     if(c.isAdmin)out.push({key:'manage',icon:'🛡️',label:'لوحة الإدارة',href:'admin-panel.html',sub:'كل الأقسام'});
     return out;
   }

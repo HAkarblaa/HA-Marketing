@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="ha-vendor-supabase.js"></script>
+
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.bz{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.bz::-webkit-scrollbar{display:none}
+.bz a{flex:none;text-decoration:none;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;color:#334155;white-space:nowrap}.bz a.on{background:#078a63;color:#fff;border-color:#078a63}.bz a.new{border-style:dashed;color:#078a63}
+.hd{background:linear-gradient(135deg,#078a63,#0b6b50);color:#fff;border-radius:20px;padding:14px;margin-bottom:10px}
+.hd .n{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.hd .n button{background:#ffffff26!important;border:0!important;color:#fff!important;border-radius:8px!important;padding:2px 8px!important;font-size:12px!important}
+.hd .s{opacity:.9;font-size:12.5px;margin-top:2px}
+.ac{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+html body .ac button,html body .ac a{background:#ffffff1f!important;border:0!important;color:#fff!important;border-radius:12px!important;padding:8px 2px!important;font:800 11px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}
+.ac i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px}.kp b{display:block;font-size:18px}.kp small{color:#64748b;font-size:11.5px;font-weight:700}.kp .r b{color:#b91c1c}
+.fl{display:flex;gap:6px;margin-bottom:8px}.fl input{flex:1;min-width:0;height:40px;border:1px solid #cbd5e1;border-radius:12px;padding:0 10px;font:600 13px inherit}
+.ch{display:flex;gap:6px;margin-bottom:10px}html body .ch button{flex:1;background:#fff!important;border:1px solid #e2e8f0!important;border-radius:10px!important;padding:7px 2px!important;font:800 12px inherit!important;color:#334155!important;box-shadow:none!important}html body .ch button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+.ls{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:2px 12px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9;cursor:pointer}.it:first-child{border-top:0}
+.av{width:42px;height:42px;border-radius:50%;background:#d1fae5;display:grid;place-items:center;font-size:20px;flex:none;object-fit:cover}
+.it .t{flex:1;min-width:0}.it b{display:block;font-size:14px}.it small{color:#64748b;font-size:11.5px}
+.db{font-weight:800;font-size:13.5px;text-align:left;color:#b91c1c;white-space:nowrap}.db small{display:block;color:#64748b;font-weight:600;font-size:10.5px;text-align:left}.db.z{color:#047857}
+.empty{text-align:center;color:#64748b;padding:22px 10px;font-size:13.5px;line-height:1.8}
+.tx{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #f1f5f9;font-size:13px}.tx:first-child{border-top:0}.tx small{display:block;color:#64748b;font-size:11px}
+.tx b{white-space:nowrap}.tx .p{color:#b91c1c}.tx .m{color:#047857}
+.bal{font-size:30px;font-weight:800;text-align:center;margin:2px 0;color:#b91c1c}.bal.z{color:#047857}
+.ga{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}html body .ga button,html body .ga a{background:#e8f5ef!important;color:#065f46!important;border:0!important;border-radius:12px!important;padding:9px 2px!important;font:800 11.5px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}.ga i{display:block;font-style:normal;font-size:19px}
+.post{background:#f8fafc;border-radius:12px;padding:9px 11px;margin-bottom:6px;font-size:13px;line-height:1.7}.post small{display:block;color:#64748b;font-size:11px}
+</style>
+<title>انضم - HA Marketing</title>
+<style>.jh{background:linear-gradient(135deg,#078a63,#0b6b50);color:#fff;border-radius:22px;padding:22px 16px;text-align:center;margin-top:6px}.jh .av{width:76px;height:76px;margin:0 auto 8px;font-size:36px;background:#ffffff33}.jh b{font-size:20px;display:block}.jh small{opacity:.9;font-size:13px}.play{display:flex!important;align-items:center;justify-content:center;gap:8px;background:#0f172a!important}.bn{list-style:none;padding:0;margin:0;font-size:13.5px;line-height:2}</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="الرئيسية">→</a><h1>HA Marketing</h1></header>
+<main class="ps-wrap"><div id="app"><div class="empty">جاري التحميل…</div></div></main>
+<script src="ha-biz.js?v=20261231-1"></script>
+<script>
+const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id);
+const C=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function save(){try{localStorage.setItem('ha_biz_join',JSON.stringify({code:C,at:Date.now()}))}catch(_){}}
+(async()=>{
+  if(!C){$('app').innerHTML='<div class="empty">الرابط ناقص.</div>';return}
+  let b=null;try{b=await rpc('ha_biz_public',{p_code:C})}catch(e){}
+  if(!b){$('app').innerHTML='<div class="empty">الكود غلط أو انتهى. اطلب رابط جديد من صاحبه.</div>';return}
+  const {data:{session}}=await H.db.auth.getSession();
+  const inApp=!!(window.HAAndroid||/HAMarketingApp|; wv\)/.test(navigator.userAgent));
+  $('app').innerHTML=`<div class="jh">${b.avatar?`<img class="av" src="${esc(b.avatar)}" style="border-radius:50%;object-fit:cover">`:`<div class="av" style="border-radius:50%;display:grid;place-items:center">${H.ICON[b.kind]||'💼'}</div>`}
+     <b>${esc(b.name)}</b><small>${esc(b.label)}${b.governorate&&b.governorate.length>2?' • '+esc(b.governorate):''}${b.customers?' • '+b.customers+' زبون':''}</small>
+     <div style="margin-top:10px;font-size:14px">${b.staff?'يدعوك تنضم كموظف عنده 👷':'يدعوك تنضم لزبائنه 🤝'}</div></div>
+   ${session?`<button class="hb-btn" id="go" data-hm-keep>${b.staff?'أرسل طلب الانضمام كموظف':'انضم هسه'}</button>`:
+     `${inApp?'':`<a class="hb-btn play" href="${H.PLAY}&referrer=${encodeURIComponent('biz='+C)}">▶️ حمّل التطبيق من Google Play</a>`}
+      <a class="hb-btn ${inApp?'':'hb-l'}" href="register.html" id="reg">سوّي حساب جديد</a><a class="hb-btn hb-l" href="login.html?next=${encodeURIComponent('j.html?c='+C)}" id="lg">عندي حساب — سجّل دخول</a>
+      <p class="hb-mut" style="text-align:center">احفظ الكود: <b style="letter-spacing:2px">${esc(C)}</b> — إذا نزّلت التطبيق من سوق بلي اكتبه بصفحة «حساباتي»، أو افتح هذا الرابط مرة ثانية.</p>`}
+   <div class="ps-card" style="margin-top:12px"><b>${b.staff?'شنو يصير بعدين؟':'شنو تستفيد؟'}</b><ul class="bn">${b.staff?'<li>✅ صاحب الشغل يوافق عليك ويختار صلاحياتك</li><li>✅ يطلعلك «شغلي عند '+esc(b.name)+'» بالرئيسية</li><li>✅ حسابك الشخصي يبقى مثل ما هو</li>':'<li>✅ تراسله أو تتصل بي بضغطة</li><li>✅ تشوف حسابك وديونك عنده</li><li>✅ توصلك أخباره وعروضه</li><li>✅ تسدّد من المحفظة</li><li>✅ وكل أقسام التطبيق مفتوحة إلك</li>'}</ul></div>`;
+  save();
+  const go=$('go');if(go)go.onclick=async()=>{go.disabled=true;try{const r=await rpc('ha_biz_join',{p_code:C});localStorage.removeItem('ha_biz_join');
+    if(!r.ok){toast(r.why==='self'?'هذا كودك إنت 🙂':'تعذر الانضمام');go.disabled=false;return}
+    $('app').insertAdjacentHTML('afterbegin',`<div class="ps-card" style="background:#ecfdf5;border-color:#a7f3d0;text-align:center"><b>${r.staff?'✅ انبعث طلبك، ينتظر موافقة صاحب الشغل':'✅ صرت من زبائن '+esc(r.name)}</b></div>`);
+    go.remove();setTimeout(()=>location.href=r.staff?'index.html':'my-accounts.html?b='+r.biz,1600)}catch(e){toast(err(e));go.disabled=false}};
+})();
+</script>
+</body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="ha-vendor-supabase.js"></script>
+<script src="ha-vendor-qrcode.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.bz{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.bz::-webkit-scrollbar{display:none}
+.bz a{flex:none;text-decoration:none;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;color:#334155;white-space:nowrap}.bz a.on{background:#078a63;color:#fff;border-color:#078a63}.bz a.new{border-style:dashed;color:#078a63}
+.hd{background:linear-gradient(135deg,#078a63,#0b6b50);color:#fff;border-radius:20px;padding:14px;margin-bottom:10px}
+.hd .n{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.hd .n button{background:#ffffff26!important;border:0!important;color:#fff!important;border-radius:8px!important;padding:2px 8px!important;font-size:12px!important}
+.hd .s{opacity:.9;font-size:12.5px;margin-top:2px}
+.ac{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+html body .ac button,html body .ac a{background:#ffffff1f!important;border:0!important;color:#fff!important;border-radius:12px!important;padding:8px 2px!important;font:800 11px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}
+.ac i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px}.kp b{display:block;font-size:18px}.kp small{color:#64748b;font-size:11.5px;font-weight:700}.kp .r b{color:#b91c1c}
+.fl{display:flex;gap:6px;margin-bottom:8px}.fl input{flex:1;min-width:0;height:40px;border:1px solid #cbd5e1;border-radius:12px;padding:0 10px;font:600 13px inherit}
+.ch{display:flex;gap:6px;margin-bottom:10px}html body .ch button{flex:1;background:#fff!important;border:1px solid #e2e8f0!important;border-radius:10px!important;padding:7px 2px!important;font:800 12px inherit!important;color:#334155!important;box-shadow:none!important}html body .ch button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+.ls{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:2px 12px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9;cursor:pointer}.it:first-child{border-top:0}
+.av{width:42px;height:42px;border-radius:50%;background:#d1fae5;display:grid;place-items:center;font-size:20px;flex:none;object-fit:cover}
+.it .t{flex:1;min-width:0}.it b{display:block;font-size:14px}.it small{color:#64748b;font-size:11.5px}
+.db{font-weight:800;font-size:13.5px;text-align:left;color:#b91c1c;white-space:nowrap}.db small{display:block;color:#64748b;font-weight:600;font-size:10.5px;text-align:left}.db.z{color:#047857}
+.empty{text-align:center;color:#64748b;padding:22px 10px;font-size:13.5px;line-height:1.8}
+.tx{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #f1f5f9;font-size:13px}.tx:first-child{border-top:0}.tx small{display:block;color:#64748b;font-size:11px}
+.tx b{white-space:nowrap}.tx .p{color:#b91c1c}.tx .m{color:#047857}
+.bal{font-size:30px;font-weight:800;text-align:center;margin:2px 0;color:#b91c1c}.bal.z{color:#047857}
+.ga{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}html body .ga button,html body .ga a{background:#e8f5ef!important;color:#065f46!important;border:0!important;border-radius:12px!important;padding:9px 2px!important;font:800 11.5px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}.ga i{display:block;font-style:normal;font-size:19px}
+.post{background:#f8fafc;border-radius:12px;padding:9px 11px;margin-bottom:6px;font-size:13px;line-height:1.7}.post small{display:block;color:#64748b;font-size:11px}
+</style>
+<title>حساباتي - HA Marketing</title>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>📒 حساباتي</h1></header>
+<main class="ps-wrap"><div id="app"><div class="empty">جاري التحميل…</div></div></main>
+<script src="ha-biz.js?v=20261231-1"></script>
+<script>
+const H=window.HABiz,{rpc,esc,money,ph,err,toast,sheet}=H,$=id=>document.getElementById(id);
+let A=[];
+function paint(){const due=A.reduce((m,x)=>m+Math.max(0,+x.balance),0);
+  $('app').innerHTML=`<div class="kp"><div><b>${A.length}</b><small>محل وسايق أتعامل وياهم</small></div><div class="r"><b>${money(due)}</b><small>مجموع اللي عليّ (د.ع)</small></div></div>
+   <div class="ls">${A.length?A.map(x=>`<div class="it" data-id="${x.id}">${x.avatar_url?`<img class="av" src="${esc(x.avatar_url)}">`:`<div class="av">${H.ICON[x.kind]||'💼'}</div>`}<div class="t"><b>${esc(x.name)}</b><small>${esc(x.label)}${x.last_post?' • 📢 '+esc(String(x.last_post.body).slice(0,40)):''}</small></div><div class="db ${+x.balance>0?'':'z'}">${money(Math.abs(x.balance))}<small>${+x.balance>0?'عليّ':+x.balance<0?'إلي':'مسدّد'}</small></div></div>`).join(''):'<div class="empty">بعد ما مربوط بأي محل أو سايق.<br>إذا عندك كود من محل أو سايق اكتبه هنا تحت 👇</div>'}</div>
+   <div class="ps-card" style="margin-top:10px"><b>🔗 عندك كود من محل أو سايق؟</b><input class="hb-in" id="cd" placeholder="مثلاً: K7M2QX" style="text-transform:uppercase;direction:ltr;text-align:center;letter-spacing:3px"><button class="hb-btn" id="jn" data-hm-keep>انضم</button></div>`;
+  $('jn').onclick=async()=>{const c=$('cd').value.trim();if(!c)return;try{const r=await rpc('ha_biz_join',{p_code:c});if(!r.ok)return toast(r.why==='code'?'الكود غلط':r.why==='self'?'هذا كودك إنت':'سجّل دخول');toast(r.staff?'✅ انبعث طلبك كموظف عند '+r.name:'✅ صرت من زبائن '+r.name);load()}catch(e){toast(err(e))}};
+  document.querySelectorAll('.it[data-id]').forEach(x=>x.onclick=()=>open(A.find(a=>a.id===x.dataset.id)))}
+async function open(b){let L,P;try{[L,P]=await Promise.all([rpc('ha_ledger_list',{p_biz:b.id}),rpc('ha_biz_posts',{p_biz:b.id})])}catch(e){return toast(err(e))}
+  const bal=+L.balance;
+  const w=sheet(`<div style="display:flex;align-items:center;gap:10px">${b.avatar_url?`<img class="av" src="${esc(b.avatar_url)}">`:`<div class="av">${H.ICON[b.kind]||'💼'}</div>`}<div><b style="font-size:16px">${esc(b.name)}</b><div class="hb-mut">${esc(b.label)}</div></div></div>
+   <div class="hb-mut" style="text-align:center;margin-top:10px">حسابي عنده</div><div class="bal ${bal>0?'':'z'}">${money(Math.abs(bal))} د.ع</div><div class="hb-mut" style="text-align:center">${bal>0?'عليّ':bal<0?'إلي عنده':'ما عليّ شي ✅'}</div>
+   ${bal>=250?`<button class="hb-btn" data-a="pay">💳 سدّد من المحفظة</button>`:''}
+   <div class="ga" style="grid-template-columns:repeat(3,1fr)"><a href="messages.html?to=${b.owner_id}"><i>💬</i>راسله</a>${b.owner_phone?`<a href="tel:0${esc(ph(b.owner_phone).slice(1))}"><i>📞</i>اتصل</a>`:'<span></span>'}<a href="pro.html?u=${b.owner_id}"><i>👤</i>ملفه</a></div>
+   ${P.length?'<h4 style="margin:12px 0 6px">📢 أخباره</h4>'+P.slice(0,5).map(p=>`<div class="post">${esc(p.body)}<small>${new Date(p.at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):''}
+   <h4 style="margin:12px 0 4px">📒 دفتر الحساب</h4>${L.items.length?L.items.map(i=>`<div class="tx"><span>${i.kind==='debt'?'➕':i.kind==='wallet'?'💳':'✅'} ${esc(i.note||(i.kind==='debt'?'دين':i.kind==='wallet'?'دفعت من المحفظة':'دفعة'))}<small>${new Date(i.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></span><b class="${i.amount>0?'p':'m'}">${i.amount>0?'+':''}${money(i.amount)}</b></div>`).join(''):'<div class="empty">ماكو حركات</div>'}
+   <button class="hb-btn hb-g" data-a="leave" style="margin-top:14px">فك الارتباط</button>`);
+  w.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='pay'){const v=Math.round(+(prompt('شگد تريد تسدّد؟ (عليك '+money(bal)+' د.ع)',bal)||0));if(!v)return;
+      try{const r=await rpc('ha_ledger_pay_wallet',{p_biz:b.id,p_amount:v});toast('✅ تسدّد '+money(v)+' د.ع، باقي '+money(r.due));w.remove();load()}catch(x){toast(err(x))}}
+    if(a.dataset.a==='leave'&&confirm('تفك ارتباطك ويا '+b.name+'؟ الدفتر يبقى محفوظ')){try{await rpc('ha_biz_leave',{p_biz:b.id});w.remove();load()}catch(x){toast(err(x))}}})}
+async function load(){try{A=await rpc('ha_my_accounts');paint();const id=new URLSearchParams(location.search).get('b');if(id){const b=A.find(x=>x.id===id);if(b)open(b);history.replaceState(null,'',location.pathname)}}catch(e){$('app').innerHTML='<div class="empty">'+esc(err(e))+'</div>'}}
+(async()=>{const u=await H.me();if(!u)return;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

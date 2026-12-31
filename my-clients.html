@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="ha-vendor-supabase.js"></script>
+<script src="ha-vendor-qrcode.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.bz{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.bz::-webkit-scrollbar{display:none}
+.bz a{flex:none;text-decoration:none;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;color:#334155;white-space:nowrap}.bz a.on{background:#078a63;color:#fff;border-color:#078a63}.bz a.new{border-style:dashed;color:#078a63}
+.hd{background:linear-gradient(135deg,#078a63,#0b6b50);color:#fff;border-radius:20px;padding:14px;margin-bottom:10px}
+.hd .n{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.hd .n button{background:#ffffff26!important;border:0!important;color:#fff!important;border-radius:8px!important;padding:2px 8px!important;font-size:12px!important}
+.hd .s{opacity:.9;font-size:12.5px;margin-top:2px}
+.ac{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+html body .ac button,html body .ac a{background:#ffffff1f!important;border:0!important;color:#fff!important;border-radius:12px!important;padding:8px 2px!important;font:800 11px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}
+.ac i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px}.kp b{display:block;font-size:18px}.kp small{color:#64748b;font-size:11.5px;font-weight:700}.kp .r b{color:#b91c1c}
+.fl{display:flex;gap:6px;margin-bottom:8px}.fl input{flex:1;min-width:0;height:40px;border:1px solid #cbd5e1;border-radius:12px;padding:0 10px;font:600 13px inherit}
+.ch{display:flex;gap:6px;margin-bottom:10px}html body .ch button{flex:1;background:#fff!important;border:1px solid #e2e8f0!important;border-radius:10px!important;padding:7px 2px!important;font:800 12px inherit!important;color:#334155!important;box-shadow:none!important}html body .ch button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+.ls{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:2px 12px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9;cursor:pointer}.it:first-child{border-top:0}
+.av{width:42px;height:42px;border-radius:50%;background:#d1fae5;display:grid;place-items:center;font-size:20px;flex:none;object-fit:cover}
+.it .t{flex:1;min-width:0}.it b{display:block;font-size:14px}.it small{color:#64748b;font-size:11.5px}
+.db{font-weight:800;font-size:13.5px;text-align:left;color:#b91c1c;white-space:nowrap}.db small{display:block;color:#64748b;font-weight:600;font-size:10.5px;text-align:left}.db.z{color:#047857}
+.empty{text-align:center;color:#64748b;padding:22px 10px;font-size:13.5px;line-height:1.8}
+.tx{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #f1f5f9;font-size:13px}.tx:first-child{border-top:0}.tx small{display:block;color:#64748b;font-size:11px}
+.tx b{white-space:nowrap}.tx .p{color:#b91c1c}.tx .m{color:#047857}
+.bal{font-size:30px;font-weight:800;text-align:center;margin:2px 0;color:#b91c1c}.bal.z{color:#047857}
+.ga{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}html body .ga button,html body .ga a{background:#e8f5ef!important;color:#065f46!important;border:0!important;border-radius:12px!important;padding:9px 2px!important;font:800 11.5px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}.ga i{display:block;font-style:normal;font-size:19px}
+.post{background:#f8fafc;border-radius:12px;padding:9px 11px;margin-bottom:6px;font-size:13px;line-height:1.7}.post small{display:block;color:#64748b;font-size:11px}
+</style>
+<title>زبائني - HA Marketing</title>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>👥 زبائني</h1></header>
+<main class="ps-wrap">
+<div class="bz" id="bz" data-hm-keep></div>
+<div id="app"><div class="empty">جاري التحميل…</div></div>
+</main>
+<script src="ha-biz.js?v=20261231-1"></script>
+<script>
+const H=window.HABiz,{rpc,esc,money,ph,err,toast,sheet}=H,$=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);let BIZ=q.get('b'),D=null,F='all',S='';
+function chips(home){const own=home.owned||[],st=home.staff_of||[],el=(home.eligible||[]).filter(e=>!own.some(o=>o.kind===e.kind));
+  const all=own.map(b=>({id:b.id,t:H.ICON[b.kind]+' '+b.name})).concat(st.map(b=>({id:b.id,t:'👷 '+b.name})));
+  if(!BIZ&&all.length)BIZ=all[0].id;
+  $('bz').innerHTML=(all.length>1||el.length?all.map(b=>`<a href="?b=${b.id}" class="${b.id===BIZ?'on':''}">${esc(b.t)}</a>`).join(''):'')+el.map(e=>`<a class="new" href="#" data-k="${e.kind}">＋ ${H.ICON[e.kind]} ${H.LABEL[e.kind]}</a>`).join('');
+  $('bz').querySelectorAll('[data-k]').forEach(a=>a.onclick=async ev=>{ev.preventDefault();try{const b=await rpc('ha_biz_ensure',{p_kind:a.dataset.k});location.href='?b='+b.id}catch(e){toast(err(e))}});
+  return all.length||el.length}
+function paint(){const b=D.biz,L=D.list,due=L.reduce((m,x)=>m+Math.max(0,+x.balance),0),wk=Date.now()-7*864e5;
+  let list=L.filter(x=>F==='due'?+x.balance>0:F==='new'?Date.parse(x.joined_at)>wk:true);
+  if(S)list=list.filter(x=>(x.name+' '+ph(x.phone)).includes(S));
+  $('app').innerHTML=`<div class="hd"><div class="n">${H.ICON[b.kind]||'💼'} ${esc(b.name)} ${b.owner?'<button id="ren" data-hm-keep>✏️</button>':''}</div><div class="s">${esc(b.label)}${b.owner?'':' • إنت موظف هنا'}</div>
+   <div class="ac" data-hm-keep><button id="inv"><i>📲</i>ادعُ زبائن</button>${b.can_posts?'<button id="post"><i>📢</i>خبر للكل</button>':'<span></span>'}<button id="add"><i>➕</i>زبون برقمه</button>${b.owner?`<a href="my-staff.html?b=${b.id}"><i>👷</i>موظفيني</a>`:'<span></span>'}</div></div>
+   <div class="kp"><div><b>${L.length}</b><small>زبون مربوط</small></div><div class="r"><b>${money(due)}</b><small>ديون عليهم (د.ع)</small></div></div>
+   <div class="fl"><input id="srch" placeholder="🔎 بحث بالاسم أو الرقم" value="${esc(S)}"></div>
+   <div class="ch" data-hm-keep><button data-f="all" class="${F==='all'?'on':''}">الكل</button><button data-f="due" class="${F==='due'?'on':''}">عليهم دين</button><button data-f="new" class="${F==='new'?'on':''}">جدد</button></div>
+   <div class="ls">${list.length?list.map(x=>`<div class="it" data-id="${x.id}">${x.avatar_url?`<img class="av" src="${esc(x.avatar_url)}" alt="">`:'<div class="av">👤</div>'}<div class="t"><b>${esc(x.name||'بدون اسم')}</b><small>${x.last_at?'آخر حركة '+new Date(x.last_at).toLocaleDateString('en-GB'):'انضم '+new Date(x.joined_at).toLocaleDateString('en-GB')}${x.phone?' • '+esc(ph(x.phone)):''}</small></div><div class="db ${+x.balance>0?'':'z'}">${money(Math.abs(x.balance))}<small>${+x.balance>0?'عليه':+x.balance<0?'إله':'مسدّد'}</small></div></div>`).join(''):`<div class="empty">${L.length?'ماكو نتائج':'بعد ما عندك زبائن.<br>اضغط «📲 ادعُ زبائن» وشارك الرابط ويا زبائنك بالواتساب، أو اطبع الباركود وعلّقه بالمحل أو بالسيارة.'}</div>`}</div>`;
+  $('inv').onclick=()=>H.invite({code:b.code,name:b.name,onRegen:b.owner?()=>rpc('ha_biz_regen',{p_biz:b.id,p_which:'customer'}).then(load):null});
+  if($('post'))$('post').onclick=postSheet;$('add').onclick=addSheet;if($('ren'))$('ren').onclick=async()=>{const n=prompt('اسم شغلك اللي يشوفه الزبائن',b.name);if(!n)return;try{await rpc('ha_biz_rename',{p_biz:b.id,p_name:n});load()}catch(e){toast(err(e))}};
+  $('srch').oninput=e=>{S=e.target.value.trim();const p=e.target.selectionStart;paint();const i=$('srch');i.focus();i.setSelectionRange(p,p)};
+  document.querySelectorAll('.ch [data-f]').forEach(x=>x.onclick=()=>{F=x.dataset.f;paint()});
+  document.querySelectorAll('.it[data-id]').forEach(x=>x.onclick=()=>openCustomer(D.list.find(c=>c.id===x.dataset.id)));}
+function postSheet(){const w=sheet(`<h3 style="margin:0">📢 خبر لكل زبائنك</h3><p class="hb-mut">يوصل إشعار لـ ${D.list.length} زبون. مثلاً: «الخط يطلع 7:15» أو «وصلت بضاعة جديدة»</p><textarea class="hb-in" id="pb" maxlength="600" style="height:110px;padding:10px"></textarea><button class="hb-btn" id="ps">إرسال</button>`);
+  w.querySelector('#ps').onclick=async()=>{const t=w.querySelector('#pb').value.trim();if(t.length<2)return;try{const n=await rpc('ha_biz_post',{p_biz:D.biz.id,p_body:t});toast('✅ وصل لـ '+n+' زبون');w.remove()}catch(e){toast(err(e))}}}
+function addSheet(){const w=sheet(`<h3 style="margin:0">➕ إضافة زبون عنده حساب</h3><p class="hb-mut">اكتب رقم هاتفه المسجّل بالتطبيق. إذا ما عنده حساب، دزله رابط الدعوة.</p><input class="hb-in" id="pn" inputmode="tel" placeholder="07XXXXXXXXX"><button class="hb-btn" id="pa">إضافة</button>`);
+  w.querySelector('#pa').onclick=async()=>{try{const r=await rpc('ha_biz_add_customer',{p_biz:D.biz.id,p_phone:w.querySelector('#pn').value});if(!r.ok)return toast(r.why==='notfound'?'ماكو حساب بهذا الرقم، دزله رابط الدعوة':'ما ينفع');toast('✅ انضاف');w.remove();load()}catch(e){toast(err(e))}}}
+async function openCustomer(c){const b=D.biz;let L;try{L=await rpc('ha_ledger_list',{p_biz:b.id,p_customer:c.id})}catch(e){return toast(err(e))}
+  const bal=+L.balance;
+  const w=sheet(`<div style="display:flex;align-items:center;gap:10px">${c.avatar_url?`<img class="av" src="${esc(c.avatar_url)}">`:'<div class="av">👤</div>'}<div><b style="font-size:16px">${esc(c.name)}</b><div class="hb-mut">${c.phone?esc(ph(c.phone)):'الرقم مخفي'}</div></div></div>
+   <div class="hb-mut" style="text-align:center;margin-top:10px">الحساب الحالي</div><div class="bal ${bal>0?'':'z'}">${money(Math.abs(bal))} د.ع</div><div class="hb-mut" style="text-align:center">${bal>0?'عليه':bal<0?'إله (دافع زيادة)':'ما عليه شي'}</div>
+   <div class="ga">${b.can_chat?`<a href="messages.html?to=${c.id}"><i>💬</i>راسله</a>`:'<span></span>'}${c.phone?`<a href="tel:0${esc(ph(c.phone).slice(1))}"><i>📞</i>اتصل</a>`:'<span></span>'}${b.can_ledger?'<button data-a="debt"><i>➕</i>دين</button><button data-a="payment"><i>✅</i>دفعة</button>':''}</div>
+   ${b.can_ledger&&bal>0?'<button class="hb-btn hb-l" data-a="remind">🔔 ذكّره بالدين</button>':''}
+   <h4 style="margin:14px 0 4px">📒 دفتر الحساب</h4>${L.items.length?L.items.map(i=>`<div class="tx"><span>${i.kind==='debt'?'➕':i.kind==='wallet'?'💳':'✅'} ${esc(i.note||(i.kind==='debt'?'دين':i.kind==='wallet'?'دفع من المحفظة':'دفعة'))}<small>${new Date(i.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${i.by_name?' • سجّلها: '+esc(i.by_name):''}</small></span><b class="${i.amount>0?'p':'m'}">${i.amount>0?'+':''}${money(i.amount)}</b></div>`).join(''):'<div class="empty">ماكو حركات بعد</div>'}`);
+  w.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+    if(k==='remind'){try{await rpc('ha_ledger_remind',{p_biz:b.id,p_customer:c.id});toast('✅ وصله تذكير')}catch(x){toast(err(x))}return}
+    const amt=Math.round(+(prompt(k==='debt'?'مبلغ الدين (د.ع)':'مبلغ الدفعة (د.ع)')||0));if(!amt)return;const note=prompt('ملاحظة (اختياري) — مثلاً: مواد غذائية، اشتراك شهر 1')||null;
+    try{await rpc('ha_ledger_add',{p_biz:b.id,p_customer:c.id,p_amount:amt,p_kind:k,p_note:note});toast('✅ انسجلت ووصله إشعار');w.remove();await load();openCustomer(D.list.find(x=>x.id===c.id)||c)}catch(x){toast(err(x))}})}
+let INV=q.get('invite')==='1';async function load(){try{D=await rpc('ha_biz_customers',{p_biz:BIZ});paint();if(INV){INV=false;$('inv').click()}}catch(e){$('app').innerHTML='<div class="empty">'+esc(err(e))+'</div>'}}
+(async()=>{const u=await H.me();if(!u)return;let home;try{home=await rpc('ha_biz_home')}catch(e){$('app').innerHTML='<div class="empty">'+esc(err(e))+'</div>';return}
+  if(!chips(home)){$('app').innerHTML='<div class="empty">«زبائني» للي عندهم شغل مقبول بالتطبيق (متجر، سائق، فني، رياضة، مدرّس…).<br><br><a class="hb-btn" href="index.html">الرئيسية</a></div>';return}
+  if(!BIZ){$('app').innerHTML='<div class="empty">اختار شغلك من فوك حتى تبدي 👆</div>';return}
+  load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

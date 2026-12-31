@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="ha-vendor-supabase.js"></script>
+<script src="ha-vendor-qrcode.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.bz{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.bz::-webkit-scrollbar{display:none}
+.bz a{flex:none;text-decoration:none;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;color:#334155;white-space:nowrap}.bz a.on{background:#078a63;color:#fff;border-color:#078a63}.bz a.new{border-style:dashed;color:#078a63}
+.hd{background:linear-gradient(135deg,#078a63,#0b6b50);color:#fff;border-radius:20px;padding:14px;margin-bottom:10px}
+.hd .n{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.hd .n button{background:#ffffff26!important;border:0!important;color:#fff!important;border-radius:8px!important;padding:2px 8px!important;font-size:12px!important}
+.hd .s{opacity:.9;font-size:12.5px;margin-top:2px}
+.ac{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+html body .ac button,html body .ac a{background:#ffffff1f!important;border:0!important;color:#fff!important;border-radius:12px!important;padding:8px 2px!important;font:800 11px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}
+.ac i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px}.kp b{display:block;font-size:18px}.kp small{color:#64748b;font-size:11.5px;font-weight:700}.kp .r b{color:#b91c1c}
+.fl{display:flex;gap:6px;margin-bottom:8px}.fl input{flex:1;min-width:0;height:40px;border:1px solid #cbd5e1;border-radius:12px;padding:0 10px;font:600 13px inherit}
+.ch{display:flex;gap:6px;margin-bottom:10px}html body .ch button{flex:1;background:#fff!important;border:1px solid #e2e8f0!important;border-radius:10px!important;padding:7px 2px!important;font:800 12px inherit!important;color:#334155!important;box-shadow:none!important}html body .ch button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+.ls{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:2px 12px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9;cursor:pointer}.it:first-child{border-top:0}
+.av{width:42px;height:42px;border-radius:50%;background:#d1fae5;display:grid;place-items:center;font-size:20px;flex:none;object-fit:cover}
+.it .t{flex:1;min-width:0}.it b{display:block;font-size:14px}.it small{color:#64748b;font-size:11.5px}
+.db{font-weight:800;font-size:13.5px;text-align:left;color:#b91c1c;white-space:nowrap}.db small{display:block;color:#64748b;font-weight:600;font-size:10.5px;text-align:left}.db.z{color:#047857}
+.empty{text-align:center;color:#64748b;padding:22px 10px;font-size:13.5px;line-height:1.8}
+.tx{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #f1f5f9;font-size:13px}.tx:first-child{border-top:0}.tx small{display:block;color:#64748b;font-size:11px}
+.tx b{white-space:nowrap}.tx .p{color:#b91c1c}.tx .m{color:#047857}
+.bal{font-size:30px;font-weight:800;text-align:center;margin:2px 0;color:#b91c1c}.bal.z{color:#047857}
+.ga{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}html body .ga button,html body .ga a{background:#e8f5ef!important;color:#065f46!important;border:0!important;border-radius:12px!important;padding:9px 2px!important;font:800 11.5px inherit!important;text-align:center;text-decoration:none;display:block;box-shadow:none!important}.ga i{display:block;font-style:normal;font-size:19px}
+.post{background:#f8fafc;border-radius:12px;padding:9px 11px;margin-bottom:6px;font-size:13px;line-height:1.7}.post small{display:block;color:#64748b;font-size:11px}
+</style>
+<title>موظفيني - HA Marketing</title>
+<style>.pm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.pm label{display:flex;gap:6px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 8px;font-size:12.5px;font-weight:700}.pm input{width:18px;height:18px;accent-color:#078a63}.sf{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:10px}.sf.p{border-color:#fde68a;background:#fffbeb}.sf .h{display:flex;align-items:center;gap:10px}.sf .h .t{flex:1;min-width:0}.sf .h b{display:block}.sf .h small{color:#64748b;font-size:12px}.row2{display:flex;gap:6px;margin-top:8px}.row2 .hb-btn{margin-top:0}</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="my-clients.html" aria-label="رجوع">→</a><h1>👷 موظفيني</h1></header>
+<main class="ps-wrap"><div id="app"><div class="empty">جاري التحميل…</div></div></main>
+<script src="ha-biz.js?v=20261231-1"></script>
+<script>
+const H=window.HABiz,{rpc,esc,ph,err,toast}=H,$=id=>document.getElementById(id);
+let BIZ=new URLSearchParams(location.search).get('b'),D=null;
+const P=[['customers','👥 يشوف الزبائن'],['ledger','📒 يسجّل ديون ودفعات'],['chat','💬 يراسل الزبائن'],['posts','📢 يبعث أخبار للكل']];
+function perms(s,dis){return '<div class="pm" data-hm-keep>'+P.map(p=>`<label><input type="checkbox" data-p="${p[0]}" ${s.perms&&s.perms[p[0]]?'checked':''} ${dis?'disabled':''}>${p[1]}</label>`).join('')+'</div>'}
+function paint(){const b=D.biz,L=D.list;
+  $('app').innerHTML=`<div class="hd"><div class="n">${H.ICON[b.kind]||'💼'} ${esc(b.name)}</div><div class="s">الموظفين يسجّلون بكود الموظفين، وإنت توافق وتختار شنو يكدرون يسوون</div>
+   <div class="ac" data-hm-keep style="grid-template-columns:1fr 1fr"><button id="inv"><i>📲</i>دعوة موظف</button><a href="my-clients.html?b=${b.id}"><i>👥</i>زبائني</a></div></div>
+   ${L.length?L.map(s=>`<div class="sf ${s.status==='pending'?'p':''}" data-id="${s.id}"><div class="h">${s.avatar_url?`<img class="av" src="${esc(s.avatar_url)}">`:'<div class="av">👷</div>'}<div class="t"><b>${esc(s.name||'بدون اسم')}</b><small>${s.status==='pending'?'⏳ ينتظر موافقتك':'✅ موظف'}${s.title?' • '+esc(s.title):''}${s.phone?' • '+esc(ph(s.phone)):''}</small></div></div>
+     ${perms(s)}<input class="hb-in" data-t placeholder="الوظيفة (مثلاً: كاشير، عامل توصيل)" value="${esc(s.title||'')}" maxlength="40">
+     <div class="row2" data-hm-keep>${s.status==='pending'?'<button class="hb-btn" data-a="active">✅ موافقة</button><button class="hb-btn hb-r" data-a="stopped">رفض</button>':'<button class="hb-btn" data-a="active">💾 حفظ</button><button class="hb-btn hb-r" data-a="stopped">إيقاف الموظف</button>'}</div></div>`).join(''):'<div class="empty">بعد ما عندك موظفين.<br>اضغط «📲 دعوة موظف» ودز الكود للكاشير أو عامل التوصيل أو أي موظف عندك.</div>'}
+   <p class="hb-mut" style="text-align:center">كل شي يسجّله الموظف بدفتر الزبائن ينكتب يمّه اسمه.</p>`;
+  $('inv').onclick=()=>H.invite({code:b.staff_code,name:b.name,staff:true,onRegen:()=>rpc('ha_biz_regen',{p_biz:b.id,p_which:'staff'}).then(load)});
+  document.querySelectorAll('.sf [data-a]').forEach(btn=>btn.onclick=async()=>{const card=btn.closest('.sf'),st=btn.dataset.a,pr={};card.querySelectorAll('[data-p]').forEach(i=>pr[i.dataset.p]=i.checked);
+    if(st==='stopped'&&!confirm('توقف هذا الموظف؟ حسابه الشخصي يبقى عادي'))return;
+    try{await rpc('ha_biz_staff_set',{p_biz:b.id,p_user:card.dataset.id,p_status:st,p_perms:pr,p_title:card.querySelector('[data-t]').value});toast('✅ تم');load()}catch(e){toast(err(e))}})}
+async function load(){try{D=await rpc('ha_biz_staff_list',{p_biz:BIZ});paint()}catch(e){$('app').innerHTML='<div class="empty">'+esc(err(e))+'</div>'}}
+(async()=>{const u=await H.me();if(!u)return;if(!BIZ){try{const h=await rpc('ha_biz_home');BIZ=(h.owned||[])[0]?.id}catch(e){}}
+  if(!BIZ){$('app').innerHTML='<div class="empty">افتح «زبائني» أول مرة حتى ينفتح شغلك، وبعدها ضيف موظفين.<br><br><a class="hb-btn" href="my-clients.html">زبائني</a></div>';return}load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

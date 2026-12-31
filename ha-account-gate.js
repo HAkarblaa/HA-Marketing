@@ -42,7 +42,7 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
   const base=new URL('./',document.currentScript.src);
   const STORAGE='ha-marketing-auth';
   const GUEST='ha_guest_mode';
-  const guestPages=["ha-identity.html","match-predictions.html","marketplace.html","dama.html","tic-tac-toe.html","ha-contact.html","ha-study-file-viewer.html","", "backgammon.html", "bird-game.html", "brick-breaker.html", "car-dodge.html", "car-racing.html", "chess.html", "coin-runner.html", "courses-both.html", "courses-inperson.html", "courses-online.html", "courses.html", "domino.html", "drawing-camera.html", "education-news.html", "entertainment.html", "file-tools.html", "football-match-details.html", "football-matches.html", "football-news.html", "football-player.html", "football-statistics.html", "football-team.html", "football-teams.html", "football.html", "game-center.html", "game-leaderboard.html", "games-hub.html", "games-ranking.html", "games.html", "gym.html", "ha-generator.html", "higher-education-news.html", "index.html", "jumper.html", "level-devil.html", "ludo.html", "ministerial-distinguished.html", "ministerial-middle.html", "ministerial-preparatory.html", "ministerial-primary.html", "ministerial-questions.html", "ministerial-vocational.html", "movies.html", "penalties.html", "piano.html", "series.html", "snake.html", "sports-center.html", "sports.html", "study-directory.html", "study-exam.html", "study-grade-hub.html", "study-language.html", "study-library.html", "study-middle.html", "study-my-files.html", "study-notes.html", "study-planner.html", "study-preparatory.html", "study-primary.html", "study-summary.html", "study-summary[1].html", "study.html", "tower-builder.html", "war-game.html"];
+  const guestPages=["j.html","ha-identity.html","match-predictions.html","marketplace.html","dama.html","tic-tac-toe.html","ha-contact.html","ha-study-file-viewer.html","", "backgammon.html", "bird-game.html", "brick-breaker.html", "car-dodge.html", "car-racing.html", "chess.html", "coin-runner.html", "courses-both.html", "courses-inperson.html", "courses-online.html", "courses.html", "domino.html", "drawing-camera.html", "education-news.html", "entertainment.html", "file-tools.html", "football-match-details.html", "football-matches.html", "football-news.html", "football-player.html", "football-statistics.html", "football-team.html", "football-teams.html", "football.html", "game-center.html", "game-leaderboard.html", "games-hub.html", "games-ranking.html", "games.html", "gym.html", "ha-generator.html", "higher-education-news.html", "index.html", "jumper.html", "level-devil.html", "ludo.html", "ministerial-distinguished.html", "ministerial-middle.html", "ministerial-preparatory.html", "ministerial-primary.html", "ministerial-questions.html", "ministerial-vocational.html", "movies.html", "penalties.html", "piano.html", "series.html", "snake.html", "sports-center.html", "sports.html", "study-directory.html", "study-exam.html", "study-grade-hub.html", "study-language.html", "study-library.html", "study-middle.html", "study-my-files.html", "study-notes.html", "study-planner.html", "study-preparatory.html", "study-primary.html", "study-summary.html", "study-summary[1].html", "study.html", "tower-builder.html", "war-game.html"];
   const guestPage=guestPages.includes(location.pathname.slice(base.pathname.length));
   const NEXT='ha_account_return_to';
   const VERIFIED='ha_account_verified_session';
@@ -544,6 +544,21 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
   }
  }
  addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',apply);apply();setTimeout(apply,1500);
+})();
+
+/* زبائني (2026-12-31): إذا فتح رابط دعوة شغيل (j.html?c=) قبل ما يسجّل، نربطه بعد التسجيل مرة وحدة */
+(function(){'use strict';if(window.__haBizJoin)return;window.__haBizJoin=1;
+ const K='ha_biz_join';if(/(^|\/)j\.html$/.test(location.pathname))return;
+ function go(){let s=null,a=null;try{s=JSON.parse(localStorage.getItem(K)||'null');a=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');}catch(_){}
+  if(!s||!s.code)return;if(Date.now()-s.at>14*864e5){localStorage.removeItem(K);return;}
+  if(!a?.access_token||a.user?.is_anonymous)return;
+  const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+  fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_biz_join',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_code:s.code})})
+   .then(r=>r.ok?r.json():null).then(r=>{if(!r||r.why==='login')return;localStorage.removeItem(K);
+    if(r.ok&&!r.already){const t=document.createElement('div');t.textContent=r.staff?'👷 انبعث طلبك كموظف عند '+r.name:'🤝 صرت من زبائن '+r.name+' — تلگاه بـ «حساباتي»';
+     t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;background:#065f46;color:#fff;padding:12px 16px;border-radius:14px;font:800 14px inherit;box-shadow:0 8px 24px #0004;direction:rtl;max-width:90vw;text-align:center';
+     document.body.appendChild(t);setTimeout(()=>t.remove(),5000);}}).catch(()=>{});}
+ addEventListener('ha:account-ready',go);setTimeout(go,2500);
 })();
 
 /* ادعُ صديق (2026-12-30): نحفظ كود الدعوة من الرابط، وبعد ما الصديق يسجّل نثبّته مرة وحدة */
