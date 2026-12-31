@@ -23,6 +23,7 @@
 .sv-tl small{display:block;font-weight:500;color:#64748b;font-size:11.5px}
 .sv-cx{background:#fef2f2;color:#b91c1c;border-radius:12px;padding:8px;text-align:center;font-weight:800;margin-top:8px}
 html body .sv-card button.sv-cancel.sv-cancel.sv-cancel{background:none!important;background-image:none!important;border:0!important;color:#dc2626!important;font-weight:800!important;box-shadow:none!important;width:100%;margin-top:6px}
+.sv-fav{width:42px;height:42px;border-radius:12px;background:#fff!important;border:0!important;font-size:18px;box-shadow:none!important;padding:0!important;margin-inline-start:6px}
 </style>
 </head><body class="ha-ui-final ha-family-services"><div class="ha-family-strip"><a href="services.html">← طلب خدمة</a><div><b>طلبات الخدمات</b><small>HA Marketing</small></div><a href="index.html">الرئيسية</a></div><div class="wrap"><a class="btn" href="services.html">← طلب خدمة</a><h1>📋 طلباتي</h1><div id="haServiceOrderSources"><a class="btn" href="service-orders.html?source=orders">طلبات الخدمات العامة</a><a class="btn" href="service-orders.html">طلبات مقدم خدمة</a></div><div id="box">جاري التحميل...</div></div><script>
 const db=supabase.createClient(
@@ -95,12 +96,12 @@ async function load(){
     const steps=[['أرسلت الطلب',o.created_at],[provider?esc(providerName)+' قبل طلبك':'قبول الطلب'],['بالطريق إليك'],['يشتغل'],['خلص الشغل']];
     const tl=cancelled?'<div class="sv-cx">❌ الطلب ملغي</div>':'<div class="sv-tl">'+steps.map((st,i)=>'<div class="'+(i<ix?'d':i===ix?(cur==='completed'?'d':'n'):'')+'">'+st[0]+(i===0?'<small>'+new Date(o.created_at).toLocaleString('ar-IQ',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})+'</small>':'')+'</div>').join('')+'</div>';
     const txt=String(o.details||o.description||'');
-    return `<div class="card sv-card" data-service-order="${Number(o.id)}" data-has-provider="${o.provider_id?1:0}">
+    return `<div class="card sv-card" data-service-order="${Number(o.id)}" data-has-provider="${o.provider_id?1:0}" data-st="${esc(cur)}" data-src="${contactOrders?'orders':'requests'}" data-provider-id="${o.provider_id||''}">
       <div class="sv-top"><div><h3>${esc(category?.name||o.order_type||o.service_type||'خدمة')}</h3><small>طلب #${o.id}</small></div><span class="badge sv-${esc(cur)}">${esc(S[o.status]||o.status)}</span></div>
       ${txt?`<div class="sv-desc">${esc(txt).replace(/\n/g,'<br>')}</div>`:''}
       <div class="sv-meta">${o.address||o.area?'<span>📍 '+esc(o.address||o.area)+'</span>':''}${o.preferred_date?'<span>📅 '+esc(o.preferred_date)+'</span>':''}${o.preferred_time?'<span>🕒 '+esc(o.preferred_time)+'</span>':''}</div>
       ${contactOrders?serviceAttachmentLinks(o):''}
-      ${provider?`<div class="sv-pro"><div class="sv-av">${esc(providerName.charAt(0))}</div><div><b>${esc(providerName)}</b><small>مقدم الخدمة</small></div>${provider.phone?`<a class="sv-ib" href="tel:${esc(provider.phone)}">📞</a>`:''}</div>`:''}
+      ${provider?`<div class="sv-pro"><div class="sv-av">${esc(providerName.charAt(0))}</div><div><b>${esc(providerName)}</b><small>مقدم الخدمة</small></div>${provider.phone?`<a class="sv-ib" href="tel:${esc(provider.phone)}">📞</a>`:''}<button type="button" class="sv-fav" data-fav="${Number(o.provider_id)}" data-hm-keep>🤍</button></div>`:''}
       ${tl}
       ${['new','pending','accepted'].includes(o.status)?`<button class="danger sv-cancel" onclick="cancelOrder(${o.id})">إلغاء الطلب</button>`:''}
     </div>`;
@@ -129,4 +130,6 @@ html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-in
 html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
 </style>
 <script src="ha-order-chat.js?v=20261231-1" defer></script>
+<script src="ha-service-track.js?v=20261231-1"></script>
+<script src="ha-service-fav.js?v=20261231-1"></script>
 </body></html>

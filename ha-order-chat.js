@@ -7,7 +7,7 @@
     ['[data-shop-order]', 'shop', 'shopOrder', 'راسل البائع'],
     ['.card.order[data-seller-order]', 'shop', 'sellerOrder', 'راسل الزبون'],
     ['[data-service-order][data-has-provider="1"]', 'service', 'serviceOrder', 'راسل الفني'],
-    ['[data-provider-request][data-provider-source="requests"]', 'service', 'providerRequest', 'راسل الزبون']
+    ['[data-provider-request][data-provider-source="requests"]:not([data-provider-status="new"]):not([data-provider-status="pending"])', 'service', 'providerRequest', 'راسل الزبون']
   ];
   var css = document.createElement('style');
   css.textContent = '.ha-oc{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.ha-oc button{border:0;border-radius:12px;height:38px;padding:0 12px;font:800 13px Tahoma,Arial;cursor:pointer;background:#e0f2fe;color:#0369a1}.ha-oc button.c{background:#dcfce7;color:#166534;width:44px;padding:0}.ha-oc button[disabled]{opacity:.6}';
