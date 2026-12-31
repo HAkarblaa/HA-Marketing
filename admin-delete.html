@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حذف أي شي - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.kinds button{border:1px solid var(--ps-line);background:#fff!important;color:#334155!important;border-radius:14px;padding:10px 4px;font:800 12.5px Tahoma;cursor:pointer;line-height:1.5}
+.kinds button b{display:block;font-size:20px}
+.kinds button.on{background:#078a63!important;color:#fff!important;border-color:#078a63}
+@media(min-width:700px){.kinds{grid-template-columns:repeat(6,1fr)}}
+.sr{display:flex;gap:8px;margin-bottom:10px}.sr input{flex:1;min-width:0;height:44px;border:1px solid var(--ps-line);border-radius:12px;padding:0 12px;font:inherit}
+.it{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.it div{flex:1;min-width:0}.it b{display:block;font-size:14px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it small{color:#64748b;font-size:12px}
+.it button{flex:none;border:0;border-radius:10px;padding:8px 12px;background:#fee2e2!important;color:#b91c1c!important;font:800 12.5px Tahoma;cursor:pointer}
+.empty{text-align:center;color:#64748b;padding:24px;background:#fff;border-radius:14px;border:1px solid var(--ps-line)}
+.note{font-size:12.5px;color:#64748b;line-height:1.8;background:#f8fafc;border-radius:12px;padding:10px;margin-bottom:12px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🗑️ حذف أي شي</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="note">اختار النوع، دوّر بالاسم، واضغط حذف. الحذف ما يرجع.<br>👥 الحسابات والموظفين تنحذف من صفحة <a href="admin-users.html">المستخدمين</a>.</div>
+<div class="kinds" id="kinds" data-hm-keep></div>
+<div class="sr"><input id="q" placeholder="دوّر بالاسم أو الرقم…" autocomplete="off"><button class="ps-btn" id="go" data-hm-keep>بحث</button></div>
+<div id="list"></div>
+</div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+const KINDS=[['store','🏪','متجر'],['product','📦','منتج'],['shop_order','🧾','طلب تسوق'],['provider','🛠️','فني / مزود خدمة'],['service_request','📋','طلب خدمة'],['service_order','📝','طلب تواصل'],['rental','🏠','إيجار'],['classified','🏷️','بيع وشراء'],['transport','🚌','دليل النقل'],['tournament','🏆','بطولة'],['post','📄','منشور'],['group','👥','مجموعة / قناة']];
+let kind='store',seq=0;
+$('kinds').innerHTML=KINDS.map(([k,i,n])=>`<button data-k="${k}" class="${k===kind?'on':''}"><b>${i}</b>${n}</button>`).join('');
+$('kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;$('kinds').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));find()};
+const when=t=>t?new Date(t).toLocaleDateString('en-GB'):'';
+async function find(){const my=++seq;$('list').innerHTML='<div class="empty">جاري البحث…</div>';
+  const {data,error}=await db.rpc('ha_admin_find',{p_kind:kind,p_q:$('q').value.trim()});if(my!==seq)return;
+  if(error){$('list').innerHTML='<div class="empty">'+esc(errMsg(error))+'</div>';return}
+  const rows=data||[];if(!rows.length){$('list').innerHTML='<div class="empty">ماكو نتائج</div>';return}
+  $('list').innerHTML=rows.map(r=>`<div class="it"><div><b>${esc(r.title)}</b><small>${esc([r.sub,when(r.at),'#'+String(r.id).slice(0,8)].filter(Boolean).join(' • '))}</small></div><button data-hm-keep data-del="${esc(r.id)}" data-t="${esc(r.title)}">🗑️ حذف</button></div>`).join('')}
+let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(find,350)};$('go').onclick=find;
+$('list').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const n=KINDS.find(k=>k[0]===kind)[2];
+  const v=prompt(`حذف ${n}: «${b.dataset.t}»\nينحذف هو وكل شي يعتمد عليه، وما يرجع.\nاكتب «حذف» للتأكيد:`);if((v||'').trim()!=='حذف')return;
+  b.disabled=true;b.textContent='…';const {data,error}=await db.rpc('ha_admin_delete',{p_kind:kind,p_id:b.dataset.del,p_confirm:'حذف'});
+  if(error){toast(errMsg(error));b.disabled=false;b.textContent='🗑️ حذف';return}
+  toast('🗑️ انحذف');b.closest('.it').remove()};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-delete.html');return}const {data:ok}=await db.rpc('is_super_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;find()})();
+</script>
+</body>
+</html>

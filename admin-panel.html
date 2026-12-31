@@ -411,7 +411,7 @@ async function renderQuick(){
   ['👥 الحسابات',[[sup,'admin-users.html','👥','المستخدمين',null],[sup,'admin-signups.html','🆕','تفعيل الحسابات','signups'],[sup,'admin-resets.html','🔑','استرجاع الحسابات','resets'],[true,'admin.html','👷','الموظفين','employees'],[sup,'#admins','🛡️','الأدمنية',null],[sup,'admin-codes.html#req','🎟️','الأكواد والباقات','codes']]],
   ['📥 الطلبات والمحتوى',[[true,'admin-marketplace.html','📥','طلبات الانضمام',['marketplace','transport','shop']],[true,'admin-rentals.html','🏠','الإيجارات','rentals'],[true,'admin-reports.html','🚩','البلاغات','reports'],[true,'admin-suggestions.html','💡','المقترحات','suggestions'],[true,'messages.html?support=chat','💬','رسائل الدعم','support'],[true,'admin-tournaments.html','🏆','البطولات',null]]],
   ['📢 التواصل',[[true,'admin-broadcast.html','📢','إشعار جماعي',null],[true,'#notify','🔔','تبليغ لقسم',null],[true,'admin-home-ticker.html','📰','شريط الأخبار',null],[sup,'image-print.html','🖨️','الطباعة',null]]],
-  ['📊 التقارير',[[true,'admin-daily-report.html','🗓️','التقرير اليومي',null],[true,'admin-stats.html','📊','الإحصائيات',null],[sup,'admin-growth.html','📈','نمو التطبيق',null],[sup,'admin-errors.html','🐞','تقارير الأعطال',null],[true,'#live','🟢','النشطون الآن',null]]]
+  ['📊 التقارير',[[true,'admin-daily-report.html','🗓️','التقرير اليومي',null],[true,'admin-stats.html','📊','الإحصائيات',null],[sup,'admin-growth.html','📈','نمو التطبيق',null],[sup,'admin-errors.html','🐞','تقارير الأعطال',null],[sup,'admin-delete.html','🗑️','حذف أي شي',null],[true,'#live','🟢','النشطون الآن',null]]]
  ];
  let c={};try{const r=await db.rpc('ha_admin_pending_counts');if(!r.error&&r.data)c=r.data}catch(_){}
  const n=k=>!k?0:Array.isArray(k)?k.reduce((a,x)=>a+(+c[x]||0),0):(+c[k]||0);
