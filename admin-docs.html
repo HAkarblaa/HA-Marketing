@@ -41,7 +41,7 @@ html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!impo
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
 const db=supabase.createClient('https://marketing.hakrb.cc',KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KIND={id_front:'🪪 الهوية — الوجه',id_back:'🪪 الهوية — الظهر',license:'🚗 إجازة السوق',car_reg:'📄 سنوية السيارة',shop_license:'🏪 إجازة المحل',other:'📄 وثيقة'};
+const KIND={selfie:'🤳 صورة شخصية',id_front:'🪪 الهوية — الوجه',id_back:'🪪 الهوية — الظهر',license:'🚗 إجازة السوق',car_reg:'📄 سنوية السيارة',shop_license:'🏪 إجازة المحل',other:'📄 وثيقة'};
 const ROLE={driver:'🚕 سائق / مندوب',provider:'🛠️ فني',seller:'🏪 صاحب متجر',other:'شغل'};
 let tab='pending';
 const ph=p=>{p=String(p||'');return p.startsWith('964')?'0'+p.slice(3):p.startsWith('98')?'0'+p.slice(2):p};
