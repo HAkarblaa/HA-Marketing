@@ -195,6 +195,9 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
   var $=function(i){return document.getElementById(i)};
   var h=new Date().getHours();
   $('greet').textContent=(h>=4&&h<12?'صباح الخير':'مساء الخير')+' 👋';
+  // الاسم والصورة من آخر فتحة، حتى ما يطلع «HA Marketing» لحظة وبعدين يتبدل
+  try{var me=JSON.parse(localStorage.getItem('ha_home_me_v1')||'null'),ss=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');
+    if(me&&ss&&ss.user&&ss.user.id===me.u&&me.n){$('uname').textContent=me.n;var av0=$('av');if(av0){if(me.a){var i0=new Image();i0.alt='';i0.src=me.a;av0.textContent='';av0.appendChild(i0)}else av0.textContent=String(me.n).charAt(0)}}}catch(_){}
   // القائمة
   var body=document.body;
   function menu(on){body.classList.toggle('menu',on)}
@@ -216,8 +219,12 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
     else{$('wkI').textContent='💼';$('wkT').textContent='شغلي';$('wkS').textContent='عندك '+roles.length+' واجهات، اختار وحدة';card.removeAttribute('href');card.onclick=function(){var a=document.querySelector('#haNav [data-work]');if(a)a.click()}}
     card.hidden=false;
   }
-  addEventListener('ha:work-roles',function(e){paintWork(e.detail)});
+  // نحفظ آخر واجهات حتى تطلع فوراً بالفتحة الجاية بدون ما تدفع الصفحة لتحت
+  var WKC='ha_work_roles_cache_v1';
+  function wkUid(){try{return (JSON.parse(localStorage.getItem('ha-marketing-auth')||'null')||{}).user.id||''}catch(_){return ''}}
+  addEventListener('ha:work-roles',function(e){paintWork(e.detail);try{localStorage.setItem(WKC,JSON.stringify({u:wkUid(),r:e.detail||[]}))}catch(_){}});
   if(window.HAWorkRoles)paintWork(window.HAWorkRoles);
+  else{try{var wc=JSON.parse(localStorage.getItem(WKC)||'null');if(wc&&wc.u&&wc.u===wkUid())paintWork(wc.r)}catch(_){}}
   if(!window.supabase)return;
   var db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
   var GF={ludo:'ludo.html',chess:'chess.html',domino:'domino.html',dama:'dama.html',xo:'tic-tac-toe.html'},GN={ludo:'لودو',chess:'شطرنج',domino:'دومينو',dama:'دامة',xo:'XO'};
@@ -228,6 +235,7 @@ html[data-ha-dark] .hm3 .gst p b{color:#e2e8f0}
     var uid=s.user.id;
     q(db.rpc('ha_chat_profile',{uid:uid})).then(function(p){
       if(!p)return;
+      try{localStorage.setItem('ha_home_me_v1',JSON.stringify({u:uid,n:p.name||'',a:p.avatar||''}))}catch(_){}
       var n=String(p.name||'').trim()||'مستخدم';
       $('uname').textContent=n;
       var av=$('av');

@@ -49,7 +49,9 @@
       var tw = tr.scrollWidth, vw = vp.clientWidth;
       tr.style.setProperty('--vw', vw + 'px');
       tr.style.setProperty('--tw', tw + 'px');
-      tr.style.setProperty('--d', Math.max(10, (tw + vw) / 60) + 's');
+      var d = Math.max(10, (tw + vw) / 60); tr.style.setProperty('--d', d + 's');
+      // نبدي والكتابة ظاهرة (مو شريط فاضي أول ما تفتح الصفحة)
+      tr.style.animationDelay = (-d * vw / (tw + vw)) + 's';
     });
   }
   function load() {
