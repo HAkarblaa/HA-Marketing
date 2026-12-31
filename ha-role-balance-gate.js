@@ -16,6 +16,7 @@ const PAGE_ROLES={
 const DRIVER_ROLES=['taxi_driver','delivery_driver','tuktuk_driver','stoota_driver','cargo_driver'];
 
 async function readyDb(){
+  if(!window.supabase?.createClient&&window.HASupabaseReady)await window.HASupabaseReady().catch(()=>{});
   if(!window.supabase?.createClient){
     await new Promise((resolve,reject)=>{
       let s=document.querySelector('script[src*="supabase-js"]');

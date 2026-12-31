@@ -1,5 +1,5 @@
 {
-  "version": "20261114-adminprinthome2",
+  "version": "20261231-inline1",
   "assets": [
     "backgammon.html",
     "bird-game.html",
@@ -365,6 +365,8 @@
     "ha-penalty-build.wav",
     "ha-penalty-save.wav",
     "ha-penalty-glove.wav",
-    "ha-print-home-card.svg"
+    "ha-print-home-card.svg",
+    "img/inline/b44d5904fb444f3f.webp",
+    "img/inline/e1f44c69e53c9e81.webp"
   ]
 }

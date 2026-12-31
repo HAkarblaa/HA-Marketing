@@ -40,7 +40,7 @@ async function account(s){
 }
 async function boot(){
  if(booting||db)return;booting=true;
- try{if(!window.supabase?.createClient){await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=ok;s.onerror=bad;document.head.append(s)});}
+ try{if(!window.supabase?.createClient&&window.HASupabaseReady)await window.HASupabaseReady().catch(()=>{});if(!window.supabase?.createClient){await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=ok;s.onerror=bad;document.head.append(s)});}
  db=window.supabase.createClient(base,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ha-marketing-auth'}});
  const r=await db.auth.getSession();await account(r.data?.session);
  db.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>account(s),0)});

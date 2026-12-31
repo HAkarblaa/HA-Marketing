@@ -1,3 +1,9 @@
+/* مكتبة الاتصال مرة وحدة بس لكل صفحة (2026-12-31): قبلها كل ملف يحمّل نسخته (213KB) فتنزل 2-4 مرات */
+(function(){if(window.HASupabaseReady)return;var base=(document.currentScript&&document.currentScript.src)||location.href,p=null;
+function have(){return !!(window.supabase&&window.supabase.createClient)}
+function inject(){return new Promise(function(ok,bad){var t=document.querySelector('script[src*="ha-vendor-supabase.js"]');if(t&&!t.dataset.haShared&&document.readyState!=='loading'){if(have())return ok();t.addEventListener('load',function(){have()?ok():bad(Error('sdk_missing'))},{once:true});t.addEventListener('error',function(){bad(Error('sdk_unavailable'))},{once:true});setTimeout(function(){have()?ok():0},50);return}
+var s=document.createElement('script');s.src=new URL('ha-vendor-supabase.js',base).href;s.dataset.haShared='1';s.onload=function(){have()?ok():bad(Error('sdk_missing'))};s.onerror=function(){bad(Error('sdk_unavailable'))};(document.head||document.documentElement).appendChild(s)})}
+window.HASupabaseReady=function(){if(have())return Promise.resolve(window.supabase);if(!p){p=(document.readyState==='loading'?new Promise(function(r){document.addEventListener('DOMContentLoaded',r,{once:true})}):Promise.resolve()).then(function(){return have()?null:inject()}).then(function(){return window.supabase}).catch(function(e){p=null;throw e})}return p}})();
 (function(){try{if(document.querySelector('script[src*="ha-error-report.js"]'))return;const s=document.createElement("script");s.src=new URL("ha-error-report.js?v=20261231-1",document.currentScript.src).href;s.async=true;(document.head||document.documentElement).append(s)}catch(e){}})();
 /* خط التطبيق الموحّد (2026-12-31) */(function(){try{if(document.getElementById('haFontCss'))return;var s=document.currentScript&&document.currentScript.src||location.href;var l=document.createElement('link');l.id='haFontCss';l.rel='stylesheet';l.href=new URL('ha-font.css?v=20261231-1',s).href;(document.head||document.documentElement).appendChild(l);var p=document.createElement('link');p.rel='preload';p.as='font';p.type='font/woff2';p.crossOrigin='anonymous';p.href=new URL('fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2',s).href;(document.head||document.documentElement).appendChild(p)}catch(e){}})();
 /* أرقام إنگليزية بكل التطبيق (2026-12-31): التواريخ والأسعار والأوقات تطلع 0-9 بدل ٠-٩. */
@@ -127,11 +133,7 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
   async function sdk(){
     if(window.supabase?.createClient)return window.supabase;
     if(sdkPromise)return sdkPromise;
-    sdkPromise=timeout(new Promise((resolve,reject)=>{
-      const script=document.createElement('script');script.src='ha-vendor-supabase.js';
-      script.onload=()=>window.supabase?.createClient?resolve(window.supabase):reject(new Error('sdk_missing'));
-      script.onerror=()=>reject(new Error('sdk_unavailable'));document.head.appendChild(script);
-    }),10000).catch(e=>{sdkPromise=null;throw e;});
+    sdkPromise=timeout(window.HASupabaseReady(),10000).catch(e=>{sdkPromise=null;throw e;});
     return sdkPromise;
   }
   async function getClient(){
@@ -485,7 +487,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 setAccess(window.HAPrintAccess?.mainAdmin===true);
 })();
 (function(){const s=document.createElement("script");s.src=new URL("ha-chat-notify.js?v=20261228-2",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
-(function(){const b=document.currentScript.src,d=document;if(!d.querySelector('link[data-ha-ui-unified]')){const l=d.createElement("link");l.rel="stylesheet";l.href=new URL("ha-ui-unified.css?v=20261231-2",b).href;l.dataset.haUiUnified="1";(d.head||d.documentElement).append(l)}if(!d.querySelector('script[src*="ha-ui-harmony.js"]')){const h=d.createElement("script");h.src=new URL("ha-ui-harmony.js?v=20261231-1",b).href;h.defer=true;d.head.append(h)}if(!d.querySelector('script[src*="ha-top-ticker.js"]')){const k=d.createElement("script");k.src=new URL("ha-top-ticker.js?v=20261231-1",b).href;k.defer=true;d.head.append(k)}if(!d.querySelector('script[src*="ha-role-bottom-nav.js"]')){const s=d.createElement("script");s.src=new URL("ha-role-bottom-nav.js?v=20261231-2",b).href;s.defer=true;s.dataset.auto="1";d.head.append(s)}})();
+(function(){const b=document.currentScript.src,d=document;if(!d.querySelector('link[data-ha-ui-unified]')){const l=d.createElement("link");l.rel="stylesheet";l.href=new URL("ha-ui-unified.css?v=20261231-2",b).href;l.dataset.haUiUnified="1";(d.head||d.documentElement).append(l)}if(!d.querySelector('script[src*="ha-ui-harmony.js"]')){const h=d.createElement("script");h.src=new URL("ha-ui-harmony.js?v=20261231-1",b).href;h.defer=true;d.head.append(h)}if(!d.querySelector('script[src*="ha-top-ticker.js"]')){const k=d.createElement("script");k.src=new URL("ha-top-ticker.js?v=20261231-1",b).href;k.defer=true;d.head.append(k)}const nav=()=>{if(!d.querySelector('script[src*="ha-role-bottom-nav.js"]')){const s=d.createElement("script");s.src=new URL("ha-role-bottom-nav.js?v=20261231-2",b).href;s.defer=true;s.dataset.auto="1";d.head.append(s)}};d.readyState==="loading"?d.addEventListener("DOMContentLoaded",nav,{once:true}):nav();})();
 (function(){if(!/HAAndroid\//.test(navigator.userAgent)||window.__haNativePush)return;const s=document.createElement("script");s.src=new URL("ha-native-notifications.js?v=20261231-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
 
 /* سياسة الإعلانات (2026-12-29): بس إعلان المكافأة بالألعاب 3 باليوم، وإعلان أدوات الملفات 2 باليوم. أي إعلان ثاني (بين الصفحات، نهاية الجولة، الدراسة) ما يطلع. */

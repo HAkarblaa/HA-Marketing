@@ -17,7 +17,7 @@ let session=null;
 let tracked=false;
 let starting=false;
 
-function loadSupabase(){
+function loadSupabase(){if(window.HASupabaseReady)return window.HASupabaseReady();
   return new Promise((resolve,reject)=>{
     if(window.supabase?.createClient)return resolve();
     const old=document.querySelector('script[data-ha-supabase-loader]');

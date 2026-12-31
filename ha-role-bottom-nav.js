@@ -34,7 +34,7 @@
   }
 
   function loadSupabase(){
-    if(window.supabase?.createClient)return Promise.resolve();
+    if(window.supabase?.createClient)return Promise.resolve();if(window.HASupabaseReady)return window.HASupabaseReady();
     return new Promise((resolve,reject)=>{
       const s=document.createElement('script');
       s.src=new URL('ha-vendor-supabase.js',base).href;
