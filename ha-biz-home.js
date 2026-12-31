@@ -10,11 +10,12 @@
   function css() {
     if (document.getElementById('haBizCss')) return;
     var s = document.createElement('style'); s.id = 'haBizCss';
-    s.textContent = '#haBizTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 16px 4px}' +
-      '#haBizTiles a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:11px 4px;color:#0f172a;font-weight:800;font-size:12.5px;box-shadow:0 2px 8px #0f172a0a}' +
-      '#haBizTiles a i{font-style:normal;font-size:22px}#haBizTiles a small{color:#64748b;font-size:10.5px;font-weight:700}' +
-      '#haBizTiles a.w{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:10px;padding:11px 14px;text-align:right}#haBizTiles a.w small{display:block}' +
-      '#haBizTiles .bd{position:absolute;top:6px;left:6px;background:#ef4444;color:#fff;border-radius:999px;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;display:grid;place-items:center}';
+    s.textContent = '#haBizTiles{display:flex;gap:6px;flex-wrap:wrap;margin:-12px 16px 6px;padding:18px 10px 10px;border-radius:0 0 20px 20px;background:linear-gradient(135deg,#334155,#475569);position:relative;z-index:0}' +
+      '#haBizTiles.solo{margin-top:10px;padding-top:10px;border-radius:16px;background:#fff;border:1px solid #e2e8f0}' +
+      '#haBizTiles a{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;background:#ffffff1f;border-radius:999px;padding:7px 10px;color:#fff;font-weight:800;font-size:12px;white-space:nowrap}' +
+      '#haBizTiles.solo a{background:#ecfdf5;color:#065f46}#haBizTiles a i{font-style:normal;font-size:15px}#haBizTiles a small{opacity:.8;font-size:10.5px;font-weight:700}' +
+      '#haBizTiles .bd{position:absolute;top:-4px;left:-2px;background:#ef4444;color:#fff;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:10px;display:grid;place-items:center}' +
+      '#workCard{position:relative;z-index:1}';
     document.head.appendChild(s);
   }
   function paint(d) {
@@ -33,12 +34,13 @@
     var tOnly = (d.owned || []).concat(d.eligible || []).every(function (b) { return b.kind === 'teacher'; }), wm = tOnly ? 'طلابي' : 'زبائني', wi = tOnly ? 'ادعُ طلاب' : 'ادعُ زبائن', wo = tOnly ? ' طالب' : ' زبون';
     var h = '';
     if (owner) {
-      h += '<a href="my-clients.html"><i>' + (tOnly ? '🎓' : '👥') + '</i>' + wm + '<small>' + (cust ? cust + wo : 'ابدي ادعُ') + '</small></a>' +
-           '<a href="my-staff.html">' + (pend ? '<span class="bd">' + pend + '</span>' : '') + '<i>👷</i>موظفيني<small>' + (pend ? pend + ' ينتظر' : 'ضيف موظف') + '</small></a>' +
-           '<a href="my-clients.html?invite=1"><i>📲</i>' + wi + '<small>رابط + QR</small></a>';
+      h += '<a href="my-clients.html"><i>' + (tOnly ? '🎓' : '👥') + '</i>' + wm + (cust ? ' <small>' + cust + '</small>' : '') + '</a>' +
+           '<a href="my-staff.html">' + (pend ? '<span class="bd">' + pend + '</span>' : '') + '<i>👷</i>موظفيني</a>' +
+           '<a href="my-clients.html?invite=1"><i>📲</i>' + wi + '</a>';
     }
-    staff.forEach(function (b) { h += '<a class="w" href="my-clients.html?b=' + b.id + '"><i>🏢</i><span>شغلي عند ' + esc(b.name) + '<small>' + esc(b.title || 'موظف') + '</small></span></a>'; });
-    if (acc) h += '<a class="w" href="my-accounts.html">' + (+d.due > 0 ? '<span class="bd">!</span>' : '') + '<i>📒</i><span>حساباتي<small>' + acc + (acc === 1 ? ' محل/سايق' : ' محلات وسواق') + (+d.due > 0 ? ' • عليك ' + Math.round(d.due).toLocaleString('en-US') + ' د.ع' : '') + '</small></span></a>';
+    staff.forEach(function (b) { h += '<a href="my-clients.html?b=' + b.id + '"><i>🏢</i>شغلي عند ' + esc(b.name) + '</a>'; });
+    if (acc) h += '<a href="my-accounts.html">' + (+d.due > 0 ? '<span class="bd">!</span>' : '') + '<i>📒</i>حساباتي' + (+d.due > 0 ? ' <small>عليك ' + Math.round(d.due).toLocaleString('en-US') + '</small>' : '') + '</a>';
+    box.classList.add('solo');
     box.innerHTML = h;
   }
   function load() {
