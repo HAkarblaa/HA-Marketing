@@ -2,14 +2,14 @@
    المفتاح العام (site key) مو سري، ينحط هنا. المفتاح السري بالسيرفر فقط (TURNSTILE_SECRET).
    إذا المفتاح فارغ ما يطلع المربع والدخول يشتغل مثل قبل. */
 (function () {
-  var SITEKEY = window.HA_TURNSTILE_SITEKEY || '';
-  var box = null, widget = null, current = '', waiters = [];
+  var SITEKEY = window.HA_TURNSTILE_SITEKEY || '0x4AAAAAAHLDMKgT0Vitialf';
+  var box = null, widget = null, current = '', waiters = [], failed = false;
 
   function loadApi(cb) {
     if (window.turnstile) return cb();
     var s = document.createElement('script');
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    s.async = true; s.onload = cb;
+    s.async = true; s.onload = cb; s.onerror = function () { failed = true; waiters.splice(0).forEach(function (w) { w(undefined); }); };
     document.head.appendChild(s);
   }
 
@@ -29,7 +29,7 @@
         theme: 'light',
         callback: function (t) { current = t; waiters.splice(0).forEach(function (w) { w(t); }); },
         'expired-callback': function () { current = ''; },
-        'error-callback': function () { current = ''; }
+        'error-callback': function () { current = ''; failed = true; waiters.splice(0).forEach(function (w) { w(undefined); }); }
       });
     });
   }
@@ -38,6 +38,7 @@
   function token() {
     if (!SITEKEY || !box) return Promise.resolve(undefined);
     if (current) return Promise.resolve(current);
+    if (failed) return Promise.resolve(undefined); // المربع ما اشتغل (نت/حجب): السيرفر يقرر
     return new Promise(function (ok, no) {
       var t = setTimeout(function () { no(new Error('أكّد أنك مو روبوت ✅ بالمربع فوق زر الدخول.')); }, 12000);
       waiters.push(function (v) { clearTimeout(t); ok(v); });
