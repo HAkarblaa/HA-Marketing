@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الجوائز والخصومات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.rw-hero{background:linear-gradient(150deg,#078a63,#04563e);color:#fff;border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:inset 0 0 0 200vmax rgba(4,86,62,.0)}
+.rw-hero .t{display:flex;justify-content:space-between;align-items:center}.rw-hero b{font-size:34px;display:block;line-height:1.1}.rw-hero small{opacity:.9}
+.rw-lv{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-weight:900}
+.rw-bar{height:10px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:12px;overflow:hidden}.rw-bar i{display:block;height:100%;background:#fde047;border-radius:99px}
+.rw-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.rw-g a{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px;text-decoration:none;color:#0f172a;display:block}
+.rw-g a .e{font-size:26px}.rw-g a b{display:block;font-size:14px;margin:4px 0 2px}.rw-g a small{color:var(--ps-muted);font-size:12px;line-height:1.5}
+.rw-p{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--ps-line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.rw-p em{font-style:normal;font-weight:900;color:#078a63}
+.rw-c{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px dashed #078a63;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.rw-c span{font:900 18px monospace;letter-spacing:2px;direction:ltr;color:#04563e}.rw-c small{display:block;color:var(--ps-muted);font-size:12px}
+.rw-c button{border:0;background:#dcfce7;color:#166534;border-radius:10px;padding:8px 10px;font:800 12px Tahoma}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>🏆 الجوائز والخصومات</h1></header>
+<main class="ps-wrap">
+<div class="rw-hero" data-hm-keep><div class="t"><div><small>نقاطك</small><b id="pts">—</b></div><span class="rw-lv" id="lv">مستوى —</span></div><div class="rw-bar"><i id="bar" style="width:0"></i></div><small id="next" style="display:block;margin-top:6px"></small></div>
+<div class="ps-h">شلون تربح نقاط؟</div>
+<div class="rw-g">
+<a href="games-daily.html" data-hm-keep><div class="e">🎯</div><b>المهام اليومية</b><small id="msn">العب وكمّل المهام كل يوم</small></a>
+<a href="games-daily.html#wheel" data-hm-keep><div class="e">🎡</div><b>عجلة الحظ</b><small id="whl">لفّة وحدة كل يوم</small></a>
+<a href="games-league.html" data-hm-keep><div class="e">🥇</div><b>الدوري الأسبوعي</b><small id="lg">أول 3 ياخذون جوائز</small></a>
+<a href="invite.html" data-hm-keep><div class="e">🎁</div><b>ادعُ صديق</b><small>100 نقطة إلك و50 لصديقك</small></a>
+</div>
+<div class="ps-h">جوائز الدوري الأسبوعي</div>
+<div class="rw-p">🥇 الأول<em>100 نقطة</em></div><div class="rw-p">🥈 الثاني<em>60 نقطة</em></div><div class="rw-p">🥉 الثالث<em>30 نقطة</em></div>
+<div class="ps-h">جوائز البطولات</div>
+<div class="rw-p">🏆 البطل<em>300 نقطة</em></div><div class="rw-p">🥈 الوصيف<em>150 نقطة</em></div><div class="rw-p">🥉 المركز الثالث<em>75 نقطة</em></div>
+<a href="tournaments.html" class="ps-card" style="display:block;text-align:center;text-decoration:none;color:#078a63;font-weight:900;margin-bottom:12px" data-hm-keep>شوف البطولات المفتوحة ←</a>
+<div id="cpWrap" hidden><div class="ps-h">🏷️ كودات خصم التسوق</div><div id="cps"></div><div class="muted" style="margin-bottom:12px">اكتب الكود بالسلة قبل تأكيد الطلب.</div></div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,1800)};
+const STEP=500; // كل 500 نقطة مستوى
+function level(p){const l=Math.floor(p/STEP)+1;return{l,pct:Math.round((p%STEP)/STEP*100),left:STEP-(p%STEP)}}
+(async()=>{
+  const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=rewards.html');return}
+  const [st,lg]=await Promise.all([db.rpc('ha_daily_state').then(r=>r.data).catch(()=>null),db.rpc('ha_league').then(r=>r.data).catch(()=>null)]);
+  let pts=st&&st.points!=null?+st.points:null;
+  if(pts==null){const {data}=await db.from('profiles').select('points').eq('id',session.user.id).maybeSingle();pts=+(data&&data.points)||0}
+  const L=level(pts);$('pts').textContent=pts.toLocaleString('en-US');$('lv').textContent='⭐ مستوى '+L.l;$('bar').style.width=L.pct+'%';$('next').textContent='باقيلك '+L.left+' نقطة للمستوى '+(L.l+1);
+  if(st){const m=st.missions||[];const done=m.filter(x=>x.claimed||x.done).length;if(m.length)$('msn').textContent='خلّصت '+done+' من '+m.length+' اليوم';$('whl').textContent=st.spun?'لفّيت اليوم ✅ ارجع باچر':'عندك لفّة اليوم 🎉'}
+  if(lg&&lg.me&&lg.me.rnk)$('lg').textContent='ترتيبك هسة: '+lg.me.rnk+' ('+lg.me.pts+' نقطة)';
+  try{const {data}=await db.from('shop_coupons').select('code,discount_type,discount_value,min_total,expires_at').eq('is_active',true).limit(20);
+    const rows=(data||[]).filter(c=>!c.expires_at||new Date(c.expires_at)>new Date());
+    if(rows.length){$('cpWrap').hidden=false;$('cps').innerHTML=rows.map(c=>'<div class="rw-c" data-hm-keep><div><span>'+esc(c.code)+'</span><small>'+(c.discount_type==='percent'?esc(c.discount_value)+'% خصم':Number(c.discount_value).toLocaleString('en-US')+' د.ع خصم')+(+c.min_total?' • للطلب فوق '+Number(c.min_total).toLocaleString('en-US')+' د.ع':'')+'</small></div><button data-cp="'+esc(c.code)+'">📋 نسخ</button></div>').join('');
+      $('cps').onclick=e=>{const b=e.target.closest('[data-cp]');if(b)navigator.clipboard?.writeText(b.dataset.cp).then(()=>toast('انسخ الكود ✅'))}}}catch(e){}
+})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body>
+</html>
