@@ -43,6 +43,17 @@
 .loading{text-align:center;color:var(--ps-muted);padding:30px 0}
 .ver{text-align:center;color:#94a3b8;font-size:12px;margin-top:6px}
 </style>
+<style id="acc-v2">
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.acc-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.acc-tiles a{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--ps-line,#e2e8f0);border-radius:16px;padding:12px 4px;text-decoration:none;color:#0f172a;font-weight:800;font-size:12.5px}
+.acc-tiles a span{font-size:22px}
+.acc-del{display:block;text-align:center;color:#94a3b8;font-size:12.5px;margin:6px 0 2px;text-decoration:underline}
+.ps-h{margin-top:16px!important}
+html body #accountBox label.ps-row{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px;text-align:start!important}
+html body #accountBox label.ps-row .tx{flex:1;min-width:0;align-items:flex-start!important;text-align:start!important}
+html body #accountBox label.ps-row .sw{flex:none;margin:0!important}
+</style>
 </head>
 <body class="ps">
 <header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>حسابي</h1><a href="notifications-center.html" aria-label="الإشعارات">🔔</a></header>
@@ -71,7 +82,7 @@
     </div>
 
     <!-- آخر طلب -->
-    <section class="ps-card">
+    <section class="ps-card" id="orderCard" hidden>
       <div class="order">
         <span class="ic">📦</span>
         <div class="tx"><b>آخر طلب خدمة</b><small id="serviceOrderMeta">جاري التحميل...</small></div>
@@ -83,8 +94,16 @@
       </div>
     </section>
 
-    <!-- الحساب -->
-    <div class="ps-h">الحساب</div>
+    <!-- اختصارات -->
+    <div class="acc-tiles" data-hm-keep>
+      <a href="orders-center.html"><span>📦</span>طلباتي</a>
+      <a href="messages.html"><span>💬</span>الرسائل</a>
+      <a href="notifications-center.html"><span>🔔</span>الإشعارات</a>
+      <a href="my-codes.html"><span>🎟️</span>باقاتي</a>
+    </div>
+
+    <!-- حسابي -->
+    <div class="ps-h">👤 حسابي</div>
     <div class="ps-list">
       <details id="dProfile"><summary class="ps-row"><span class="ic">🪪</span><span class="tx"><b>الاسم والمعرّف والرقم</b><small>تعديل بيانات حسابك</small></span><span class="go">‹</span></summary>
         <div class="ps-pane">
@@ -106,36 +125,37 @@
           <div id="passMsg" class="ps-msg" hidden></div>
         </div>
       </details>
+    </div>
+
+    <!-- الأمان -->
+    <div class="ps-h">🔐 الأمان</div>
+    <div class="ps-list">
+      <a class="ps-row" href="security.html"><span class="ic">🛡️</span><span class="tx"><b>المصادقة الثنائية</b><small><span id="tfState">كود من تطبيق بالموبايل ويا كلمة السر</span></small></span><span class="go">‹</span></a>
+    </div>
+
+    <!-- الخصوصية -->
+    <div class="ps-h">🙈 الخصوصية</div>
+    <div class="ps-list">
       <label class="ps-row"><span class="ic">👁️</span><span class="tx"><b>إظهار «آخر ظهور»</b><small>إذا طفّيته محد يشوف وكت آخر دخول إلك</small></span><input type="checkbox" id="showSeen" class="sw"></label>
       <label class="ps-row"><span class="ic">📵</span><span class="tx"><b>إخفاء رقمي</b><small>محد يكدر يلكاك بالبحث برقم موبايلك</small></span><input type="checkbox" id="hidePhone" class="sw"></label>
       <label class="ps-row"><span class="ic">📩</span><span class="tx"><b>طلبات المراسلة</b><small>اللي ما تتابعهم يوصلك منهم طلب بدل رسالة مباشرة</small></span><input type="checkbox" id="dmReq" class="sw"></label>
       <a class="ps-row" href="messages.html?privacy=1"><span class="ic">⛔</span><span class="tx"><b>المحظورين</b><small>تشوفهم وتلغي حظرهم</small></span><span class="go">‹</span></a>
+    </div>
+
+    <!-- عام -->
+    <div class="ps-h">⚙️ عام</div>
+    <div class="ps-list">
       <label class="ps-row"><span class="ic">🌙</span><span class="tx"><b>الوضع الليلي</b><small>ألوان غامقة للموقع والتطبيق كله</small></span><input type="checkbox" id="darkSw" class="sw"></label>
-      <a class="ps-row" href="account-security.html"><span class="ic">🛡️</span><span class="tx"><b>الحماية والتحقق بخطوتين</b><small>تأمين الدخول لحسابك</small></span><span class="go">‹</span></a>
-    </div>
-
-    <!-- طلباتي والتواصل -->
-    <div class="ps-h">طلباتي والتواصل</div>
-    <div class="ps-list">
-      <a class="ps-row" href="orders-center.html"><span class="ic">📦</span><span class="tx"><b>طلباتي</b></span><span class="go">‹</span></a>
-      <a class="ps-row" href="my-codes.html"><span class="ic">🎟️</span><span class="tx"><b>أكوادي وباقاتي</b><small>فعّل كود أو اطلب باقة (طالب، سائق، بائع…)</small></span><span class="go">‹</span></a>
       <a class="ps-row" href="invite.html"><span class="ic">🎁</span><span class="tx"><b>ادعُ صديق</b><small>كل صديق يسجّل برابطك = 100 نقطة</small></span><span class="go">‹</span></a>
-      <a class="ps-row" href="messages.html"><span class="ic">💬</span><span class="tx"><b>الرسائل</b></span><span class="go">‹</span></a>
-      <a class="ps-row" href="notifications-center.html"><span class="ic">🔔</span><span class="tx"><b>الإشعارات</b></span><span class="go">‹</span></a>
-      <a class="ps-row" href="ha-contact.html"><span class="ic">🎧</span><span class="tx"><b>تواصل معنا</b><small>مراسلة أو اتصال بالدعم من داخل التطبيق</small></span><span class="go">‹</span></a>
-    </div>
-
-    <!-- الخصوصية -->
-    <div class="ps-h">الخصوصية</div>
-    <div class="ps-list">
+      <a class="ps-row" href="ha-contact.html"><span class="ic">🎧</span><span class="tx"><b>تواصل معنا</b><small>مراسلة أو اتصال بالدعم</small></span><span class="go">‹</span></a>
       <a class="ps-row" href="privacy-policy.html"><span class="ic">📄</span><span class="tx"><b>سياسة الخصوصية</b></span><span class="go">‹</span></a>
-      <a class="ps-row danger" href="delete-account.html"><span class="ic">🗑️</span><span class="tx"><b>طلب حذف الحساب</b></span><span class="go">‹</span></a>
     </div>
 
     <div class="ps-list">
       <button class="ps-row" type="button" id="switchBtn"><span class="ic">🔄</span><span class="tx"><b>تبديل الحساب</b></span></button>
       <button class="ps-row danger" type="button" id="logoutBtn"><span class="ic">🚪</span><span class="tx"><b>تسجيل الخروج</b></span></button>
     </div>
+    <a class="acc-del" href="delete-account.html">طلب حذف الحساب</a>
     <div class="ver">HA Marketing</div>
   </div>
 </main>
@@ -235,6 +255,7 @@ async function loadLatestServiceOrder(){
   const {data,error}=await db.from('service_orders').select('id,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(1);
   if(error){stateEl.textContent='—';metaEl.textContent='تعذر تحميل الطلب';return}
   if(!data||!data.length){stateEl.textContent='لا يوجد';metaEl.textContent='ما عندك طلب خدمة حالياً';return}
+  $('orderCard').hidden=false;
   const order=data[0];
   stateEl.textContent=order.status||'جديد';
   metaEl.textContent=new Date(order.created_at).toLocaleString('ar-IQ',{dateStyle:'medium',timeStyle:'short'});
@@ -366,4 +387,5 @@ for(const d of document.querySelectorAll('.ps-list details'))d.addEventListener(
 init().catch(e=>{$('status').hidden=false;$('status').textContent='تعذر تحميل الحساب: '+(e?.message||e)});
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1"></script>
+<script>setTimeout(async()=>{try{const c=window.supabase&&supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:false,storageKey:'ha-marketing-auth'}});if(!c)return;const {data}=await c.rpc('ha_2fa_status');const e=document.getElementById('tfState');if(e&&data)e.innerHTML=data.enabled?'✅ مفعّلة • حسابك محمي':'⚠️ مطفية • فعّلها حتى تحمي حسابك'}catch(_){}},1200)</script>
 </body></html>

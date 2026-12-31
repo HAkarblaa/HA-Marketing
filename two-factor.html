@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كود المصادقة - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.box{background:#fff;border:1px solid var(--ps-line);border-radius:20px;padding:18px;margin-bottom:12px}
+.box h2{margin:0 0 6px;font-size:18px}.t{color:#64748b;font-size:13.5px;line-height:1.9;margin:0 0 10px}
+.st{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin-bottom:10px}.st i{font-style:normal;font-size:26px}
+.code{width:100%;box-sizing:border-box;height:56px;border:2px solid #d6e1ea;border-radius:14px;text-align:center;font:800 26px monospace;letter-spacing:6px;direction:ltr}
+.code:focus{border-color:#078a63;outline:0}
+.btn{display:block;width:100%;border:0;border-radius:14px;height:50px;margin-top:10px;background:#078a63!important;color:#fff!important;font:800 15.5px inherit;cursor:pointer}
+.btn.light{background:#f1f5f9!important;color:#0f172a!important}.btn.red{background:#fee2e2!important;color:#b91c1c!important}.btn:disabled{opacity:.5}
+.qr{display:flex;justify-content:center;margin:10px 0}.qr img,.qr canvas{width:210px;height:210px;image-rendering:pixelated;border:8px solid #fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.sec{direction:ltr;text-align:center;font:700 15px monospace;background:#f8fafc;border-radius:10px;padding:10px;word-break:break-all;user-select:all}
+.steps{margin:0;padding-inline-start:20px;color:#334155;font-size:13.5px;line-height:2}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:6px;direction:ltr}.bk span{background:#f8fafc;border-radius:8px;padding:8px;text-align:center;font:700 15px monospace}
+.msg{min-height:20px;font-size:13.5px;font-weight:700;margin-top:8px;text-align:center}.msg.b{color:#b91c1c}.msg.g{color:#047857}
+.warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;font-size:13px;line-height:1.8;color:#9a3412;margin-bottom:10px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><h1>🔐 كود المصادقة</h1></header>
+<main class="ps-wrap">
+<div class="box"><h2>اكتب الكود من تطبيق المصادقة</h2><p class="t" id="tx">افتح تطبيق المصادقة (Google Authenticator أو غيره) واكتب الكود المكوّن من 6 أرقام لحساب HA Marketing.</p>
+<input class="code" id="c" inputmode="numeric" maxlength="8" autocomplete="one-time-code" autofocus><button class="btn" id="go">تأكيد</button><div class="msg" id="m"></div>
+<button class="btn light" id="bk">ضاع موبايلي؟ استعمل كود احتياط</button><button class="btn light" id="out">تسجيل خروج</button></div>
+</main>
+<script>
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+const db=supabase.createClient('https://marketing.hakrb.cc',KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lat=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
+const DEV=()=>{try{return (window.HADevice&&HADevice.id())||localStorage.getItem('ha_device_id')||''}catch(_){return ''}};
+
+const NEXT=(()=>{const n=new URLSearchParams(location.search).get('next')||'index.html';return /^[a-z0-9-]+\.html([?#].*)?$/i.test(n)?n:'index.html'})();
+let backup=false;
+$('bk').onclick=()=>{backup=!backup;$('c').maxLength=backup?8:6;$('c').value='';$('tx').textContent=backup?'اكتب واحد من أكواد الاحتياط (8 أرقام) اللي حفظتها لما فعّلت المصادقة. كل كود يشتغل مرة وحدة. اذا ما عندك، راسل الإدارة.':'افتح تطبيق المصادقة واكتب الكود المكوّن من 6 أرقام لحساب HA Marketing.';$('bk').textContent=backup?'رجوع لكود التطبيق':'ضاع موبايلي؟ استعمل كود احتياط';$('c').focus()};
+$('c').oninput=()=>{const v=lat($('c').value);if(v.length===(backup?8:6))go()};
+async function go(){const c=lat($('c').value);if(c.length<6)return;$('go').disabled=true;
+  const {data,error}=await db.rpc('ha_2fa_verify',{p_code:c,p_device:DEV()});$('go').disabled=false;
+  if(error){$('m').className='msg b';$('m').textContent='صار خطأ، جرّب مرة ثانية';return}
+  if(data.ok){try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth'));localStorage.removeItem('ha_2fa_need_'+a.user.id);sessionStorage.setItem('ha_2fa_ok_'+a.user.id,String(Date.now()))}catch(_){}$('m').className='msg g';$('m').textContent='✅ تمام';setTimeout(()=>location.replace(NEXT),500);return}
+  $('c').value='';$('m').className='msg b';$('m').textContent=data.why==='locked'?'🔒 محاولات كثيرة. انتظر ربع ساعة.':'❌ الكود غلط، باقي '+data.left+' محاولات';}
+$('go').onclick=go;
+$('out').onclick=async()=>{await db.auth.signOut();localStorage.removeItem('ha_logged_in');location.replace('login.html')};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session)location.replace('login.html')})();
+</script>
+</body>
+</html>

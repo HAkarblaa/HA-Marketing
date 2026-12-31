@@ -154,10 +154,14 @@ async function login(){
     try{localStorage.removeItem('ha_guest_mode')}catch(e){}
     pickLang();
     haLoadText.textContent='تم تسجيل الدخول...';
+    // 2026-12-31: المصادقة الثنائية — كل دخول جديد يطلب كود التطبيق (العلامة تنحط قبل أي تحويل)
+    let need2fa=false;
+    try{const {data:tf}=await db.rpc('ha_2fa_status');if(tf&&tf.enabled){need2fa=true;try{await db.rpc('ha_2fa_forget_device',{p_device:HADevice.id()})}catch(_e){}localStorage.setItem('ha_2fa_need_'+data.user.id,'1')}}catch(_e){}
     // 2026-12-31: جهاز جديد = كود من الإدارة
     try{if(window.HADevice){const {data:st}=await db.rpc('ha_device_check',{p_device:HADevice.id(),p_label:HADevice.label()});
       if(st==='pending'||st==='rejected'){localStorage.setItem('ha_devchk_'+data.user.id,'1');location.replace('verify.html?login=1');return}
       if(st==='trusted')localStorage.setItem('ha_devok_'+data.user.id+'_'+HADevice.id(),'1');}}catch(_e){}
+    if(need2fa){location.replace('two-factor.html?next='+encodeURIComponent((window.HA_AccountGate?HA_AccountGate.nextURL():'index.html').split('/').pop()));return}
     location.replace(window.HA_AccountGate ? HA_AccountGate.nextURL() : 'index.html');
   }catch(e){console.error(e);localStorage.removeItem('ha_logged_in');showErr(e?.message||'تعذر تسجيل الدخول.');}
   finally{hideLoading()}

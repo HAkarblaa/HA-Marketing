@@ -40,7 +40,7 @@ function ensureLinks() {
 }
 function setBadge(n) {
   ensureLinks();
-  for (const a of document.querySelectorAll('a[href*="messages.html"]:not([href*="support="])')) {
+  for (const a of document.querySelectorAll('a[href*="messages.html"]:not([href*="support="]):not([href*="privacy="])')) {
     const host = a.querySelector('.ha-unav-ic, .ha-rbn-icon, .nicon, .ico, .ic, .i') || a;
     let b = host.querySelector('.ha-chat-badge');
     if (!b) { b = document.createElement('span'); b.className = 'ha-chat-badge'; host.appendChild(b); }

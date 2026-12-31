@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الأمان - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<script src="ha-vendor-qrcode.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.box{background:#fff;border:1px solid var(--ps-line);border-radius:20px;padding:18px;margin-bottom:12px}
+.box h2{margin:0 0 6px;font-size:18px}.t{color:#64748b;font-size:13.5px;line-height:1.9;margin:0 0 10px}
+.st{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin-bottom:10px}.st i{font-style:normal;font-size:26px}
+.code{width:100%;box-sizing:border-box;height:56px;border:2px solid #d6e1ea;border-radius:14px;text-align:center;font:800 26px monospace;letter-spacing:6px;direction:ltr}
+.code:focus{border-color:#078a63;outline:0}
+.btn{display:block;width:100%;border:0;border-radius:14px;height:50px;margin-top:10px;background:#078a63!important;color:#fff!important;font:800 15.5px inherit;cursor:pointer}
+.btn.light{background:#f1f5f9!important;color:#0f172a!important}.btn.red{background:#fee2e2!important;color:#b91c1c!important}.btn:disabled{opacity:.5}
+.qr{display:flex;justify-content:center;margin:10px 0}.qr img,.qr canvas{width:210px;height:210px;image-rendering:pixelated;border:8px solid #fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.sec{direction:ltr;text-align:center;font:700 15px monospace;background:#f8fafc;border-radius:10px;padding:10px;word-break:break-all;user-select:all}
+.steps{margin:0;padding-inline-start:20px;color:#334155;font-size:13.5px;line-height:2}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:6px;direction:ltr}.bk span{background:#f8fafc;border-radius:8px;padding:8px;text-align:center;font:700 15px monospace}
+.msg{min-height:20px;font-size:13.5px;font-weight:700;margin-top:8px;text-align:center}.msg.b{color:#b91c1c}.msg.g{color:#047857}
+.warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;font-size:13px;line-height:1.8;color:#9a3412;margin-bottom:10px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="account.html" aria-label="رجوع">→</a><h1>🔐 الأمان</h1></header>
+<main class="ps-wrap" id="app"><div class="box">جاري التحميل…</div></main>
+<script>
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+const db=supabase.createClient('https://marketing.hakrb.cc',KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lat=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
+const DEV=()=>{try{return (window.HADevice&&HADevice.id())||localStorage.getItem('ha_device_id')||''}catch(_){return ''}};
+
+const REQ=new URLSearchParams(location.search).get('required')==='1';
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+async function view(){
+  let s;try{s=await rpc('ha_2fa_status')}catch(e){$('app').innerHTML='<div class="box">'+esc(e.message)+'</div>';return}
+  if(s.enabled){
+    $('app').innerHTML=`<div class="box"><div class="st"><i>✅</i>المصادقة الثنائية مفعّلة</div><p class="t">كل ما تسجّل دخول نطلب منك كلمة السر + كود من تطبيق المصادقة.${s.required?'<br>👮 لأنك أدمن، صفحات الإدارة تطلب الكود كل 12 ساعة.':''}</p><p class="t">🧾 أكواد الاحتياط الباقية: <b>${s.backup_left}</b></p></div>
+    <div class="box"><h2>إطفاء المصادقة الثنائية</h2>${s.required?'<div class="warn">انت أدمن: بعد الإطفاء صفحات الإدارة ما تفتح لحد ما تفعّلها من جديد.</div>':''}<p class="t">اكتب الكود الحالي من التطبيق:</p><input class="code" id="dc" inputmode="numeric" maxlength="8" autocomplete="one-time-code"><button class="btn red" id="dis">إطفاء</button><div class="msg" id="dm"></div></div>`;
+    $('dis').onclick=async()=>{const c=lat($('dc').value);if(c.length<6)return;if(!confirm('تطفي المصادقة الثنائية؟'))return;$('dis').disabled=true;try{const r=await rpc('ha_2fa_disable',{p_code:c});if(r.ok){view()}else{$('dm').className='msg b';$('dm').textContent='❌ الكود غلط';$('dis').disabled=false}}catch(e){$('dm').className='msg b';$('dm').textContent=e.message;$('dis').disabled=false}};
+    return;
+  }
+  $('app').innerHTML=`${REQ||s.required?'<div class="warn">👮 حسابك أدمن: لازم تفعّل المصادقة الثنائية حتى تفتح صفحات الإدارة. هاي حماية إضافية لو أحد عرف كلمة سرك.</div>':''}
+  <div class="box"><div class="st"><i>🛡️</i>المصادقة الثنائية مطفية</div><p class="t">تخلي حسابك محمي حتى لو أحد عرف كلمة سرك: وياها يحتاج كود يتغير كل 30 ثانية من تطبيق بموبايلك.</p><button class="btn" id="st">تفعيل المصادقة الثنائية</button></div>`;
+  $('st').onclick=setup;
+}
+async function setup(){
+  let r;try{r=await rpc('ha_2fa_setup')}catch(e){alert(e.message);return}
+  $('app').innerHTML=`<div class="box"><h2>١) نزّل تطبيق مصادقة</h2><p class="t">مثل <b>Google Authenticator</b> أو <b>Microsoft Authenticator</b> من المتجر (مجاني).</p></div>
+  <div class="box"><h2>٢) أضف الحساب</h2><p class="t">من التطبيق اضغط ➕ وامسح هذا الرمز${/HAAndroid|Android|iPhone/.test(navigator.userAgent)?' (اذا انت على نفس الموبايل، اختار «إدخال مفتاح» والصق المفتاح اللي تحت)':''}:</p><div class="qr" id="qr"></div><div class="sec" id="sec">${esc(r.secret.replace(/(.{4})/g,'$1 ').trim())}</div><button class="btn light" id="cp">📋 نسخ المفتاح</button>${/Android|iPhone/.test(navigator.userAgent)?'<a class="btn light" style="text-align:center;line-height:50px;text-decoration:none" href="'+esc(r.uri)+'">📲 فتح بتطبيق المصادقة</a>':''}</div>
+  <div class="box"><h2>٣) اكتب الكود اللي يطلع بالتطبيق</h2><input class="code" id="ec" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="btn" id="en">تفعيل</button><div class="msg" id="em"></div></div>`;
+  try{const q=qrcode(0,'M');q.addData(r.uri);q.make();$('qr').innerHTML=q.createImgTag(6,0)}catch(e){$('qr').textContent='تعذر رسم الرمز، استعمل المفتاح'}
+  $('cp').onclick=()=>{navigator.clipboard?.writeText(r.secret);$('cp').textContent='✅ انسخ'};
+  $('ec').oninput=()=>{if(lat($('ec').value).length===6)$('en').click()};
+  $('en').onclick=async()=>{const c=lat($('ec').value);if(c.length!==6)return;$('en').disabled=true;try{const x=await rpc('ha_2fa_enable',{p_code:c,p_device:DEV()});
+    if(!x.ok){$('em').className='msg b';$('em').textContent='❌ الكود غلط. تأكد إن وقت الموبايل مضبوط وجرّب الكود الجديد.';$('en').disabled=false;$('ec').value='';return}
+    $('app').innerHTML=`<div class="box"><div class="st"><i>🎉</i>تفعّلت المصادقة الثنائية</div><p class="t">هاي <b>أكواد احتياط</b>، كل واحد يشتغل مرة وحدة اذا ضاع موبايلك. <b>صوّرها أو اكتبها بمكان آمن</b>، ما راح تطلع مرة ثانية:</p><div class="bk">${x.backup.map(b=>'<span>'+b.slice(0,4)+' '+b.slice(4)+'</span>').join('')}</div><button class="btn light" id="cb">📋 نسخ الأكواد</button><button class="btn" id="dn">تم، حفظتها</button></div>`;
+    $('cb').onclick=()=>{navigator.clipboard?.writeText(x.backup.join('\n'));$('cb').textContent='✅ انسخت'};
+    $('dn').onclick=async()=>{try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth'));localStorage.removeItem('ha_2fa_need_'+a.user.id)}catch(_){}
+      location.replace(REQ?'admin-panel.html':'security.html')};
+  }catch(e){$('em').className='msg b';$('em').textContent=e.message;$('en').disabled=false}};
+}
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=security.html');return}view()})();
+</script>
+</body>
+</html>
