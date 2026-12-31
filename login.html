@@ -60,6 +60,12 @@ body.lg3{font:15px/1.6 Tahoma,Arial,sans-serif;color:#10243e;background:#f2f6f4;
 .ha-loading.show{display:flex}
 .ha-spinner{width:44px;height:44px;border:4px solid #d1fae5;border-top-color:#078a63;border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .ha-load-text{font-weight:bold;color:#065f46}
+.lg3 .lgl{display:block;font-weight:800;font-size:14px;color:#10243e;margin:4px 2px 6px}
+.lg3 .f input#password{padding-left:50px}
+.lg3 .f button.lg-eye.lg-eye{position:absolute;left:6px;top:7px;width:38px;height:38px;padding:0;margin:0;border:0;background:transparent!important;background-image:none!important;box-shadow:none!important;font-size:19px;line-height:38px;border-radius:10px;min-height:0;color:#64748b}
+.lg3 .row{justify-content:flex-start}
+.lg3 a.bg2{margin-top:10px}
+html[dir=ltr] .lg3 .f button.lg-eye.lg-eye{left:auto;right:6px}html[dir=ltr] .lg3 .f input#password{padding-right:50px}
 html[dir=ltr] .lg3 .f input{padding:0 14px 0 44px}html[dir=ltr] .lg3 .f span{right:auto;left:14px}
 </style>
 </head>
@@ -84,15 +90,15 @@ html[dir=ltr] .lg3 .f input{padding:0 14px 0 44px}html[dir=ltr] .lg3 .f span{rig
   <div class="hd"><button class="back" type="button" id="backW" aria-label="رجوع">→</button><div class="logo"><img src="ha-logo-transparent.png" alt="HA"></div><b>أهلاً بيك من جديد 👋</b></div>
   <div class="card">
     <h2>تسجيل الدخول</h2>
-    <p>ادخل رقم موبايلك أو المعرّف والرقم السري</p>
     <div class="err" id="err"></div>
-    <div class="f"><span>📱</span><input id="identifier" autocomplete="username" inputmode="text" placeholder="رقم الموبايل (07… أو 09…) أو اسم المستخدم"></div>
-    <div class="f"><span>🔒</span><input id="password" type="password" autocomplete="current-password" placeholder="الرقم السري"></div>
-    <div class="row"><a href="forgot-password.html">نسيت الرقم السري؟</a><button type="button" id="showPw">👁️ إظهار</button></div>
+    <label class="lgl">رقم الموبايل أو اسم المستخدم</label>
+    <div class="f"><span>📱</span><input id="identifier" autocomplete="username" inputmode="text" placeholder="07XXXXXXXXX"></div>
+    <label class="lgl">كلمة السر</label>
+    <div class="f"><span>🔒</span><input id="password" type="password" autocomplete="current-password"><button type="button" id="showPw" class="lg-eye" data-hm-keep="1" aria-label="إظهار كلمة السر">👁️</button></div>
+    <div class="row"><a href="forgot-password.html">نسيت كلمة السر؟</a></div>
     <div id="humanBox"></div>
     <button class="bl" id="loginBtn" type="button" onclick="login()">دخول</button>
-    <div class="or">أو</div>
-    <a class="bg2" href="register.html">إنشاء حساب جديد</a>
+        <a class="bg2" href="register.html">إنشاء حساب جديد</a>
     <a class="gl" data-guest>الدخول كضيف ←</a>
   </div>
 </section>
@@ -156,7 +162,7 @@ async function login(){
 identifier.addEventListener('keydown',e=>{if(e.key==='Enter')password.focus()});
 password.addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 HAHumanCheck.mount(document.getElementById('humanBox'));
-showPw.onclick=()=>{const t=password.type==='password';password.type=t?'text':'password';showPw.textContent=t?'🙈 إخفاء':'👁️ إظهار'};
+showPw.onclick=()=>{const t=password.type==='password';password.type=t?'text':'password';showPw.textContent=t?'🙈':'👁️'};
 
 /* اللغة: نحفظها حتى ما تطلع نافذة اختيار اللغة بعدين */
 const LKEY='ha_language_v1';
