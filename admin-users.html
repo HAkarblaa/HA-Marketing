@@ -112,14 +112,28 @@ async function askDelete(u){
   if(u.plans.length)w.push('باقات فعّالة: '+u.plans.length);
   $('bx').innerHTML=`<div style="font-size:34px;text-align:center">🗑️</div><h3 style="text-align:center">حذف حساب ${esc(nm)}</h3>
    ${w.length?`<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;font-size:13px;line-height:1.8">⚠️ هذا الحساب عنده:<br>${w.map(x=>'• '+esc(x)).join('<br>')}<br>راح تنشال كل صلاحياته وينحذف الحساب.</div>`:'<p class="muted">يتقفل الحساب للأبد ويتحرر الرقم حتى يكدر ينسجل من جديد.</p>'}
-   <input id="dw" placeholder="اكتب «حذف» للتأكيد" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:12px;padding:11px;border:1px solid #ddd;border-radius:12px;font:inherit">
-   <div class="btns" style="margin-top:12px"><button class="ps-btn red" id="dy" data-hm-keep style="flex:1">حذف نهائي</button><button class="ps-btn light" id="dn" style="flex:1">إلغاء</button></div>`;
+   <div style="font-size:12.5px;line-height:1.8;background:#f8fafc;border-radius:12px;padding:10px;margin-top:10px">
+   <b>🗑️ حذف:</b> يتقفل الحساب ويتحرر الرقم، وطلباته ورسائله القديمة تبقى بدون اسم.<br>
+   <b style="color:#b91c1c">💀 حذف نهائي:</b> ينمسح الحساب وكل شي مالته (رسائل، طلبات، منشورات، صور…) وما يرجع أبد.</div>
+   <input id="dw" placeholder="اكتب «حذف» أو «حذف نهائي»" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:12px;padding:11px;border:1px solid #ddd;border-radius:12px;font:inherit">
+   <div class="btns" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="ps-btn red" id="dy" data-hm-keep style="flex:1">🗑️ حذف</button><button class="ps-btn" id="dp" data-hm-keep style="flex:1;background:#7f1d1d!important;color:#fff!important">💀 حذف نهائي</button></div>
+   <button class="ps-btn light block" id="dn" style="margin-top:8px">إلغاء</button>`;
+  $('dp').onclick=async()=>{const v=$('dw').value.trim();if(v!=='حذف نهائي'){toast('اكتب «حذف نهائي» للتأكيد');$('dw').focus();return}
+    if(!confirm('آخر تأكيد: كل شي مال '+nm+' ينمسح وما يرجع. متأكد؟'))return;
+    $('dp').disabled=true;try{await rpc('ha_admin_user_purge',{p_user:u.id,p_confirm:v});toast('💀 انمسح الحساب نهائياً');close();load(true);sum();purgeBox()}catch(e){toast(errMsg(e));$('dp').disabled=false}};
   $('dn').onclick=()=>open(u.id);
   $('dy').onclick=async()=>{const v=$('dw').value.trim();if(v!=='حذف'){toast('اكتب كلمة حذف للتأكيد');$('dw').focus();return}
     $('dy').disabled=true;try{await rpc('ha_admin_user_delete',{p_user:u.id,p_confirm:v});toast('🗑️ انحذف الحساب');close();load(true);sum()}catch(e){toast(errMsg(e));$('dy').disabled=false}};
 }
 $('list').onclick=e=>{const c=e.target.closest('.u');if(c)open(c.dataset.id)};
-(async()=>{U=await me();if(!U)return;const {data:ok}=await db.rpc('is_super_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;
+// 2026-12-31: الحسابات اللي انحذفت حذف عادي، تنمسح نهائياً مرة وحدة
+async function purgeBox(){let n=0;try{n=await rpc('ha_admin_deleted_count')}catch(e){return}
+  let b=$('purgeAll');if(!n){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='purgeAll';b.className='ps-btn light block';b.setAttribute('data-hm-keep','');b.style.cssText='margin:6px 0 10px;color:#b91c1c!important;border:1px dashed #fca5a5!important;background:#fff!important';$('list').before(b)}
+  b.textContent='💀 امسح الحسابات المحذوفة نهائياً ('+n+')';
+  b.onclick=async()=>{const v=prompt('ينمسح '+n+' حساب محذوف وكل شي مالهم وما يرجعون.\nاكتب «حذف نهائي» للتأكيد:');if((v||'').trim()!=='حذف نهائي')return;
+    b.disabled=true;b.textContent='جاري المسح…';try{const r=await rpc('ha_admin_purge_deleted',{p_confirm:'حذف نهائي'});toast('💀 انمسح '+(r.purged||0)+' حساب'+(r.failed?' • تعذّر '+r.failed:''));}catch(e){toast(errMsg(e))}b.disabled=false;purgeBox()}}
+(async()=>{U=await me();if(!U)return;const {data:ok}=await db.rpc('is_super_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;purgeBox();
   const {data:pl}=await db.from('ha_plan_settings').select('kind,label,icon').order('sort');PLANS=pl||[];
   document.querySelector('#sum [data-f="all"]').classList.add('on');sum();load(true)})();
 </script>
