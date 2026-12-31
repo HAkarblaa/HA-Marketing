@@ -127,6 +127,7 @@ begin
   begin select count(*) into n from public.ha_rentals where status = 'pending'; out := out || jsonb_build_object('rentals', n); exception when others then null; end;
   begin select count(*) into n from public.password_reset_requests where status in ('pending','verified'); out := out || jsonb_build_object('resets', n); exception when others then null; end;
   begin select count(*) into n from public.ha_signup_codes where status = 'pending'; out := out || jsonb_build_object('signups', n); exception when others then null; end;
+  begin execute 'select count(*) from public.ha_reports where status = ''open''' into n; out := out || jsonb_build_object('reports', n); exception when others then null; end;
   begin execute 'select count(*) from public.user_suggestions where status = ''new''' into n; out := out || jsonb_build_object('suggestions', n); exception when others then null; end;
   begin execute 'select count(*) from public.transport_profiles where status = ''pending''' into n; out := out || jsonb_build_object('transport', n); exception when others then null; end;
   begin execute 'select count(*) from public.marketplace_applications where status = ''pending''' into n; out := out || jsonb_build_object('marketplace', n); exception when others then null; end;
