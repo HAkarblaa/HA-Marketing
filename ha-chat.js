@@ -199,7 +199,7 @@ document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { S.t
 // 2026-12-31: مجلدات يسويها المستخدم بنفسه (الأهل، الدراسة، العمل…) بدل «غير مقروءة/المثبّتة/المؤرشفة». محفوظة على هذا الجهاز.
 const FKEY = 'ha_chat_folders_v1';
 function folders() { try { const v = JSON.parse(localStorage.getItem(FKEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
-function saveFolders(v) { try { localStorage.setItem(FKEY, JSON.stringify(v)); } catch {} drawChips(); }
+function saveFolders(v) { try { localStorage.setItem(FKEY, JSON.stringify(v)); } catch {} drawChips(); prefsDirty(); }
 function drawChips() {
   const fs = folders(), cur = S.filter;
   $('chips').innerHTML = `<button class="hc-chip ${cur === 'all' ? 'on' : ''}" data-f="all">الكل</button>` +
@@ -1233,6 +1233,7 @@ async function boot() {
   setSendIcon();
   subscribe();
   await loadList();
+  syncPrefs();
   loadContacts();
   markDelivered();
   loadStories();
@@ -1354,6 +1355,7 @@ function hideForMe(m) {
   confirmBox('تحذف الرسالة من عندك بس؟ الطرف الثاني تبقى عنده.', 'حذف عندي', () => {
     const h = hiddenMap(), k = S.open.id; h[k] = [...new Set([...(h[k] || []), m.id])].slice(-2000);
     try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch {}
+    prefsDirty();
     $('wall').querySelector(`.hc-msg[data-id="${m.id}"]`)?.remove(); toast('🙈 انحذفت من عندك');
   });
 }
@@ -1390,4 +1392,22 @@ function msgStrip(el) {
   el.after(st);
   const w = $('wall'); if (st.getBoundingClientRect().bottom > w.getBoundingClientRect().bottom) st.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
+// ===== 2026-12-31: مزامنة المجلدات و«حذف عندي» ويا السيرفر (تبقى لو غيّر الموبايل) =====
+const PAT = 'ha_chat_prefs_at', PUID = 'ha_chat_prefs_uid';
+let prefsT = null;
+function prefsDirty() { try { localStorage.setItem(PAT, String(Date.now())); } catch {} clearTimeout(prefsT); prefsT = setTimeout(pushPrefs, 1500); }
+async function pushPrefs() {
+  try { const at = await rpc('ha_chat_prefs_set', { p_folders: folders(), p_hidden: hiddenMap() }); if (at) localStorage.setItem(PAT, String(at)); } catch {}
+}
+async function syncPrefs() {
+  try {
+    if (localStorage.getItem(PUID) !== S.me.id) { [FKEY, HKEY, PAT].forEach((k) => localStorage.removeItem(k)); localStorage.setItem(PUID, S.me.id); }
+    const srv = await rpc('ha_chat_prefs_get'); const local = +localStorage.getItem(PAT) || 0;
+    if (srv && +srv.at > local) {
+      localStorage.setItem(FKEY, JSON.stringify(srv.folders || [])); localStorage.setItem(HKEY, JSON.stringify(srv.hidden || {})); localStorage.setItem(PAT, String(Math.round(srv.at)));
+      renderList();
+    } else if (local && (!srv || local > +srv.at)) pushPrefs();
+  } catch {}
+}
 })();
+
