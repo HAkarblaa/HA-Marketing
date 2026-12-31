@@ -629,6 +629,12 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(show,2500));else setTimeout(show,2500);
 })();
 
+/* 2026-12-31: نرسل كود الدعوة المحفوظ ويا طلب التفعيل حتى الأدمن يشوف منو دعاه */
+window.HASendInvite=function(token){try{let c=null;for(const k of ['ha_biz_join','ha_ref_code']){const v=JSON.parse(localStorage.getItem(k)||'null');if(v&&v.code){c=v.code;break}}
+ if(!c||!token||localStorage.getItem('ha_invite_sent')===c)return;
+ fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_signup_set_invite',{method:'POST',keepalive:true,headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_code:c})})
+  .then(r=>{if(r.ok)localStorage.setItem('ha_invite_sent',c)}).catch(()=>{});}catch(_){}};
+
 /* تفعيل الحساب الجديد بكود من الإدارة (2026-12-31): إذا الحساب ينتظر الكود نوديه لصفحة verify.html */
 (function(){
  'use strict';if(window.__haSignupGate)return;window.__haSignupGate=1;
@@ -646,7 +652,7 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
   busy=true;
   fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_signup_status',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:'{}'})
    .then(r=>r.ok?r.json():null).then(st=>{busy=false;
-    if(st==='pending'||st==='rejected'){location.replace('verify.html');return;}
+    if(st==='pending'||st==='rejected'){window.HASendInvite&&HASendInvite(a.access_token);location.replace('verify.html');return;}
     if(st==='verified'){localStorage.setItem(ok,'1');return;}
     // 2026-12-31: حساب جديد بدون طلب تفعيل (مثلاً انسوى بس التسجيل ما كمل): نسوّيله طلب هسة
     if(st==='none'){busy=true;fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_signup_request',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:'{}'})

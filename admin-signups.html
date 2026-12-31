@@ -67,7 +67,7 @@ function card(r){
   const stCls=r.status==='verified'?'completed':r.status==='rejected'?'rejected':(r.sent_at?'verified':'pending');
   let h='<div class="rq"><div class="top"><div class="av">'+av+'</div><div style="min-width:0"><div class="nm">'+esc(nm)+'</div>'
    +'<div class="sub">'+(r.username?'@'+esc(r.username)+' • ':'')+'<span class="ph">'+esc(local(r.phone))+'</span></div>'
-   +'<div class="sub">🕒 '+ago(r.created_at)+(r.governorate?' • 📍 '+esc(r.governorate):'')+'</div>'+(KIND==='login'&&r.label?'<div class="sub">📱 '+esc(r.label)+'</div>':'')+'</div>'
+   +'<div class="sub">🕒 '+ago(r.created_at)+(r.governorate?' • 📍 '+esc(r.governorate):'')+'</div>'+(KIND==='login'&&r.label?'<div class="sub">📱 '+esc(r.label)+'</div>':'')+(r.invite?'<div class="sub" style="color:#065f46;font-weight:800">'+esc(r.invite)+'</div>':'')+'</div>'
    +'<span class="st '+stCls+'">'+stTxt+'</span></div>';
   if(r.status==='pending'){
     h+='<div class="cd"><span>'+(KIND==='login'?'كود الدخول':'كود التفعيل')+'</span><b>'+esc(r.code)+'</b></div>';
