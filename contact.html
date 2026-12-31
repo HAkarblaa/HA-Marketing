@@ -240,7 +240,7 @@ async function init(){
     .eq('id',me.id)
     .maybeSingle();
 
-  if(p?.phone&&!phone.value)phone.value=p.phone;
+  if(p?.phone&&!phone.value){const d=String(p.phone).replace(/\D/g,'');phone.value=/^9647\d{9}$/.test(d)?'0'+d.slice(3):d;}
   if(p?.governorate&&!governorate.value)governorate.value=p.governorate;
 
   restorePending();
@@ -276,7 +276,7 @@ function setRequestBusy(busy){requestBusy=busy;formBox.querySelectorAll('input,s
 
 async function sendRequest(withoutAttachments=false){
  if(requestBusy)return;
- const st=serviceType.value.trim(),ph=phone.value.trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)>1775?c.charCodeAt(0)-1776:c.charCodeAt(0)-1632)),gov=governorate.value.trim(),addr=address.value.trim(),desc=description.value.trim();
+ const st=serviceType.value.trim();let ph=phone.value.trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)>1775?c.charCodeAt(0)-1776:c.charCodeAt(0)-1632));ph=ph.replace(/[\s-]/g,'').replace(/^(\+|00)?964/,'0');const gov=governorate.value.trim(),addr=address.value.trim(),desc=description.value.trim();
  if(!pendingPayload&&(!st||!ph||!gov||!addr||!desc)){showRequestStatus('أكمل رقم الموبايل والمحافظة والعنوان وشرح الخدمة',true);return}
  if(!pendingPayload&&!/^07\d{9}$/.test(ph)){showRequestStatus('رقم الهاتف يجب أن يبدأ بـ 07 ويتكون من 11 رقم',true);return}
  if(!me||me.is_anonymous){saveDraft();location.href='login.html?next='+encodeURIComponent('contact.html?service='+st);return}
