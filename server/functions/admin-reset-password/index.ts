@@ -22,13 +22,19 @@ Deno.serve(async (req) => {
     const admin = createClient(url, service);
     const { data: profile, error: profileErr } = await admin
       .from("profiles").select("account_type").eq("id", authData.user.id).maybeSingle();
-    if (profileErr || profile?.account_type !== "admin") throw new Error("Not allowed");
+    let allowed = !profileErr && profile?.account_type === "admin";
+    if (!allowed) {
+      // الأدمن الرئيسي (is_super_admin) مسموح حتى لو نوع حسابه مو admin
+      const { data: sup } = await caller.rpc("is_super_admin");
+      allowed = sup === true;
+    }
+    if (!allowed) throw new Error("Not allowed");
 
     const body = await req.json();
     const requestId = Number(body.request_id);
     const password = String(body.new_password || "");
     if (!Number.isInteger(requestId) || requestId <= 0) throw new Error("Invalid request");
-    if (password.length < 8) throw new Error("Password must be at least 8 characters");
+    if (password.length < 6 || /\s/.test(password)) throw new Error("Password must be at least 6 characters");
 
     const { data: reset, error: resetErr } = await admin
       .from("password_reset_requests")
