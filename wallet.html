@@ -42,7 +42,7 @@ html body .sh button.l{background:#f1f5f9!important;color:#334155!important;marg
 <div class="sh" id="send" hidden data-hm-keep>
  <h3>↗️ إرسال فلوس</h3>
  <div id="s1"><input id="to" placeholder="رقم الهاتف أو @المعرف" autocomplete="off"><button id="find" type="button">بحث</button></div>
- <div id="s2" hidden><div class="who" id="who"></div><input id="amt" type="number" inputmode="numeric" min="250" step="250" placeholder="المبلغ (د.ع)"><input id="note" maxlength="100" placeholder="ملاحظة (اختياري)"><button id="pay" type="button">إرسال</button><button id="back" class="l" type="button">رجوع</button></div>
+ <div id="s2" hidden><div class="who" id="who"></div><input id="amt" type="number" inputmode="numeric" min="250" step="250" placeholder="المبلغ (د.ع)"><div id="feeTx" style="font-size:12.5px;color:#64748b;margin:-2px 2px 8px"></div><input id="note" maxlength="100" placeholder="ملاحظة (اختياري)"><button id="pay" type="button">إرسال</button><button id="back" class="l" type="button">رجوع</button></div>
  <div id="msg"></div>
 </div>
 <div class="sh" id="top" hidden><h3>➕ شحن الرصيد</h3><p class="muted">تشحن المحفظة عن طريق الإدارة: ادفع المبلغ (كاش، زين كاش، آسيا حوالة…) وراسل الدعم بالمبلغ، والإدارة تضيفه لرصيدك وتوصلك رسالة.</p><a class="ps-btn block" href="messages.html?support=chat" style="text-decoration:none;text-align:center;display:block">💬 راسل الدعم للشحن</a></div>
@@ -55,10 +55,10 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const money=v=>Math.round(+v||0).toLocaleString('en-US');
 const K={topup:['➕','شحن من الإدارة'],adjust:['➖','تعديل من الإدارة'],pay:['↗️','دفعت'],receive:['↙️','وصلتك'],refund:['↩️','استرجاع']};
 const PK={taxi:'تكسي',delivery:'توصيل',shop:'متجر',service:'خدمة',transfer:'تحويل'};
-let TO=null;
+let TO=null,FEE=0;
 function msg(t,ok){$('msg').textContent=t||'';$('msg').className=ok?'o':'e'}
 async function load(){const {data,error}=await db.rpc('ha_wallet_me');if(error){$('list').innerHTML='<div class="muted">'+esc(error.message)+'</div>';return}
-  $('bal').textContent=money(data.balance);
+  $('bal').textContent=money(data.balance);FEE=+data.transfer_pct||0;
   $('list').innerHTML=(data.tx||[]).length?data.tx.map(t=>{const k=K[t.kind]||['•',t.kind];const who=t.cp_name?(t.kind==='pay'?' لـ ':' من ')+t.cp_name:'';
     return `<div class="tx"><div class="i">${k[0]}</div><div class="t"><b>${esc(k[1]+who)}</b><small>${t.pay_kind?esc(PK[t.pay_kind]||t.pay_kind)+' • ':''}${new Date(t.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${+t.fee?' • عمولة '+money(t.fee):''}${t.note?' • '+esc(t.note):''}</small></div><div class="a ${t.amount>0?'p':'m'}">${t.amount>0?'+':''}${money(t.amount)}</div></div>`}).join(''):'<div class="muted">بعد ماكو حركات.</div>'}
 $('bSend').onclick=()=>{$('send').hidden=!$('send').hidden;$('top').hidden=true;if(!$('send').hidden)$('to').focus()};
@@ -70,9 +70,10 @@ $('find').onclick=async()=>{msg('');const q=$('to').value.trim();if(!q)return;$(
   $('s1').hidden=true;$('s2').hidden=false;$('amt').focus()};
 $('back').onclick=()=>{$('s2').hidden=true;$('s1').hidden=false;TO=null;msg('')};
 $('pay').onclick=async()=>{msg('');const a=Math.round(+$('amt').value||0);if(a<250)return msg('أقل مبلغ 250 د.ع');
-  if(!confirm('ترسل '+money(a)+' د.ع لـ '+(TO.name||'هذا الحساب')+'؟'))return;$('pay').disabled=true;
+  if(!confirm('ترسل '+money(a)+' د.ع لـ '+(TO.name||'هذا الحساب')+(FEE?' (يوصله '+money(a-Math.round(a*FEE/100))+' بعد عمولة '+FEE+'%)':'')+'؟'))return;$('pay').disabled=true;
   const {data,error}=await db.rpc('ha_wallet_pay',{p_to:TO.id,p_amount:a,p_kind:'transfer',p_ref:'tr:'+Date.now()+':'+Math.random().toString(36).slice(2,8),p_note:$('note').value.trim()||null});$('pay').disabled=false;
   if(error)return msg(String(error.message).replace(/^.*?ERROR:\s*/,''));msg('✅ انبعثت '+money(a)+' د.ع',true);$('amt').value='';$('note').value='';setTimeout(()=>{$('back').click();$('send').hidden=true},1500);load()};
+$('amt').oninput=()=>{const a=Math.round(+$('amt').value||0);$('feeTx').textContent=FEE&&a?('عمولة '+FEE+'% • يوصله '+money(a-Math.round(a*FEE/100))+' د.ع'):''};
 $('to').addEventListener('keydown',e=>{if(e.key==='Enter')$('find').click()});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=wallet.html');return}load()})();
 </script>

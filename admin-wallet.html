@@ -36,6 +36,7 @@ html body #dlg .r button.m2{background:#b91c1c!important}html body #dlg .r butto
 <div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
 <div id="app" hidden>
 <div class="kp" id="kp"></div>
+<div class="box"><h3>💸 عمولة التحويل بين الأشخاص</h3><div style="display:flex;gap:8px;align-items:center" data-hm-keep><input id="fee" type="number" min="0" max="10" step="0.5" inputmode="decimal" style="width:90px;text-align:center;font-weight:800"><span>%</span><button id="saveFee" type="button" style="border:0;border-radius:10px;background:#078a63;color:#fff;padding:10px 16px;font:800 13px inherit">حفظ</button></div><div style="color:#64748b;font-size:12px;margin-top:6px">تنقص من المبلغ اللي يوصل للمستلم. 0 = بدون عمولة. عمولة التكسي والتوصيل تتحدد من صفحة أرباح السائقين.</div></div>
 <div class="box"><h3>🔎 شحن أو سحب لحساب</h3><input id="q" placeholder="رقم الهاتف أو الاسم أو @المعرف" autocomplete="off"><div id="users" style="margin-top:6px"></div></div>
 <div class="box"><h3>🧾 آخر الحركات</h3><div id="recent"></div></div>
 </div>
@@ -65,9 +66,11 @@ async function go(sign){const a=Math.round(+$('da').value||0);if(a<=0)return toa
   if(!confirm((sign>0?'تشحن ':'تسحب ')+money(a)+(sign>0?' لـ ':' من ')+(SEL.name||'هذا الحساب')+'؟'))return;
   const {data,error}=await db.rpc('ha_admin_wallet_add',{p_user:SEL.id,p_amount:sign*a,p_note:$('dt').value.trim()||null});
   if(error)return toast(String(error.message).replace(/^.*?ERROR:\s*/,''));toast('✅ الرصيد هسه '+money(data));$('dlg').hidden=true;load()}
+$('saveFee').onclick=async()=>{const v=parseFloat($('fee').value);const {error}=await db.rpc('ha_admin_wallet_set_fee',{p_pct:isNaN(v)?0:v});if(error)return toast(String(error.message).replace(/^.*?ERROR:\s*/,''));toast('✅ انحفظت العمولة')};
+async function loadFee(){const {data}=await db.from('ha_wallet_settings').select('transfer_pct').eq('id',1).maybeSingle();if(data&&document.activeElement!==$('fee'))$('fee').value=+data.transfer_pct||0}
 $('dAdd').onclick=()=>go(1);$('dSub').onclick=()=>go(-1);
 const q0=new URLSearchParams(location.search).get('q');if(q0)$('q').value=q0;
-(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-wallet.html');return}load()})();
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-wallet.html');return}load();loadFee()})();
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>
