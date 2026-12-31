@@ -132,7 +132,7 @@ html body #accountBox label.ps-row .sw{flex:none;margin:0!important}
     <!-- الأمان -->
     <div class="ps-h">🔐 الأمان</div>
     <div class="ps-list">
-      <a class="ps-row" href="security.html"><span class="ic">🛡️</span><span class="tx"><b>المصادقة الثنائية</b><small><span id="tfState">كود من تطبيق بالموبايل ويا كلمة السر</span></small></span><span class="go">‹</span></a>
+      <div class="ps-row"><span class="ic">🛡️</span><span class="tx"><b>حماية الدخول</b><small>الدخول من جهاز جديد يحتاج كود من الإدارة يوصلك واتساب • 3 محاولات غلط تقفل الحساب ربع ساعة</small></span></div>
     </div>
 
     <!-- الخصوصية -->
@@ -397,5 +397,4 @@ for(const d of document.querySelectorAll('.ps-list details'))d.addEventListener(
 init().catch(e=>{$('status').hidden=false;$('status').textContent='تعذر تحميل الحساب: '+(e?.message||e)});
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1"></script>
-<script>setTimeout(async()=>{try{const c=window.supabase&&supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:false,storageKey:'ha-marketing-auth'}});if(!c)return;const {data}=await c.rpc('ha_2fa_status');const e=document.getElementById('tfState');if(e&&data)e.innerHTML=data.enabled?'✅ مفعّلة • حسابك محمي':'⚠️ مطفية • فعّلها حتى تحمي حسابك'}catch(_){}},1200)</script>
 </body></html>

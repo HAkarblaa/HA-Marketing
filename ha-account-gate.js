@@ -641,28 +641,5 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
  addEventListener('ha:account-ready',check);setTimeout(check,900);
 })();
 
-/* المصادقة الثنائية (2026-12-31): بعد تسجيل الدخول اذا مفعّلة، وصفحات الإدارة تحتاجها للأدمن */
-(function(){'use strict';if(window.__ha2faGate)return;window.__ha2faGate=1;
- const file=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');
- if(/^(verify|two-factor|security|login|register|forgot-password|privacy-policy|terms)$/.test(file))return;
- const adminPage=/^admin/.test(file);
- const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
- let busy=false;
- function check(){
-  let a=null;try{a=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');}catch(_){}
-  if(!a?.access_token||!a.user?.id||a.user.is_anonymous||busy||!window.HADevice)return;
-  const flag='ha_2fa_need_'+a.user.id,need=localStorage.getItem(flag)==='1';
-  const okAt=+sessionStorage.getItem('ha_2fa_ok_'+a.user.id)||0;
-  if(!need&&!adminPage)return;
-  if(adminPage&&!need&&Date.now()-okAt<10*60e3)return;
-  busy=true;
-  fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_2fa_passed',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_device:HADevice.id()})})
-   .then(r=>r.ok?r.json():null).then(x=>{busy=false;if(!x)return;
-    const here=location.pathname.split('/').pop()+location.search;
-    if(adminPage&&x.admin&&!x.enabled){location.replace('security.html?required=1');return}
-    if(x.enabled&&!x.passed){location.replace('two-factor.html?next='+encodeURIComponent(here));return}
-    localStorage.removeItem(flag);sessionStorage.setItem('ha_2fa_ok_'+a.user.id,String(Date.now()));
-   }).catch(()=>{busy=false;});
- }
- addEventListener('ha:account-ready',check);setTimeout(check,700);
-})();
+/* 2026-12-31: المصادقة بتطبيق انشالت بطلب صاحب التطبيق؛ الحماية الثانية = كود الإدارة للجهاز الجديد */
+
