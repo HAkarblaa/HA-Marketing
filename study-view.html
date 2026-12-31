@@ -60,7 +60,7 @@ body{background:#e9eef0}
     $('name').textContent=row.title||'ملف';$('meta').textContent=[row.stage,row.grade,row.subject].filter(Boolean).join(' • ');$('ttl').textContent='📄 '+(row.subject||'الملف');
     const path=pathFrom(row.file_url);if(!path){say('😕','هذا الملف ما ينعرض هنا');return}
     const {data:sig,error:se}=await db.storage.from('study-materials').createSignedUrl(path,120);
-    if(se||!sig){say('😕','تعذر فتح الملف، جرّب بعدين');return}
+    if(se||!sig){say('🔒','هذا الملف لطلاب مرحلة «'+(row.stage||'')+'».<br><small>ادخل مرحلتك وصفك من قسم الدراسة حتى تنفتح ملفاتها.</small><br><a href="study.html" style="display:inline-block;margin-top:10px;background:#078a63;color:#fff;border-radius:12px;padding:9px 16px;text-decoration:none;font-weight:800">قسم الدراسة</a>');return}
     const me=await db.from('profiles').select('full_name,phone').eq('id',session.user.id).maybeSingle();
     const ph=String(me.data?.phone||'');const wmText=(me.data?.full_name||'')+' • '+(ph.startsWith('964')?'0'+ph.slice(3):ph);
     const ext=(path.split('.').pop()||'').toLowerCase();
