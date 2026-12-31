@@ -6,6 +6,11 @@
     {urls:'stun:stun1.l.google.com:19302'}
   ]};
 
+  // 2026-12-31: TURN (خادم يوصل الصوت حتى على بيانات الموبايل). ha-turn.js يجيب كلمة السر المؤقتة.
+  (function(){function go(){window.HATurn.get(15000).then(function(s){ICE.iceServers=s;});}
+    if(window.HATurn)go();else{var sc=document.createElement('script');sc.src='ha-turn.js?v=20261231-1';sc.onload=go;document.head.appendChild(sc);}})();
+  async function freshIce(){try{if(window.HATurn)ICE.iceServers=await window.HATurn.get();}catch(e){}}
+
   let roomId=null,userId=null,localStream=null,roomRef=null;
   let peers={},listeners=[],remoteAudios={};
 
@@ -95,6 +100,7 @@
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('المايك غير مدعوم.');
     roomId=rid;userId=uid||makeId();roomRef=firebase.database().ref('gameVoiceRooms/'+roomId);
     await getMic();
+    await freshIce();
 
     const snap=await roomRef.child('members').once('value');
     const members=snap.val()||{};

@@ -8,6 +8,11 @@
     ]
   };
 
+  // 2026-12-31: TURN (خادم يوصل الصوت حتى على بيانات الموبايل). ha-turn.js يجيب كلمة السر المؤقتة.
+  (function(){function go(){window.HATurn.get(15000).then(function(s){ICE.iceServers=s;});}
+    if(window.HATurn)go();else{var sc=document.createElement('script');sc.src='ha-turn.js?v=20261231-1';sc.onload=go;document.head.appendChild(sc);}})();
+  async function freshIce(){try{if(window.HATurn)ICE.iceServers=await window.HATurn.get();}catch(e){}}
+
   let pc=null, localStream=null, remoteAudio=null, callRef=null, candidateRefs=[];
   let currentRideId=null, currentRole=null, activeCallId=null, incomingListener=null;
 
@@ -149,6 +154,7 @@
     try{
       setUI('calling','جاري الاتصال',label||'انتظار رد الطرف الآخر...');
       const stream=await getMic();
+      await freshIce();
       const p=makePC(role,activeCallId);
       stream.getTracks().forEach(t=>p.addTrack(t,stream));
 
@@ -218,6 +224,7 @@
 
       setUI('calling','جاري ربط المكالمة','لحظة واحدة...');
       const stream=await getMic();
+      await freshIce();
       const p=makePC(currentRole,activeCallId);
       stream.getTracks().forEach(t=>p.addTrack(t,stream));
 
