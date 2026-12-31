@@ -1,6 +1,7 @@
 -- 2026-12-31: أرباح السائقين بالسيرفر (قبل كانت تنحسب من موبايل السائق بس).
 -- كل رحلة تخلص تنحفظ هنا مرة وحدة (رقم الرحلة بـ Firebase هو المفتاح)، ويا عمولة التطبيق حسب النسبة اللي يحددها الأدمن الرئيسي.
 begin;
+set local lock_timeout = '15s';
 
 create table if not exists public.ha_transport_settings (
   id int primary key default 1 check (id = 1),
@@ -15,7 +16,7 @@ grant select on public.ha_transport_settings to authenticated;
 
 create table if not exists public.ha_ride_earnings (
   ride_id text primary key,
-  driver_id uuid not null references auth.users(id) on delete cascade,
+  driver_id uuid not null,
   customer_id uuid,
   kind text not null default 'taxi' check (kind in ('taxi', 'delivery')),
   price numeric(12,0) not null default 0,
