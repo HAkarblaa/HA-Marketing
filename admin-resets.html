@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>استرجاع الحسابات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:4px;margin-bottom:10px;position:sticky;top:58px;z-index:5}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 2px;font:800 13px Tahoma;color:#475569;cursor:pointer;position:relative}.tabs button.on{background:#078a63;color:#fff}
+.tabs .bd{position:absolute;top:2px;left:6px;background:#dc2626;color:#fff;border-radius:999px;font-size:10.5px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+.rq{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px;margin-bottom:10px}
+.rq .top{display:flex;gap:10px;align-items:center}
+.rq .av{width:46px;height:46px;border-radius:50%;background:#d1fae5;color:#065f46;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:none;overflow:hidden}.rq .av img{width:100%;height:100%;object-fit:cover}
+.rq .nm{font-weight:800;font-size:15px;color:#10243e}.rq .sub{font-size:12.5px;color:#64748b;margin-top:2px}
+.rq .ph{direction:ltr;display:inline-block;font-weight:800;color:#10243e}
+.rq .st{margin-inline-start:auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.st.pending{background:#fef3c7;color:#92400e}.st.verified{background:#dbeafe;color:#1e40af}.st.completed{background:#d1fae5;color:#065f46}.st.rejected{background:#fee2e2;color:#991b1b}
+.rq .warn{background:#fff7ed;color:#9a3412;border-radius:10px;padding:7px 10px;font-size:12.5px;margin-top:9px}
+.rq .acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.rq .acts button,.rq .acts a{height:42px;border-radius:12px;border:1.5px solid #d6e1ea;background:#fff;font:800 14px Tahoma;color:#10243e;display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;cursor:pointer}
+.rq .acts .wa{border-color:#25d366;color:#128c4a}.rq .acts .call{border-color:#078a63;color:#078a63}
+.rq .acts .key{grid-column:1/-1;background:linear-gradient(135deg,#078a63,#06a271);color:#fff;border:0}
+.rq .acts .no{color:#b91c1c;border-color:#fecaca}.rq .acts .ok{color:#1e40af;border-color:#bfdbfe}
+.empty{text-align:center;color:#64748b;padding:40px 10px}.empty b{display:block;font-size:40px;margin-bottom:6px}
+.sh{position:fixed;inset:0;background:transparent!important;box-shadow:inset 0 0 0 200vmax rgba(15,23,42,.5)!important;display:flex;align-items:flex-end;z-index:9999}.sh[hidden]{display:none}
+.sh .bx{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.sh h3{margin:0 0 4px;font-size:18px}.sh .muted{color:#64748b;font-size:13px}
+.pw{font:900 30px/1 monospace;letter-spacing:4px;text-align:center;direction:ltr;background:#f1f5f9;border-radius:14px;padding:16px;margin:12px 0}
+.msg{background:#f8fafc;border:1px solid var(--ps-line);border-radius:12px;padding:10px;font-size:13.5px;line-height:1.8;white-space:pre-line}
+.sh .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sh .row button,.sh .row a{height:46px;border-radius:13px;border:0;font:800 15px Tahoma;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.sh .g{background:#078a63;color:#fff}.sh .w{background:#25d366;color:#fff}.sh .l{background:#eef2f6;color:#10243e;grid-column:1/-1}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🔑 استرجاع الحسابات</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="tabs" data-hm-keep><button data-t="open" class="on">🆕 جديدة<span class="bd" id="bdOpen" hidden></span></button><button data-t="completed">✅ مكتملة</button><button data-t="rejected">✖️ مرفوضة</button></div>
+<div id="list"></div>
+</div>
+</main>
+<div class="sh" id="sheet" data-hm-keep hidden><div class="bx">
+  <h3>🔑 كلمة السر المؤقتة</h3><div class="muted" id="shWho"></div>
+  <div class="pw" id="shPw"></div>
+  <div class="msg" id="shMsg"></div>
+  <div class="row" data-hm-keep><a class="w" id="shWa" target="_blank" rel="noopener">💬 إرسال واتساب</a><button class="g" id="shCopy" type="button">📋 نسخ الرسالة</button><button class="l" type="button" onclick="sheet.hidden=true">تمام</button></div>
+</div></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TAB='open',ROWS=[];
+function local(p){p=String(p||'');return p.startsWith('964')?'0'+p.slice(3):p.startsWith('98')?'0'+p.slice(2):p}
+function ago(t){const s=(Date.now()-new Date(t))/1000;if(s<60)return 'هسة';if(s<3600)return 'قبل '+Math.floor(s/60)+' دقيقة';if(s<86400)return 'قبل '+Math.floor(s/3600)+' ساعة';return 'قبل '+Math.floor(s/86400)+' يوم'}
+const ST={pending:'جديد',verified:'تم التحقق',completed:'مكتمل',rejected:'مرفوض'};
+function waLink(phone,text){return 'https://wa.me/'+phone+'?text='+encodeURIComponent(text)}
+function hello(r){return 'هلا '+(r.full_name||'')+' 👋\nوياك إدارة HA Marketing بخصوص طلب استرجاع حسابك رقم #'+r.id+'.\nحتى نتأكد إنه الحساب إلك، دزلنا اسمك الكامل ومحافظتك.'}
+function card(r){
+  const nm=r.full_name||'رقم غير مسجّل',init=(r.full_name||'؟').trim().charAt(0);
+  const av=r.avatar_url?'<img src="'+esc(r.avatar_url)+'" alt="">':esc(init);
+  const open=r.status==='pending'||r.status==='verified';
+  let h='<div class="rq"><div class="top"><div class="av">'+av+'</div><div style="min-width:0"><div class="nm">'+esc(nm)+'</div>'
+   +'<div class="sub">'+(r.username?'@'+esc(r.username)+' • ':'')+'<span class="ph">'+esc(local(r.phone))+'</span></div>'
+   +'<div class="sub">🕒 '+ago(r.created_at)+(r.times>1?' • طلب رقم '+r.times+' لهذا الرقم':'')+'</div></div>'
+   +'<span class="st '+r.status+'">'+ST[r.status]+'</span></div>';
+  if(!r.user_id)h+='<div class="warn">⚠️ هذا الرقم مو مسجّل بأي حساب.</div>';
+  if(open){
+    h+='<div class="acts" data-hm-keep><a class="call" href="tel:+'+esc(r.phone)+'">📞 اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+waLink(r.phone,hello(r))+'">💬 واتساب</a>';
+    if(r.user_id)h+='<button class="key" type="button" onclick="tempPw('+r.id+')">🔑 كلمة سر مؤقتة</button>';
+    if(r.status==='pending'&&r.user_id)h+='<button class="ok" type="button" onclick="setSt('+r.id+',\'verified\')">✔️ تم التحقق</button>';
+    h+='<button class="no" type="button" onclick="setSt('+r.id+',\'rejected\')"'+(r.user_id&&r.status==='pending'?'':' style="grid-column:1/-1"')+'>✖️ رفض</button></div>';
+  }
+  return h+'</div>';
+}
+async function load(){
+  $('list').innerHTML='<div class="ps-card">جاري التحميل…</div>';
+  const {data,error}=await db.rpc('ha_admin_reset_requests',{p_status:TAB});
+  if(error){$('list').innerHTML='<div class="ps-card">'+esc(error.message)+'</div>';return}
+  ROWS=data||[];
+  if(TAB==='open'){$('bdOpen').hidden=!ROWS.length;$('bdOpen').textContent=ROWS.length}
+  $('list').innerHTML=ROWS.length?ROWS.map(card).join(''):'<div class="empty"><b>'+(TAB==='open'?'🎉':'📭')+'</b>'+(TAB==='open'?'ماكو طلبات جديدة':'ماكو شي هنا')+'</div>';
+}
+async function setSt(id,s){if(s==='rejected'&&!confirm('ترفض الطلب؟'))return;const {error}=await db.rpc('admin_set_password_reset_status',{p_request_id:id,p_status:s});if(error)return alert(error.message);load()}
+async function tempPw(id){
+  const r=ROWS.find(x=>x.id===id);if(!r)return;
+  if(!confirm('تتأكدت إنه صاحب الحساب؟ راح تتغيّر كلمة السر هسة.'))return;
+  const a=new Uint32Array(1);crypto.getRandomValues(a);const pw=String(10000000+a[0]%90000000);
+  const {data:{session}}=await db.auth.getSession();
+  try{
+    const res=await fetch('https://marketing.hakrb.cc/functions/v1/admin-reset-password',{method:'POST',headers:{'content-type':'application/json',apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',authorization:'Bearer '+session.access_token},body:JSON.stringify({request_id:id,new_password:pw})});
+    const j=await res.json().catch(()=>({}));if(!res.ok||!j.ok)throw new Error(j.error||'فشل');
+  }catch(e){return alert('ما تغيّرت: '+e.message)}
+  const msg='هلا '+(r.full_name||'')+' 👋\nتم استرجاع حسابك بـ HA Marketing ✅\n\nرقم الموبايل: '+local(r.phone)+'\nكلمة السر المؤقتة: '+pw+'\n\nادخل بيها وغيّرها من «حسابي» ← «تغيير الرقم السري».';
+  $('shWho').textContent=(r.full_name||'')+' • '+local(r.phone);$('shPw').textContent=pw;$('shMsg').textContent=msg;
+  $('shWa').href=waLink(r.phone,msg);$('shCopy').onclick=()=>{navigator.clipboard?.writeText(msg);$('shCopy').textContent='✅ انسخت'};$('shCopy').textContent='📋 نسخ الرسالة';
+  $('sheet').hidden=false;load();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));TAB=b.dataset.t;load()});
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-resets.html');return}
+  const {data:sup}=await db.rpc('is_super_admin');let ok=sup===true;
+  if(!ok){$('denied').hidden=false;return}$('app').hidden=false;load()})();
+</script>
+</body>
+</html>
