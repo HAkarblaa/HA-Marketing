@@ -14,6 +14,8 @@ export function startDailySummary() {
     // 6 المسا: «اشتقنالك» للي غايبين (الدالة تمنع التكرار باليوم)
     if (h >= 18) await run('select public.ha_nudge_daily()', 'nudges');
     if (h >= HOUR) await run('select public.ha_admin_daily_push()', 'daily summary');
+    // أول كل شهر (أيام 1-5) بعد 10 الصبح: كشف حساب تلقائي لكل زبون عليه دين (الدالة تمنع التكرار)
+    if (h >= 10) await run('select public.ha_biz_monthly_statements()', 'monthly statements');
   };
   setInterval(tick, 5 * 60_000).unref();
   setTimeout(tick, 60_000).unref();
