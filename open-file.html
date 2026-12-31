@@ -73,7 +73,7 @@ async function openFile(f){F=f;K=KIND(f);bytes=new Uint8Array(await f.arrayBuffe
   $('start').hidden=true;$('work').hidden=false;$('fic').textContent=ICON[K];$('fname').textContent=f.name;$('fmeta').textContent=size(f.size);
   const v=$('view');v.innerHTML='<div class="muted center" style="padding:40px">جاري الفتح…</div>';
   try{
-    if(K==='pdf'){await need.pdfjs();PDF=await pdfjsLib.getDocument({data:bytes.slice()}).promise;$('fmeta').textContent=PDF.numPages+' صفحة • '+size(f.size);v.innerHTML='';for(let i=1;i<=Math.min(PDF.numPages,40);i++){const c=await renderPage(i,Math.min(1100,v.clientWidth*devicePixelRatio));v.appendChild(c)}if(PDF.numPages>40)v.insertAdjacentHTML('beforeend','<p class="muted center">نعرض أول 40 صفحة. التحويل والتعديل يشمل كل الصفحات.</p>')}
+    if(K==='pdf'){await need.pdfjs();PDF=await pdfjsLib.getDocument({data:bytes.slice(),disableFontFace:true}).promise;$('fmeta').textContent=PDF.numPages+' صفحة • '+size(f.size);v.innerHTML='';for(let i=1;i<=Math.min(PDF.numPages,40);i++){const c=await renderPage(i,Math.min(1100,v.clientWidth*devicePixelRatio));v.appendChild(c)}if(PDF.numPages>40)v.insertAdjacentHTML('beforeend','<p class="muted center">نعرض أول 40 صفحة. التحويل والتعديل يشمل كل الصفحات.</p>')}
     else if(K==='image'){const u=URL.createObjectURL(f);v.innerHTML=`<img src="${u}" alt="">`}
     else if(K==='docx'){await need.mammoth();const r=await mammoth.convertToHtml({arrayBuffer:bytes.buffer.slice(0)});v.innerHTML='<div class="doc" dir="auto">'+r.value+'</div>'}
     else if(K==='sheet'){await need.xlsx();const wb=XLSX.read(bytes,{type:'array'});v.innerHTML=wb.SheetNames.slice(0,5).map(n=>'<h4>'+esc(n)+'</h4><div class="doc">'+XLSX.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})+'</div>').join('')}

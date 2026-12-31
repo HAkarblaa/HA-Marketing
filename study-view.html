@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<script src="ha-account-gate.js?v=20261231-sv1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>عرض الملف - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+/* ممنوع التحديد والنسخ والضغط المطوّل وحفظ الصور */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:#e9eef0}
+#pages{display:flex;flex-direction:column;gap:10px;padding:10px 8px 90px;align-items:center}
+.pg{position:relative;width:100%;max-width:820px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.pg canvas{display:block;width:100%;height:auto;pointer-events:none}
+.pg .wm{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pg .wm span{position:absolute;white-space:nowrap;transform:rotate(-30deg);font:800 15px 'HA Plex',Tahoma;color:rgba(7,138,99,.13)}
+.info{max-width:820px;margin:10px auto 0;padding:0 10px}
+.info .ps-card{display:flex;align-items:center;gap:10px}
+.info b{font-size:15px}.info small{color:#64748b;display:block}
+.lock{font-size:12px;color:#065f46;background:#ecfdf5;border-radius:999px;padding:5px 10px;margin-inline-start:auto;white-space:nowrap}
+.msg{text-align:center;padding:40px 16px;color:#475569}
+.msg b{display:block;font-size:44px;margin-bottom:8px}
+@media print{body *{display:none!important}body::after{content:"الطباعة غير مسموحة";display:block!important;font:20px Tahoma;text-align:center;padding:40px}}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="javascript:history.back()" aria-label="رجوع">→</a><h1 id="ttl">📄 الملف</h1></header>
+<div class="info"><div class="ps-card"><div><b id="name">جاري التحميل…</b><small id="meta"></small></div><span class="lock">🔒 للعرض بس</span></div></div>
+<div id="pages"><div class="msg">جاري فتح الملف…</div></div>
+<script>
+(function(){
+  const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+  const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pages=$('pages');
+  const inApp=!!(window.HAAndroid||/HAAndroid\//.test(navigator.userAgent));
+
+  // منع لقطة الشاشة داخل التطبيق، ومنع النسخ/الحفظ/الطباعة
+  function secure(){try{if(window.HAAndroid&&HAAndroid.setSecure)HAAndroid.setSecure(true)}catch(_){}}
+  secure();addEventListener('ha:native-ready',secure);addEventListener('pageshow',secure);
+  ['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{capture:true}));
+  document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&['s','p','c','u'].includes(k)||k==='printscreen'){e.preventDefault();e.stopPropagation()}},true);
+  // خارج التطبيق: إذا طلع من الصفحة نغطي المحتوى (يقلل لقطات الشاشة)
+  document.addEventListener('visibilitychange',()=>{pages.style.filter=document.hidden?'blur(18px)':''});
+
+  function say(icon,t){pages.innerHTML='<div class="msg"><b>'+icon+'</b>'+t+'</div>'}
+  function js(src,ok){return new Promise((res,rej)=>{if(ok())return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+  function pathFrom(url){const m=String(url||'').match(/\/study-materials\/(.+?)(\?|$)/);return m?decodeURIComponent(m[1]):null}
+  function watermark(el,text){const w=document.createElement('div');w.className='wm';let h='';for(let y=-40;y<el.clientHeight+120;y+=110)for(let x=-200;x<el.clientWidth+200;x+=230)h+='<span style="top:'+y+'px;left:'+(x+(y/110%2)*115)+'px">'+esc(text)+'</span>';w.innerHTML=h;el.appendChild(w)}
+
+  (async()=>{
+    if(!inApp){say('📱','ملفات الدراسة تنفتح بس من تطبيق HA Marketing.<br><small>حمّل التطبيق من Google Play وافتح الملف منه.</small>');$('name').textContent='للعرض داخل التطبيق';return}
+    const id=new URLSearchParams(location.search).get('id');
+    const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html');return}
+    const {data:row,error}=await db.from('study_materials').select('id,title,subject,stage,grade,file_url').eq('id',id).eq('is_active',true).maybeSingle();
+    if(error||!row){say('😕','الملف مو موجود');$('name').textContent='—';return}
+    $('name').textContent=row.title||'ملف';$('meta').textContent=[row.stage,row.grade,row.subject].filter(Boolean).join(' • ');$('ttl').textContent='📄 '+(row.subject||'الملف');
+    const path=pathFrom(row.file_url);if(!path){say('😕','هذا الملف ما ينعرض هنا');return}
+    const {data:sig,error:se}=await db.storage.from('study-materials').createSignedUrl(path,120);
+    if(se||!sig){say('😕','تعذر فتح الملف، جرّب بعدين');return}
+    const me=await db.from('profiles').select('full_name,phone').eq('id',session.user.id).maybeSingle();
+    const ph=String(me.data?.phone||'');const wmText=(me.data?.full_name||'')+' • '+(ph.startsWith('964')?'0'+ph.slice(3):ph);
+    const ext=(path.split('.').pop()||'').toLowerCase();
+    const res=await fetch(sig.signedUrl);if(!res.ok){say('😕','تعذر تحميل الملف');return}
+    const bytes=new Uint8Array(await res.arrayBuffer());
+    pages.innerHTML='';
+    if(ext==='pdf'){
+      await js('ha-vendor-pdf.js',()=>!!window.pdfjsLib);pdfjsLib.GlobalWorkerOptions.workerSrc='ha-vendor-pdf-worker.js';
+      const pdf=await pdfjsLib.getDocument({data:bytes,disableFontFace:true,useSystemFonts:false}).promise;
+      $('meta').textContent+=($('meta').textContent?' • ':'')+pdf.numPages+' صفحة';
+      const W=Math.min(820,innerWidth-16),dpr=Math.min(2,devicePixelRatio||1);
+      for(let i=1;i<=pdf.numPages;i++){
+        const p=await pdf.getPage(i),v0=p.getViewport({scale:1}),sc=W/v0.width*dpr,v=p.getViewport({scale:sc});
+        const box=document.createElement('div');box.className='pg';const c=document.createElement('canvas');c.width=v.width;c.height=v.height;box.appendChild(c);pages.appendChild(box);
+        await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;watermark(box,wmText);
+      }
+    }else if(/^(png|jpe?g|webp|gif)$/.test(ext)){
+      const img=await createImageBitmap(new Blob([bytes]));const box=document.createElement('div');box.className='pg';const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);box.appendChild(c);pages.appendChild(box);watermark(box,wmText);
+    }else{say('📄','هذا النوع من الملفات ما ينعرض. الإدارة لازم ترفعه PDF.')}
+  })().catch(e=>say('😕','صار خطأ: '+esc(e.message)));
+})();
+</script>
+</body>
+</html>

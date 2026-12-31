@@ -187,7 +187,7 @@ function render(){
   );
   if(document.getElementById('materialSort').value==='name')a.sort((x,y)=>String(x.title||'').localeCompare(String(y.title||''),'ar'));
   document.getElementById('materialCount').textContent='عدد الملفات: '+a.length;
-  document.getElementById('list').innerHTML=a.map(x=>`<div class="card item"><div><h3>${esc(x.title)}</h3><div class="meta">${esc(x.stage)} ${esc(x.grade||'')} ${esc(x.branch_name||'')} — ${esc(x.subject)} <span class="badge">${esc(x.material_type)}</span></div><p>${esc(x.description||'')}</p></div><div class="actions">${x.file_url?`<a class="btn" href="${esc(x.file_url)}" download target="_blank" rel="noopener">⬇️ تحميل مباشر</a>`:''}${x.external_url?`<a class="btn light" href="${esc(x.external_url)}" target="_blank" rel="noopener">فتح الرابط</a>`:''}</div></div>`).join('')||'<div class="card empty">لا توجد ملفات بهذا الاختيار حالياً.</div>';
+  document.getElementById('list').innerHTML=a.map(x=>`<div class="card item"><div><h3>${esc(x.title)}</h3><div class="meta">${esc(x.stage)} ${esc(x.grade||'')} ${esc(x.branch_name||'')} — ${esc(x.subject)} <span class="badge">${esc(x.material_type)}</span></div><p>${esc(x.description||'')}</p></div><div class="actions">${x.file_url?`<a class="btn" href="study-view.html?id=${encodeURIComponent(x.id)}">👁️ عرض الملف</a>`:''}${x.external_url?`<a class="btn light" href="${esc(x.external_url)}" target="_blank" rel="noopener">فتح الرابط</a>`:''}</div></div>`).join('')||'<div class="card empty">لا توجد ملفات بهذا الاختيار حالياً.</div>';
 }
 async function load(){
   const {data,error}=await db.from('study_materials').select('*').eq('is_active',true).order('created_at',{ascending:false});
