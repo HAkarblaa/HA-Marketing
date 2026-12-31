@@ -385,7 +385,7 @@ async function submitCustomerRequest(){
   const to=$('reqTo').value.trim();
 
   if(!name)return alert('اكتب اسم الزبون');
-  if(!/^07\d{9}$/.test(digits(phone)))return alert('رقم الهاتف يجب أن يبدأ بـ 07 ويتكون من 11 رقم');
+  if(!/^0[79]\d{9}$/.test(digits(phone)))return alert('رقم الهاتف لازم يبدأ بـ 07 (عراقي) أو 09 (إيراني) ويتكون من 11 رقم');
   if(!gov)return alert('اختر المحافظة');
   if(!from)return alert('اكتب منطقة الانطلاق');
   if(!to)return alert('اكتب الوجهة');
@@ -580,7 +580,7 @@ async function saveListing(){
   if(!me){ location.href='login.html?next='+encodeURIComponent(location.href); return; }
   const name=$('fullName').value.trim(), phone=$('phone').value.trim(), gov=$('governorate').value.trim();
   if(!name)return alert('اكتب الاسم الكامل');
-  if(!/^07\d{9}$/.test(digits(phone)))return alert('رقم الهاتف يجب أن يبدأ بـ 07 ويتكون من 11 رقم');
+  if(!/^0[79]\d{9}$/.test(digits(phone)))return alert('رقم الهاتف لازم يبدأ بـ 07 (عراقي) أو 09 (إيراني) ويتكون من 11 رقم');
   if(!gov)return alert('اختر المحافظة');
 
   $('saveBtn').disabled=true;

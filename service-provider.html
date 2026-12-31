@@ -147,8 +147,8 @@ form.onsubmit=async e=>{
   }
   if(!p||!p.category_id)return alert('مهنة مقدم الخدمة غير مربوطة بقسم. خلي مقدم الخدمة يحفظ مهنته من جديد.');
 
-  const ph=phone.value.replace(/\D/g,'');
-  if(!/^07\d{9}$/.test(ph))return alert('رقم الهاتف يجب أن يبدأ بـ 07 ويتكون من 11 رقم');
+  const ph=String(phone.value).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/\D/g,'').replace(/^00/,'').replace(/^964(?=7\d{9}$)/,'0').replace(/^98(?=9\d{9}$)/,'0');
+  if(!/^0[79]\d{9}$/.test(ph))return alert('رقم الهاتف لازم يبدأ بـ 07 (عراقي) أو 09 (إيراني) ويتكون من 11 رقم');
 
   const profession=p.service_categories?.name||p.other_profession||'خدمة';
 

@@ -2041,8 +2041,8 @@ order.onclick=async()=>{
     return;
   }
 
-  if(phone && !/^07\d{9}$/.test(phone)){
-    alert('رقم الموبايل لازم يبدأ بـ 07 ويكون 11 رقم.');
+  if(phone && !/^0[79]\d{9}$/.test(phone)){
+    alert('رقم الموبايل لازم يبدأ بـ 07 أو 09 ويكون 11 رقم.');
     return;
   }
 

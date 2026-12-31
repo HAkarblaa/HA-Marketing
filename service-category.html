@@ -184,12 +184,12 @@ reqSend.onclick=async()=>{
   }
 
   const n=reqName.value.trim();
-  const ph=reqPhone.value.replace(/\D/g,'');
+  const ph=String(reqPhone.value).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/\D/g,'').replace(/^00/,'').replace(/^964(?=7\d{9}$)/,'0').replace(/^98(?=9\d{9}$)/,'0');
   const ad=reqAddress.value.trim();
   const de=reqDetails.value.trim();
 
   if(!n)return alert('اكتب الاسم');
-  if(!/^07\d{9}$/.test(ph))return alert('رقم الهاتف يجب أن يبدأ بـ 07 ويتكون من 11 رقم');
+  if(!/^0[79]\d{9}$/.test(ph))return alert('رقم الهاتف لازم يبدأ بـ 07 (عراقي) أو 09 (إيراني) ويتكون من 11 رقم');
   if(!ad)return alert('اكتب العنوان أو المنطقة');
   if(!de)return alert('اكتب تفاصيل الخدمة');
   if(!currentCategory)return alert('تعذر تحديد نوع الخدمة');
