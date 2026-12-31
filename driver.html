@@ -2124,7 +2124,8 @@ body.ha-driver-layout .driver-external-map-btn{position:absolute!important;left:
 body.ha-driver-layout .driver-external-map-btn svg{flex:0 0 24px;transform:rotate(35deg)}
 body.ha-driver-layout .driver-external-map-menu{position:fixed!important;z-index:10020!important;left:16px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;width:min(280px,calc(100vw - 32px))!important;max-height:calc(100dvh - 120px);overflow:auto}
 #driverNavigationTarget{margin:3px 5px 9px;font-size:12px;font-weight:800;color:#14586c;line-height:1.5}
-</style></head>
+</style><link rel="stylesheet" href="ha-driver-v3.css?v=20261231-1">
+</head>
 <body class="ha-ui-final ha-family-transport ha-driver-layout">
 
 <div class="app">
@@ -2245,8 +2246,8 @@ body.ha-driver-layout .driver-external-map-menu{position:fixed!important;z-index
       </div>
 
       <div class="actions request-actions">
-        <button id="acceptBtn" class="accept">✓ قبول</button>
-        <button id="changeRequestBtn" class="change-request">تخطي ←</button>
+        <button id="acceptBtn" class="accept">✓ قبول الطلب</button>
+        <button id="changeRequestBtn" class="change-request">تخطي</button>
         <button id="rejectBtn" class="reject" style="display:none!important">رفض</button>
       </div>
     </div>
@@ -2267,8 +2268,8 @@ body.ha-driver-layout .driver-external-map-menu{position:fixed!important;z-index
       </div>
 
       <div class="contact">
-        <button id="driverDirectCallBtn" type="button">📞 اتصال مباشر</button>
-        <button id="driverAppCallBtn" type="button">☎️ اتصال التطبيق</button>
+        <button id="driverDirectCallBtn" type="button">📞 اتصال</button>
+        <button id="driverAppCallBtn" type="button">☎️ بالتطبيق</button>
         <button data-ha-messaging-hidden id="driverChatBtn" type="button">💬 الرسائل</button>
       </div>
 
@@ -2283,9 +2284,9 @@ body.ha-driver-layout .driver-external-map-menu{position:fixed!important;z-index
       </div>
 
       <div class="trip-actions" style="margin-top:10px">
-        <button id="arriveBtn" class="arrive">وصلت للزبون</button>
-        <button id="startTripBtn" class="start-trip" disabled>ابدأ الرحلة</button>
-        <button id="finishTripBtn" class="finish-trip" disabled>إنهاء الرحلة</button>
+        <button id="arriveBtn" class="arrive">📍 وصلت للزبون</button>
+        <button id="startTripBtn" class="start-trip" disabled>▶️ ابدأ الرحلة</button>
+        <button id="finishTripBtn" class="finish-trip" disabled>🏁 إنهاء الرحلة</button>
         <button id="driverCancelCurrentBtn" class="reject" type="button" style="grid-column:1/-1">إلغاء الطلب</button>
       </div>
     </div>
