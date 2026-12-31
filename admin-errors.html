@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تقارير الأعطال - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.per{display:flex;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:4px;margin-bottom:10px}.per button{flex:1;border:0;background:none;border-radius:10px;padding:9px;font:800 13.5px Tahoma;color:#475569;cursor:pointer}.per button.on{background:#078a63;color:#fff}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kpi div{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:11px 6px;text-align:center}.kpi b{display:block;font-size:22px;color:#0f172a}.kpi small{font-size:11.5px;color:var(--ps-muted)}
+.er{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px;margin-bottom:9px}.er.res{opacity:.55}
+.er .t{display:flex;gap:8px;align-items:flex-start}.er .t b{flex:1;font-size:14px;word-break:break-word;color:#0f172a}
+.er .k{flex:none;border-radius:999px;padding:2px 9px;font:800 11px Tahoma}.k-android{background:#fee2e2;color:#991b1b}.k-js{background:#fef3c7;color:#92400e}.k-promise{background:#e0e7ff;color:#3730a3}
+.er .m{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;font-size:12px;color:#64748b}.er .m span{background:#f1f5f9;border-radius:8px;padding:2px 7px}
+.er details{margin-top:7px}.er summary{cursor:pointer;font-size:12.5px;color:#078a63;font-weight:800}.er pre{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all;font-size:11px;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:9px;max-height:260px;overflow:auto}
+.er .ok{margin-top:8px;border:0;border-radius:10px;padding:7px 12px;background:#078a63;color:#fff;font:800 12.5px Tahoma;cursor:pointer}
+.tog{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;font-size:13px;color:#475569;margin:0 4px 10px}
+.empty{text-align:center;color:#64748b;padding:28px 10px;background:#fff;border-radius:16px;border:1px solid var(--ps-line)}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🐞 تقارير الأعطال</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="per" data-hm-keep id="per"><button data-d="1">اليوم</button><button data-d="7" class="on">أسبوع</button><button data-d="30">شهر</button></div>
+<div class="kpi" id="kpi"></div>
+<label class="tog"><input type="checkbox" id="showRes" data-hm-keep style="width:18px;height:18px;min-height:0;flex:none;margin:0;accent-color:#078a63"> اعرض اللي تصلّحت هم</label>
+<div id="list"></div>
+</div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+const fmt=v=>Number(v||0).toLocaleString('en-US');
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;if(s<90)return 'هسة';if(s<3600)return Math.round(s/60)+' د';if(s<86400)return Math.round(s/3600)+' س';return Math.round(s/86400)+' يوم'};
+const KIND={android:'📱 عطل التطبيق',js:'⚠️ خطأ بالصفحة',promise:'⏳ خطأ تحميل'};
+let days=7;
+async function load(){
+  $('list').innerHTML='<div class="empty">جاري التحميل…</div>';
+  const {data:d,error}=await db.rpc('ha_admin_errors',{p_days:days,p_show_resolved:$('showRes').checked});
+  if(error){$('list').innerHTML='<div class="empty">'+esc(errMsg(error))+'</div>';return}
+  const rows=d.rows||[],users=rows.reduce((a,r)=>a+(r.users||0),0);
+  $('kpi').innerHTML=`<div><b>${fmt(d.total)}</b><small>مرات الخطأ</small></div><div><b>${fmt(rows.filter(r=>!r.resolved).length)}</b><small>أنواع مفتوحة</small></div><div><b>${fmt(d.android)}</b><small>أعطال التطبيق</small></div>`;
+  if(!rows.length){$('list').innerHTML='<div class="empty">🎉 ماكو أعطال بهالفترة</div>';return}
+  $('list').innerHTML=rows.map(r=>`<div class="er${r.resolved?' res':''}"><div class="t"><b>${esc(r.message)}</b><span class="k k-${esc(r.kind)}">${KIND[r.kind]||esc(r.kind)}</span></div>
+  <div class="m"><span>🔁 ${fmt(r.count)} مرة</span><span>👥 ${fmt(r.users)} شخص</span><span>📄 ${esc(r.page||'—')}</span><span>🕒 آخر مرة: ${ago(r.last_at)}</span>${r.app_version?`<span>📦 ${esc(r.app_version)}</span>`:''}${r.device?`<span>📱 ${esc(r.device)}</span>`:''}</div>
+  ${r.stack?`<details><summary>التفاصيل التقنية (للمبرمج)</summary><pre>${esc(r.stack)}</pre></details>`:''}
+  ${r.resolved?'':`<button class="ok" data-hm-keep data-res="${r.id}">✅ تصلّح</button>`}</div>`).join('');
+}
+$('per').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;days=+b.dataset.d;$('per').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));load()};
+$('showRes').onchange=load;
+$('list').onclick=async e=>{const b=e.target.closest('[data-res]');if(!b)return;b.disabled=true;const {error}=await db.rpc('ha_admin_error_resolve',{p_id:+b.dataset.res});if(error){toast(errMsg(error));b.disabled=false;return}toast('✅ تعلّم كمصلّح');load()};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-errors.html');return}const {data:ok}=await db.rpc('is_super_admin');if(ok!==true){$('denied').hidden=false;return}$('app').hidden=false;load()})();
+</script>
+</body>
+</html>
