@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الوثائق - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;border:1px solid #e2e8f0!important;background:#fff!important;color:#334155!important;border-radius:12px!important;padding:9px!important;font:800 13px inherit!important}.tabs button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+.u{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:12px;margin-bottom:10px}
+.u h3{margin:0 0 2px;font-size:15px}.u .s{color:#64748b;font-size:12.5px;margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:700px){.g{grid-template-columns:repeat(4,1fr)}}
+.d{border:1px solid #f1f5f9;border-radius:12px;overflow:hidden;background:#f8fafc}
+.d img{display:block;width:100%;height:120px;object-fit:cover;background:#e2e8f0;cursor:zoom-in}
+.d .t{padding:6px 8px;font-size:12px;font-weight:800}.d .st{font-size:11px;color:#64748b;font-weight:600}
+.d .a{display:flex;gap:4px;padding:0 6px 6px}.d .a button{flex:1;border:0!important;border-radius:8px!important;padding:6px!important;font:800 12px inherit!important}
+.ok{background:#dcfce7!important;color:#166534!important}.no{background:#fee2e2!important;color:#991b1b!important}
+.empty{text-align:center;color:#64748b;padding:24px;background:#fff;border-radius:14px;border:1px solid #e2e8f0}
+#zoom{position:fixed;inset:0;background:#000d;z-index:10080;display:flex;align-items:center;justify-content:center}#zoom img{max-width:96vw;max-height:92vh}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>📎 وثائق الشغل</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للإدارة بس.</div>
+<div id="app" hidden>
+<div class="tabs" data-hm-keep><button data-t="pending" class="on">⏳ تنتظر</button><button data-t="ok">✅ مقبولة</button><button data-t="rejected">❌ مرفوضة</button></div>
+<div id="list"></div>
+</div>
+</main>
+<script>
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+const db=supabase.createClient('https://marketing.hakrb.cc',KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KIND={id_front:'🪪 الهوية — الوجه',id_back:'🪪 الهوية — الظهر',license:'🚗 إجازة السوق',car_reg:'📄 سنوية السيارة',shop_license:'🏪 إجازة المحل',other:'📄 وثيقة'};
+const ROLE={driver:'🚕 سائق / مندوب',provider:'🛠️ فني',seller:'🏪 صاحب متجر',other:'شغل'};
+let tab='pending';
+const ph=p=>{p=String(p||'');return p.startsWith('964')?'0'+p.slice(3):p.startsWith('98')?'0'+p.slice(2):p};
+async function load(){
+  $('list').innerHTML='<div class="empty">جاري التحميل…</div>';
+  const {data:docs,error}=await db.from('ha_work_docs').select('*').eq('status',tab).order('created_at',{ascending:false}).limit(300);
+  if(error){$('list').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
+  if(!docs.length){$('list').innerHTML='<div class="empty">'+(tab==='pending'?'🎉 ماكو وثائق تنتظر':'ماكو شي هنا')+'</div>';return}
+  const ids=[...new Set(docs.map(d=>d.user_id))];
+  const {data:profs}=await db.from('profiles').select('id,full_name,username,phone,governorate').in('id',ids);
+  const P=Object.fromEntries((profs||[]).map(p=>[p.id,p]));
+  const urls={};await Promise.all(docs.map(async d=>{const {data}=await db.storage.from('work-docs').createSignedUrl(d.path,600);urls[d.id]=data?.signedUrl||''}));
+  $('list').innerHTML=ids.map(uid=>{const p=P[uid]||{},mine=docs.filter(d=>d.user_id===uid);
+    return `<div class="u"><h3>${esc(p.full_name||p.username||'مستخدم')}</h3><div class="s">${esc(ROLE[mine[0].role]||'')} • ${esc(ph(p.phone))}${p.governorate?' • 📍 '+esc(p.governorate):''} • <a href="admin-users.html">فتح الحساب</a></div><div class="g">`+
+    mine.map(d=>`<div class="d"><img src="${esc(urls[d.id])}" alt="" data-z="${esc(urls[d.id])}"><div class="t">${KIND[d.kind]||d.kind}<div class="st">${new Date(d.created_at).toLocaleDateString('en-GB')}${d.note?' • '+esc(d.note):''}</div></div>${tab==='pending'?`<div class="a" data-hm-keep><button class="ok" data-ok="${d.id}">✅ قبول</button><button class="no" data-no="${d.id}">❌ رفض</button></div>`:''}</div>`).join('')+'</div></div>'}).join('');
+}
+$('list').onclick=async e=>{
+  const z=e.target.closest('[data-z]');if(z&&z.dataset.z){const o=document.createElement('div');o.id='zoom';o.innerHTML='<img src="'+z.dataset.z+'" alt="">';o.onclick=()=>o.remove();document.body.appendChild(o);return}
+  const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(!ok&&!no)return;
+  let note=null;if(no){note=prompt('سبب الرفض (يوصله إشعار):','الصورة مو واضحة');if(note===null)return}
+  const {error}=await db.rpc('ha_admin_doc_set',{p_id:+(ok||no).dataset[ok?'ok':'no'],p_status:ok?'ok':'rejected',p_note:note});
+  if(error){alert(error.message);return}load()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));tab=b.dataset.t;load()});
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-docs.html');return}
+  let ok=(await db.rpc('is_super_admin')).data===true;if(!ok)ok=(await db.rpc('ha_is_admin')).data===true;
+  if(!ok){$('denied').hidden=false;return}$('app').hidden=false;load()})();
+</script>
+</body>
+</html>

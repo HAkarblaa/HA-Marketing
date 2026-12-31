@@ -202,6 +202,8 @@
 /* HA Marketing multilingual loader */
 (function(){
   if(window.__haI18nRequested||window.__haI18nLoaded)return;
+  /* العربي ما يحتاج ملف الترجمة (117KB): يتحمّل بس للغات الثانية */
+  try{var L=localStorage.getItem('ha_language_v1');if(!L||L==='ar')return;}catch(_e){}
   window.__haI18nRequested=true;
   var s=document.createElement('script');
   s.src='ha-i18n.js?v=20261008-all-sections1';

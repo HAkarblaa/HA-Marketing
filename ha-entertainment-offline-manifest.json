@@ -1,5 +1,5 @@
 {
-  "version": "20261231-inline1",
+  "version": "20261231-lite2",
   "assets": [
     "backgammon.html",
     "bird-game.html",
@@ -257,7 +257,6 @@
     "news-3.svg",
     "news-4.svg",
     "news-5.svg",
-    "penaltie.html",
     "penalties.html",
     "piano.css",
     "piano.html",

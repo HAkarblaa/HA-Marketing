@@ -38,7 +38,7 @@ const db=firebase.database(), list=document.getElementById('list');
 let rides=[],filter='all';
 const terminal=['finished','cancelled','rejected'];
 const labels={searching:'جاري البحث',accepted:'تم القبول',arrived:'وصل السائق',started:'بدأت الرحلة',finished:'مكتمل',cancelled:'ملغي',rejected:'مرفوض'};
-function fmt(ts){if(!ts)return '—';try{return new Date(Number(ts)).toLocaleString('ar-IQ')}catch(e){return '—'}}
+function fmt(ts){if(!ts)return '—';try{return new Date(Number(ts)).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return '—'}}
 function match(r){
  if(filter==='all')return true;
  if(filter==='active')return !terminal.includes(r.status);
@@ -46,7 +46,15 @@ function match(r){
  if(filter==='cancelled')return ['cancelled','rejected'].includes(r.status);
  return true;
 }
+function sumBox(){
+ const done=rides.filter(r=>r.status==='finished'),total=done.reduce((t,r)=>t+Number(r.price||0),0),km=done.reduce((t,r)=>t+Number(r.distanceKm||0),0);
+ let b=document.getElementById('haRideSum');if(!b){b=document.createElement('div');b.id='haRideSum';b.setAttribute('data-hm-keep','');b.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px';list.parentElement.insertBefore(b,list)}
+ const c=(v,t)=>`<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 4px;text-align:center"><b style="display:block;font-size:18px;color:#0f172a">${v}</b><small style="color:#64748b;font-size:11.5px">${t}</small></div>`;
+ b.innerHTML=c(done.length,'رحلة مكتملة')+c(total.toLocaleString('en-US'),'د.ع دفعت')+c(km.toFixed(1),'كم');
+}
+function againUrl(id,r){return (r.serviceType==='delivery'?'delivery.html':'taxi.html')+'?again='+encodeURIComponent(id)}
 function render(){
+ sumBox();
  const rows=rides.filter(match);
  if(!rows.length){list.innerHTML='<div class="empty">ماكو طلبات بهذا القسم.</div>';return}
  list.innerHTML=rows.map(({id,...r})=>`<div class="card">
@@ -57,8 +65,8 @@ function render(){
     ${r.delivery?.item?`<div>الطلب: ${r.delivery.item}</div>`:''}
     ${r.delivery?.collectAmount?`<div>تحصيل عند التسليم: ${Number(r.delivery.collectAmount).toLocaleString('ar-IQ')} د.ع</div>`:''}
     <div>التاريخ: ${fmt(r.createdAt)}</div>
-    <div class="price">${Number(r.price||0).toLocaleString('ar-IQ')} د.ع</div>
-   </div></div>`).join('');
+    <div class="price">${Number(r.price||0).toLocaleString('en-US')} د.ع</div>
+   </div>${r.pickup&&r.destination&&terminal.includes(r.status)?`<a href="${againUrl(id,r)}" data-hm-keep style="display:block;margin-top:8px;text-align:center;background:#078a63;color:#fff;border-radius:12px;padding:10px;font-weight:800;text-decoration:none">🔁 اطلب نفس الرحلة</a>`:''}</div>`).join('');
 }
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-f]').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.f;render()});
 (async()=>{
