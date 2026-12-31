@@ -126,7 +126,7 @@ function requireService(req) {
 }
 
 
-// حماية الدخول: بعد 5 محاولات غلط لنفس الحساب أو نفس الجهاز يتقفل 15 دقيقة
+// حماية الدخول: بعد 3 محاولات غلط (2026-12-31؛ كانت 5) لنفس الحساب أو نفس الجهاز يتقفل 15 دقيقة
 const fails = new Map();
 const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
 function lockedFor(key) {
