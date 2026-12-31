@@ -263,5 +263,33 @@ html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-in
 html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
 </style>
 <script>HAHumanCheck.mount(document.getElementById('humanBox'));</script>
-</body>
+<script>
+/* 2026-12-31: إنشاء حساب مختصر — الاسم، رقم الموبايل، الرمز السري بس. الباقي يكمّله من «حسابي» بعدين. */
+(function(){
+  function hide(id){const el=document.getElementById(id);if(!el)return;
+    const box=el.closest('.field,.form-group,.input-group,.row,.grid2,.two')||el;
+    const tgt=(box===el&&el.parentElement&&el.parentElement.tagName==='LABEL')?el.parentElement:box;tgt.style.display='none';
+    for(const sib of [tgt.previousElementSibling,tgt.nextElementSibling]){if(!sib)continue;
+      if(sib.tagName==='LABEL'&&(sib.htmlFor===id||!sib.querySelector('input,select'))&&!sib.htmlFor||sib.htmlFor===id)sib.style.display='none';
+      if(/^(SMALL|P)$/.test(sib.tagName)&&!sib.id&&sib.textContent.length<140&&sib===tgt.nextElementSibling)sib.style.display='none';}
+    document.querySelectorAll('label[for="'+id+'"]').forEach(l=>l.style.display='none');}
+  function run(){['age','gender','governorate','username','confirm_password'].forEach(hide);
+    [...document.querySelectorAll('p,small,div,span')].forEach(x=>{if(x.children.length)return;const t=x.textContent;
+      if(/اكتب جميع بيانات/.test(t))x.textContent='3 خانات بس وتبدي. باقي معلوماتك تكمّلها بعدين من «حسابي».';
+      else if(/6 إلى 40 خانة/.test(t))x.style.display='none';});
+    const w=[...document.querySelectorAll('div,section')].find(x=>/تأكيد واتساب معطّل/.test(x.textContent)&&x.textContent.length<260);if(w)w.style.display='none';}
+  window.collectAndValidate=function(){
+    passError.textContent='';
+    const name=full_name.value.trim(),raw=phone.value.trim(),p=password.value;
+    if(name.length<2){alert('اكتب اسمك.');full_name.focus();return null}
+    const ph=normalizePhone(raw);
+    if(!validPhone(ph)){alert('اكتب رقم موبايل صحيح: عراقي يبدأ بـ 07 أو إيراني يبدأ بـ 09، ويتكون من 11 رقم.');phone.focus();return null}
+    if(!/^[\x21-\x7E]{6,72}$/.test(p)){passError.textContent='الرمز السري من 6 خانات أو أكثر، إنگليزي أو أرقام، بدون مسافات.';password.focus();return null}
+    const lp=localPhone(raw);
+    try{confirm_password.value=p}catch(e){}
+    return {name,age:null,gender:null,governorate:/^98/.test(ph)?'إيران':null,username:'ha'+ph,localPhone:lp,phone:normalizePhone(lp),password:p};
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+})();
+</script></body>
 </html>
