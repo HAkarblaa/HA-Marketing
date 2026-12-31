@@ -16,6 +16,26 @@ body .ha-family-strip{display:none!important}body .wrap{max-width:960px;margin:1
 <style id="ha-provider-filter-style">
 body #haProviderRequestTools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 8px}body #haProviderRequestTools label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px}body #haProviderRequestTools select{margin:0;font-size:14px;min-height:44px;background:#f7faf9!important}body #haProviderRequestCount{margin:0 0 8px;font-size:13px;color:#61746b}body #requests [data-provider-request][hidden]{display:none!important}body #haProviderFilterEmpty{padding:18px 12px;background:#f5f9f7;border-radius:12px;color:#61746b;line-height:1.7}body #haProviderTabs button[aria-selected="true"]{background:#087a56!important;color:#fff!important}body #haProviderTabs button[aria-selected="false"]{background:transparent!important;color:#496359!important;box-shadow:none!important}
 </style>
+<style id="pv-v3">
+#pvSum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}#pvSum div{background:linear-gradient(135deg,#078a63,#06a271);color:#fff;border-radius:16px;padding:10px 6px;text-align:center}#pvSum#pvSum b{display:block;font-size:22px;color:#fff!important}#pvSum#pvSum small{font-size:11.5px;color:#fff!important;opacity:.95}
+.pv-card{border-radius:20px!important;padding:14px!important;border:1px solid #eef2f1!important;box-shadow:0 2px 10px rgba(15,23,42,.05)!important;margin-bottom:10px}
+.pv-card.pv-new{border:2px solid #078a63!important;box-shadow:0 10px 26px rgba(7,138,99,.16)!important}
+.pv-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.pv-top b{font-size:16px}.pv-bell{color:#078a63}
+.pv-card .badge{border-radius:999px!important;padding:4px 10px!important;font-weight:800;font-size:12px;background:#f1f5f9;color:#334155}
+.pv-card .badge.pv-new,.pv-card .badge.pv-pending{background:#fef3c7;color:#92400e}.pv-card .badge.pv-accepted,.pv-card .badge.pv-on_the_way,.pv-card .badge.pv-in_progress{background:#dbeafe;color:#1e40af}.pv-card .badge.pv-completed{background:#dcfce7;color:#166534}.pv-card .badge.pv-cancelled{background:#fee2e2;color:#991b1b}
+.pv-sub{font-size:12px;color:#64748b;margin:2px 0 8px}
+.pv-desc{background:#f4f8f6;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.8;color:#334155;margin-bottom:8px}
+.pv-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pv-meta span{background:#f1f5f9;border-radius:999px;padding:4px 10px;font-size:12px;color:#475569}
+.pv-cust{display:flex;align-items:center;gap:10px;padding:6px 0}.pv-cust b{display:block;font-size:14.5px}.pv-cust small{color:#64748b;font-size:12px}
+.pv-av{width:40px;height:40px;border-radius:50%;background:#7c3aed;color:#fff;font-weight:900;display:grid;place-items:center;flex:none}
+.pv-ib{margin-inline-start:auto;width:42px;height:42px;border-radius:12px;background:#ecfdf5;display:grid;place-items:center;text-decoration:none;font-size:18px}
+.pv-att{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.pv-acts{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px}.pv-acts:empty{display:none}
+.pv-acts button:only-child{grid-column:1/-1}
+#requests#requests .pv-card button.pv-go.pv-go{height:52px!important;border-radius:16px!important;background:#078a63!important;background-image:none!important;color:#fff!important;border:0!important;font-weight:900!important;font-size:15.5px!important;box-shadow:0 8px 20px rgba(7,138,99,.3)!important;margin:0!important;width:100%!important}
+#requests#requests .pv-card button.pv-done.pv-done{height:52px!important;border-radius:16px!important;background:#0f172a!important;background-image:none!important;color:#fff!important;border:0!important;font-weight:900!important;font-size:15.5px!important;margin:0!important;width:100%!important}
+#requests#requests .pv-card button.pv-skip.pv-skip{height:52px!important;border-radius:16px!important;background:#fff!important;background-image:none!important;color:#475569!important;border:2px solid #e2e8f0!important;font-weight:800!important;box-shadow:none!important;margin:0!important;width:100%!important}
+</style>
 </head><body class="ha-ui-final ha-family-services"><div class="ha-family-strip"><a href="services.html">← طلب خدمة</a><div><b>لوحة مقدم الخدمة</b><small>HA Marketing</small></div><a href="index.html">الرئيسية</a></div><div class="wrap"><div class="top"><h1>لوحة مقدم الخدمة</h1><a class="btn" href="add-service.html">+ إضافة خدمة</a></div><div id="gate" class="card">جاري التحقق...</div><div id="panel" style="display:none"><div id="providerBalanceCard" class="card balance-card" onclick="redeemProviderBalance()"><small>💳 الرصيد الحالي</small><strong id="providerBalanceValue">0 د.ع</strong><div class="muted">رصيد مقدم الخدمة</div></div><div class="card" id="providerProfileCard"><h2>ملفي المهني</h2><p class="ha-provider-description">حدّث بيانات نشاطك وموقعك وأوقات عملك.</p><select id="cat"></select>
 <div id="otherCatBox" style="display:none">
 <input id="otherCat" placeholder="اكتب اسم المهنة الأخرى">
@@ -345,20 +365,26 @@ async function loadReq(){
     requests.innerHTML=arr.length?arr.map(x=>{
       const general=x.source==='orders',mine=x.mine===true,open=['new','pending'].includes(x.status);
       const args=Number(x.id)+",'"+(general?'orders':'requests')+"'";
-      return `<div class="card" data-provider-request="${Number(x.id)}" data-provider-source="${general?'orders':'requests'}" data-provider-status="${esc(x.status)}" data-provider-created="${Number.isFinite(Date.parse(x.created_at))?Date.parse(x.created_at):0}" data-provider-linked="${isRequested(x)}" ${isRequested(x)?'style="outline:2px solid #d3a331"':''}>
-        <div class="row"><b>طلب #<span data-no-i18n>${Number(x.id)}</span></b><span class="badge">${esc(statusLabel(x.status))}</span></div>
-        <div data-no-i18n><b>${esc(x.customer_name||'')}</b> ${esc(x.phone||'')}</div>
-        <div class="muted" data-no-i18n>🛠️ ${esc(x.service_type||x.order_type||'')}<br>📍 ${esc(x.address||x.area||'')}<br>
-          ${x.preferred_date?'📅 '+esc(x.preferred_date)+'<br>':''}${x.preferred_time?'🕒 '+esc(x.preferred_time)+'<br>':''}${esc(x.details||x.description||'')}</div>
-        <div class="row" style="margin-top:8px">
-          ${providerAttachmentLinks(x)}
-          ${open?`<button onclick="acceptReq(${args})">✅ قبول الطلب</button>${general?'':`<button class="danger" onclick="declineReq(${Number(x.id)})">${x.provider_id!=null?'❌ رفض':'⏭️ تخطي'}</button>`}`:''}
-          ${mine&&x.status==='accepted'?`<button onclick="setReqStatus(${args},'on_the_way')">🚗 بالطريق</button>`:''}
-          ${mine&&x.status==='on_the_way'?`<button onclick="setReqStatus(${args},'in_progress')">🛠️ بدأت الخدمة</button>`:''}
-          ${mine&&x.status==='in_progress'?`<button class="ok" onclick="setReqStatus(${args},'completed')">✅ إكمال</button>`:''}
-          ${mine&&x.phone?`<a class="btn light" href="tel:${esc(x.phone)}">📞 اتصال</a>`:''}
+      const ago=(()=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(x.created_at))/60000));return !isFinite(m)?'':m<1?'هسة':m<60?'قبل '+m+' د':m<1440?'قبل '+Math.round(m/60)+' س':'قبل '+Math.round(m/1440)+' يوم'})();
+      const txt=String(x.details||x.description||'');
+      const nm=String(x.customer_name||'زبون');
+      return `<div class="card pv-card${open?' pv-new':''}" data-provider-request="${Number(x.id)}" data-provider-source="${general?'orders':'requests'}" data-provider-status="${esc(x.status)}" data-provider-created="${Number.isFinite(Date.parse(x.created_at))?Date.parse(x.created_at):0}" data-provider-linked="${isRequested(x)}" ${isRequested(x)?'style="outline:3px solid #f59e0b"':''}>
+        <div class="pv-top">${open?'<b class="pv-bell">🔔 طلب جديد!</b>':'<b>'+esc(x.service_type||x.order_type||'خدمة')+'</b>'}<span class="badge pv-${esc(x.status)}">${esc(statusLabel(x.status))}</span></div>
+        <div class="pv-sub" data-no-i18n>${open?'🛠️ '+esc(x.service_type||x.order_type||'')+' • ':''}طلب #${Number(x.id)} • ${ago}</div>
+        ${txt?`<div class="pv-desc" data-no-i18n>${esc(txt).replace(/\n/g,'<br>')}</div>`:''}
+        <div class="pv-meta" data-no-i18n>${x.address||x.area?'<span>📍 '+esc(x.address||x.area)+'</span>':''}${x.preferred_date?'<span>📅 '+esc(x.preferred_date)+'</span>':''}${x.preferred_time?'<span>🕒 '+esc(x.preferred_time)+'</span>':''}</div>
+        <div class="pv-cust" data-no-i18n><div class="pv-av">${esc(nm.charAt(0))}</div><div><b>${esc(nm)}</b><small>${mine?esc(x.phone||''):'الرقم يبين بعد القبول'}</small></div>${mine&&x.phone?`<a class="pv-ib" href="tel:${esc(x.phone)}">📞</a>`:''}</div>
+        ${providerAttachmentLinks(x)?'<div class="pv-att">'+providerAttachmentLinks(x)+'</div>':''}
+        <div class="pv-acts">
+          ${open?`${general?'':`<button class="pv-skip" onclick="declineReq(${Number(x.id)})">${x.provider_id!=null?'رفض':'تخطي'}</button>`}<button class="pv-go" onclick="acceptReq(${args})">✓ قبول الطلب</button>`:''}
+          ${mine&&x.status==='accepted'?`<button class="pv-go" onclick="setReqStatus(${args},'on_the_way')">🚗 أنا بالطريق</button>`:''}
+          ${mine&&x.status==='on_the_way'?`<button class="pv-go" onclick="setReqStatus(${args},'in_progress')">📍 وصلت وبديت الشغل</button>`:''}
+          ${mine&&x.status==='in_progress'?`<button class="pv-done" onclick="setReqStatus(${args},'completed')">🏁 خلصت الشغل</button>`:''}
         </div></div>`;
     }).join(''):'لا توجد طلبات متاحة في مهنتك حالياً.';
+    (function(){let sm=document.getElementById('pvSum');if(!sm){sm=document.createElement('div');sm.id='pvSum';requests.parentNode.insertBefore(sm,requests.parentNode.querySelector('#haProviderRequestTools')||requests);}
+      const nw=arr.filter(x=>['new','pending'].includes(x.status)).length,act=arr.filter(x=>x.mine===true&&['accepted','on_the_way','in_progress'].includes(x.status)).length,dn=arr.filter(x=>x.mine===true&&x.status==='completed'&&new Date(x.updated_at||x.created_at).toDateString()===new Date().toDateString()).length;
+      sm.innerHTML='<div><b>'+nw+'</b><small>طلبات جديدة</small></div><div><b>'+act+'</b><small>شغلاتي الحالية</small></div><div><b>'+dn+'</b><small>خلصتها اليوم</small></div>';})();
     window.HA_ProviderRequestFilter?.apply();
     window.HAI18N?.apply?.();
   }catch(e){requests.textContent='تعذر تحميل الطلبات. حاول مجدداً.';window.HA_ProviderRequestFilter?.apply();}finally{reqLoading=false;}
