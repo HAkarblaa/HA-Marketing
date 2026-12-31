@@ -23,3 +23,14 @@ html body .ha-game-polish button,html body .ha-game-polish a{border-radius:10px!
 @media(max-width:360px){html body{padding:8px 6px!important}html body .phone{padding:8px!important}html body .hud{font-size:10px}html body .controls{grid-template-columns:52px 52px 52px;grid-template-rows:40px 40px 40px}html body .key{width:52px;height:40px}}
 
 .snake-settings{background:#fff;border:1px solid #cfe7ed;border-radius:16px;margin-bottom:10px;overflow:hidden}.snake-settings summary{cursor:pointer;padding:12px 15px;color:#176c8d;font:bold 13px Tahoma}.snake-settings .ha-game-polish{margin:0!important;border:0!important;box-shadow:none!important}.key:focus-visible,.action:focus-visible,.snake-settings summary:focus-visible{outline:3px solid #ffb623;outline-offset:3px}
+/* 2026-12-31: ألوان داخل اللعبة متناسقة ويا شاشة البداية الخضرة */
+html body{background:linear-gradient(160deg,#064e3b,#022c22)!important;color:#ecfdf5!important}
+html body .phone{background:linear-gradient(160deg,#065f46,#053d2c)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 16px 42px rgba(0,0,0,.35)!important}
+html body .top .title b{color:#ecfdf5!important}html body .title small{color:#a7f3d0!important}
+html body .back{background:rgba(255,255,255,.12)!important;color:#ecfdf5!important;border:1px solid rgba(255,255,255,.2)!important}
+html body .brand{color:#a3e635!important}
+html body .hud>div{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important;color:#ecfdf5!important}
+html body .msg{color:#d1fae5!important}
+html body .controls{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important}
+html body .controls button.key{background:linear-gradient(135deg,#22c55e,#15803d)!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px rgba(0,0,0,.3)!important}
+html body .controls button.key svg{stroke:#fff!important}
