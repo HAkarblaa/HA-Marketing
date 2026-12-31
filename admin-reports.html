@@ -12,6 +12,24 @@
 <link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
 <style>.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;border:0;border-radius:12px;padding:10px;background:#fff;font:bold 13px Tahoma;color:#334155;cursor:pointer}.tabs button.on{background:#078a63;color:#fff}
 .rp{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px;margin-bottom:10px}.rp .h{display:flex;justify-content:space-between;gap:8px;font-size:13px}.rp .h b{color:#b91c1c}.rp .snap{background:#f8fafc;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px;white-space:pre-wrap;word-break:break-word}.rp .who{font-size:12px;color:var(--ps-muted)}.rp .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rp .acts button{height:36px;font-size:12px;padding:0 10px}</style>
+<style id="ev-css">
+.ev{position:fixed;inset:0;z-index:9999;background:transparent!important;box-shadow:inset 0 0 0 200vmax rgba(15,23,42,.55)!important;display:flex;align-items:flex-end}.ev[hidden]{display:none}
+.ev .bx{background:#efeae2;width:100%;max-width:560px;margin:0 auto;height:88vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.ev .hd{background:#065f46;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}.ev .hd b{flex:1;font-size:15px}.ev .hd button{background:rgba(255,255,255,.18)!important;color:#fff!important;border:0;border-radius:10px;width:36px;height:36px;font-size:18px}
+.ev .note{background:#fff7ed;color:#9a3412;font-size:12px;padding:7px 12px;text-align:center}
+.ev .ls{flex:1;overflow:auto;padding:10px 10px 20px;display:flex;flex-direction:column;gap:6px}
+.ev .m{max-width:82%;background:#fff;border-radius:12px;padding:7px 10px;font-size:14px;line-height:1.6;box-shadow:0 1px 1px rgba(0,0,0,.08);align-self:flex-start;word-break:break-word}
+.ev .m.r{align-self:flex-end;background:#d9fdd3}
+.ev .m .n{font-size:11.5px;font-weight:800;color:#065f46;margin-bottom:2px}.ev .m.r .n{color:#7c3aed}
+.ev .m .t{font-size:10.5px;color:#64748b;margin-top:3px;text-align:left}
+.ev .m.del{border:2px dashed #dc2626;background:#fff1f2}.ev .m .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.ev .tag.d{background:#fee2e2;color:#b91c1c}.ev .tag.e{background:#fef3c7;color:#92400e}.ev .tag.x{background:#e0e7ff;color:#3730a3}
+.ev .m.hit{outline:3px solid #f59e0b}
+.ev .m .orig{background:#fef9c3;border-radius:8px;padding:4px 7px;margin-top:4px;font-size:12.5px}
+.ev .m a.f{display:inline-block;margin-top:4px;color:#2563eb;font-weight:700;font-size:13px}
+.ev .day{align-self:center;background:#fff;color:#475569;font-size:11.5px;border-radius:8px;padding:3px 10px;margin:6px 0}
+.rp .acts .evb{background:#1e293b!important;color:#fff!important}
+</style>
 </head>
 <body class="ps">
 <header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🚩 البلاغات</h1></header>
@@ -19,6 +37,8 @@
   <div id="denied" class="ps-card" hidden>هاي الصفحة للإدارة بس.</div>
   <div id="app" hidden><div class="tabs"><button data-s="open" class="on">مفتوحة</button><button data-s="actioned">تم الإجراء</button><button data-s="dismissed">متجاهلة</button></div><div id="list"><div class="ps-card">جاري التحميل…</div></div></div>
 </main>
+<div class="ev" id="ev" data-hm-keep hidden><div class="bx"><div class="hd"><b id="evT">🔍 سجل المحادثة</b><button type="button" onclick="ev.hidden=true" aria-label="سد">✕</button></div>
+<div class="note">🔒 هذا السجل للأدلة بس، وفتحك له ينحفظ. الرسائل المحذوفة تبقى 90 يوم.</div><div class="ls" id="evL"></div></div></div>
 <script>
 const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -31,10 +51,33 @@ $('list').innerHTML=data.length?data.map(r=>{const s=r.snapshot||{};const conten
 return `<div class="rp"><div class="h"><span>🚩 <b>${R[r.reason]||r.reason}</b> • ${T[r.type]||r.type}</span><span class="who">${new Date(r.at).toLocaleString('ar-IQ')}</span></div>
 <div class="snap">${esc(content)}</div>${r.details?`<div class="who">تفاصيل: ${esc(r.details)}</div>`:''}
 <div class="who">المبلَّغ عليه: <b>${esc(r.target?.name||'—')}</b>${r.target?.username?' @'+esc(r.target.username):''} • بلاغات عليه: ${r.target_reports}${r.banned_until&&new Date(r.banned_until)>new Date()?' • ⛔ موقوف لحد '+new Date(r.banned_until).toLocaleDateString('ar-IQ'):''}</div>
-<div class="who">المبلِّغ: ${esc(r.reporter?.name||'')}</div>
+<div class="who">المبلِّغ: ${esc(r.reporter?.name||'')}</div>${SUP&&r.type!=='story'?`<div class="acts"><button class="ps-btn evb" data-ev="${r.id}">🔍 سجل المحادثة (ويا المحذوف)</button></div>`:''}
 ${r.status==='open'?`<div class="acts">${['message','story'].includes(r.type)?`<button class="ps-btn red" data-a="delete" data-id="${r.id}">🗑️ حذف المحتوى</button>`:''}${r.target?`<button class="ps-btn red" data-a="ban7" data-id="${r.id}">⛔ إيقاف 7 أيام</button><button class="ps-btn red" data-a="ban30" data-id="${r.id}">⛔ 30 يوم</button>`:''}<button class="ps-btn light" data-a="dismiss" data-id="${r.id}">تجاهل</button></div>`:`<div class="who">الإجراء: ${A[r.action]||r.action||''}${r.target&&r.banned_until&&new Date(r.banned_until)>new Date()?` <button class="ps-btn light" data-a="unban" data-id="${r.id}" style="height:30px">رفع الإيقاف</button>`:''}</div>`}</div>`}).join(''):'<div class="ps-card">ماكو بلاغات هنا 👍</div>'}
 $('list').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a!=='dismiss'&&!confirm(A[b.dataset.a]+'؟'))return;b.disabled=true;const {error}=await db.rpc('ha_report_action',{p_id:+b.dataset.id,p_action:b.dataset.a});if(error)alert(error.message);load()};
-guard().then(ok=>ok&&load());
+
+let SUP=false;
+const fmtT=t=>new Date(t).toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'}),fmtD=t=>new Date(t).toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'});
+async function openEv(id){
+  ev.hidden=false;evL.innerHTML='<div class="day">جاري التحميل…</div>';
+  const {data,error}=await db.rpc('ha_admin_report_evidence',{p_report_id:id});
+  if(error){evL.innerHTML='<div class="day">'+esc(error.message)+'</div>';return}
+  const ms=data.messages||[];if(!ms.length){evL.innerHTML='<div class="day">ماكو محادثة بيناتهم</div>';return}
+  let last='',h='';
+  for(const m of ms){
+    const d=fmtD(m.at);if(d!==last){h+='<div class="day">'+d+'</div>';last=d}
+    const mine=m.sender===data.target,del=!!m.deleted_at;
+    let tag='';if(del)tag=m.expired?'<span class="tag x">⏱️ رسالة مختفية</span>':'<span class="tag d">🗑️ انحذفت '+fmtT(m.deleted_at)+'</span>';
+    if(m.original)tag+='<span class="tag e">✏️ متعدلة</span>';
+    let body=m.body?esc(m.body):(m.kind!=='text'?'['+esc(m.kind)+']':'');
+    if(m.file)body+='<br><a class="f" href="#" data-file="'+esc(m.file)+'">📎 '+esc(m.file_name||'فتح الملف')+'</a>';
+    h+='<div class="m'+(mine?'':' r')+(del?' del':'')+(m.reported?' hit':'')+'"><div class="n">'+esc(m.sender_name||'')+(mine?' (المبلَّغ عليه)':'')+'</div>'+tag+(tag?'<br>':'')+body
+      +(m.original?'<div class="orig">النص الأصلي: '+esc(m.original)+'</div>':'')+'<div class="t">'+fmtT(m.at)+'</div></div>';
+  }
+  evL.innerHTML=h;evL.scrollTop=evL.scrollHeight;
+}
+evL.onclick=async e=>{const a=e.target.closest('[data-file]');if(!a)return;e.preventDefault();const {data,error}=await db.storage.from('ha-chat').createSignedUrl(a.dataset.file,300);if(error)return alert(error.message);open(data.signedUrl,'_blank')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(b){e.stopPropagation();openEv(+b.dataset.ev)}},true);
+guard().then(async ok=>{if(!ok)return;try{const {data}=await db.rpc('is_super_admin');SUP=data===true}catch(_){}load()});
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1"></script>
 </body></html>
