@@ -177,6 +177,55 @@ html body .tabs button.tab.tab.active.active{background:#078a63!important;backgr
 .ap-tl{font-size:11.5px;font-weight:800;line-height:1.35}
 .ap-tb{position:absolute;top:-6px;left:-4px;background:#dc2626;color:#fff;border-radius:999px;min-width:20px;height:20px;line-height:20px;font-size:11px;font-weight:900;padding:0 5px;box-shadow:0 0 0 2px #fff}
 </style>
+<style id="ap-tabs-v2">
+/* التبليغات */
+#notifyView>.box:first-child{display:none!important}
+#generalNotifyBox>.small{display:none!important}
+#generalNotifyBox h2,#adminManager h2,#adminsView .box h2{font-size:16px;margin:0 0 10px}
+#generalNotifyBox .grid{grid-template-columns:1fr 1fr!important;gap:8px}
+#notifyView .field,#adminsView .field{margin:8px 0}
+#notifyView .field label,#adminsView .field label{font-size:13px;color:#334155;margin-bottom:5px}
+#notifyView .field input,#notifyView .field select,#notifyView .field textarea,#adminsView .field input{border:1.5px solid #d6e1ea!important;border-radius:12px!important;background:#f8fafc!important;padding:11px!important}
+#noticeBody{min-height:80px!important}
+details.ap-more{border:1px dashed #cbd5e1;border-radius:14px;padding:4px 12px;margin:10px 0}
+details.ap-more>summary{cursor:pointer;font-weight:800;font-size:13.5px;color:#078a63;padding:8px 0;list-style:none}
+details.ap-more>summary::-webkit-details-marker{display:none}
+#generalNotifyBox .row{display:grid!important;grid-template-columns:1fr;gap:6px}
+#sendNoticeBtn{width:100%;height:48px;background:#078a63!important;color:#fff!important;border-radius:14px!important;font-size:15px!important}
+#generalNotifyBox .row .btn.alt{background:none!important;color:#64748b!important;box-shadow:none!important;font-weight:700;height:auto;padding:6px!important}
+#sendStatus{font-size:12.5px;text-align:center;background:none!important;color:#64748b;padding:4px!important}
+/* النشطون */
+#liveUsersView .live-note .small,#liveUsersView .box>p{display:none!important}
+#liveUsersView .live-note{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#liveUsersView .live-note h2{font-size:16px!important}
+#liveUsersView .live-refresh{border:0!important;background:#ecfdf5!important;color:#078a63!important;border-radius:999px!important;padding:8px 12px!important;font-weight:800;font-size:12.5px;box-shadow:none!important}
+#liveUsersView .live-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+#liveUsersView .live-stat{border-radius:14px!important;padding:10px 6px!important;text-align:center}
+#liveUsersView .live-stat strong{display:block;font-size:24px!important}
+#liveUsersView .live-stat small{font-size:11.5px!important}
+#liveUsersView .live-list{border-radius:14px!important;padding:10px!important;margin-bottom:8px;min-height:0!important}#liveUsersView .live-list>div{min-height:0!important}
+#liveUsersView .live-list h3{font-size:14px!important;display:flex;justify-content:space-between;margin:0 0 6px}
+#liveUsersView .live-empty{font-size:12.5px;color:#94a3b8;text-align:center;padding:10px}
+#liveUsersStatus{font-size:12px;text-align:center;background:none!important;color:#64748b}
+/* الأدمنية */
+#adminsView>.box>.small,#adminManager>.small,#shopPermBox>.small{display:none!important}
+#adminsView{display:none}#adminsView.active{display:flex;flex-direction:column}
+#adminsView .ap-list-box{order:-1}
+#adminManager h3{font-size:14px;margin:14px 0 8px}
+#adminsView .perm-grid{display:flex!important;flex-wrap:wrap;gap:7px}
+#adminsView label.perm{display:inline-flex!important;align-items:center;gap:4px;background:#fff!important;border:1.5px solid #d6e1ea;border-radius:999px!important;padding:7px 12px!important;font-size:13px;font-weight:700;cursor:pointer;user-select:none}
+#adminsView label.perm input{display:none}
+#adminsView label.perm:has(input:checked){background:#078a63!important;border-color:#078a63;color:#fff}
+#adminsView label.row:has(#superAdmin){background:#fef3c7;border-radius:12px;padding:10px;gap:8px}
+#shopPermBox{border:0!important;padding:0!important}
+#shopPermBox>h3{display:none}
+#adminManager .row:has(button){padding:10px 0 4px;display:grid!important;grid-template-columns:2fr 1fr;gap:8px}
+#adminManager .row button{height:46px;border-radius:13px!important}
+#adminManager .row button:first-child{background:#078a63!important;color:#fff!important}
+#adminStatus{font-size:12.5px;text-align:center;background:none!important;color:#64748b}
+.ap-selall{display:flex;gap:6px;margin:6px 0 10px}.ap-selall button{border:1px solid #cbd5e1!important;background:#fff!important;color:#334155!important;border-radius:999px!important;padding:5px 12px!important;font-size:12px!important;box-shadow:none!important;min-height:0!important}
+#adminList .admin-item{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0}
+</style>
 </head>
 <body>
 <div class="top"><b>🛡️ لوحة الإدارة العامة</b><a href="index.html">الرئيسية</a></div>
@@ -254,7 +303,7 @@ html body .tabs button.tab.tab.active.active{background:#078a63!important;backgr
           <p class="small">حدد فقط المربعات التي يسمح لهذا الأدمن بإدارتها. اختيار أي مربع يفعّل قسم التسوق تلقائياً.</p>
           <div class="perm-grid" id="shopPermGrid"></div>
         </div>
-        <div class="row" style="margin-top:12px"><button class="btn" onclick="saveAdmin()">حفظ الأدمن</button><button class="btn danger" onclick="disableAdmin()">إيقاف صلاحية الحساب</button></div>
+        <div class="row" style="margin-top:12px"><button class="btn" onclick="saveAdmin()">حفظ الأدمن</button><button class="btn danger" onclick="disableAdmin()">⛔ إيقاف</button></div>
         <div id="adminStatus" class="status">جاهز.</div>
       </div>
       <div class="box"><h2>الأدمنية الحاليون</h2><div id="adminList">جاري التحميل...</div></div>
@@ -574,5 +623,23 @@ a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-pre
 html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
 html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
 </style>
+<script id="ap-tabs-js">
+(function(){
+  function wrap(nodes,title,open){if(!nodes.length||!nodes[0])return null;const d=document.createElement('details');d.className='ap-more';if(open)d.open=true;d.innerHTML='<summary>'+title+'</summary>';nodes[0].before(d);nodes.forEach(n=>n&&d.appendChild(n));return d}
+  // التبليغات: المحتوى الكامل والصورة اختياريين ومطويين
+  const fc=document.getElementById('noticeContent')?.closest('.field'),fi=document.getElementById('noticeImage')?.closest('.field');
+  wrap([fc,fi],'➕ تفاصيل أكثر وصورة (اختياري)');
+  const h=document.querySelector('#generalNotifyBox h2');if(h)h.textContent='🔔 إرسال تبليغ أو خبر';
+  // الأدمنية: القائمة الحالية فوق، وصلاحيات المتاجر مطوية
+  const list=document.getElementById('adminList')?.closest('.box');if(list){list.classList.add('ap-list-box');list.querySelector('h2').textContent='🛡️ الأدمنية الحاليون'}
+  const am=document.querySelector('#adminManager h2');if(am)am.textContent='➕ إضافة أو تعديل أدمن';
+  const sp=document.getElementById('shopPermBox');
+  if(sp){const d=wrap([sp],'🛒 صلاحيات مربعات التسوق <span id="apShopN"></span>');
+    const bar=document.createElement('div');bar.className='ap-selall';bar.innerHTML='<button type="button" data-all="1">تحديد الكل</button><button type="button" data-all="0">إلغاء الكل</button>';
+    sp.prepend(bar);bar.onclick=e=>{const b=e.target.closest('[data-all]');if(!b)return;document.querySelectorAll('.shop-sec').forEach(x=>{x.checked=b.dataset.all==='1'});cnt()};
+    function cnt(){const n=document.querySelectorAll('.shop-sec:checked').length;document.getElementById('apShopN').textContent=n?'('+n+' محدد)':'';if(n)d.open=true}
+    sp.addEventListener('change',cnt);setInterval(cnt,1500);}
+})();
+</script>
 </body>
 </html>
