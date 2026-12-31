@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="ha-account-gate.js?v=20261231-sv1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تفعيل الحساب - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<style id="fp-v2">
+html body{background:#f2f6f4!important;font-family:'HA Plex',Tahoma,sans-serif}
+.fp{min-height:100vh;background:linear-gradient(170deg,#065f46 0%,#065f46 30%,#f2f6f4 30.1%);padding-bottom:30px}
+.fp .hd{color:#fff;text-align:center;padding:calc(22px + env(safe-area-inset-top)) 0 18px;position:relative}
+.fp .hd .logo{width:64px;height:64px;margin:0 auto 8px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center}.fp .hd .logo img{width:48px}
+.fp .hd b.fpt,.fp .hd b{font-size:20px;color:#fff!important;display:block}
+.fp a.back{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;padding:0;margin:0;border-radius:12px;background:rgba(255,255,255,.16)!important;color:#fff!important;font-size:20px;line-height:40px;text-align:center;text-decoration:none}
+.fp .card{background:#fff;margin:0 16px;border-radius:24px;padding:20px 18px;box-shadow:0 16px 40px rgba(6,78,59,.15);max-width:440px}
+@media(min-width:480px){.fp .card{margin:0 auto}}
+.fp .lgl{display:block;font-weight:800;font-size:14px;color:#10243e;margin:4px 2px 6px}
+.fp .f{position:relative;margin-bottom:14px}
+.fp .f input{width:100%;height:52px;margin:0;border:1.5px solid #d6e1ea;border-radius:14px;padding:0 14px;font-size:15px;background:#f8fafc;color:#10243e;outline:none;text-align:left}
+.fp .f input:focus{border-color:#078a63;background:#fff;box-shadow:0 0 0 3px rgba(7,138,99,.12)}
+.fp .f span{position:absolute;left:14px;top:14px;font-size:18px;opacity:.6}
+.fp button.bl.bl{display:block;width:100%;margin:0;border:0;border-radius:14px;padding:14px;font-weight:900;font-size:16px;background:linear-gradient(135deg,#078a63,#06a271)!important;color:#fff!important;box-shadow:0 10px 22px rgba(7,138,99,.3)}
+.fp a.bg2.bg2{display:block;width:100%;margin:10px 0 0;border:1.5px solid #078a63;border-radius:14px;padding:12px;font-weight:bold;font-size:15px;background:#fff!important;color:#078a63!important;text-align:center;text-decoration:none}
+.fp .notice{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:12px;padding:12px;margin:12px 0 0;font-size:14px;line-height:1.7}
+</style>
+<style>
+.fp .card h2{margin:0 0 6px;font-size:19px;color:#10243e;text-align:center}
+.fp .card p.t{margin:0 0 14px;color:#475569;font-size:14px;line-height:1.8;text-align:center}
+.fp .ph{direction:ltr;display:inline-block;font-weight:800;color:#10243e}
+.fp .otp{display:flex;gap:8px;justify-content:center;direction:ltr;margin:6px 0 14px}
+.fp .otp input{width:46px;height:56px;text-align:center;font:900 24px monospace;border:1.5px solid #d6e1ea;border-radius:14px;background:#f8fafc;color:#10243e;outline:none;padding:0}
+.fp .otp input:focus{border-color:#078a63;background:#fff;box-shadow:0 0 0 3px rgba(7,138,99,.12)}
+.fp .otp.bad input{border-color:#dc2626;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fp .msg2{min-height:20px;text-align:center;font-weight:800;font-size:13.5px;margin:-4px 0 10px}.fp .msg2.b{color:#c62828}.fp .msg2.g{color:#078a63}
+.fp .wait{display:flex;align-items:center;gap:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:10px 12px;font-size:13px;color:#065f46;margin-top:12px;line-height:1.7}
+.fp .wait b{font-size:22px}
+.fp a.out{display:block;text-align:center;margin-top:14px;color:#64748b;font-size:13px;text-decoration:none}
+.fp .done{text-align:center;font-size:54px;margin:4px 0}
+</style>
+</head>
+<body>
+<div class="fp">
+  <div class="hd"><div class="logo"><img src="ha-logo-transparent.png" alt="HA"></div><b>تفعيل الحساب ✉️</b></div>
+  <div class="card" id="card">
+    <h2>اكتب كود التفعيل</h2>
+    <p class="t">الإدارة راح تدزلك كود من 6 أرقام واتساب على رقمك <span class="ph" id="myPh"></span></p>
+    <div class="otp" id="otp" data-hm-keep></div>
+    <div class="msg2" id="msg"></div>
+    <button class="bl" type="button" id="go" data-hm-keep="1">تفعيل</button>
+    <div class="wait"><b>⏳</b><span>عادةً يوصل الكود خلال دقائق. إذا تأخر ابقَ بهاي الصفحة وراح يوصلك.</span></div>
+    <a class="out" href="#" id="out" data-hm-keep="1">تسجيل خروج</a>
+  </div>
+</div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id);
+const box=$('otp');for(let i=0;i<6;i++){const e=document.createElement('input');e.inputMode='numeric';e.maxLength=1;e.autocomplete=i?'off':'one-time-code';box.appendChild(e)}
+const ins=[...box.querySelectorAll('input')];
+const lat=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
+ins.forEach((e,i)=>{
+  e.addEventListener('input',()=>{const v=lat(e.value);if(v.length>1){v.slice(0,6-i).split('').forEach((c,j)=>ins[i+j].value=c);(ins[Math.min(5,i+v.length)]).focus()}else{e.value=v;if(v&&i<5)ins[i+1].focus()}box.classList.remove('bad');$('msg').textContent='';if(ins.every(x=>x.value))go()});
+  e.addEventListener('keydown',ev=>{if(ev.key==='Backspace'&&!e.value&&i>0)ins[i-1].focus()});
+});
+function done(){$('card').innerHTML='<div class="done">🎉</div><h2>تفعّل حسابك</h2><p class="t">أهلاً بيك بـ HA Marketing</p>';try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth'));localStorage.setItem('ha_signup_ok_'+a.user.id,'1')}catch(_){}setTimeout(()=>location.replace('index.html'),1400)}
+async function go(){
+  const c=ins.map(x=>x.value).join('');if(c.length<6){$('msg').className='msg2 b';$('msg').textContent='اكتب الـ 6 أرقام';return}
+  $('go').disabled=true;
+  const {data,error}=await db.rpc('ha_signup_verify',{p_code:c});$('go').disabled=false;
+  if(error){$('msg').className='msg2 b';$('msg').textContent='صار خطأ، جرّب مرة ثانية';return}
+  if(data.ok)return done();
+  box.classList.add('bad');ins.forEach(x=>x.value='');ins[0].focus();$('msg').className='msg2 b';
+  $('msg').textContent=data.why==='locked'?'🔒 خلصت المحاولات. الإدارة راح تدزلك كود جديد.':data.why==='rejected'?'❌ طلبك مرفوض. راسل الإدارة.':'❌ الكود غلط، باقي '+data.left+' محاولات';
+}
+$('go').onclick=go;
+$('out').onclick=async e=>{e.preventDefault();await db.auth.signOut();localStorage.removeItem('ha_logged_in');location.replace('login.html')};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html');return}
+  const ph=session.user.user_metadata?.phone||'';$('myPh').textContent=ph.startsWith('964')?'0'+ph.slice(3):ph.startsWith('98')?'0'+ph.slice(2):ph;
+  async function st(){const {data}=await db.rpc('ha_signup_status');if(data==='verified'||data==='none')done();else if(data==='rejected'){$('msg').className='msg2 b';$('msg').textContent='❌ طلبك مرفوض. راسل الإدارة.'}}
+  st();setInterval(st,20000);ins[0].focus();
+})();
+</script>
+</body>
+</html>

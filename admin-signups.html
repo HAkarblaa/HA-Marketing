@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تفعيل الحسابات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:4px;margin-bottom:10px;position:sticky;top:58px;z-index:5}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 2px;font:800 13px Tahoma;color:#475569;cursor:pointer;position:relative}.tabs button.on{background:#078a63;color:#fff}
+.tabs .bd{position:absolute;top:2px;left:6px;background:#dc2626;color:#fff;border-radius:999px;font-size:10.5px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+.rq{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:12px;margin-bottom:10px}
+.rq .top{display:flex;gap:10px;align-items:center}
+.rq .av{width:46px;height:46px;border-radius:50%;background:#d1fae5;color:#065f46;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:none;overflow:hidden}.rq .av img{width:100%;height:100%;object-fit:cover}
+.rq .nm{font-weight:800;font-size:15px;color:#10243e}.rq .sub{font-size:12.5px;color:#64748b;margin-top:2px}
+.rq .ph{direction:ltr;display:inline-block;font-weight:800;color:#10243e}
+.rq .st{margin-inline-start:auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.st.pending{background:#fef3c7;color:#92400e}.st.verified{background:#dbeafe;color:#1e40af}.st.completed{background:#d1fae5;color:#065f46}.st.rejected{background:#fee2e2;color:#991b1b}
+.rq .warn{background:#fff7ed;color:#9a3412;border-radius:10px;padding:7px 10px;font-size:12.5px;margin-top:9px}
+.rq .acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.rq .acts button,.rq .acts a{height:42px;border-radius:12px;border:1.5px solid #d6e1ea;background:#fff;font:800 14px Tahoma;color:#10243e;display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;cursor:pointer}
+.rq .acts .wa{border-color:#25d366;color:#128c4a}.rq .acts .call{border-color:#078a63;color:#078a63}
+.rq .acts .key{grid-column:1/-1;background:linear-gradient(135deg,#078a63,#06a271);color:#fff;border:0}
+.rq .acts .no{color:#b91c1c;border-color:#fecaca}.rq .acts .ok{color:#1e40af;border-color:#bfdbfe}
+.cd{display:flex;align-items:center;justify-content:space-between;background:#f1f5f9;border-radius:12px;padding:8px 12px;margin-top:10px}.cd span{font-size:13px;color:#475569;font-weight:700}.cd b{font:900 24px monospace;letter-spacing:5px;direction:ltr;color:#10243e}
+.empty{text-align:center;color:#64748b;padding:40px 10px}.empty b{display:block;font-size:40px;margin-bottom:6px}
+.sh{position:fixed;inset:0;background:transparent!important;box-shadow:inset 0 0 0 200vmax rgba(15,23,42,.5)!important;display:flex;align-items:flex-end;z-index:9999}.sh[hidden]{display:none}
+.sh .bx{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.sh h3{margin:0 0 4px;font-size:18px}.sh .muted{color:#64748b;font-size:13px}
+.pw{font:900 30px/1 monospace;letter-spacing:4px;text-align:center;direction:ltr;background:#f1f5f9;border-radius:14px;padding:16px;margin:12px 0}
+.msg{background:#f8fafc;border:1px solid var(--ps-line);border-radius:12px;padding:10px;font-size:13.5px;line-height:1.8;white-space:pre-line}
+.sh .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sh .row button,.sh .row a{height:46px;border-radius:13px;border:0;font:800 15px Tahoma;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.sh .g{background:#078a63;color:#fff}.sh .w{background:#25d366;color:#fff}.sh .l{background:#eef2f6;color:#10243e;grid-column:1/-1}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🆕 تفعيل الحسابات</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="tabs" data-hm-keep><button data-t="pending" class="on">⏳ تنتظر<span class="bd" id="bdOpen" hidden></span></button><button data-t="verified">✅ مفعّلة</button><button data-t="rejected">✖️ مرفوضة</button></div>
+<div id="list"></div>
+</div>
+</main>
+
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TAB='pending',ROWS=[];
+function local(p){p=String(p||'');return p.startsWith('964')?'0'+p.slice(3):p.startsWith('98')?'0'+p.slice(2):p}
+function ago(t){const s=(Date.now()-new Date(t))/1000;if(s<60)return 'هسة';if(s<3600)return 'قبل '+Math.floor(s/60)+' دقيقة';if(s<86400)return 'قبل '+Math.floor(s/3600)+' ساعة';return 'قبل '+Math.floor(s/86400)+' يوم'}
+function waLink(phone,text){return 'https://wa.me/'+phone+'?text='+encodeURIComponent(text)}
+function codeMsg(r){return 'هلا '+(r.full_name||'')+' 👋\nأهلاً بيك بـ HA Marketing\n\nكود تفعيل حسابك: '+r.code+'\n\nاكتبه بالتطبيق حتى يتفعّل حسابك. لا تنطي الكود لأحد.'}
+function card(r){
+  const nm=r.full_name||'مستخدم جديد',init=(r.full_name||'؟').trim().charAt(0);
+  const av=r.avatar_url?'<img src="'+esc(r.avatar_url)+'" alt="">':esc(init);
+  const stTxt=r.status==='verified'?'مفعّل':r.status==='rejected'?'مرفوض':(r.sent_at?'انرسل الكود':'جديد');
+  const stCls=r.status==='verified'?'completed':r.status==='rejected'?'rejected':(r.sent_at?'verified':'pending');
+  let h='<div class="rq"><div class="top"><div class="av">'+av+'</div><div style="min-width:0"><div class="nm">'+esc(nm)+'</div>'
+   +'<div class="sub">'+(r.username?'@'+esc(r.username)+' • ':'')+'<span class="ph">'+esc(local(r.phone))+'</span></div>'
+   +'<div class="sub">🕒 '+ago(r.created_at)+(r.governorate?' • 📍 '+esc(r.governorate):'')+'</div></div>'
+   +'<span class="st '+stCls+'">'+stTxt+'</span></div>';
+  if(r.status==='pending'){
+    h+='<div class="cd"><span>كود التفعيل</span><b>'+esc(r.code)+'</b></div>';
+    if(r.attempts>=5)h+='<div class="warn">🔒 كتب الكود غلط 5 مرات. سوّيله كود جديد.</div>';
+    h+='<div class="acts" data-hm-keep><a class="key" target="_blank" rel="noopener" href="'+waLink(r.phone,codeMsg(r))+'" onclick="act(\''+r.user_id+'\',\'sent\',1)">💬 إرسال الكود واتساب</a>'
+     +'<a class="call" href="tel:+'+esc(r.phone)+'">📞 اتصال</a><button type="button" onclick="copyCode(\''+r.user_id+'\',this)">📋 نسخ الرسالة</button>'
+     +'<button class="ok" type="button" onclick="act(\''+r.user_id+'\',\'approve\')">✔️ تفعيل بدون كود</button><button type="button" onclick="act(\''+r.user_id+'\',\'new_code\')">🔄 كود جديد</button>'
+     +'<button class="no" type="button" style="grid-column:1/-1" onclick="act(\''+r.user_id+'\',\'reject\')">✖️ رفض</button></div>';
+  }
+  return h+'</div>';
+}
+async function load(){
+  $('list').innerHTML='<div class="ps-card">جاري التحميل…</div>';
+  const {data,error}=await db.rpc('ha_admin_signup_requests',{p_status:TAB});
+  if(error){$('list').innerHTML='<div class="ps-card">'+esc(error.message)+'</div>';return}
+  ROWS=data||[];
+  if(TAB==='pending'){$('bdOpen').hidden=!ROWS.length;$('bdOpen').textContent=ROWS.length}
+  $('list').innerHTML=ROWS.length?ROWS.map(card).join(''):'<div class="empty"><b>'+(TAB==='pending'?'🎉':'📭')+'</b>'+(TAB==='pending'?'ماكو حسابات تنتظر':'ماكو شي هنا')+'</div>';
+}
+function copyCode(id,b){const r=ROWS.find(x=>x.user_id===id);if(!r)return;navigator.clipboard?.writeText(codeMsg(r));b.textContent='✅ انسخت';act(id,'sent',1)}
+async function act(id,a,quiet){
+  if(a==='reject'&&!confirm('ترفض هذا الحساب؟ ما يكدر يستخدم التطبيق.'))return;
+  if(a==='approve'&&!confirm('تفعّل الحساب بدون كود؟'))return;
+  const {error}=await db.rpc('ha_admin_signup_action',{p_user:id,p_action:a});
+  if(error)return alert(error.message);
+  if(quiet)setTimeout(load,1500);else load();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));TAB=b.dataset.t;load()});
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-signups.html');return}
+  const {data:sup}=await db.rpc('is_super_admin');let ok=sup===true;
+  if(!ok){$('denied').hidden=false;return}$('app').hidden=false;load()})();
+</script>
+</body>
+</html>

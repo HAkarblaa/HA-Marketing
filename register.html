@@ -234,6 +234,8 @@ async function createAccount(){
     await saveProfile(user,data);
     localStorage.setItem('ha_logged_in','1');
     haLoadText.textContent='تم إنشاء الحساب بنجاح...';
+    // 2026-12-31: الحساب الجديد يتفعّل بكود من الإدارة
+    try{const {data:sr}=await db.rpc('ha_signup_request');if(sr&&sr.status==='pending'){location.replace('verify.html');return}}catch(_e){}
     location.replace(window.HA_AccountGate ? HA_AccountGate.nextURL() : 'index.html');
   }catch(e){
     console.error(e);
