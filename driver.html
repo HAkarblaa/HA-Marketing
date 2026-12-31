@@ -2388,6 +2388,7 @@ const db = firebase.database();
 <script src="transport-ride-status.js"></script>
 <script src="transport-rating.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="ha-map-style.js?v=20261231-1"></script>
 <script>
 const map=L.map('map',{zoomControl:true}).setView([33.2232,43.6793],6);
 [60,180,450,900].forEach(ms=>setTimeout(()=>map.invalidateSize(true),ms));
@@ -3387,7 +3388,10 @@ window.addEventListener('load',()=>{
     else if(kind==='apple')url=r.destination?'https://maps.apple.com/?daddr='+encodeURIComponent(tl)+'&dirflg=d'+(ol?'&saddr='+encodeURIComponent(ol):''):'https://maps.apple.com/?ll='+encodeURIComponent(tl)+'&q='+encodeURIComponent('الموقع المحدد');
     close();if(url)window.location.href=url;
   };
-  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const show=!menu.classList.contains('show');menu.classList.toggle('show',show);btn.setAttribute('aria-expanded',String(show));if(hint)hint.textContent=route().label;});
+  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
+    // أندرويد: يفتح قائمة «افتح بواسطة» وتختار أي تطبيق خرائط عندك (مو شرط Google)
+    if(/Android/i.test(navigator.userAgent)){window.openDriverMapApp('chooser');return;}
+    const show=!menu.classList.contains('show');menu.classList.toggle('show',show);btn.setAttribute('aria-expanded',String(show));if(hint)hint.textContent=route().label;});
   menu.addEventListener('click',e=>{const x=e.target.closest('[data-map-app]');if(!x)return;e.preventDefault();e.stopPropagation();window.openDriverMapApp(x.dataset.mapApp);});
   document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!btn.contains(e.target))close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();btn.focus();}});
