@@ -95,6 +95,7 @@ function open(id){const u=ROWS.find(x=>x.id===id);if(!u)return;const self=u.id==
    ${u.banned_until?'<button class="ps-btn" data-ban="0">✅ رفع المنع</button>':''}</div></div>`}
   <div class="grp"><div>🎟️ إعطاء باقة</div><div class="plan-row"><select id="pk">${PLANS.map(p=>`<option value="${p.kind}">${esc(p.icon+' '+p.label)}</option>`).join('')}</select>
    <select id="pd" style="max-width:110px"><option value="30">شهر</option><option value="7">أسبوع</option><option value="90">3 شهور</option><option value="365">سنة</option><option value="0">شيل الباقة</option></select><button class="ps-btn" id="pg">تطبيق</button></div></div>
+  ${u.is_admin&&!self?'<div class="grp"><div>🔐 رمز الأدمن</div><button class="ps-btn" id="pinr">تصفير الرمز</button><p class="muted" style="margin:6px 0 0">يختار رمز جديد أول ما يفتح صفحة إدارة.</p></div>':''}
   ${self||u.is_main_admin?'':'<div class="grp"><div>🗑️ حذف الحساب</div><button class="ps-btn red" id="del">حذف نهائي</button><p class="muted" style="margin:6px 0 0">يتقفل الحساب للأبد ويتحرر الرقم حتى يكدر ينسجل من جديد.</p></div>'}
   <button class="ps-btn light block" id="cl">إغلاق</button>`;
   $('sheet').hidden=false;$('cl').onclick=close;
@@ -102,6 +103,7 @@ function open(id){const u=ROWS.find(x=>x.id===id);if(!u)return;const self=u.id==
     if(!confirm(`متأكد ${w} ${u.name||'هذا الحساب'}${t}؟`))return;try{await rpc('ha_admin_user_ban',{p_user:u.id,p_days:d,p_reason:null});toast(d===0?'✅ انرفع المنع':'⛔ انمنع الحساب وطلع من كل الأجهزة');close();load(true);sum()}catch(e){toast(errMsg(e))}});
   $('pg').onclick=async()=>{try{await rpc('ha_admin_plan_set',{p_user:u.id,p_kind:$('pk').value,p_days:+$('pd').value});toast('✅ تم');close();load(true)}catch(e){toast(errMsg(e))}};
   const del=$('del');if(del)del.onclick=()=>askDelete(u);
+  const pr=$('pinr');if(pr)pr.onclick=async()=>{if(!confirm('تصفّر رمز الأدمن مال '+(u.name||'هذا الحساب')+'؟'))return;try{await rpc('ha_admin_pin_reset',{p_user:u.id});toast('✅ انصفّر الرمز')}catch(e){toast(errMsg(e))}};
 }
 // نافذة تأكيد الحذف: تبيّن إذا الحساب أدمن أو موظف، وكل صلاحياته تنشال ويا الحذف (2026-12-31)
 async function askDelete(u){

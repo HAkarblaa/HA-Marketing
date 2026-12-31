@@ -641,5 +641,24 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
  addEventListener('ha:account-ready',check);setTimeout(check,900);
 })();
 
+/* 2026-12-31: رمز الأدمن الثاني (PIN): صفحات الإدارة ما تنفتح إلا بعد الرمز (كل 12 ساعة بكل جهاز) */
+(function(){'use strict';if(window.__haPinGate)return;window.__haPinGate=1;
+ const file=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');
+ if(!/^admin/.test(file)||file==='admin-pin')return;
+ const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+ let a=null;try{a=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');}catch(_){}
+ if(!a?.access_token||!a.user?.id||!window.HADevice)return;
+ const ck='ha_pin_ok_'+a.user.id;let t=0;try{t=+sessionStorage.getItem(ck)||0}catch(_){}
+ if(Date.now()-t<30*60e3)return;
+ const st=document.createElement('style');st.id='haPinHide';st.textContent='body{visibility:hidden!important}';(document.head||document.documentElement).appendChild(st);
+ const show=()=>{const s=document.getElementById('haPinHide');if(s)s.remove()};
+ fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_admin_pin_state',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_device:HADevice.id()})})
+  .then(r=>r.ok?r.json():null).then(x=>{const s=x&&x.state;
+   if(s==='ok'){try{sessionStorage.setItem(ck,String(Date.now()))}catch(_){}show();return}
+   if(s==='setup'||s==='need'||s==='locked'){location.replace('admin-pin.html?next='+encodeURIComponent(location.pathname.split('/').pop()+location.search));return}
+   show();// مو أدمن أو الدالة بعد ما موجودة: الصفحة نفسها تفحص الصلاحية
+  }).catch(show);
+})();
+
 /* 2026-12-31: المصادقة بتطبيق انشالت بطلب صاحب التطبيق؛ الحماية الثانية = كود الإدارة للجهاز الجديد */
 

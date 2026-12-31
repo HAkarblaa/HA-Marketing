@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<title>رمز الأدمن - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.pin{max-width:380px;margin:24px auto;background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:22px 18px;text-align:center}
+.pin .ic{font-size:42px}.pin h2{margin:6px 0 4px;font-size:19px}.pin p{color:#64748b;font-size:13px;margin:0 0 14px;line-height:1.7}
+.pin label{display:block;text-align:right;font-size:12.5px;font-weight:800;color:#334155;margin:10px 0 4px}
+.pin input{width:100%;box-sizing:border-box;height:52px;border:1.5px solid #cbd5e1;border-radius:14px;text-align:center;font:800 24px/1 inherit;letter-spacing:10px;direction:ltr}
+.pin input:focus{border-color:#078a63;outline:none}
+html body .pin button#go{width:100%;margin-top:16px;height:50px;border:0!important;border-radius:14px!important;background:#078a63!important;color:#fff!important;font:800 15px inherit!important}
+html body .pin button#go:disabled{opacity:.6}
+#msg{min-height:20px;margin-top:12px;font-size:13.5px;font-weight:700;color:#b91c1c}
+#msg.ok{color:#047857}
+.pin a{color:#078a63;font-size:13px;font-weight:700}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>🔐 رمز الأدمن</h1></header>
+<main class="ps-wrap">
+<div class="pin" data-hm-keep>
+ <div class="ic" id="ic">🔐</div><h2 id="ttl">جاري الفحص…</h2><p id="sub"></p>
+ <div id="fOld" hidden><label>الرمز القديم</label><input id="old" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+ <div id="fPin" hidden><label id="lPin">الرمز</label><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+ <div id="fRep" hidden><label>أعد كتابة الرمز</label><input id="rep" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+ <button id="go" type="button" hidden>تأكيد</button>
+ <div id="msg"></div>
+ <div id="links" style="margin-top:10px"></div>
+</div>
+</main>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+let next=q.get('next')||'admin-panel.html';if(!/^admin[\w-]*\.html(\?[^#]*)?$/.test(next))next='admin-panel.html';
+const dev=()=>window.HADevice?HADevice.id():'';
+let MODE='';
+const digits=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
+function msg(t,ok){$('msg').textContent=t||'';$('msg').className=ok?'ok':''}
+function ui(mode,extra){MODE=mode;['fOld','fPin','fRep','go'].forEach(i=>$(i).hidden=true);$('links').innerHTML='';
+  if(mode==='setup'){$('ic').textContent='🛡️';$('ttl').textContent='اختار رمز الأدمن';$('sub').textContent='رمز ثاني فوك كلمة المرور، من 4 إلى 8 أرقام. ينطلب بكل جهاز كل 12 ساعة حتى تفتح صفحات الإدارة. لا تنطيه لأحد.';$('lPin').textContent='الرمز الجديد';$('fPin').hidden=$('fRep').hidden=$('go').hidden=false;$('pin').focus()}
+  if(mode==='need'){$('ic').textContent='🔐';$('ttl').textContent='اكتب رمز الأدمن';$('sub').textContent='عندك 3 محاولات، وبعدها ينقفل 30 دقيقة.';$('lPin').textContent='الرمز';$('fPin').hidden=$('go').hidden=false;$('links').innerHTML='<a href="admin-pin.html?change=1">تغيير الرمز</a>';$('pin').focus()}
+  if(mode==='change'){$('ic').textContent='✏️';$('ttl').textContent='تغيير رمز الأدمن';$('sub').textContent='اكتب الرمز القديم والرمز الجديد.';$('lPin').textContent='الرمز الجديد';$('fOld').hidden=$('fPin').hidden=$('fRep').hidden=$('go').hidden=false;$('old').focus()}
+  if(mode==='locked'){$('ic').textContent='🔒';$('ttl').textContent='انقفل مؤقتاً';$('sub').textContent='انكتب الرمز غلط 3 مرات. جرّب بعد '+(extra?new Date(extra).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'30 دقيقة')+'. وصل تنبيه للأدمن الرئيسي.';$('links').innerHTML='<a href="index.html">الرئيسية</a>'}
+  if(mode==='na'){$('ic').textContent='🚫';$('ttl').textContent='هاي الصفحة للإدارة بس';$('sub').textContent='';$('links').innerHTML='<a href="index.html">الرئيسية</a>'}
+}
+function done(){try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');sessionStorage.setItem('ha_pin_ok_'+a.user.id,String(Date.now()))}catch(_){}msg('✅ تمام',true);setTimeout(()=>location.replace(next),500)}
+function res(r){if(r.ok)return done();if(r.why==='locked')return ui('locked',r.until);if(r.why==='setup')return ui('setup');msg('❌ الرمز غلط، باقي '+r.left+(r.left===1?' محاولة':' محاولات'));$('pin').value='';$('old').value='';($(MODE==='change'?'old':'pin')).focus()}
+$('go').onclick=async()=>{msg('');const pin=digits($('pin').value),rep=digits($('rep').value),old=digits($('old').value);
+  if(!/^\d{4,8}$/.test(pin))return msg('الرمز لازم من 4 إلى 8 أرقام');
+  if((MODE==='setup'||MODE==='change')&&pin!==rep)return msg('الرمزين مو نفس الشي');
+  $('go').disabled=true;
+  try{let r;
+    if(MODE==='need'){const {data,error}=await db.rpc('ha_admin_pin_verify',{p_pin:pin,p_device:dev()});if(error)throw error;r=data}
+    else{const {data,error}=await db.rpc('ha_admin_pin_set',{p_pin:pin,p_old:MODE==='change'?old:null,p_device:dev()});if(error)throw error;r=data}
+    res(r)}catch(e){msg(String(e.message||e).replace(/^.*?ERROR:\s*/,''))}finally{$('go').disabled=false}};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('go').hidden)$('go').click()});
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-panel.html');return}
+  const {data,error}=await db.rpc('ha_admin_pin_state',{p_device:dev()});if(error){ui('na');$('sub').textContent=error.message;return}
+  const s=data.state;if(s==='ok'&&!q.get('change'))return done();
+  if(q.get('change')&&(s==='ok'||s==='need'))return ui('change');ui(s,data.until)})();
+</script>
+</body></html>
