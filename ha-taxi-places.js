@@ -20,21 +20,43 @@
     '#haPlaceSheet h3{margin:0 0 4px;font-size:16px}#haPlaceSheet p{margin:0 0 12px;color:#6b7f79;font-size:12.5px}#haPlaceSheet .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
     '#haPlaceSheet button{padding:12px!important;border-radius:14px!important;border:1px solid #d9e7e1!important;background:#f6faf8!important;color:#16302a!important;font:800 14px inherit!important}#haPlaceSheet input{width:100%;box-sizing:border-box;margin:10px 0;padding:11px;border:1px solid #d9e7e1;border-radius:12px;font:inherit}'+
     '#haPlaceSheet .x{grid-column:1/-1;background:#fff!important;color:#6b7f79!important}';
+  css.textContent+='html body #haPlaceChips#haPlaceChips{display:block!important;overflow:visible!important;padding:0 0 6px!important}'+
+    'html body #haPlaceChips#haPlaceChips .favs{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}#haPlaceChips .favs::-webkit-scrollbar{display:none}'+
+    'html body #haPlaceChips#haPlaceChips .fv{flex:0 0 auto;display:flex!important;flex-direction:column!important;align-items:center;gap:5px;width:64px;max-width:64px;min-height:0!important;height:auto!important;padding:0!important;outline:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#1e293b!important;font:700 12px/1.3 inherit!important;white-space:normal!important}'+
+    'html body #haPlaceChips#haPlaceChips .fv i{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;background:#e8f5ef;font-style:normal;font-size:22px;box-shadow:inset 0 0 0 1px #cfe9dd}'+
+    'html body #haPlaceChips#haPlaceChips .fv.add i{background:#fff;box-shadow:inset 0 0 0 2px #9bd3bd;color:#078a63;font-size:24px}'+
+    'html body #haPlaceChips#haPlaceChips .fv span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:68px;overflow:hidden;white-space:normal;text-align:center;line-height:1.25}'+
+    'html body #haPlaceChips#haPlaceChips .often{border-top:1px solid #eef2f1;margin:0 -2px}'+
+    'html body #haPlaceChips#haPlaceChips .oft{display:flex!important;align-items:center;gap:12px;width:100%;padding:10px 4px!important;border:0!important;border-bottom:1px solid #eef2f1!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:start;max-width:none!important;min-height:0!important;white-space:normal!important;color:inherit!important}'+
+    'html body #haPlaceChips#haPlaceChips .oft i{flex:none;font-style:normal;font-size:18px;width:34px;height:34px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center}'+
+    'html body #haPlaceChips#haPlaceChips .oft b{display:block;font-size:14px;color:#0f172a}#haPlaceChips .oft small{display:block;font-size:12px;color:#64748b;font-weight:600}';
   document.head.appendChild(css);
 
   const wrap=document.querySelector('.single-search-wrap');if(!wrap)return;
   const row=document.createElement('div');row.id='haPlaceChips';row.setAttribute('aria-label','أماكن مقترحة ومفضلة');wrap.prepend(row);
 
+  // 2026-12-31: المفضلة دوائر بأسمائها، وتحتها «تروح عليها هواية» (أكثر مكانين-ثلاثة استعمالاً)
   function render(){
-    const favs=load(FK).filter(ok),recents=load(RK).filter(ok).filter(r=>!favs.some(f=>near(f,r))).slice(0,5);
+    const favs=load(FK).filter(ok);
     const order={home:0,work:1};favs.sort((a,b)=>(order[a.kind]??2)-(order[b.kind]??2));
-    let h=favs.map((f,i)=>`<button type="button" class="fav" data-f="${i}" data-hm-keep>${f.kind==='home'?'🏠':f.kind==='work'?'💼':'⭐'}<span>${esc(f.name)}</span></button>`).join('');
-    h+=recents.map((r,i)=>`<button type="button" data-r="${i}" data-hm-keep>🕘<span>${esc(r.name)}</span></button>`).join('');
-    h+='<button type="button" class="add" data-add data-hm-keep>⭐<span>احفظ مكان</span></button>';
+    const rec=load(RK).filter(ok).filter(r=>r.name&&r.name!=='مكان سابق'&&!/موقعك الحالي/.test(r.name)&&!favs.some(f=>near(f,r)));
+    const often=rec.slice().sort((a,b)=>((b.n||1)-(a.n||1))||((b.t||0)-(a.t||0))).slice(0,3);
+    let h='<div class="favs">'+favs.map((f,i)=>`<button type="button" class="fv" data-f="${i}" data-hm-keep><i>${f.kind==='home'?'🏠':f.kind==='work'?'💼':'⭐'}</i><span>${esc(f.name)}</span></button>`).join('')+
+      '<button type="button" class="fv add" data-add data-hm-keep><i>＋</i><span>'+(favs.length?'إضافة':'احفظ مكان')+'</span></button></div>';
+    if(often.length)h+='<div class="often">'+often.map((r,i)=>`<button type="button" class="oft" data-r="${i}" data-hm-keep><i>🕘</i><span><b>${esc(String(r.name).split('،')[0])}</b><small>${esc(r.sub||String(r.name).split('،').slice(1).join('،')||((r.n||1)>1?'رحت عليه '+r.n+' مرات':'آخر مكان'))}</small></span></button>`).join('')+'</div>';
     row.innerHTML=h;
     row.querySelectorAll('[data-f]').forEach(b=>{const f=favs[+b.dataset.f];b.onclick=()=>go(f);holdToDelete(b,f);});
-    row.querySelectorAll('[data-r]').forEach(b=>{b.onclick=()=>go(recents[+b.dataset.r]);});
+    row.querySelectorAll('[data-r]').forEach(b=>{b.onclick=()=>go(often[+b.dataset.r]);});
     row.querySelector('[data-add]').onclick=addSheet;
+    // أماكن قديمة بلا اسم: نجيب اسم المنطقة
+    load(RK).filter(r=>r.name==='مكان سابق').slice(0,2).forEach(nameIt);
+  }
+  function nameIt(item){
+    if(nameIt.busy&&nameIt.busy[item.lat+','+item.lng])return;(nameIt.busy=nameIt.busy||{})[item.lat+','+item.lng]=1;
+    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=ar&lat='+item.lat+'&lon='+item.lng)
+      .then(r=>r.json()).then(j=>{const a=j&&j.address||{};const n=a.road||a.neighbourhood||a.suburb||a.quarter||a.village||a.town||a.city||'';if(!n)return;
+        const sub=[a.suburb||a.neighbourhood,a.city||a.town||a.state].filter(Boolean).filter(v=>v!==n).slice(0,2).join('، ');
+        const l=load(RK);const x=l.find(y=>near(y,item)&&y.name==='مكان سابق');if(x){x.name=String(n).slice(0,40);x.sub=sub;save(RK,l);render();}}).catch(()=>{});
   }
 
   // ضغطة وحدة: ينقل الخريطة ويثبّت النقطة (انطلاق أو وصول حسب الخطوة)
@@ -78,14 +100,13 @@
   };
   function remember(p,label){
     if(!ok(p))return;
-    const generic=!label||/^تم تحديد/.test(label);
-    const item={name:generic?'مكان سابق':String(label).split(/[،,]/).slice(0,2).join('،').trim().slice(0,40),lat:+(+p.lat).toFixed(6),lng:+(+p.lng).toFixed(6),t:Date.now()};
-    const list=load(RK).filter(x=>!near(x,item));list.unshift(item);save(RK,list.slice(0,8));render();
-    if(generic){
-      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=ar&lat='+item.lat+'&lon='+item.lng)
-        .then(r=>r.json()).then(j=>{const a=j&&j.address||{};const n=a.road||a.neighbourhood||a.suburb||a.quarter||a.village||a.town||a.city||'';if(!n)return;
-          const l=load(RK);const x=l.find(y=>near(y,item)&&y.name==='مكان سابق');if(x){x.name=String(n).slice(0,40);save(RK,l);render();}}).catch(()=>{});
-    }
+    const generic=!label||/^تم تحديد/.test(label)||/موقعك الحالي/.test(label);
+    const parts=generic?[]:String(label).split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+    const item={name:generic?'مكان سابق':parts[0].slice(0,40),sub:parts.slice(1,3).join('، ').slice(0,60),lat:+(+p.lat).toFixed(6),lng:+(+p.lng).toFixed(6),t:Date.now(),n:1};
+    const list=load(RK);const old=list.find(x=>near(x,item));
+    if(old){item.n=(old.n||1)+1;if(generic&&old.name!=='مكان سابق'){item.name=old.name;item.sub=old.sub||''}}
+    const rest=list.filter(x=>!near(x,item));rest.unshift(item);save(RK,rest.slice(0,15));render();
+    if(item.name==='مكان سابق')nameIt(item);
   }
   render();
 })();
