@@ -35,11 +35,11 @@
   }
 
   function baseFare(card,km,min){
-    return round250(
+    return Math.max(Number(card.dataset.minfare||0), round250(
       Number(card.dataset.base||0)+
       Number(km||0)*Number(card.dataset.km||0)+
       Number(min||0)*Number(card.dataset.min||0)
-    );
+    ));
   }
 
   function totalFare(type,card,km,min,extras){

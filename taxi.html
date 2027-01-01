@@ -1958,11 +1958,11 @@ async function calc(){
    driverTime.textContent='~ '+fm(pickupMin);
 
    document.querySelectorAll('.type').forEach(c=>{
-     const p=round250(
+     const p=Math.max(+(c.dataset.minfare||0),round250(
        +c.dataset.base
        +routeKm*(+c.dataset.km)
        +routeMin*(+c.dataset.min)
-     );
+     ));
 
      c.dataset.price=p;
      c.querySelector('.price').textContent=
@@ -2642,5 +2642,6 @@ document.getElementById('confirmCancelReason').onclick=async()=>{
    try{if(typeof calc==='function')calc()}catch(_e){}
   }catch(e){}};setTimeout(go,900)})();</script>
 <script src="ha-ride-live.js?v=20270101-1" defer></script>
+<script src="ha-fares.js?v=20270101-1"></script>
 </body>
 </html>

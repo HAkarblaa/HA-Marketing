@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أسعار النقل - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.tb{display:flex;gap:6px;margin-bottom:10px}.tb button{flex:1;border:1px solid #cbd5e1!important;background:#fff!important;color:#334155!important;border-radius:12px!important;padding:10px!important;font:800 13.5px inherit!important}.tb button.on{background:#078a63!important;border-color:#078a63!important;color:#fff!important}
+.fc{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:10px}.fc.off{opacity:.55}
+.fc .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.fc .hd span{font-size:26px}.fc .hd input[type=text]{flex:1;min-width:0;height:36px;border:1px solid #cbd5e1;border-radius:10px;padding:0 10px;font:800 14px inherit}
+.fc .hd label{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#475569;white-space:nowrap}.fc .hd input[type=checkbox]{width:20px;height:20px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fg label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#334155}.fg label small{color:#64748b;font-weight:700;font-size:10.5px}
+.fg input{height:40px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:800 15px inherit}
+.nt{width:100%;box-sizing:border-box;height:34px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font:600 12.5px inherit;margin-bottom:8px;color:#475569}
+.ex{margin-top:10px;background:#f0fdf4;border:1px dashed #86efac;border-radius:12px;padding:9px 10px;font-size:12.5px;font-weight:700;color:#065f46;line-height:1.8}
+.calc{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:800;color:#334155;flex-wrap:wrap}.calc input{width:64px;height:36px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:800 14px inherit}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🧮 أسعار النقل</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="tb" data-hm-keep><button data-k="taxi" class="on">🚕 التكسي</button><button data-k="delivery">🛵 التوصيل</button></div>
+<div class="ec-box"><h3>🧮 شلون تنحسب الأجرة</h3><div class="hb-mut" style="line-height:1.9">فتح العداد + (الكيلومترات × سعر الكيلو) + (الدقائق × سعر الدقيقة)، وتتقرّب لأقرب 250 دينار، وما تنزل عن «أقل أجرة».</div>
+ <div class="calc" style="margin-top:8px">جرّب مشوار: <input id="tk" type="number" value="5" lang="en"> كم و <input id="tm" type="number" value="12" lang="en"> دقيقة</div></div>
+<div id="list"></div>
+<button class="ec-btn" id="save" data-hm-keep>حفظ الأسعار</button>
+<div class="hb-mut" style="margin-top:8px;text-align:center">الأسعار الجديدة تطلع للزبون من يفتح صفحة الطلب. عمولة التطبيق من <a href="admin-commission.html">💸 عمولة التطبيق</a>.</div>
+</div>
+</main>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script src="ha-eclass.js?v=20270101-4"></script>
+<script>
+const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id),M=v=>Math.round(+v||0).toLocaleString('en-US');
+let ALL=[],K='taxi';
+const r250=x=>Math.ceil(x/250)*250;
+function fare(f,km,mn){return Math.max(+f.min_fare||0,r250((+f.base||0)+km*(+f.per_km||0)+mn*(+f.per_min||0)))}
+function read(el){const g=n=>+el.querySelector('[data-f='+n+']').value||0;return{base:g('base'),per_km:g('km'),per_min:g('min'),min_fare:g('minf')}}
+function ex(el){const f=read(el),km=+$('tk').value||0,mn=+$('tm').value||0,t=fare(f,km,mn);
+ el.querySelector('.ex').innerHTML=`${M(f.base)} + ${km}×${M(f.per_km)} + ${mn}×${M(f.per_min)} = <b style="font-size:15px">${M(t)} دينار</b>${t===f.min_fare&&f.min_fare>0?' (أقل أجرة)':''}`}
+function draw(){const L=ALL.filter(f=>f.kind===K).sort((a,b)=>a.sort-b.sort);
+ $('list').innerHTML=L.map(f=>`<div class="fc ${f.active?'':'off'}" data-c="${esc(f.code)}"><div class="hd"><span>${esc(f.icon)}</span><input type="text" data-f="label" maxlength="40" value="${esc(f.label)}"><label><input type="checkbox" data-f="act" ${f.active?'checked':''}> شغّال</label></div>
+  <input class="nt" data-f="note" maxlength="60" placeholder="وصف صغير (مثل: أوفر)" value="${esc(f.note||'')}">
+  <div class="fg"><label>فتح العداد<small>دينار</small><input type="number" data-f="base" value="${f.base}" lang="en"></label><label>كل كيلو<small>دينار</small><input type="number" data-f="km" value="${f.per_km}" lang="en"></label>
+  <label>كل دقيقة<small>دينار</small><input type="number" data-f="min" value="${f.per_min}" lang="en"></label><label>أقل أجرة<small>0 = بدون</small><input type="number" data-f="minf" value="${f.min_fare||0}" lang="en"></label></div>
+  <div class="ex"></div></div>`).join('');
+ document.querySelectorAll('.fc').forEach(el=>{ex(el);el.querySelectorAll('input').forEach(i=>i.oninput=()=>{ex(el);if(i.dataset.f==='act')el.classList.toggle('off',!i.checked)})})}
+document.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>{K=b.dataset.k;document.querySelectorAll('.tb button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('tk').oninput=$('tm').oninput=()=>document.querySelectorAll('.fc').forEach(ex);
+$('save').onclick=async()=>{try{for(const el of document.querySelectorAll('.fc')){const f=read(el);
+  await rpc('ha_admin_fare_save',{p_kind:K,p_code:el.dataset.c,p_base:f.base,p_km:f.per_km,p_min:f.per_min,p_min_fare:f.min_fare,p_active:el.querySelector('[data-f=act]').checked,p_label:el.querySelector('[data-f=label]').value,p_note:el.querySelector('[data-f=note]').value})}
+  try{localStorage.removeItem('ha_fares_'+K)}catch(_){}toast('✅ انحفظت الأسعار');load()}catch(x){toast(err(x))}};
+async function load(){try{if(!await rpc('is_super_admin'))throw new Error('Not allowed');const {data,error}=await H.db.from('ha_transport_fares').select('*');if(error)throw error;ALL=data||[];$('app').hidden=false;draw()}catch(x){if(/allowed/i.test(x.message||''))$('denied').hidden=false;else toast(err(x))}}
+(async()=>{if(!await H.me())return;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body>
+</html>
