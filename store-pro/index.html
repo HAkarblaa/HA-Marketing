@@ -8,7 +8,7 @@
  var S={getItem:function(k){return L.getItem(P+k)},setItem:function(k,v){L.setItem(P+k,v)},removeItem:function(k){L.removeItem(P+k)},clear:function(){own().forEach(function(k){L.removeItem(P+k)})},key:function(i){return own()[i]||null},get length(){return own().length}};
  try{Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return S}});}catch(e){}
 })();</script>
-<style>#workspaceAssistantButton,#adminDemoButton,#haManageStaff,[data-linked-accounts],#haLinkedAccountForm,#haLinkedAccountSwitcher{display:none!important}
+<style>#workspaceAssistantButton,#adminDemoButton,#haManageStaff,[data-linked-accounts],#haLinkedAccountForm,#haLinkedAccountSwitcher,[data-logout],#logoutButton{display:none!important}
 #hmBack{position:fixed;left:10px;bottom:74px;z-index:9999;background:#078a63;color:#fff;border-radius:99px;padding:8px 14px;font:700 13px Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 14px #0003}</style>
 <meta name="ha-app-build" content="20270101-account-fixes-v214">
 <script src="./ha-workspace-storage.js?v=198"></script>
@@ -15216,4 +15216,5 @@ body:has(#view.ha-market-sales) #invoiceReviewBanner{display:none!important}
 </script>
 <a id="hmBack" href="../index.html">↩ HA Marketing</a>
 <script src="./ha-app-orders.js?v=1"></script>
+<script src="./ha-store-team.js?v=1"></script>
 </body></html>

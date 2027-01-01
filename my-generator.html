@@ -59,6 +59,8 @@
 
 </style>
 <script src="ha-vendor-supabase.js"></script>
+<script src="ha-vendor-qrcode.js"></script>
+<script src="ha-biz.js?v=20270101-1"></script>
 <script defer src="ha-entertainment-offline.js?v=20261026-offline2"></script><script src="ha-business-print.js?v=20261030-print1" defer></script></head>
 <body>
 <a href="index.html" style="display:block;text-align:center;padding:10px;background:#e8f3ef;color:#155f66;font:bold 14px Tahoma">← الرئيسية • HA Marketing</a>
@@ -250,6 +252,7 @@
 </div>
 </section>
 
+<section class="view" id="requests"><div class="section-title"><div><h2>📥 طلبات الانضمام</h2><p>المشترك يفتح كود مولدتك ويكتب معلوماته، وإنت توافق. أو من «المشتركين» دز لكل مشترك دعوة خاصة وينضم مباشرة.</p></div></div><div id="genReqBox"></div></section>
 <section class="view" id="staff"><div class="section-title"><div><h2>👷 موظفيني</h2><p>الموظف يفتح «مولدتي» من حسابه ويشتغل على نفس مولدتك بالصلاحيات الي تختارها.</p></div></div><div id="genStaffBox"></div></section>
 <section class="view" id="settings">
 <div class="section-title"><div><h2>الإعدادات</h2><p>بيانات المولدة والتسعيرة والنسخ الاحتياطي</p></div></div>
@@ -375,12 +378,12 @@ function isSuperAdmin(){return currentAccount()?.role==='superadmin'}
 function isGenOwner(){return currentAccount()?.role==='owner'}
 function isGenStaff(){return currentAccount()?.role==='staff'}
 function genCan(p){if(!isGenStaff())return true;return !!(currentAccount()?.perms||{})[p]}
-function genViewAllowed(id){if(!isGenStaff())return true;if(['settings','accounts','account-request','staff'].includes(id))return false;if(['expenses','fuel','maintenance'].includes(id))return genCan('expenses');if(id==='reports')return genCan('reports');return true}
+function genViewAllowed(id){if(!isGenStaff())return true;if(['settings','accounts','account-request','staff'].includes(id))return false;if(id==='requests')return genCan('subs');if(['expenses','fuel','maintenance'].includes(id))return genCan('expenses');if(id==='reports')return genCan('reports');return true}
 function initNav(){
   let items=[...navItems];
   if(isSuperAdmin()) items.splice(items.length-1,0,['accounts','إدارة الحسابات','🔐']);
-  else if(isGenStaff()) items=items.filter(x=>genViewAllowed(x[0]));
-  else items.splice(items.length-1,0,['staff','موظفيني','👷']);
+  else if(isGenStaff()){ items=items.filter(x=>genViewAllowed(x[0])); if(genCan('subs')) items.push(['requests','طلبات الانضمام','📥']); }
+  else items.splice(items.length-1,0,['requests','طلبات الانضمام','📥'],['staff','موظفيني','👷']);
   document.body.classList.toggle('gen-staff',isGenStaff());document.body.classList.toggle('gen-no-subs',!genCan('subs'));document.body.classList.toggle('gen-no-collect',!genCan('collect'));document.body.classList.toggle('gen-no-exp',!genCan('expenses'));document.body.classList.toggle('gen-no-rep',!genCan('reports'));
   sideNav.innerHTML=items.map(x=>`<button data-v="${x[0]}" onclick="showView('${x[0]}')">${x[2]} &nbsp; ${x[1]}</button>`).join('');
   mobileNav.innerHTML=items.filter(x=>['dashboard','subscribers','collections','debts','accounts','staff'].includes(x[0])).slice(0,5).map(x=>`<button data-v="${x[0]}" onclick="showView('${x[0]}')">${x[2]}<br>${x[1]}</button>`).join('')
@@ -392,7 +395,7 @@ function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   const target=document.getElementById(id);if(!target)return;
   target.classList.add('active');document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===id));
-  if(id==='settings')fillSettings();if(id==='reports')renderReports();if(id==='accounts')renderAccounts();if(id==='account-request'){fillAccountRequestForm();renderMyAccountRequests()}if(id==='staff'&&window.genStaffRender)genStaffRender();if(id==='collections'&&window.genLoadCollectors)genLoadCollectors();window.scrollTo({top:0,behavior:'smooth'})
+  if(id==='settings')fillSettings();if(id==='reports')renderReports();if(id==='accounts')renderAccounts();if(id==='account-request'){fillAccountRequestForm();renderMyAccountRequests()}if(id==='staff'&&window.genStaffRender)genStaffRender();if(id==='requests'&&window.genReqRender)genReqRender();if(id==='collections'&&window.genLoadCollectors)genLoadCollectors();window.scrollTo({top:0,behavior:'smooth'})
 }
 function renderAll(){db.subscribers=(db.subscribers||[]).map(s=>({...s,ampType:normalizeAmpType(s.ampType)}));document.getElementById('appTitle').textContent=db.settings.name||'مولدتي';todayText.textContent=new Intl.DateTimeFormat('ar-IQ',{dateStyle:'full'}).format(new Date());renderDashboard();renderUnpaidAlert();renderSubscribers();renderCollections();renderDebts();renderExpenses();renderFuel();renderMaintenance();renderReports()}
 function normalizeAmpType(v){return String(v||'').toLowerCase()==='golden'?'golden':'normal'}
@@ -417,7 +420,7 @@ function generatorPrintPage(title,rows){const e=HABusinessPrint.esc;return '<!do
 function printGeneratorStatement(id){const s=db.subscribers.find(x=>x.id===id);if(!s)return;const m=monthNow(),due=monthlyDue(s),paid=paidFor(id,m);HABusinessPrint.open(generatorPrintPage('كشف اشتراك شهري',[['المشترك',s.name],['الشهر',m],['الأمبيرات',s.amps],['نوع الأمبير',ampTypeLabel(s.ampType)],['رقم الجوزة',s.fuseNo||'-'],['الهاتف',s.phone||'-'],['العنوان',[s.area,s.address].filter(Boolean).join(' - ')],['المطلوب',fmt(due)],['المدفوع',fmt(paid)],['المتبقي',fmt(Math.max(0,due-paid))]]),'كشف '+s.name)}
 function printGeneratorReceipt(id){const c=db.collections.find(x=>x.id===id);if(!c)return;const s=db.subscribers.find(x=>x.id===c.subId);HABusinessPrint.open(generatorPrintPage('وصل دفع',[['رقم العملية',c.id],['المشترك',s?.name||'مشترك محذوف'],['الشهر',c.month],['التاريخ',c.date],['المبلغ المقبوض',fmt(c.amount)],['طريقة الدفع',c.method||'نقدي'],['المتبقي للشهر',s?fmt(Math.max(0,monthlyDue(s)-paidFor(s.id,c.month))):'-'],['ملاحظات',c.notes||'-']]),'وصل دفع '+(s?.name||''))}
 
-function renderSubscribers(){const q=(subSearch?.value||'').trim().toLowerCase(),m=monthNow();let arr=db.subscribers.filter(s=>[s.name,s.phone,s.area,s.address,s.fuseNo,ampTypeLabel(s.ampType)].join(' ').toLowerCase().includes(q));subsBody.innerHTML=arr.length?arr.map((s,i)=>{let st=statusFor(s,m),paid=paidFor(s.id,m),due=monthlyDue(s),remain=Math.max(0,due-paid),label=st==='paid'?'دافع':st==='partial'?'دافع جزء':'غير دافع',address=[s.area,s.address].filter(Boolean).join(' - ')||'-';return `<tr class="subscriber-${st}"><td>${i+1}</td><td><b>${esc(s.name)}</b></td><td><b>${s.amps}</b></td><td>${ampTypeBadge(s.ampType)}</td><td>${esc(s.fuseNo||'-')}</td><td>${phoneLink(s.phone)}</td><td><span class="address-nowrap">${esc(address)}</span></td><td><b>${fmt(due)}</b></td><td class="ok-text"><b>${fmt(paid)}</b></td><td class="${remain>0?'danger-text':'ok-text'}"><b>${fmt(remain)}</b></td><td><span class="badge ${st}">${label}</span></td><td><button class="btn small secondary" onclick="printGeneratorStatement('${s.id}')">طباعة كشف</button> <button class="btn small" onclick="openCollection('${s.id}')">دفع</button> <button class="btn small secondary" onclick="openSubscriber('${s.id}')">تعديل</button> <button class="btn small red" onclick="deleteSubscriber('${s.id}')">حذف</button></td></tr>`}).join(''):`<tr><td colspan="12" class="empty">لا يوجد مشتركون</td></tr>`;
+function renderSubscribers(){const q=(subSearch?.value||'').trim().toLowerCase(),m=monthNow();let arr=db.subscribers.filter(s=>[s.name,s.phone,s.area,s.address,s.fuseNo,ampTypeLabel(s.ampType)].join(' ').toLowerCase().includes(q));subsBody.innerHTML=arr.length?arr.map((s,i)=>{let st=statusFor(s,m),paid=paidFor(s.id,m),due=monthlyDue(s),remain=Math.max(0,due-paid),label=st==='paid'?'دافع':st==='partial'?'دافع جزء':'غير دافع',address=[s.area,s.address].filter(Boolean).join(' - ')||'-';return `<tr class="subscriber-${st}"><td>${i+1}</td><td><b>${esc(s.name)}</b>${window.GEN_LINKS&&GEN_LINKS[s.id]?' <span title="مربوط بالتطبيق">🔗</span>':''}</td><td><b>${s.amps}</b></td><td>${ampTypeBadge(s.ampType)}</td><td>${esc(s.fuseNo||'-')}</td><td>${phoneLink(s.phone)}</td><td><span class="address-nowrap">${esc(address)}</span></td><td><b>${fmt(due)}</b></td><td class="ok-text"><b>${fmt(paid)}</b></td><td class="${remain>0?'danger-text':'ok-text'}"><b>${fmt(remain)}</b></td><td><span class="badge ${st}">${label}</span></td><td><button class="btn small secondary gen-inv" onclick="genInvite('${s.id}')">📨 دعوة</button> <button class="btn small secondary" onclick="printGeneratorStatement('${s.id}')">طباعة كشف</button> <button class="btn small" onclick="openCollection('${s.id}')">دفع</button> <button class="btn small secondary" onclick="openSubscriber('${s.id}')">تعديل</button> <button class="btn small red" onclick="deleteSubscriber('${s.id}')">حذف</button></td></tr>`}).join(''):`<tr><td colspan="12" class="empty">لا يوجد مشتركون</td></tr>`;
   const mobile=document.getElementById('subsMobileCards');if(mobile){mobile.innerHTML=arr.length?arr.map(s=>{let st=statusFor(s,m),paid=paidFor(s.id,m),due=monthlyDue(s),remain=Math.max(0,due-paid),label=st==='paid'?'مدفوع':st==='partial'?'دفع جزئي':'غير مدفوع',address=[s.area,s.address].filter(Boolean).join(' - ')||'-';return `<article class="subscriber-mobile-card ${st}"><div class="subscriber-mobile-top"><div><div class="subscriber-mobile-name">${esc(s.name)}</div><div class="subscriber-mobile-meta">${Number(s.amps||0)} أمبير &nbsp;${ampTypeBadge(s.ampType)}&nbsp; | &nbsp;رقم الجوزة ${esc(s.fuseNo||'-')}<br>📍 ${esc(address)}</div></div><span class="badge ${st}">${label}</span></div><div class="subscriber-mobile-contact">${phoneLink(s.phone)}</div><div class="subscriber-mobile-balance"><span>المطلوب<b>${fmt(due)}</b></span><span>المدفوع<b>${fmt(paid)}</b></span><span>المتبقي<b>${fmt(remain)}</b></span></div><div class="subscriber-mobile-actions"><button class="btn secondary" onclick="printGeneratorStatement('${s.id}')">طباعة كشف</button><button class="btn" onclick="openCollection('${s.id}')">تسجيل دفع</button><button class="btn secondary" onclick="openSubscriber('${s.id}')">تعديل</button><button class="btn red" onclick="deleteSubscriber('${s.id}')">حذف</button></div></article>`}).join(''):`<div class="empty">لا يوجد مشتركون</div>`}
 }
 function renderCollections(){const q=(colSearch?.value||'').trim().toLowerCase(),mf=colMonthFilter?.value||'';let arr=[...db.collections].sort((a,b)=>b.createdAt-a.createdAt).filter(c=>{let s=db.subscribers.find(x=>x.id===c.subId);return (!q||(s?.name||'').toLowerCase().includes(q))&&(!mf||c.month===mf)});collectionsBody.innerHTML=arr.length?arr.map(c=>{let s=db.subscribers.find(x=>x.id===c.subId);let due=s?monthlyDue(s):0;let allPaid=s?paidFor(s.id,c.month):c.amount;return `<tr><td>${esc(s?.name||'محذوف')}${window.GEN_COLL&&GEN_COLL[c.id]?'<br><small style="color:#64748b;font-weight:400">👷 استلمها: '+esc(GEN_COLL[c.id])+'</small>':''}</td><td>${c.month}</td><td>${fmt(due)}</td><td>${fmt(c.amount)}</td><td>${fmt(Math.max(0,due-allPaid))}</td><td>${c.date}</td><td><button class="btn small secondary" onclick="printGeneratorReceipt('${c.id}')">طباعة وصل</button> <button class="btn small red" onclick="deleteCollection('${c.id}')">حذف</button></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">لا توجد جبايات</td></tr>`}
@@ -877,6 +880,95 @@ body.gen-no-rep [onclick="showView('reports')"]{display:none!important}
     d.prepend(t);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(tag,1500)});else setTimeout(tag,1500);
+})();
+</script>
+<style>
+body.gen-no-subs .gen-inv{display:none!important}
+#genSubBar{margin:0 0 12px;border-radius:14px;padding:9px 12px;font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center;background:#f0fdf4;border:1px solid #bbf7d0;color:#065f46}
+#genSubBar.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}#genSubBar.bad{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+#genSubBar a{font-weight:800;color:inherit}
+.gj-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.gj-card b{font-size:15px}.gj-card small{display:block;color:#64748b;font-size:12.5px;line-height:1.7}
+.gj-code{font-size:22px;font-weight:800;letter-spacing:3px;text-align:center;background:#f0fdf4;border:2px dashed #86efac;border-radius:14px;padding:8px;color:#065f46;margin:8px 0}
+.gj-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.gj-row input{width:90px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-family:inherit;font-size:14px}
+</style>
+<script>
+/* مولدتي: الاشتراك المدفوع + انضمام المشتركين والموظفين بالكود */
+(function(){
+  function c(){try{return sb}catch(_){return null}}
+  function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})}
+  var SITE='https://hakrb.cc/HA-Marketing/';
+  function ready(){return c()&&typeof currentAccount==='function'&&currentAccount();}
+  async function rpc(fn,args){var r=await c().rpc(fn,args||{});if(r.error)throw Error(r.error.message);if(r.data&&r.data.error)throw Error(r.data.error);return r.data;}
+  // 1) الاشتراك
+  async function subGate(){
+    if(!ready())return setTimeout(subGate,800);
+    if(!navigator.onLine)return;
+    var s;try{s=await rpc('ha_app_state',{p_app:'gen'})}catch(_){return}
+    if(!s||s.free)return;
+    if(s.role==='owner'&&!s.active){location.replace('app-activate.html?app=gen');return}
+    var d=document.getElementById('dashboard');if(!d||document.getElementById('genSubBar'))return;
+    var b=document.createElement('div');b.id='genSubBar';
+    var days=s.expires_at?Math.ceil((new Date(s.expires_at)-Date.now())/864e5):0;
+    if(s.role!=='owner'){if(s.active)return;b.className='bad';b.innerHTML='<span>⛔ اشتراك صاحب المولدة خلص. تكدر تشوف بس، وما تكدر تسجل جباية لحد ما يجدد.</span>';}
+    else if(days<=3){b.className='warn';b.innerHTML='<span>⏰ اشتراكك يخلص بعد '+Math.max(0,days)+' يوم</span><a href="app-activate.html?app=gen">🔁 جدّد</a>';}
+    else b.innerHTML='<span>✅ مولدتي فعّالة لغاية '+String(s.expires_at).slice(0,10)+'</span><a href="app-activate.html?app=gen">تجديد</a>';
+    d.prepend(b);
+  }
+  // 2) دعوة مشترك بكود خاص
+  window.genInvite=async function(id){
+    try{
+      var r;try{r=await rpc('ha_gen_sub_invite',{p_sub:id})}catch(err){if(/احفظ/.test(err.message)){try{if(typeof save==='function')save()}catch(_){}await new Promise(function(x){setTimeout(x,2500)});r=await rpc('ha_gen_sub_invite',{p_sub:id})}else throw err}
+      var link=SITE+'j.html?c='+r.code;
+      window.HABiz.invite({code:r.code,name:r.generator,title:'📨 دعوة '+(r.name||'المشترك'),noPrint:true,
+        sub:r.linked?'✅ هذا المشترك مربوط بالتطبيق من قبل.':'كود خاص بيه: من ينضم ينربط مباشرة بدون موافقة، وتوصله فاتورته كل شهر.',
+        msg:'هلا '+(r.name||'')+' 👋 سجّلتك بـ'+r.generator+'. نزّل تطبيق HA Marketing وانضم بهذا الكود حتى توصلك فاتورتك ووصل كل دفعة:\n{play}\nكود الانضمام: '+r.code+'\n'+link});
+    }catch(err){alert(err.message)}
+  };
+  window.genLoadLinks=async function(){if(!ready())return;try{window.GEN_LINKS=await rpc('ha_gen_links');if(typeof renderSubscribers==='function')renderSubscribers()}catch(_){}};
+  // 3) طلبات الانضمام
+  window.genReqRender=async function(msg){
+    var box=document.getElementById('genReqBox');if(!box)return;box.innerHTML='<div class="gj-card">…</div>';
+    var codes={},list=[];try{codes=await rpc('ha_gen_codes')}catch(_){}try{list=await rpc('ha_gen_requests')}catch(_){}
+    var subs=(list||[]).filter(function(r){return r.kind==='sub'});
+    var h=(msg?'<div class="gj-card" style="background:#f0fdf4;color:#065f46;font-weight:700">'+e(msg)+'</div>':'')+
+      '<div class="gj-card"><b>🔗 كود مولدتك العام</b><small>انشره أو اطبعه QR. الي يفتحه يكتب اسمه وأمبيراته ومنطقته، ويوصلك طلبه هنا.</small><div class="gj-code">'+e(codes.join_code||'—')+'</div>'+
+      '<div class="gj-row"><button class="btn" type="button" id="gjShare">📤 مشاركة / QR</button></div></div>';
+    if(!subs.length)h+='<div class="gj-card"><small>ماكو طلبات هسة.</small></div>';
+    subs.forEach(function(r){var i=r.info||{};h+='<div class="gj-card" data-r="'+r.id+'" style="border-color:#fcd34d"><b>🆕 '+e(i.name)+'</b><small>'+e(i.phone?('0'+String(i.phone).replace(/^964/,'')):'')+(i.area?' · '+e(i.area):'')+(i.jawza?' · جوزة '+e(i.jawza):'')+'</small>'+
+      '<div class="gj-row">الأمبيرات <input type="number" min="0" step="0.5" value="'+e(i.amps||0)+'" data-amps><button class="btn" type="button" data-ok>✅ وافق</button><button class="btn red" type="button" data-no>✖ رفض</button></div></div>'});
+    box.innerHTML=h;
+    var sh=document.getElementById('gjShare');if(sh)sh.onclick=function(){if(!codes.join_code)return;window.HABiz.invite({code:codes.join_code,name:codes.name,title:'⚡ كود '+codes.name,sub:'أي واحد يفتحه يطلب اشتراك، وإنت توافق.',
+      msg:'هلا 👋 إذا مشترك بـ'+codes.name+' نزّل تطبيق HA Marketing واطلب الانضمام بهذا الكود، وتوصلك فاتورتك كل شهر:\n{play}\nكود المولدة: '+codes.join_code+'\n'+SITE+'j.html?c='+codes.join_code})};
+    box.querySelectorAll('[data-r]').forEach(function(card){var id=+card.dataset.r;
+      card.querySelector('[data-ok]').onclick=async function(){try{await rpc('ha_gen_request_decide',{p_id:id,p_ok:true,p_amps:+card.querySelector('[data-amps]').value||0,p_perms:null});
+        try{if(typeof loadRemoteDB==='function'){await loadRemoteDB();if(typeof renderAll==='function')renderAll()}}catch(_){}genReqRender('✅ انضاف مشترك جديد')}catch(err){alert(err.message)}};
+      card.querySelector('[data-no]').onclick=async function(){if(!confirm('نرفض الطلب؟'))return;try{await rpc('ha_gen_request_decide',{p_id:id,p_ok:false,p_amps:null,p_perms:null});genReqRender('انرفض الطلب')}catch(err){alert(err.message)}};});
+    badge(subs.length);
+  };
+  function badge(n){document.querySelectorAll('[data-v="requests"]').forEach(function(b){var t=b.querySelector('.gj-b');if(!n){if(t)t.remove();return}if(!t){t=document.createElement('span');t.className='gj-b';t.style.cssText='background:#dc2626;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-inline-start:4px';b.appendChild(t)}t.textContent=n})}
+  async function reqCount(){if(!ready())return setTimeout(reqCount,1000);if(typeof genCan==='function'&&!genCan('subs'))return;try{var l=await rpc('ha_gen_requests');badge((l||[]).filter(function(r){return r.kind==='sub'}).length)}catch(_){}}
+  // 4) موظف بالكود: نضيف كارت الكود والطلبات لصفحة موظفيني
+  var baseStaff=window.genStaffRender;
+  window.genStaffRender=async function(msg){
+    await baseStaff(msg);
+    var box=document.getElementById('genStaffBox');if(!box)return;
+    var codes={},list=[];try{codes=await rpc('ha_gen_codes')}catch(_){}try{list=(await rpc('ha_gen_requests')).filter(function(r){return r.kind==='staff'})}catch(_){}
+    var P={collect:'💵 يسجل جباية',subs:'👥 يضيف ويعدل مشتركين',expenses:'🧾 مصاريف ووقود وصيانة',reports:'📊 يشوف التقارير'};
+    var h='<div class="gj-card"><b>📨 أو دز كود الموظفين</b><small>الموظف يفتحه ويسجّل بحسابه، ويوصلك طلبه توافق عليه وتختار صلاحياته.</small><div class="gj-code">'+e(codes.staff_code||'—')+'</div><div class="gj-row"><button class="btn" type="button" id="gjStaffShare">📤 مشاركة</button></div></div>';
+    list.forEach(function(r){var i=r.info||{};h+='<div class="gj-card" data-sr="'+r.id+'" style="border-color:#fcd34d"><b>🆕 طلب موظف: '+e(i.name)+'</b><small>@'+e(i.username||'')+(i.job?' · '+e(i.job):'')+'</small><div class="gs-perms">'+
+      Object.keys(P).map(function(k){return '<label><input type="checkbox" data-sp="'+k+'"'+(k==='collect'?' checked':'')+'> '+P[k]+'</label>'}).join('')+'</div><div class="gj-row"><button class="btn" type="button" data-ok>✅ وافق</button><button class="btn red" type="button" data-no>✖ رفض</button></div></div>'});
+    var wrap=document.createElement('div');wrap.innerHTML=h;var add=box.querySelector('.gs-add');if(add)add.after(wrap);else box.prepend(wrap);
+    var ss=document.getElementById('gjStaffShare');if(ss)ss.onclick=function(){if(!codes.staff_code)return;window.HABiz.invite({code:codes.staff_code,name:codes.name,staff:true,
+      msg:'هلا 👋 تعال اشتغل ويّاي بـ'+codes.name+' على تطبيق HA Marketing.\n{play}\nكود الموظفين: '+codes.staff_code+'\n'+SITE+'j.html?c='+codes.staff_code})};
+    wrap.querySelectorAll('[data-sr]').forEach(function(card){var id=+card.dataset.sr;
+      card.querySelector('[data-ok]').onclick=async function(){var p={};card.querySelectorAll('[data-sp]').forEach(function(i){p[i.dataset.sp]=i.checked});try{await rpc('ha_gen_request_decide',{p_id:id,p_ok:true,p_amps:null,p_perms:p});genStaffRender('✅ انضاف الموظف')}catch(err){alert(err.message)}};
+      card.querySelector('[data-no]').onclick=async function(){try{await rpc('ha_gen_request_decide',{p_id:id,p_ok:false,p_amps:null,p_perms:null});genStaffRender('انرفض الطلب')}catch(err){alert(err.message)}};});
+  };
+  function urlView(){if(!ready())return setTimeout(urlView,800);var v=new URLSearchParams(location.search).get('v');if(v&&typeof showView==='function')try{showView(v)}catch(_){}}
+  function start(){setTimeout(subGate,1200);setTimeout(reqCount,2500);setTimeout(window.genLoadLinks,3000);setTimeout(urlView,1500);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
 </body>

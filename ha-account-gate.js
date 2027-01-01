@@ -609,6 +609,8 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
   if(!s||!s.code)return;if(Date.now()-s.at>14*864e5){localStorage.removeItem(K);return;}
   if(!a?.access_token||a.user?.is_anonymous)return;
   const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+  if(/^[GWK][A-Z2-9]{6}$/.test(s.code)){localStorage.removeItem(K);location.href='j.html?c='+encodeURIComponent(s.code);return;}
+  if(/^P[A-Z2-9]{6}$/.test(s.code)){fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_app_join',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_code:s.code,p_info:{}})}).then(r=>r.ok?r.json():null).then(r=>{if(!r||r.why==='login')return;localStorage.removeItem(K);if(r.ok&&!r.already)location.href='my-gen-bill.html';}).catch(()=>{});return;}
   const lg=/^L[A-Z0-9]{6}$/.test(s.code),ec=/^E[A-Z2-9]{6}$/.test(s.code);
   fetch('https://marketing.hakrb.cc/rest/v1/rpc/'+(ec?'ha_eclass_join':lg?'ha_fleague_join':'ha_biz_join'),{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_code:s.code})})
    .then(r=>r.ok?r.json():null).then(r=>{if(!r||r.why==='login')return;localStorage.removeItem(K);

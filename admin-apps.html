@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أسعار البرامج - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.st label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;padding:7px 0;border-top:1px solid #f1f5f9}.st label:first-of-type{border:0}
+.st input[type=number]{width:96px;height:36px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:800 14px inherit}.st input[type=checkbox]{width:22px;height:22px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px;text-align:center}.kp b{display:block;font-size:18px;color:#065f46}.kp small{font-size:11.5px;color:#64748b}
+.rc{display:flex;gap:8px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:12.5px}.rc:first-of-type{border:0}.rc b{flex:1}.rc span{color:#475569}
+.gr{display:flex;gap:6px;flex-wrap:wrap}.gr input,.gr select{flex:1;min-width:90px;height:40px;border:1px solid #cbd5e1;border-radius:10px;padding:0 8px;font:600 14px inherit}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>💳 أسعار البرامج</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="kp" id="kp"></div>
+<div id="cards"></div>
+<div class="ec-box"><h3>🎁 تفعيل هدية لشخص</h3><div class="gr"><input id="gu" placeholder="@يوزر أو رقم"><select id="ga"><option value="store">🏪 متجري</option><option value="gen">⚡ مولدتي</option></select><input id="gd" type="number" value="30" lang="en" style="max-width:90px"></div>
+ <div class="hb-mut" style="margin:6px 0">عدد الأيام. ما ينخصم من رصيده.</div><button class="ec-btn" id="gbtn" data-hm-keep>تفعيل</button></div>
+<div class="ec-box"><h3>🕘 آخر الاشتراكات</h3><div id="rec"></div></div>
+</div>
+</main>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script src="ha-eclass.js?v=20270101-4"></script>
+<script>
+const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id),M=v=>Math.round(+v||0).toLocaleString('en-US');
+const K={trial:'🎁 تجربة',paid:'💳 دفع',admin:'🎁 هدية',start:'🚀 بداية'};
+async function load(){try{const d=await rpc('ha_admin_apps');$('app').hidden=false;const a=d.active||{},t=d.trial||{};
+ $('kp').innerHTML=`<div><b>${M(a.store)}</b><small>🏪 متجري فعّال</small></div><div><b>${M(a.gen)}</b><small>⚡ مولدتي فعّال</small></div><div><b>${M(d.month_income)}</b><small>دخل هذا الشهر</small></div>`;
+ $('cards').innerHTML=(d.prices||[]).map(p=>`<div class="ec-box st" data-app="${p.app}"><h3>${p.app==='store'?'🏪':'⚡'} ${esc(p.label)}</h3>
+  <label>يحتاج دفع (إذا تطفيه يصير مجاني للكل) <input type="checkbox" data-k="enabled" ${p.enabled?'checked':''}></label>
+  <label>شهر (د.ع) <input type="number" data-k="price_1m" value="${p.price_1m}" lang="en"></label>
+  <label>3 أشهر <input type="number" data-k="price_3m" value="${p.price_3m}" lang="en"></label>
+  <label>سنة <input type="number" data-k="price_12m" value="${p.price_12m}" lang="en"></label>
+  <label>أيام تجربة مجانية (0 = بدون) <input type="number" data-k="trial_days" value="${p.trial_days}" lang="en"></label>
+  ${p.app==='gen'?`<label>عدد المشتركين ضمن السعر <input type="number" data-k="gen_included" value="${p.gen_included}" lang="en"></label><label>لكل مشترك زيادة بالشهر <input type="number" data-k="gen_extra" value="${p.gen_extra}" lang="en"></label>`:''}
+  <div class="hb-mut">بالتجربة الآن: ${M(t[p.app])} · الموظفين ما يدفعون</div>
+  <button class="ec-btn" data-save data-hm-keep style="margin-top:10px">حفظ</button></div>`).join('');
+ document.querySelectorAll('[data-app]').forEach(c=>c.querySelector('[data-save]').onclick=async()=>{const v=k=>{const i=c.querySelector('[data-k="'+k+'"]');return i?(i.type==='checkbox'?i.checked:+i.value||0):0};
+  try{await rpc('ha_admin_app_price_set',{p_app:c.dataset.app,p_enabled:v('enabled'),p_1m:v('price_1m'),p_3m:v('price_3m'),p_12m:v('price_12m'),p_trial:v('trial_days'),p_included:v('gen_included'),p_extra:v('gen_extra')});toast('✅ انحفظ');load()}catch(x){toast(err(x))}});
+ $('rec').innerHTML=(d.recent||[]).length?d.recent.map(r=>`<div class="rc"><b>${r.app==='store'?'🏪':'⚡'} ${esc(r.name||'')}</b><span>${K[r.kind]||r.kind}${r.months?' · '+r.months+' شهر':r.days?' · '+r.days+' يوم':''}${+r.amount?' · '+M(r.amount)+' د.ع':''}</span><span>${String(r.created_at).slice(0,10)}</span></div>`).join(''):'<div class="hb-mut" style="text-align:center;padding:12px">بعد ماكو</div>';
+}catch(x){if(/allowed/i.test(x.message||''))$('denied').hidden=false;else toast(err(x))}}
+$('gbtn').onclick=async()=>{try{const r=await rpc('ha_admin_app_grant',{p_user:$('gu').value.trim(),p_app:$('ga').value,p_days:+$('gd').value||0});toast('✅ انفعّل لـ'+r.name);load()}catch(x){toast(err(x))}};
+(async()=>{if(!await H.me())return;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body>
+</html>

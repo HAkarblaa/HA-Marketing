@@ -819,7 +819,7 @@ async function checkAccess(user){
  const subResult=await client.from('ha_store_subs').select('active,expires_at,module_type').eq('user_id',user.id).maybeSingle();
  if(subResult.error)throw new Error('تعذر التحقق من الاشتراك.');
  const sub=subResult.data;
- if(!sub)throw new Error('حسابات متجري لأصحاب المتاجر المقبولين بالتطبيق. سجّل متجرك من «المتاجر» وانتظر الموافقة.');
+ if(!sub){const result=await client.functions.invoke('store-staff',{body:{action:'context'}});let detail=result.data;if(result.error){try{detail=await result.error.context?.json();}catch{}}if(detail?.role!=='staff'){if(navigator.onLine&&(detail||!result.error||detail?.error==='staff_access_denied')){location.replace('../app-activate.html?app=store');throw new Error('حسابات متجري تحتاج تفعيل.');}throw new Error('تعذر الاتصال للتحقق من الحساب. تبقى النسخة المحلية متاحة للحساب المسجل سابقاً.');}staffContext={...detail,userId:user.id};isAdmin=false;moduleType=staffContext.moduleType;return;}
  if(!sub.active)throw new Error('الاشتراك موقوف حالياً. راجع الأدمن.');
  if(sub.expires_at&&new Date(sub.expires_at).getTime()<Date.now())throw new Error('انتهت مدة الاشتراك. راجع الأدمن للتجديد.');
  isAdmin=false;moduleType=['restaurant','wholesale','market','engineering','processor','yemen','simple','service','personal','generator','full'].includes(sub.module_type)?sub.module_type:'full';

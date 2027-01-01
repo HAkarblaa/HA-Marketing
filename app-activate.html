@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تفعيل البرنامج - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.aa-hero{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:18px 14px;text-align:center;margin-bottom:12px}
+.aa-hero .ic{font-size:46px}.aa-hero b{display:block;font-size:19px;margin-top:4px}.aa-hero small{display:block;color:#64748b;font-size:13px;line-height:1.7;margin-top:4px}
+.aa-opt{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:8px;cursor:pointer}
+.aa-opt.on{border-color:#078a63;background:#f0fdf4}.aa-opt .t{flex:1}.aa-opt .t b{font-size:15px}.aa-opt .t small{display:block;color:#64748b;font-size:12px}.aa-opt .p{font-weight:800;font-size:16px;color:#065f46}
+.aa-save{display:inline-block;background:#dcfce7;color:#166534;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700;margin-inline-start:6px}
+.aa-bal{display:flex;justify-content:space-between;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:11px 13px;margin:10px 0;font-size:14px}.aa-bal b{color:#065f46}
+.aa-btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font:800 15px inherit;font-family:inherit;background:#078a63;color:#fff;cursor:pointer;margin-top:8px;text-align:center;text-decoration:none}
+.aa-btn.l{background:#e8f3ef;color:#065f46}.aa-btn[disabled]{opacity:.6}
+.aa-ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:16px;padding:14px;text-align:center;margin-bottom:10px}.aa-ok b{font-size:16px;color:#065f46}
+.aa-warn{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:12px;margin-bottom:10px;font-size:13.5px;line-height:1.8;color:#92400e}
+.aa-note{color:#64748b;font-size:12.5px;line-height:1.8;text-align:center;margin-top:10px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1 id="ttl">تفعيل البرنامج</h1></header>
+<main class="ps-wrap"><div id="box"><div class="ec-box">…</div></div></main>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script>
+const H=window.HABiz,{rpc}=H,$=id=>document.getElementById(id);
+const APP=(new URLSearchParams(location.search).get('app')==='gen')?'gen':'store';
+const OPEN=APP==='store'?'store-pro/index.html':'my-generator.html',ICON=APP==='store'?'🏪':'⚡';
+const DESC=APP==='store'?'نقطة بيع، مخزون، مبيعات، مشتريات، ديون، تقارير، طلبات التطبيق، وموظفين بصلاحيات':'جباية، ديون، إشعارات وفواتير للمشتركين، انضمام بالكود، موظفين، تقارير';
+const f=n=>Number(n||0).toLocaleString('en-US')+' د.ع';
+const d10=t=>String(t||'').slice(0,10);
+let S=null,sel=1;
+async function load(msg){
+  if(!await H.me())return;
+  try{S=await rpc('ha_app_state',{p_app:APP})}catch(e){$('box').innerHTML='<div class="ec-box">'+e.message+'</div>';return}
+  $('ttl').textContent=ICON+' '+S.label;
+  if(S.free){location.replace(OPEN);return}
+  let h=msg?'<div class="aa-ok"><b>'+msg+'</b></div>':'';
+  if(S.role==='staff'||S.role==='staff_off'){
+    h+='<div class="aa-hero"><div class="ic">👷</div><b>أنت موظف</b><small>'+(S.role==='staff_off'?'صاحب الشغل موقف حسابك.':S.active?'اشتراك صاحب الشغل فعّال.':'اشتراك صاحب الشغل خلص. خلّيه يجدد حتى ترجع تشتغل.')+'</small></div>'+(S.active&&S.role==='staff'?'<a class="aa-btn" href="'+OPEN+'">افتح '+S.label+'</a>':'')+'<a class="aa-btn l" href="index.html">الرئيسية</a>';
+    $('box').innerHTML=h;return}
+  if(APP==='store'&&!S.eligible){
+    h+='<div class="aa-hero"><div class="ic">🏪</div><b>'+S.label+' لأصحاب المتاجر</b><small>سجّل متجرك بالتطبيق وانتظر الموافقة، بعدين تكدر تفعّل البرنامج.<br>إذا أنت موظف بمتجر، افتح رابط الموظفين الي دزه صاحب المتجر.</small></div><a class="aa-btn" href="seller-registration.html">سجّل متجرك</a><a class="aa-btn l" href="index.html">الرئيسية</a>';
+    $('box').innerHTML=h;return}
+  const days=S.expires_at?Math.ceil((new Date(S.expires_at)-Date.now())/864e5):0;
+  if(S.active)h+='<div class="aa-ok"><b>✅ فعّال لغاية '+d10(S.expires_at)+'</b><div class="aa-note" style="margin:4px 0 0">باقي '+Math.max(0,days)+' يوم · تكدر تجدد هسة وتنضاف المدة</div></div><a class="aa-btn" href="'+OPEN+'">افتح '+S.label+'</a>';
+  else h+='<div class="aa-hero"><div class="ic">🔒</div><b>فعّل '+S.label+'</b><small>'+DESC+'</small></div>'+(S.expires_at?'<div class="aa-warn">⏰ اشتراكك خلص بـ'+d10(S.expires_at)+'. بياناتك محفوظة وما تنمسح، جدّد وترجع تشتغل.</div>':'');
+  const p=S.prices||{},m1=+p['1']||0;
+  const opt=(m,lbl)=>{const v=+p[m]||0,full=m1*m,sv=full>v&&m>1?Math.round((1-v/full)*100):0;return '<div class="aa-opt'+(sel===m?' on':'')+'" data-m="'+m+'"><div class="t"><b>'+lbl+(sv?'<span class="aa-save">وفّر '+sv+'%</span>':'')+'</b><small>'+(m>1?f(Math.round(v/m))+' بالشهر':'يتجدد يدوي')+'</small></div><div class="p">'+f(v)+'</div></div>'};
+  h+='<div style="font-weight:800;margin:12px 2px 6px">'+(S.active?'🔁 جدّد':'اختار المدة')+'</div>'+opt(1,'شهر')+opt(3,'3 أشهر')+opt(12,'سنة');
+  if(APP==='gen'&&S.extra>0)h+='<div class="aa-note">السعر يشمل '+S.included+' مشترك. عندك '+S.subs+' مشترك'+(S.subs>S.included?' (زيادة '+(S.subs-S.included)+' × '+f(S.extra)+' بالشهر)':'')+'.</div>';
+  const price=+p[sel]||0;
+  h+='<div class="aa-bal"><span>💰 رصيدك المتاح</span><b>'+f(S.available)+'</b></div>';
+  if(S.available>=price)h+='<button class="aa-btn" id="pay">💳 ادفع '+f(price)+' من رصيدي'+(S.active?' وجدّد':' وفعّل')+'</button>';
+  else h+='<div class="aa-warn">رصيدك ما يكفي. يحتاج '+f(price-S.available)+' بعد.</div><a class="aa-btn" href="points.html">➕ اشحن رصيدي (كارت شحن)</a>';
+  if(S.trial_available&&!S.active)h+='<button class="aa-btn l" id="trial">🎁 جرّب '+S.trial_days+' أيام مجاناً</button>';
+  h+='<div class="aa-note">يندفع من 🔵 رصيد الشراء أولاً، بعدين من 🟢 القابل للسحب.<br>'+(APP==='store'?'الموظفين يشتغلون على اشتراكك، ما يدفعون.':'موظفينك يشتغلون على اشتراكك، ما يدفعون. ولو خلص تكدر تشوف بياناتك بس ما تضيف جديد.')+'<br>قبل الانتهاء بـ3 أيام يوصلك تذكير.</div>';
+  $('box').innerHTML=h;
+  document.querySelectorAll('.aa-opt').forEach(o=>o.onclick=()=>{sel=+o.dataset.m;load()});
+  const pay=$('pay');if(pay)pay.onclick=async()=>{if(!confirm('ينخصم '+f(price)+' من رصيدك. نكمل؟'))return;pay.disabled=true;
+    try{const r=await rpc('ha_app_buy',{p_app:APP,p_months:sel});await load('🎉 تفعّل لغاية '+d10(r.expires_at))}catch(e){alert(e.message);pay.disabled=false}};
+  const tr=$('trial');if(tr)tr.onclick=async()=>{tr.disabled=true;try{const r=await rpc('ha_app_trial',{p_app:APP});location.href=OPEN}catch(e){alert(e.message);tr.disabled=false}};
+}
+load();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body>
+</html>

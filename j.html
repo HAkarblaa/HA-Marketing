@@ -51,6 +51,7 @@ function save(){try{localStorage.setItem('ha_biz_join',JSON.stringify({code:C,at
   if(!C){$('app').innerHTML='<div class="empty">الرابط ناقص.</div>';return}
   if(/^L[A-Z0-9]{6}$/.test(C))return league();
   if(/^E[A-Z2-9]{6}$/.test(C))return eclass();
+  if(/^[GPWK][A-Z2-9]{6}$/.test(C))return appJoin();
   let b=null;try{b=await rpc('ha_biz_public',{p_code:C})}catch(e){}
   if(!b){$('app').innerHTML='<div class="empty">الكود غلط أو انتهى. اطلب رابط جديد من صاحبه.</div>';return}
   const {data:{session}}=await H.db.auth.getSession();
@@ -69,6 +70,47 @@ function save(){try{localStorage.setItem('ha_biz_join',JSON.stringify({code:C,at
     $('app').insertAdjacentHTML('afterbegin',`<div class="ps-card" style="background:#ecfdf5;border-color:#a7f3d0;text-align:center"><b>${r.staff?'✅ انبعث طلبك، ينتظر موافقة صاحب الشغل':'✅ صرت من '+H.W(b.kind).many+' '+esc(r.name)}</b></div>`);
     go.remove();setTimeout(()=>location.href=r.staff?'index.html':'my-accounts.html?b='+r.biz,1600)}catch(e){toast(err(e));go.disabled=false}};
 })();
+// مولدتي / حسابات متجري: انضمام مشترك أو موظف
+async function appJoin(){
+  let c=null;try{c=await rpc('ha_app_code_info',{p_code:C})}catch(e){}
+  if(!c){$('app').innerHTML='<div class="empty">الكود غلط أو انتهى. اطلب كود جديد من صاحبه.</div>';return}
+  const {data:{session}}=await H.db.auth.getSession();const inApp=!!(window.HAAndroid||/; wv\)/.test(navigator.userAgent));save();
+  const staff=c.type==='gen_staff'||c.type==='store_staff',gen=c.type.startsWith('gen'),ic=c.type==='store_staff'?'🏪':'⚡';
+  const f=n=>Number(n||0).toLocaleString('en-US');
+  let me={};if(session){try{const {data}=await H.db.from('profiles').select('full_name,username,phone').eq('id',session.user.id).maybeSingle();me=data||{}}catch(_){}}
+  const phone=me.phone?('0'+String(me.phone).replace(/^964/,'')):'';
+  let head=`<div class="jh"><div class="av" style="border-radius:50%;display:grid;place-items:center">${ic}</div><b>${esc(c.name)}</b><small>${c.owner?'صاحبها '+esc(c.owner):''}${c.area?' • '+esc(c.area):''}</small>
+    <div style="margin-top:10px;font-size:14px">${staff?'يدعوك تشتغل ويّاه كموظف 👷':c.type==='gen_sub'?'صاحب المولدة سجّلك مشترك ⚡':'اطلب اشتراك بالمولدة ⚡'}</div></div>`;
+  let body='';
+  if(!session){
+    body=`${inApp?'':`<a class="hb-btn play" href="${H.PLAY}&referrer=${encodeURIComponent('biz='+C)}">▶️ حمّل التطبيق من Google Play</a>`}
+      <a class="hb-btn ${inApp?'':'hb-l'}" href="register.html">سوّي حساب جديد</a><a class="hb-btn hb-l" href="login.html?next=${encodeURIComponent('j.html?c='+C)}">عندي حساب — سجّل دخول</a>
+      <p class="hb-mut" style="text-align:center">الكود: <b style="letter-spacing:2px">${esc(C)}</b> — بعد ما تسجّل ${c.type==='gen_sub'?'تنضم وحدك':'افتح هذا الرابط مرة ثانية'}.</p>`;
+  }else if(c.type==='gen_sub'){
+    body=`<div class="ps-card"><div class="hb-mut">صاحب المولدة سجّلك:</div><p style="margin:6px 0"><b>${esc(c.sub_name||'')}</b> · ${esc(c.amps||0)} أمبير · سعر الأمبير ${f(c.amp_price)} د.ع</p></div>
+      ${c.linked&&!c.mine?'<div class="empty">هذا الكود مستخدم من حساب ثاني. اطلب من صاحب المولدة كود جديد.</div>':c.mine?'<a class="hb-btn" href="my-gen-bill.html">✅ منضم — شوف فاتورتك</a>':'<button class="hb-btn" id="go" data-hm-keep>✅ انضم هسة</button>'}`;
+  }else{
+    body=`<div class="ps-card"><b>معلوماتك</b>
+      <label class="hb-mut" style="display:block;margin-top:8px">الاسم<input class="hb-in" id="jn" value="${esc(me.full_name||'')}" maxlength="80"></label>
+      <label class="hb-mut" style="display:block;margin-top:8px">الموبايل (من حسابك)<input class="hb-in" value="${esc(phone)}" disabled></label>
+      ${staff?`<label class="hb-mut" style="display:block;margin-top:8px">شغلك (اختياري)<input class="hb-in" id="jj" placeholder="مثلاً كاشير / جابي" maxlength="60"></label>`:
+      `<div style="display:flex;gap:8px"><label class="hb-mut" style="display:block;margin-top:8px;flex:1">الأمبيرات<input class="hb-in" id="ja" type="number" min="1" step="0.5" value="1"></label>
+       <label class="hb-mut" style="display:block;margin-top:8px;flex:2">المنطقة / الزقاق<input class="hb-in" id="jr" maxlength="120"></label></div>
+       <label class="hb-mut" style="display:block;margin-top:8px">رقم الجوزة (اختياري)<input class="hb-in" id="jz" maxlength="40"></label>`}
+      <button class="hb-btn" id="go" data-hm-keep style="margin-top:10px">📨 أرسل الطلب</button></div>`;
+  }
+  $('app').innerHTML=head+body+`<div class="ps-card" style="margin-top:12px"><b>شنو يصير بعدين؟</b><ul class="bn">${staff?'<li>✅ صاحب الشغل يوافق عليك ويختار صلاحياتك</li><li>✅ تفتح «'+(gen?'⚡ مولدتي':'🏪 حسابات متجري')+'» من القائمة وتشتغل</li><li>✅ حسابك الشخصي يبقى مثل ما هو</li>':'<li>✅ توصلك فاتورتك كل شهر بإشعار</li><li>✅ وصل بكل دفعة تدفعها</li><li>✅ تشوف حسابك بصفحة «🧾 فاتورة المولدة»</li>'}</ul></div>`;
+  const go=$('go');if(!go)return;
+  go.onclick=async()=>{go.disabled=true;const info={};
+    if($('jn'))info.name=$('jn').value.trim();if($('jj'))info.job=$('jj').value.trim();if($('ja'))info.amps=$('ja').value;if($('jr'))info.area=$('jr').value.trim();if($('jz'))info.jawza=$('jz').value.trim();
+    try{const r=await rpc('ha_app_join',{p_code:C,p_info:info});
+      if(r.error){toast(r.error);go.disabled=false;return}
+      localStorage.removeItem('ha_biz_join');
+      const okTxt=r.pending?'⏳ انبعث طلبك، ينتظر الموافقة. يوصلك إشعار.':c.type==='gen_sub'?'✅ انضميت! توصلك فاتورتك كل شهر':'✅ تم';
+      $('app').insertAdjacentHTML('afterbegin',`<div class="ps-card" style="background:#ecfdf5;border-color:#a7f3d0;text-align:center"><b>${okTxt}</b></div>`);go.remove();
+      if(c.type==='gen_sub')setTimeout(()=>location.href='my-gen-bill.html',1500);
+    }catch(e){toast(err(e));go.disabled=false}};
+}
 // الصف الإلكتروني
 async function eclass(){
   let c=null;try{c=await rpc('ha_eclass_public',{p_code:C})}catch(e){}
