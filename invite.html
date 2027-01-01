@@ -22,19 +22,37 @@
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.stats div{background:#fff;border:1px solid var(--ps-line);border-radius:14px;padding:12px;text-align:center}.stats b{display:block;font-size:24px;color:#4c1d95}.stats small{color:var(--ps-muted)}
 .fr{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--ps-line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px}
 .steps{counter-reset:s;margin:0;padding:0;list-style:none}.steps li{counter-increment:s;display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:14px}.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#ede9fe;color:#5b21b6;font-weight:900;display:grid;place-items:center}
+html body .gift{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html body .code{border-color:#f59e0b}html body .code span{color:#92400e}html body .code button{background:#fef3c7!important;color:#92400e!important}
+.bal{background:#fff;border:1px solid var(--ps-line);border-radius:16px;padding:14px;margin-bottom:10px}.bal .n{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}.bal .n b{font-size:26px;color:#065f46}.bal small{color:var(--ps-muted);font-size:12.5px}
+.pb{height:9px;background:#f1f5f9;border-radius:9px;margin:9px 0 5px;overflow:hidden}.pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10b981,#078a63);border-radius:9px;transition:width .5s}
+html body .wd{display:block;width:100%;margin-top:10px;border:0!important;border-radius:13px!important;padding:12px!important;font:800 15px inherit!important;background:#078a63!important;color:#fff!important;box-shadow:none!important}
+html body .wd:disabled{background:#cbd5e1!important;color:#475569!important}
+.terms{font-size:13px;line-height:1.9;color:#334155;margin:0;padding-inline-start:20px}.terms li{margin-bottom:3px}
+.stt{font-size:12px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}.s-ok{background:#dcfce7;color:#166534}.s-wait{background:#fef3c7;color:#92400e}.s-no{background:#fee2e2;color:#991b1b}.s-old{background:#f1f5f9;color:#64748b}
+.sh{position:fixed;inset:0;background:#0f172a88;z-index:9999;display:flex;align-items:flex-end}.sh[hidden]{display:none}
+.sh .in{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+html body .mt button{border:1.5px solid #e2e8f0!important;background:#fff!important;color:#0f172a!important;border-radius:12px!important;padding:11px 6px!important;font:800 13.5px inherit!important;box-shadow:none!important}
+html body .mt button.on{border-color:#078a63!important;background:#ecfdf5!important;color:#065f46!important}
+.sh input{width:100%;box-sizing:border-box;height:46px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px;font:600 15px inherit;margin-top:6px}
 </style>
 </head>
 <body class="ps">
 <header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>🎁 ادعُ صديق</h1></header>
 <main class="ps-wrap">
-<div class="gift"><div class="e">🎁</div><b>ادعُ أصدقاءك واربح نقاط</b><p>كل صديق يسجّل برابطك: <b style="display:inline;font-size:16px">إلك 100 نقطة</b> وإله 50 نقطة هدية.</p></div>
+<div class="gift"><div class="e">🎁</div><b>ادعُ أصدقاءك واربح فلوس 💰</b><p>كل صديق يسجّل ويفعّل حسابه = <b style="display:inline;font-size:16px" id="gPer">50 نقطة</b><br><span id="gRate">كل 1000 نقطة = 500 دينار توصلك</span></p></div>
 <div class="code" data-hm-keep><span id="code">······</span><button id="cp">📋 نسخ الرابط</button></div>
 <div class="share" data-hm-keep><a class="s-wa" id="wa" href="#" target="_blank" rel="noopener">واتساب</a><button class="s-more" id="more">📤 مشاركة</button></div>
-<div class="stats"><div><b id="cnt">0</b><small>أصدقاء سجّلوا</small></div><div><b id="pts">0</b><small>نقاط ربحتها</small></div></div>
-<div class="ps-h">شلون تشتغل؟</div><ol class="steps ps-card"><li>دز رابطك لصديقك بالواتساب أو أي تطبيق</li><li>صديقك يفتح الرابط وينشئ حساب جديد</li><li>توصلك 100 نقطة وإشعار فوراً 🎉</li></ol>
+<div class="bal"><small>رصيد الدعوات</small><div class="n"><b id="pts">0 نقطة</b><small id="iqd">= 0 د.ع</small></div><div class="pb"><i id="pbar"></i></div><small id="left"></small><button class="wd" id="wd" type="button" data-hm-keep disabled>💸 اسحب فلوسي</button><div id="pays"></div></div>
+<div class="stats"><div><b id="cnt">0</b><small>أصدقاء فعّلوا</small></div><div><b id="wt">0</b><small>ينتظرون التفعيل</small></div></div>
+<div class="ps-h">📜 الشروط</div><div class="ps-card"><ol class="terms" id="terms"></ol></div>
 <a href="friend-leagues.html" data-hm-keep style="display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff;text-decoration:none"><span style="font-size:28px">🏆</span><span style="flex:1"><b style="display:block">دوري الأصدقاء</b><small style="opacity:.9">سوّي دوري ألعاب أو كرة ويا ربعك</small></span><b>←</b></a>
-<div class="ps-h">أصدقائي</div><div id="fr"><div class="ps-card muted center">بعد محد سجّل برابطك</div></div>
+<div class="ps-h">👥 أصدقائي</div><div id="fr"><div class="ps-card muted center">بعد محد سجّل برابطك</div></div>
 </main>
+<div class="sh" id="sh" hidden><div class="in"><b style="font-size:17px" id="shT">💸 سحب</b><div class="muted" style="margin-top:6px">كم نقطة تسحب؟</div><input id="wPts" type="number" inputmode="numeric"><div class="muted" id="wAmt" style="margin-top:4px"></div>
+<div class="muted" style="margin-top:10px">وين توصلك الفلوس؟</div><div class="mt" id="mt" data-hm-keep><button data-m="superkey">💳 سوبر كي</button><button data-m="mastercard">💳 ماستر كارد</button><button data-m="zaincash">📱 زين كاش</button><button data-m="zain">📶 رصيد زين</button><button data-m="asia" style="grid-column:1/-1">📶 رصيد آسيا</button></div>
+<input id="wAcc" placeholder="الرقم أو رقم البطاقة"><button class="wd" id="wSend" type="button" data-hm-keep>إرسال الطلب</button><button class="wd" id="wX" type="button" data-hm-keep style="background:#f1f5f9!important;color:#334155!important">إلغاء</button><div class="muted center" style="margin-top:6px">يوصلك إشعار من ندفع</div></div></div>
 <div class="ps-toast" id="toast" hidden></div>
 <script>
 const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
@@ -46,9 +64,27 @@ async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw 
 async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
 let LINK='';
 let CODE='';const msg=()=>'تعال جرّب تطبيق HA Marketing 🎓🎮 دراسة وألعاب ورسائل وخدمات بمكان واحد. نزّل التطبيق وسجّل وخذ 50 نقطة هدية:\n'+'https://play.google.com/store/apps/details?id=com.hamarketing.ap&referrer='+encodeURIComponent('ref='+CODE)+'\nأو من المتصفح: '+LINK;
-(async()=>{if(!await me())return;try{const r=await rpc('ha_my_ref');LINK='https://hakrb.cc/HA-Marketing/login.html?welcome=1&ref='+r.code;CODE=r.code;
-  $('code').textContent=r.code;$('cnt').textContent=r.count;$('pts').textContent=r.points;$('wa').href='https://wa.me/?text='+encodeURIComponent(msg());
-  if(r.friends.length)$('fr').innerHTML=r.friends.map(f=>`<div class="fr"><b>👤 ${esc(f.name)}</b><span class="muted">${new Date(f.at).toLocaleDateString('ar-IQ')} • +100</span></div>`).join('')}catch(e){toast(errMsg(e))}})();
+const M=v=>Math.round(+v||0).toLocaleString('en-US');
+const MT={superkey:'سوبر كي',mastercard:'ماستر كارد',zaincash:'زين كاش',zain:'رصيد زين',asia:'رصيد آسيا'};
+const ST={credited:['s-ok','✅ +'],pending:['s-wait','⏳ ينتظر التفعيل'],rejected:['s-no','✖️ ما انحسب'],legacy:['s-old','دعوة قديمة']};
+let R=null,METH='';
+async function load(){try{const r=R=await rpc('ha_my_ref');LINK='https://hakrb.cc/HA-Marketing/login.html?welcome=1&ref='+r.code;CODE=r.code;
+  const pts=Math.max(0,+r.points),rate=+r.rate||500,min=+r.min||2000,per=+r.per_invite||50,val=p=>Math.floor(p*rate/1000);
+  $('code').textContent=r.code;$('cnt').textContent=r.count;$('wt').textContent=r.waiting??0;$('wa').href='https://wa.me/?text='+encodeURIComponent(msg());
+  $('gPer').textContent=per+' نقطة';$('gRate').textContent='كل 1000 نقطة = '+M(rate)+' دينار توصلك';
+  $('pts').textContent=M(pts)+' نقطة';$('iqd').textContent='= '+M(val(pts))+' د.ع';$('pbar').style.width=Math.min(100,Math.round(pts/min*100))+'%';
+  const need=min-pts;$('left').textContent=r.pending_payout?'⏳ عندك طلب سحب ينتظر الدفع':need>0?'باقيلك '+M(need)+' نقطة ('+Math.ceil(need/per)+' دعوات) وتگدر تسحب':'✅ تگدر تسحب هسة';
+  r.payouts=r.payouts||[];R.rate=rate;R.min=min;$('wd').disabled=!(r.enabled!==false&&r.rate!=null&&need<=0&&!r.pending_payout);
+  $('pays').innerHTML=r.payouts.length?'<div class="muted" style="margin-top:12px;font-weight:800">طلبات السحب</div>'+r.payouts.map(p=>`<div class="fr" style="margin-top:6px"><span>${M(p.amount)} د.ع • ${MT[p.method]||''}<br><small class="muted">${new Date(p.at).toLocaleDateString('en-GB')}${p.note?' • '+esc(p.note):''}</small></span><span class="stt ${p.status==='paid'?'s-ok':p.status==='pending'?'s-wait':'s-no'}">${p.status==='paid'?'✅ انرسلت':p.status==='pending'?'⏳ تنتظر':'✖️ مرفوض'}</span></div>`).join(''):'';
+  $('terms').innerHTML=['النقاط تنحسب بس إذا صديقك <b>سوّى حساب جديد وفعّله بالكود</b>.','كل دعوة = '+per+' نقطة، وماكو حد لعدد الدعوات.','كل 1000 نقطة = '+M(rate)+' دينار عراقي، وأقل سحب '+M(min)+' نقطة.','الفلوس توصلك على سوبر كي، ماستر كارد، زين كاش، أو رصيد زين / آسيا.','كل طلب سحب ينراجع قبل الدفع.','إذا شكّينا بغش (حسابات وهمية، نفس الجهاز) الدعوات تنراجع، والنقاط المخالفة ما تنحسب. حسابك ما ينحذف.','نقاط الألعاب والمهام اليومية ما تتحول لفلوس.','الشروط ممكن تتغير، وينبلغ الكل قبلها.'].map(t=>'<li>'+t+'</li>').join('');
+  if(r.friends.length)$('fr').innerHTML=r.friends.map(f=>{const s=ST[f.status]||ST.legacy;return `<div class="fr"><b>👤 ${esc(f.name)}</b><span class="stt ${s[0]}">${s[1]}${f.status==='credited'?f.pts:''}</span></div>`}).join('')}catch(e){toast(errMsg(e))}}
+(async()=>{if(!await me())return;load()})();
+function amt(){const p=Math.floor(+$('wPts').value||0);$('wAmt').textContent=p?'= '+M(Math.floor(p*R.rate/1000))+' د.ع':''}
+$('wd').onclick=()=>{if(!R)return;$('wPts').value=Math.max(0,R.points);$('wPts').min=R.min;amt();$('shT').textContent='💸 سحب فلوس الدعوات';$('sh').hidden=false};
+$('wPts').oninput=amt;$('wX').onclick=()=>$('sh').hidden=true;$('sh').onclick=e=>{if(e.target.id==='sh')$('sh').hidden=true};
+$('mt').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;METH=b.dataset.m;$('mt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('wAcc').placeholder=METH==='superkey'||METH==='mastercard'?'رقم البطاقة':'رقم '+MT[METH]+' (07…)'};
+$('wSend').onclick=async()=>{const p=Math.floor(+$('wPts').value||0),acc=$('wAcc').value.trim();if(!METH)return toast('اختار وين توصلك الفلوس');if(acc.length<4)return toast('اكتب الرقم');
+  $('wSend').disabled=true;try{const r=await rpc('ha_ref_payout_request',{p_points:p,p_method:METH,p_account:acc});$('sh').hidden=true;toast('✅ انرسل الطلب: '+M(r.amount)+' د.ع');load()}catch(e){toast(errMsg(e))}$('wSend').disabled=false};
 $('cp').onclick=async()=>{if(!LINK)return;try{await navigator.clipboard.writeText(LINK);toast('📋 انتسخ الرابط')}catch{prompt('انسخ الرابط:',LINK)}};
 $('more').onclick=async()=>{if(!LINK)return;if(navigator.share){try{await navigator.share({title:'HA Marketing',text:msg()})}catch{}}else $('cp').click()};
 </script>
