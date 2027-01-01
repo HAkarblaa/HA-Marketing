@@ -145,5 +145,14 @@
     var go = function () { try { (window.HA_FirebaseAuth && HA_FirebaseAuth.ready ? HA_FirebaseAuth.ready() : Promise.resolve()).then(watch).catch(watch); } catch (e) { watch(); } };
     go(); setInterval(go, 3000);
   }
+  // 2027-01-01: لوحة الطلب (السيارات + زر التأكيد) كانت أطول من الباقي من الشاشة والصفحة ما تنزل، فزر الطلب ينخفي.
+  // نخلي اللوحة تنزل لحالها بطول المساحة الباقية، وزر الطلب يبقى ملزوق بأسفلها (sticky).
+  function fitSheet() {
+    var t = document.getElementById('tripSheet'); if (!t || !t.classList.contains('open')) return;
+    var top = t.getBoundingClientRect().top; if (top <= 0 || top >= innerHeight - 120) return;
+    var h = Math.max(240, Math.floor(innerHeight - top)) + 'px';
+    if (t.style.maxHeight !== h) { t.style.setProperty('max-height', h, 'important'); t.style.setProperty('overflow-y', 'auto', 'important'); t.style.setProperty('height', 'auto', 'important'); }
+  }
+  addEventListener('resize', fitSheet); setInterval(fitSheet, 800);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

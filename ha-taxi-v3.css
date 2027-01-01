@@ -109,3 +109,6 @@ html body.ha-ui-final #tripSheet.open #orderArea{position:sticky!important;botto
  html body.ha-ui-final #vehicleStep>:not(.type){grid-column:1/-1!important}
 }
 @media (max-height:760px){html body.ha-ui-final #vehicleStep .type{min-height:54px!important;padding:6px 10px!important;margin-bottom:6px!important}}
+
+/* 2027-01-01: زر الطباعة ما يغطي الأسعار بصفحات النقل */
+html body #haSectionPrintEntry{display:none!important}

@@ -9,6 +9,25 @@ function inject(){return new Promise(function(ok,bad){var t=document.querySelect
 var s=document.createElement('script');s.src=new URL('ha-vendor-supabase.js',base).href;s.dataset.haShared='1';s.onload=function(){have()?ok():bad(Error('sdk_missing'))};s.onerror=function(){bad(Error('sdk_unavailable'))};(document.head||document.documentElement).appendChild(s)})}
 window.HASupabaseReady=function(){if(have())return Promise.resolve(window.supabase);if(!p){p=(document.readyState==='loading'?new Promise(function(r){document.addEventListener('DOMContentLoaded',r,{once:true})}):Promise.resolve()).then(function(){return have()?null:inject()}).then(function(){return window.supabase}).catch(function(e){p=null;throw e})}return p}})();
 (function(){try{if(document.querySelector('script[src*="ha-error-report.js"]'))return;const s=document.createElement("script");s.src=new URL("ha-error-report.js?v=20261231-1",document.currentScript.src).href;s.async=true;(document.head||document.documentElement).append(s)}catch(e){}})();
+/* 2027-01-01: شريط علوي أخضر صغير وموحّد بكل التطبيق. داخل تطبيق الأندرويد ما نضيف فراغ شريط الحالة (التطبيق يتركه أصلاً) */
+(function(){try{if(document.getElementById('haTopCompact'))return;var d=document.documentElement;d.classList.add('ha-tc');
+ if(/; wv\)/.test(navigator.userAgent)||window.HAAndroid)d.classList.add('ha-in-app');
+ var G='linear-gradient(135deg,#087b59,#06946a 55%,#08a974)',T='env(safe-area-inset-top,0px)';
+ var c='html.ha-tc:root body:not(#ha0) .ha-hm-bar{padding-top:calc(6px + '+T+')!important;padding-bottom:6px!important;margin-bottom:8px!important;border-radius:0 0 16px 16px!important}'+
+ 'html.ha-tc:root body:not(#ha0) .ha-hm-bar a{width:34px!important;height:34px!important;border-radius:11px!important}html.ha-tc:root body:not(#ha0) .ha-hm-bar h1{font-size:16px!important}'+
+ 'html.ha-tc body .ps-top{padding-top:calc(6px + '+T+')!important;padding-bottom:6px!important;background:'+G+'!important}'+
+ 'html.ha-tc body .hm3 .bar{padding:calc(8px + '+T+') 14px 10px!important;border-radius:0 0 20px 20px!important;gap:8px!important}'+
+ 'html.ha-tc body .hm3 .bar .av{width:40px!important;height:40px!important;font-size:14px!important}html.ha-tc body .hm3 .bar .ib{width:38px!important;height:38px!important;font-size:17px!important}'+
+ 'html.ha-tc body .hm3 .bar .hi b{font-size:16px!important}html.ha-tc body .hm3 .bar .hi small{font-size:11.5px!important}'+
+ 'html.ha-tc:root body:not(#ha0) header.ha-header{background:'+G+'!important;padding:calc(8px + '+T+') 12px 34px!important;border-radius:0 0 20px 20px!important;box-shadow:0 6px 18px rgba(8,120,85,.18)!important}'+
+ 'html.ha-tc:root body:not(#ha0) header.ha-header .ha-brand-text strong,html.ha-tc:root body:not(#ha0) header.ha-header .ha-brand-text{color:#fff!important;-webkit-text-fill-color:#fff!important}'+
+ 'html.ha-tc:root body:not(#ha0) header.ha-header .ha-bell,html.ha-tc:root body:not(#ha0) header.ha-header .ha-page-menu{background:rgba(255,255,255,.18)!important;color:#fff!important;border:0!important;box-shadow:none!important}'+
+ 'html.ha-tc:root body:not(#ha0) header.ha-header .ha-logo{background:#fff!important}'+
+ 'html.ha-in-app.ha-tc:root body:not(#ha0) .ha-hm-bar{padding-top:6px!important}html.ha-in-app.ha-tc body .ps-top{padding-top:6px!important}'+
+ 'html.ha-in-app.ha-tc body .hm3 .bar{padding-top:8px!important}html.ha-in-app.ha-tc:root body:not(#ha0) header.ha-header{padding-top:8px!important}'+
+ 'html.ha-in-app.ha-tc body .hm3 .dr{padding-top:16px!important}';
+ var st=document.createElement('style');st.id='haTopCompact';st.textContent=c;(document.head||d).appendChild(st);
+ addEventListener('ha:native-ready',function(){d.classList.add('ha-in-app')});}catch(_){}})();
 /* خط التطبيق الموحّد (2026-12-31) */(function(){try{if(document.getElementById('haFontCss'))return;var s=document.currentScript&&document.currentScript.src||location.href;var l=document.createElement('link');l.id='haFontCss';l.rel='stylesheet';l.href=new URL('ha-font.css?v=20261231-1',s).href;(document.head||document.documentElement).appendChild(l);var p=document.createElement('link');p.rel='preload';p.as='font';p.type='font/woff2';p.crossOrigin='anonymous';p.href=new URL('fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2',s).href;(document.head||document.documentElement).appendChild(p)}catch(e){}})();
 /* أرقام إنگليزية بكل التطبيق (2026-12-31): التواريخ والأسعار والأوقات تطلع 0-9 بدل ٠-٩. */
 (function(){if(window.__haLatn)return;window.__haLatn=1;
