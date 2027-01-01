@@ -80,3 +80,81 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
   function boot() { if (!addCards()) return setTimeout(boot, 300); data(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+/* 2027-01-01: قسم الدراسة مصنّف (صفي ومدرستي • المصادر • الأدوات) + فلتر + عدادات صغيرة */
+(function () {
+  'use strict';
+  if (window.__haStudyCat) return; window.__haStudyCat = 1;
+  var URL_ = 'https://marketing.hakrb.cc', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var css = document.createElement('style');
+  css.textContent =
+    'html body #haStudyToolsGrid{display:none!important}' +
+    '#haStudyPlus .sp-row{flex-wrap:nowrap!important;gap:6px!important}#haStudyPlus .sp-chip{flex:1 1 0!important;padding:7px 8px!important;border-radius:12px!important;gap:6px!important}' +
+    '#haStudyPlus .sp-chip b{font-size:15px!important}#haStudyPlus .sp-chip small{font-size:10.5px!important;line-height:1.35}#haStudyPlus .sp-chip .e{font-size:18px!important}' +
+    '#haStudyCat{margin:4px 0 16px}#haStudyCat .sc-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}#haStudyCat .sc-chips::-webkit-scrollbar{display:none}' +
+    'html body #haStudyCat .sc-chips button{flex:none;border:1px solid #e2e8f0!important;background:#fff!important;color:#334155!important;border-radius:99px!important;padding:7px 13px!important;font:800 13px inherit!important;box-shadow:none!important}' +
+    'html body #haStudyCat .sc-chips button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}' +
+    '#haStudyCat .sc-sec{margin-bottom:12px}#haStudyCat .sc-sec[hidden]{display:none}#haStudyCat h3{display:flex;align-items:center;gap:6px;font-size:15px;margin:0 2px 8px;color:#0f172a}#haStudyCat h3 small{margin-inline-start:auto;color:#64748b;font-weight:600;font-size:11.5px}' +
+    '#haStudyCat .sc-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}' +
+    'html body #haStudyCat a.sc-t{display:block;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 4px;text-align:center;text-decoration:none;color:#0f172a!important;font-weight:800;font-size:12.5px;line-height:1.35;box-shadow:0 2px 8px #0f172a0a}' +
+    '#haStudyCat a.sc-t i{display:block;font-style:normal;font-size:30px;margin-bottom:6px}#haStudyCat a.sc-t small{display:block;color:#64748b;font-weight:600;font-size:10.5px;margin-top:2px}#haStudyCat a.sc-t.dim{opacity:.55;pointer-events:none}' +
+    '#haStudyCat a.sc-t.src{background:linear-gradient(135deg,#ecfdf5,#fff)}' +
+    'html body #haStudyCat a.sc-big{display:flex;align-items:center;gap:12px;border-radius:18px;padding:13px 14px;color:#fff!important;text-decoration:none;margin-bottom:8px;box-shadow:0 8px 20px #0f172a1a}' +
+    '#haStudyCat a.sc-big i{font-style:normal;font-size:32px}#haStudyCat a.sc-big b{display:block;font-size:15.5px;color:#fff!important}#haStudyCat a.sc-big small{display:block;font-size:12px;opacity:.93;color:#fff!important}' +
+    '#haStudyCat a.sc-big em{margin-inline-start:auto;font-style:normal;background:#ffffff30;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;white-space:nowrap}' +
+    '#haStudyCat .sc-hide{display:none!important}';
+  document.head.appendChild(css);
+  var AI = !!window.HA_AI_ENABLED;
+  var MINE = [['study-mine.html', '🎒', 'دراستي حسب صفي', 'كتب • ملازم • وزاري حسب صفك', 'linear-gradient(135deg,#0ea5e9,#0369a1)', 'صفي دراستي'],
+              ['eclasses.html', '🏫', 'الصفوف الإلكترونية', 'صفك ومدرسك وامتحاناتك', 'linear-gradient(135deg,#078a63,#065f46)', 'صف صفوف مدرس امتحان تبليغ']];
+  var SRC = [['study-library.html', '📚', 'الكتب', 'كتب المنهج', 'linear-gradient(135deg,#7c3aed,#4338ca)', 'كتب كتاب منهج مكتبة', 'books'],
+             ['study-notes.html', '📒', 'الملازم والملخصات', 'ملازم المدرسين', 'linear-gradient(135deg,#0d9488,#0f766e)', 'ملازم ملخصات ملزمة', 'notes'],
+             ['ministerial.html', '📝', 'الأسئلة الوزارية', 'كل مادة • كل سنة • كل دور', 'linear-gradient(135deg,#0284c7,#1d4ed8)', 'وزاري اسئلة حلول امتحان', 'years']];
+  var TOOLS = [['study-focus.html', '⏱️', 'مؤقت الدراسة', 'مؤقت بومودورو دراسة ساعة'], ['study-quiz.html', '❓', 'بنك الأسئلة', 'اسئلة اختبار بنك'],
+               ['file-tools.html', '🔄', 'تحويل الملفات', 'تحويل pdf word ملفات'], ['open-file.html', '📂', 'فتح ملف', 'فتح ملف pdf صورة'],
+               ['drawing-camera.html', '🎨', 'الرسم بالكاميرا', 'رسم كاميرا'], ['study-summary.html', '🤖', 'التلخيص', 'تلخيص ذكاء', !AI]];
+  var F = 'all', C = {};
+  function big(t, count) { return '<a class="sc-big" href="' + t[0] + '" style="background:' + t[4] + '" data-search="' + esc(t[2] + ' ' + (t[5] || '')) + '"><i>' + t[1] + '</i><span><b>' + t[2] + '</b><small>' + esc(t[3]) + '</small></span><em>' + (count || 'افتح ←') + '</em></a>'; }
+  function tile(t, cls) { return '<a class="sc-t ' + (cls || '') + (t[4] === true ? ' dim' : '') + '" href="' + t[0] + '" data-search="' + esc(t[2] + ' ' + (t[3] || '') + ' ' + (t[5] || '')) + '"><i>' + t[1] + '</i>' + t[2] + (t[4] === true ? '<small>قريباً</small>' : '') + '</a>'; }
+  function cnt(k) { var v = C[k]; if (!v) return ''; return k === 'years' ? v + ' سنة' : String(v); }
+  function render() {
+    var box = document.getElementById('haStudyCat'); if (!box) return;
+    var mine = MINE.map(function (t, i) { var s = t.slice(); if (i === 0 && C.grade) s[3] = C.grade + ' • كتب، ملازم، وزاري'; if (i === 1 && C.classes) s[3] = C.classes + ' صف' + (C.unread ? ' • 📢 ' + C.unread + ' تبليغ جديد' : ''); return big(s, i === 1 && C.unread ? '📢 ' + C.unread : ''); }).join('');
+    var src = F === 'src' ? SRC.map(function (t) { return big(t, cnt(t[6])); }).join('') : '<div class="sc-g3">' + SRC.map(function (t) { return tile([t[0], t[1], t[2], t[5]], 'src'); }).join('') + '</div>';
+    box.querySelector('[data-s=mine] .sc-b').innerHTML = mine;
+    box.querySelector('[data-s=src] .sc-b').innerHTML = src;
+    box.querySelector('[data-s=src] h3 small').textContent = C.grade ? 'حسب صفك: ' + C.grade : 'حسب صفك';
+    box.querySelector('[data-s=tools] .sc-b').innerHTML = '<div class="sc-g3">' + TOOLS.map(function (t) { return tile([t[0], t[1], t[2], t[3], t[4]]); }).join('') + '</div>';
+    box.querySelectorAll('.sc-sec').forEach(function (s) { s.hidden = F !== 'all' && s.dataset.s !== F; });
+    search();
+  }
+  function search() {
+    var q = ((document.getElementById('haSearch') || {}).value || '').trim(); var box = document.getElementById('haStudyCat'); if (!box) return;
+    box.querySelectorAll('[data-search]').forEach(function (a) { a.classList.toggle('sc-hide', !!q && (a.getAttribute('data-search') || '').indexOf(q) < 0); });
+  }
+  function mount() {
+    var grid = document.getElementById('haStudyToolsGrid'); if (!grid) return false; if (document.getElementById('haStudyCat')) return true;
+    var box = document.createElement('div'); box.id = 'haStudyCat'; box.setAttribute('data-hm-keep', '');
+    box.innerHTML = '<div class="sc-chips">' + [['all', 'الكل'], ['mine', '🎒 صفي'], ['src', '📚 المصادر'], ['tools', '🛠️ الأدوات']].map(function (x) { return '<button type="button" data-f="' + x[0] + '" class="' + (x[0] === F ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="sc-sec" data-s="mine"><h3>🎒 صفي ومدرستي</h3><div class="sc-b"></div></div>' +
+      '<div class="sc-sec" data-s="src"><h3>📚 المصادر <small></small></h3><div class="sc-b"></div></div>' +
+      '<div class="sc-sec" data-s="tools"><h3>🛠️ أدوات الدراسة</h3><div class="sc-b"></div></div>';
+    grid.insertAdjacentElement('afterend', box); grid.style.setProperty('display', 'none', 'important');
+    box.querySelector('.sc-chips').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; F = b.dataset.f; box.querySelectorAll('.sc-chips button').forEach(function (x) { x.classList.toggle('on', x === b); }); render(); });
+    var s = document.getElementById('haSearch'); if (s) s.addEventListener('input', search);
+    render(); counts(); return true;
+  }
+  function tok() { try { var a = JSON.parse(localStorage.getItem('ha-marketing-auth') || 'null'); return a && a.access_token && !(a.user && a.user.is_anonymous) ? a.access_token : null; } catch (e) { return null; } }
+  function rpc(n, b) { var t = tok(); return fetch(URL_ + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function counts() {
+    if (!tok()) return;
+    var leaf = +localStorage.getItem('ha_my_leaf') || 0;
+    rpc('ha_eclass_mine').then(function (m) { if (!m) return; var L = (m.learning || []).filter(function (x) { return x.status === 'active'; }); C.classes = L.length + (m.teaching || []).length; C.unread = L.reduce(function (a, x) { return a + (+x.unread || 0); }, 0); render(); });
+    if (!leaf) return;
+    Promise.all([rpc('ha_edu_tree'), rpc('ha_study_grade_summary', { p_leaf: leaf })]).then(function (r) {
+      var T = r[0], S = r[1] || []; if (T && T.nodes) { var n = T.nodes.find(function (x) { return x.id === leaf; }), p = n && T.nodes.find(function (x) { return x.id === n.parent; }); C.grade = n ? (n.kind === 'branch' && p ? p.name.replace(' الإعدادي', '') + ' ' + n.name.replace('ال', '') : n.name) : ''; }
+      C.books = S.reduce(function (a, s) { return a + (+s.books || 0); }, 0); C.notes = S.reduce(function (a, s) { return a + (+s.notes || 0); }, 0); C.years = S.reduce(function (a, s) { return Math.max(a, +s.years || 0); }, 0); render();
+    });
+  }
+  if (!mount()) { var t = 0, iv = setInterval(function () { if (mount() || ++t > 50) clearInterval(iv); }, 250); }
+})();
