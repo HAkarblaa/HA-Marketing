@@ -16,7 +16,7 @@
 .cm{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9}.cm:first-of-type{border:0}.cm>span{font-size:24px}.cm .t{flex:1;min-width:0}.cm .t b{display:block;font-size:14px}.cm .t small{color:#64748b;font-size:11.5px}
 .cm input{width:84px;height:38px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:800 15px inherit}.cm em{font-style:normal;font-size:12px;color:#475569;font-weight:800;width:34px}
 .rl{border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:8px}.rl h4{margin:0 0 8px;font-size:14.5px;display:flex;gap:6px;align-items:center}.rl h4 small{color:#64748b;font-weight:700;font-size:11px}
-.md{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.md button{border:1px solid #cbd5e1!important;background:#fff!important;color:#334155!important;border-radius:10px!important;padding:7px 2px!important;font:800 11.5px inherit!important}.md button.on{background:#078a63!important;border-color:#078a63!important;color:#fff!important}
+.md{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.md button{border:1px solid #cbd5e1!important;background:#fff!important;color:#334155!important;border-radius:10px!important;padding:7px 2px!important;font:800 11.5px inherit!important}.md button.on{background:#078a63!important;border-color:#078a63!important;color:#fff!important}
 .rl .cm{border:0;padding:5px 0}.rl .cm[hidden]{display:none}
 .du{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #f1f5f9}.du:first-of-type{border:0}.du .t{flex:1;min-width:0}.du .t b{display:block;font-size:13.5px}.du .t small{color:#64748b;font-size:11.5px}.du .m{font-weight:900;color:#c2410c;font-size:14px;white-space:nowrap}
 .du button{border:0!important;border-radius:9px!important;padding:7px 9px!important;font:800 12px inherit!important;background:#ecfdf5!important;color:#047857!important}.du button.r{background:#fff7ed!important;color:#c2410c!important}
@@ -29,7 +29,7 @@
 <div id="app" hidden>
 <div class="kp" id="kp"></div>
 <div class="ec-box"><h3>⚙️ شلون يدفع كل شغيل للتطبيق</h3>
- <div class="hb-mut" style="margin-bottom:6px">اختار لكل واحد: مجاني، عمولة على كل طلب، اشتراك شهري، أو الاثنين.</div>
+ <div class="hb-mut" style="margin-bottom:6px">اختار لكل واحد: مجاني، عمولة على كل طلب، أو اشتراك شهري.</div>
  <div id="roles"></div>
  <div class="hb-mut" style="margin-top:6px">الاشتراك: بدون اشتراك فعّال ما يگدر يستقبل طلبات، ويشترك بكود من صفحة <a href="admin-codes.html">الأكواد</a>. العمولة: التغيير يمشي على الطلبات الجاية بس.</div>
  <button class="ec-btn" id="save" data-hm-keep style="margin-top:10px">حفظ</button></div>
@@ -43,13 +43,13 @@
 const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id),M=v=>Math.round(+v||0).toLocaleString('en-US');let D;
 const ph=p=>{p=String(p||'');return p.startsWith('9647')?'0'+p.slice(3):p};
 const RL=[{k:'ride',plan:'driver',ic:'🚕',t:'السائق',c:'من أجرة كل رحلة'},{k:'shop',plan:'seller',ic:'🏪',t:'صاحب المتجر',c:'من مبيعاته بكل طلب يتوصل'},{k:'service',plan:'service_provider',ic:'🛠️',t:'مقدّم الخدمة',c:'من المبلغ اللي يكتبه لما يخلص'}];
-let PL={};const MD=[['free','🆓 مجاني'],['comm','💸 عمولة'],['sub','📅 اشتراك'],['both','➕ الاثنين']];
+let PL={};const MD=[['free','🆓 مجاني'],['comm','💸 عمولة'],['sub','📅 اشتراك']];
 function pctOf(k){return +(k==='ride'?D.ride_pct:k==='shop'?D.shop_pct:D.service_pct)||0}
-function roles(){$('roles').innerHTML=RL.map(r=>{const p=PL[r.plan]||{},pc=pctOf(r.k),sub=!!p.required,m=pc>0&&sub?'both':pc>0?'comm':sub?'sub':'free';
+function roles(){$('roles').innerHTML=RL.map(r=>{const p=PL[r.plan]||{},pc=pctOf(r.k),sub=!!p.required,m=sub?'sub':pc>0?'comm':'free';
  return `<div class="rl" data-k="${r.k}" data-m="${m}"><h4>${r.ic} ${r.t}</h4><div class="md" data-hm-keep>${MD.map(x=>`<button data-md="${x[0]}" class="${x[0]===m?'on':''}">${x[1]}</button>`).join('')}</div>
  <div class="cm" data-f="c"><div class="t"><b>نسبة العمولة</b><small>${r.c}</small></div><input type="number" min="0" max="50" step="0.5" lang="en" value="${pc||''}" placeholder="10"><em>%</em></div>
  <div class="cm" data-f="s"><div class="t"><b>الاشتراك الشهري</b><small>سعر 30 يوم</small></div><input type="number" min="0" step="1000" lang="en" value="${p.price_30d||''}" placeholder="10000"><em>دينار</em></div></div>`}).join('');
- document.querySelectorAll('.rl').forEach(el=>{const sh=()=>{const m=el.dataset.m;el.querySelector('[data-f=c]').hidden=!(m==='comm'||m==='both');el.querySelector('[data-f=s]').hidden=!(m==='sub'||m==='both');el.querySelectorAll('[data-md]').forEach(b=>b.classList.toggle('on',b.dataset.md===m))};sh();
+ document.querySelectorAll('.rl').forEach(el=>{const sh=()=>{const m=el.dataset.m;el.querySelector('[data-f=c]').hidden=m!=='comm';el.querySelector('[data-f=s]').hidden=m!=='sub';el.querySelectorAll('[data-md]').forEach(b=>b.classList.toggle('on',b.dataset.md===m))};sh();
   el.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{el.dataset.m=b.dataset.md;sh()})})}
 function draw(){const m=D.month;roles();
  $('kp').innerHTML=`<div><b>${M(m.ride)}</b><small>🚕 عمولة السواق هالشهر</small></div><div><b>${M(m.shop)}</b><small>🏪 عمولة المتاجر هالشهر</small></div><div><b>${M(m.service)}</b><small>🛠️ عمولة الخدمات هالشهر</small></div><div class="w"><b>${M(D.owed)}</b><small>باقي عليهم (متاجر وخدمات)</small></div>`;
@@ -58,7 +58,7 @@ function draw(){const m=D.month;roles();
  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{try{await rpc('ha_admin_comm_remind',{p_worker:b.dataset.rm});toast('🔔 وصله تذكير')}catch(x){toast(err(x))}});
  document.querySelectorAll('[data-co]').forEach(b=>b.onclick=async()=>{if(!confirm('استلمت العمولة منه؟ تنضاف دخل بحسابات HA.'))return;try{const a=await rpc('ha_admin_comm_collect',{p_worker:b.dataset.co,p_kind:b.dataset.k});toast('✅ انستلم '+M(a)+' د.ع');load()}catch(x){toast(err(x))}});}
 $('save').onclick=async()=>{const v={};for(const el of document.querySelectorAll('.rl')){const m=el.dataset.m,r=RL.find(x=>x.k===el.dataset.k),c=+el.querySelector('[data-f=c] input').value||0,pr=Math.round(+el.querySelector('[data-f=s] input').value||0);
-  const useC=m==='comm'||m==='both',useS=m==='sub'||m==='both';if(useC&&!(c>0))return toast('اكتب نسبة العمولة لـ'+r.t);if(useS&&!(pr>0))return toast('اكتب سعر الاشتراك لـ'+r.t);v[r.k]={c:useC?c:0,s:useS,pr,plan:r.plan}}
+  const useC=m==='comm',useS=m==='sub';if(useC&&!(c>0))return toast('اكتب نسبة العمولة لـ'+r.t);if(useS&&!(pr>0))return toast('اكتب سعر الاشتراك لـ'+r.t);v[r.k]={c:useC?c:0,s:useS,pr,plan:r.plan}}
  try{await rpc('ha_admin_set_commission',{p_pct:v.ride.c});await rpc('ha_admin_comm_set',{p_shop_pct:v.shop.c,p_service_pct:v.service.c});
   for(const k in v){const x=v[k];if(x.s)await rpc('ha_fin_set_price',{p_kind:x.plan,p_price:x.pr});await rpc('ha_plan_settings_set',{p_kind:x.plan,p_required:x.s})}
   toast('✅ انحفظ');load()}catch(x){toast(err(x))}};
