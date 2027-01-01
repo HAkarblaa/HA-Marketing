@@ -14,7 +14,7 @@
 
   const file=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 
-  const SKIP=new Set(['messages.html','chat.html','taxi.html','delivery.html','login.html','register.html','forgot-password.html','verify.html','ha-generator.html','ha-accounting.html']);
+  const SKIP=new Set(['messages.html','chat.html','taxi.html','delivery.html','login.html','register.html','forgot-password.html','verify.html','ha-generator.html','my-generator.html','ha-accounting.html']);
   if(SKIP.has(file))return;
 
   const GROUPS={

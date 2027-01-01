@@ -404,7 +404,7 @@ function wrapBridge(){
  guarded.__haAdminGuard=true;n.openPrinters=guarded;
 }
 function update(ok,main=false){allowed=ok;mainAdmin=main;root.setAttribute('data-ha-print-admin',ok?'1':'0');root.setAttribute('data-ha-print-main-admin',main?'1':'0');wrapBridge();window.dispatchEvent(new CustomEvent('ha:print-access',{detail:{allowed:ok,mainAdmin:main}}));}
-async function refresh(){const current=++revision;const business=["ha-generator.html","ha-accounting.html","store-accounting.html"].includes(location.pathname.split("/").pop());update(business,false);const main=await window.HA_AccountGate.isMainAdmin();const ok=business||main;if(current===revision)update(ok,main);return current===revision&&ok;}
+async function refresh(){const current=++revision;const business=["ha-generator.html","my-generator.html","ha-accounting.html","store-accounting.html"].includes(location.pathname.split("/").pop());update(business,false);const main=await window.HA_AccountGate.isMainAdmin();const ok=business||main;if(current===revision)update(ok,main);return current===revision&&ok;}
 window.HAPrintAccess={refresh,get allowed(){return allowed;},get mainAdmin(){return mainAdmin;}};
 document.addEventListener('click',e=>{const el=e.target.closest?.('#haNativePrinterEntry,a[href*="image-print.html"]');if(el&&!allowed){e.preventDefault();e.stopImmediatePropagation();}},true);
 window.addEventListener('ha:native-ready',wrapBridge);
