@@ -54,7 +54,7 @@
 const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TAB='pending',ROWS=[],KIND=new URLSearchParams(location.search).get('k')==='login'?'login':'signup';
+let TAB='pending',ROWS=[],EM={},KIND=new URLSearchParams(location.search).get('k')==='login'?'login':'signup';
 const RID=r=>KIND==='login'?String(r.id):r.user_id;
 function local(p){p=String(p||'');return p.startsWith('964')?'0'+p.slice(3):p.startsWith('98')?'0'+p.slice(2):p}
 function ago(t){const s=(Date.now()-new Date(t))/1000;if(s<60)return 'هسة';if(s<3600)return 'قبل '+Math.floor(s/60)+' دقيقة';if(s<86400)return 'قبل '+Math.floor(s/3600)+' ساعة';return 'قبل '+Math.floor(s/86400)+' يوم'}
@@ -72,7 +72,7 @@ function card(r){
   if(r.status==='pending'){
     h+='<div class="cd"><span>'+(KIND==='login'?'كود الدخول':'كود التفعيل')+'</span><b>'+esc(r.code)+'</b></div>';
     if(r.attempts>=5)h+='<div class="warn">🔒 كتب الكود غلط 5 مرات. سوّيله كود جديد.</div>';
-    h+='<div class="acts" data-hm-keep><a class="key" target="_blank" rel="noopener" href="'+waLink(r.phone,codeMsg(r))+'" onclick="act(\''+RID(r)+'\',\'sent\',1)">💬 إرسال الكود واتساب</a><a class="call" href="sms:+'+esc(r.phone)+'?body='+encodeURIComponent(codeMsg(r))+'" onclick="act(\''+RID(r)+'\',\'sent\',1)">✉️ إرسال رسالة SMS</a>'
+    h+='<div class="acts" data-hm-keep><a class="key" target="_blank" rel="noopener" href="'+waLink(r.phone,codeMsg(r))+'" onclick="act(\''+RID(r)+'\',\'sent\',1)">💬 إرسال الكود واتساب</a><a class="call" href="sms:+'+esc(r.phone)+'?body='+encodeURIComponent(codeMsg(r))+'" onclick="act(\''+RID(r)+'\',\'sent\',1)">✉️ إرسال رسالة SMS</a>'+(EM[r.user_id]?'<a class="call" style="grid-column:1/-1" href="mailto:'+esc(EM[r.user_id])+'?subject='+encodeURIComponent(KIND==='login'?'كود الدخول - HA Marketing':'كود تفعيل حسابك - HA Marketing')+'&body='+encodeURIComponent(codeMsg(r))+'" onclick="act(\''+RID(r)+'\',\'sent\',1)">📧 إرسال إيميل ('+esc(EM[r.user_id])+')</a>':'')
      +'<a class="call" href="tel:+'+esc(r.phone)+'">📞 اتصال</a><button type="button" onclick="copyCode(\''+RID(r)+'\',this)">📋 نسخ الرسالة</button>'
      +'<button class="ok" type="button" onclick="act(\''+RID(r)+'\',\'approve\')">'+(KIND==='login'?'✔️ سماح بدون كود':'✔️ تفعيل بدون كود')+'</button><button type="button" onclick="act(\''+RID(r)+'\',\'new_code\')">🔄 كود جديد</button>'
      +'<button class="no" type="button" style="grid-column:1/-1" onclick="act(\''+RID(r)+'\',\'reject\')">✖️ رفض</button></div>';
@@ -83,7 +83,8 @@ async function load(){
   $('list').innerHTML='<div class="ps-card">جاري التحميل…</div>';
   const {data,error}=KIND==='login'?await db.rpc('ha_admin_login_requests',{p_status:TAB}):await db.rpc('ha_admin_signup_requests',{p_status:TAB});
   if(error){$('list').innerHTML='<div class="ps-card">'+esc(error.message)+'</div>';return}
-  ROWS=data||[];
+  ROWS=data||[];EM={};
+  if(ROWS.length&&TAB==='pending'){try{const {data:em}=await db.rpc('ha_admin_contact_emails',{p_ids:[...new Set(ROWS.map(r=>r.user_id))]});EM=em||{}}catch(e){}}
   if(TAB==='pending'){$('bdOpen').hidden=!ROWS.length;$('bdOpen').textContent=ROWS.length}counts();
   $('list').innerHTML=ROWS.length?ROWS.map(card).join(''):'<div class="empty"><b>'+(TAB==='pending'?'🎉':'📭')+'</b>'+(TAB==='pending'?'ماكو حسابات تنتظر':'ماكو شي هنا')+'</div>';
 }

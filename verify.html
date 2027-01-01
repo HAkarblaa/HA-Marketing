@@ -2,7 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="ha-account-gate.js?v=20261231-sv1"></script>
+<script src="ha-account-gate.js?v=20261231-sv1">
+(async()=>{try{const {data}=await db.rpc('ha_my_contact_email');if(data)$('em').value=data}catch(e){}})();
+$('emSave').onclick=async e=>{e.preventDefault();const v=$('em').value.trim();$('emMsg').style.color='#065f46';try{const {error}=await db.rpc('ha_set_contact_email',{p_email:v});if(error)throw error;$('emMsg').textContent=v?'✅ انحفظ. الإدارة تگدر تدزلك الكود عليه هم':'انشال الإيميل'}catch(x){$('emMsg').style.color='#b91c1c';$('emMsg').textContent=String(x.message||x).replace(/^.*?ERROR:\s*/,'')}};
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تفعيل الحساب - HA Marketing</title>
 <script src="ha-vendor-supabase.js"></script>
@@ -45,11 +48,17 @@ html body{background:#f2f6f4!important;font-family:'HA Plex',Tahoma,sans-serif}
   <div class="hd"><div class="logo"><img src="ha-logo-transparent.png" alt="HA"></div><b>تفعيل الحساب ✉️</b></div>
   <div class="card" id="card">
     <h2>اكتب كود التفعيل</h2>
-    <p class="t">الإدارة راح تدزلك كود من 6 أرقام واتساب على رقمك <span class="ph" id="myPh"></span></p>
+    <p class="t">الإدارة راح تدزلك كود من 6 أرقام على رقمك (واتساب أو رسالة) <span class="ph" id="myPh"></span></p>
     <div class="otp" id="otp" data-hm-keep></div>
     <div class="msg2" id="msg"></div>
     <button class="bl" type="button" id="go" data-hm-keep="1">تفعيل</button>
     <div class="wait"><b>⏳</b><span>عادةً يوصل الكود خلال دقائق. إذا تأخر ابقَ بهاي الصفحة وراح يوصلك.</span></div>
+    <div id="emBox" style="margin-top:14px;border-top:1px solid #eef2f6;padding-top:12px">
+      <label class="lgl" for="em">📧 إيميلك (اختياري)</label>
+      <div style="font-size:13px;color:#64748b;margin:0 2px 8px;line-height:1.7">إذا تحب الكود يوصلك على الإيميل هم</div>
+      <div class="f" style="margin-bottom:8px"><input id="em" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@gmail.com"></div>
+      <a class="bg2" href="#" id="emSave" data-hm-keep="1">حفظ الإيميل</a><div id="emMsg" style="font-size:13px;text-align:center;margin-top:6px;color:#065f46"></div>
+    </div>
     <a class="out" href="#" id="out" data-hm-keep="1">تسجيل خروج</a>
   </div>
 </div>
@@ -66,7 +75,7 @@ ins.forEach((e,i)=>{
 function done(){$('card').innerHTML=LOGIN?'<div class="done">✅</div><h2>تم الدخول</h2><p class="t">هذا الجهاز صار موثوق</p>':'<div class="done">🎉</div><h2>تفعّل حسابك</h2><p class="t">أهلاً بيك بـ HA Marketing</p>';try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth'));if(LOGIN){localStorage.removeItem('ha_devchk_'+a.user.id);localStorage.setItem('ha_devok_'+a.user.id+'_'+DEV(),'1')}else localStorage.setItem('ha_signup_ok_'+a.user.id,'1')}catch(_){}setTimeout(()=>location.replace('index.html'),1400)}
 const LOGIN=new URLSearchParams(location.search).get('login')==='1';
 const DEV=()=>{try{return localStorage.getItem('ha_device_id')||''}catch(_){return ''}};
-if(LOGIN){document.querySelector('.hd b').textContent='دخول من جهاز جديد 🔐';document.querySelector('#card h2').textContent='اكتب كود الدخول';document.querySelector('#card .t').innerHTML='دخلت من جهاز جديد. الإدارة راح تدزلك كود من 6 أرقام واتساب على رقمك <span class="ph" id="myPh"></span>';$('go').textContent='دخول'}
+if(LOGIN){document.querySelector('.hd b').textContent='دخول من جهاز جديد 🔐';document.querySelector('#card h2').textContent='اكتب كود الدخول';document.querySelector('#card .t').innerHTML='دخلت من جهاز جديد. الإدارة راح تدزلك كود من 6 أرقام على رقمك (واتساب أو رسالة) <span class="ph" id="myPh"></span>';$('go').textContent='دخول'}
 async function go(){
   const c=ins.map(x=>x.value).join('');if(c.length<6){$('msg').className='msg2 b';$('msg').textContent='اكتب الـ 6 أرقام';return}
   $('go').disabled=true;

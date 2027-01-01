@@ -119,6 +119,14 @@ html body #accountBox label.ps-row .sw{flex:none;margin:0!important}
           <div id="profileMsg" class="ps-msg" hidden></div>
         </div>
       </details>
+      <details id="dEmail"><summary class="ps-row"><span class="ic">📧</span><span class="tx"><b>الإيميل</b><small id="emSub">اختياري: حتى يوصلك كود الدخول عليه</small></span><span class="go">‹</span></summary>
+        <div class="ps-pane">
+          <label for="emIn">إيميلك</label><input id="emIn" type="email" inputmode="email" autocomplete="email" dir="ltr" maxlength="120" placeholder="name@gmail.com">
+          <div class="hint">ما يطلع لأحد. الإدارة بس تشوفه حتى تدزلك كود التفعيل أو الدخول عليه.</div>
+          <button class="ps-btn block" type="button" id="emBtn">حفظ الإيميل</button>
+          <div id="emMsg" class="ps-msg" hidden></div>
+        </div>
+      </details>
       <details id="dPass"><summary class="ps-row"><span class="ic">🔑</span><span class="tx"><b>تغيير الرقم السري</b></span><span class="go">‹</span></summary>
         <div class="ps-pane">
           <label for="passOld">الرقم السري الحالي</label><input id="passOld" type="password" maxlength="72" autocomplete="current-password" dir="ltr">
@@ -399,4 +407,11 @@ for(const d of document.querySelectorAll('.ps-list details'))d.addEventListener(
 init().catch(e=>{$('status').hidden=false;$('status').textContent='تعذر تحميل الحساب: '+(e?.message||e)});
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1"></script>
+<script>
+(function(){function go(){var $=function(i){return document.getElementById(i)};if(!$('emBtn'))return;
+ (function(){var c=typeof db!=='undefined'?db:null;if(!c)return;
+  c.rpc('ha_my_contact_email').then(function(r){if(r.data){$('emIn').value=r.data;$('emSub').textContent=r.data}});
+  $('emBtn').onclick=function(){var v=$('emIn').value.trim(),m=$('emMsg');c.rpc('ha_set_contact_email',{p_email:v}).then(function(r){m.hidden=false;if(r.error){m.textContent=String(r.error.message).replace(/^.*?ERROR:\s*/,'');m.className='ps-msg err'}else{m.textContent=v?'✅ انحفظ الإيميل':'انشال الإيميل';m.className='ps-msg ok';$('emSub').textContent=v||'اختياري: حتى يوصلك كود الدخول عليه'}})}})()}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+</script>
 </body></html>
