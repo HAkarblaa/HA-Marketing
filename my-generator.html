@@ -250,6 +250,7 @@
 </div>
 </section>
 
+<section class="view" id="staff"><div class="section-title"><div><h2>👷 موظفيني</h2><p>الموظف يفتح «مولدتي» من حسابه ويشتغل على نفس مولدتك بالصلاحيات الي تختارها.</p></div></div><div id="genStaffBox"></div></section>
 <section class="view" id="settings">
 <div class="section-title"><div><h2>الإعدادات</h2><p>بيانات المولدة والتسعيرة والنسخ الاحتياطي</p></div></div>
 <div class="card"><div class="form-grid">
@@ -371,20 +372,27 @@ function save(){
 }
 const navItems=[['dashboard','الرئيسية','⌂'],['subscribers','المشتركين','👥'],['collections','الجباية','💵'],['debts','الديون','⚠'],['expenses','المصاريف','🧾'],['fuel','الوقود','⛽'],['maintenance','الصيانة','🔧'],['reports','التقارير','📊'],['settings','الإعدادات','⚙']];
 function isSuperAdmin(){return currentAccount()?.role==='superadmin'}
+function isGenOwner(){return currentAccount()?.role==='owner'}
+function isGenStaff(){return currentAccount()?.role==='staff'}
+function genCan(p){if(!isGenStaff())return true;return !!(currentAccount()?.perms||{})[p]}
+function genViewAllowed(id){if(!isGenStaff())return true;if(['settings','accounts','account-request','staff'].includes(id))return false;if(['expenses','fuel','maintenance'].includes(id))return genCan('expenses');if(id==='reports')return genCan('reports');return true}
 function initNav(){
   let items=[...navItems];
   if(isSuperAdmin()) items.splice(items.length-1,0,['accounts','إدارة الحسابات','🔐']);
-  else items.splice(items.length-1,0,['account-request','طلب تعديل الحساب','📝']);
+  else if(isGenStaff()) items=items.filter(x=>genViewAllowed(x[0]));
+  else items.splice(items.length-1,0,['staff','موظفيني','👷']);
+  document.body.classList.toggle('gen-staff',isGenStaff());document.body.classList.toggle('gen-no-subs',!genCan('subs'));document.body.classList.toggle('gen-no-collect',!genCan('collect'));document.body.classList.toggle('gen-no-exp',!genCan('expenses'));document.body.classList.toggle('gen-no-rep',!genCan('reports'));
   sideNav.innerHTML=items.map(x=>`<button data-v="${x[0]}" onclick="showView('${x[0]}')">${x[2]} &nbsp; ${x[1]}</button>`).join('');
-  mobileNav.innerHTML=items.filter(x=>['dashboard','subscribers','collections','debts','accounts','account-request'].includes(x[0])).slice(0,5).map(x=>`<button data-v="${x[0]}" onclick="showView('${x[0]}')">${x[2]}<br>${x[1]}</button>`).join('')
+  mobileNav.innerHTML=items.filter(x=>['dashboard','subscribers','collections','debts','accounts','staff'].includes(x[0])).slice(0,5).map(x=>`<button data-v="${x[0]}" onclick="showView('${x[0]}')">${x[2]}<br>${x[1]}</button>`).join('')
 }
 function showView(id){
   if(id==='accounts'&&!isSuperAdmin()){id='dashboard'}
+  if(!genViewAllowed(id)){id='dashboard'}
   if(id==='account-request'&&isSuperAdmin()){id='accounts'}
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   const target=document.getElementById(id);if(!target)return;
   target.classList.add('active');document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===id));
-  if(id==='settings')fillSettings();if(id==='reports')renderReports();if(id==='accounts')renderAccounts();if(id==='account-request'){fillAccountRequestForm();renderMyAccountRequests()}window.scrollTo({top:0,behavior:'smooth'})
+  if(id==='settings')fillSettings();if(id==='reports')renderReports();if(id==='accounts')renderAccounts();if(id==='account-request'){fillAccountRequestForm();renderMyAccountRequests()}if(id==='staff'&&window.genStaffRender)genStaffRender();if(id==='collections'&&window.genLoadCollectors)genLoadCollectors();window.scrollTo({top:0,behavior:'smooth'})
 }
 function renderAll(){db.subscribers=(db.subscribers||[]).map(s=>({...s,ampType:normalizeAmpType(s.ampType)}));document.getElementById('appTitle').textContent=db.settings.name||'مولدتي';todayText.textContent=new Intl.DateTimeFormat('ar-IQ',{dateStyle:'full'}).format(new Date());renderDashboard();renderUnpaidAlert();renderSubscribers();renderCollections();renderDebts();renderExpenses();renderFuel();renderMaintenance();renderReports()}
 function normalizeAmpType(v){return String(v||'').toLowerCase()==='golden'?'golden':'normal'}
@@ -399,7 +407,7 @@ function statusFor(sub,month){let d=debtForMonth(sub,month),p=paidFor(sub.id,mon
 function unpaidSubscribers(month=monthNow()){return db.subscribers.filter(s=>statusFor(s,month)==='due')}
 function renderUnpaidAlert(){const m=monthNow(),arr=unpaidSubscribers(m),banner=document.getElementById('unpaidAlertBanner');if(!banner)return;if(!arr.length){banner.style.display='none';return}const total=arr.reduce((a,s)=>a+debtForMonth(s,m),0);banner.style.display='flex';unpaidAlertCount.textContent=arr.length.toLocaleString('ar-IQ');unpaidAlertText.textContent=`${arr.length.toLocaleString('ar-IQ')} مشترك غير دافع — إجمالي المتبقي ${fmt(total)} — اضغط لعرض القائمة`}
 function showUnpaidAlert(force=false){const m=monthNow(),arr=unpaidSubscribers(m);if(!arr.length)return;if(!force){const k='mygen_unpaid_alert_'+m;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}const total=arr.reduce((a,s)=>a+debtForMonth(s,m),0);const rows=arr.map(s=>`<div class="unpaid-mini-item"><div><div class="name">${esc(s.name)}</div><div style="font-size:12px;color:#6b7280;margin-top:3px">${phoneLink(s.phone)} — ${esc([s.area,s.address].filter(Boolean).join(' - ')||'-')}</div></div><div style="text-align:left"><div class="amount">${fmt(debtForMonth(s,m))}</div><button class="btn small" style="margin-top:5px" onclick="closeModal();openCollection('${s.id}')">تسجيل دفع</button></div></div>`).join('');openModal('⚠ تنبيه غير الدافعين',`<div class="unpaid-modal-summary"><b>${arr.length.toLocaleString('ar-IQ')} مشترك</b> لم يدفعوا أي مبلغ لهذا الشهر، وإجمالي المبالغ المطلوبة منهم <b>${fmt(total)}</b>.</div><div class="unpaid-mini-list">${rows}</div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn red" onclick="closeModal();showView('debts')">عرض صفحة الديون</button><button class="btn secondary" onclick="closeModal()">إغلاق</button></div>`) }
-function renderDashboard(){const m=monthNow();const income=db.collections.filter(c=>c.month===m).reduce((a,c)=>a+Number(c.amount||0),0);const debt=db.subscribers.reduce((a,s)=>a+debtForMonth(s,m),0);const exp=db.expenses.filter(e=>(e.date||'').slice(0,7)===m).reduce((a,e)=>a+Number(e.amount||0),0);const fuel=db.fuel.filter(e=>(e.date||'').slice(0,7)===m).reduce((a,e)=>a+Number(e.total||0),0);stSubs.textContent=db.subscribers.length;stAmps.textContent=db.subscribers.reduce((a,s)=>a+Number(s.amps||0),0);stCollected.textContent=fmt(income);stDebt.textContent=fmt(debt);monthSummary.innerHTML=`<div class="summary-row"><span>إجمالي المستحق</span><b>${fmt(db.subscribers.reduce((a,s)=>a+monthlyDue(s),0))}</b></div><div class="summary-row"><span>المقبوض</span><b class="ok-text">${fmt(income)}</b></div><div class="summary-row"><span>المصاريف + الوقود</span><b>${fmt(exp+fuel)}</b></div><div class="summary-row"><span>الصافي التقريبي</span><b>${fmt(income-exp-fuel)}</b></div>`;const recent=[...db.collections].sort((a,b)=>b.createdAt-a.createdAt).slice(0,7);recentCollections.innerHTML=recent.length?recent.map(c=>{let s=db.subscribers.find(x=>x.id===c.subId);return `<tr><td>${esc(s?.name||'محذوف')}</td><td>${c.month}</td><td>${fmt(c.amount)}</td><td>${c.date}</td></tr>`}).join(''):`<tr><td colspan="4" class="empty">لا توجد عمليات بعد</td></tr>`;
+function renderDashboard(){const m=monthNow();const income=db.collections.filter(c=>c.month===m).reduce((a,c)=>a+Number(c.amount||0),0);const debt=db.subscribers.reduce((a,s)=>a+debtForMonth(s,m),0);const exp=db.expenses.filter(e=>(e.date||'').slice(0,7)===m).reduce((a,e)=>a+Number(e.amount||0),0);const fuel=db.fuel.filter(e=>(e.date||'').slice(0,7)===m).reduce((a,e)=>a+Number(e.total||0),0);stSubs.textContent=db.subscribers.length;stAmps.textContent=db.subscribers.reduce((a,s)=>a+Number(s.amps||0),0);stCollected.textContent=fmt(income);stDebt.textContent=fmt(debt);monthSummary.innerHTML=`<div class="summary-row"><span>إجمالي المستحق</span><b>${fmt(db.subscribers.reduce((a,s)=>a+monthlyDue(s),0))}</b></div><div class="summary-row"><span>المقبوض</span><b class="ok-text">${fmt(income)}</b></div><div class="summary-row"><span>المصاريف + الوقود</span><b>${fmt(exp+fuel)}</b></div><div class="summary-row"><span>الصافي التقريبي</span><b>${fmt(income-exp-fuel)}</b></div>`;const recent=[...db.collections].sort((a,b)=>b.createdAt-a.createdAt).slice(0,7);recentCollections.innerHTML=recent.length?recent.map(c=>{let s=db.subscribers.find(x=>x.id===c.subId);return `<tr><td>${esc(s?.name||'محذوف')}${window.GEN_COLL&&GEN_COLL[c.id]?'<br><small style="color:#64748b;font-weight:400">👷 استلمها: '+esc(GEN_COLL[c.id])+'</small>':''}</td><td>${c.month}</td><td>${fmt(c.amount)}</td><td>${c.date}</td></tr>`}).join(''):`<tr><td colspan="4" class="empty">لا توجد عمليات بعد</td></tr>`;
   const paidCount=db.subscribers.filter(s=>statusFor(s,m)==='paid').length,dueCount=db.subscribers.filter(s=>statusFor(s,m)==='due').length,totalDue=db.subscribers.reduce((a,s)=>a+monthlyDue(s),0);
   if(document.getElementById('mSubs')){mSubs.textContent=db.subscribers.length;mPaid.textContent=paidCount;mDue.textContent=dueCount;mCollected.textContent=fmt(income);mRemaining.textContent=fmt(Math.max(0,totalDue-income));}
   const mr=document.getElementById('mobileRecentSubscribers');if(mr){const list=[...db.subscribers].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,5);mr.innerHTML=list.length?list.map(s=>{const st=statusFor(s,m),label=st==='paid'?'مدفوع':st==='partial'?'دفع جزئي':'غير مدفوع',address=[s.area,s.address].filter(Boolean).join(' - ')||'-',digits=String(s.phone||'').replace(/\D/g,''),wa=digits.startsWith('0')?'964'+digits.slice(1):digits.startsWith('964')?digits:'964'+digits;return `<div class="mobile-recent-item"><span class="mobile-recent-status ${st}">${label}</span><div class="mobile-recent-info"><b>${esc(s.name)}</b><small>${Number(s.amps||0)} أمبير &nbsp;${ampTypeBadge(s.ampType)}&nbsp; | &nbsp;رقم ${esc(s.fuseNo||'-')}<br>📍 ${esc(address)}</small></div><div class="mobile-recent-contact">${s.phone?`<a class="mobile-recent-phone" href="tel:${digits}">${esc(s.phone)}</a><a class="mobile-recent-call" href="tel:${digits}" aria-label="اتصال">☎</a><a class="mobile-recent-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="واتساب">◉</a>`:''}</div></div>`}).join(''):`<div class="empty">لا يوجد مشتركون بعد</div>`}
@@ -412,7 +420,7 @@ function printGeneratorReceipt(id){const c=db.collections.find(x=>x.id===id);if(
 function renderSubscribers(){const q=(subSearch?.value||'').trim().toLowerCase(),m=monthNow();let arr=db.subscribers.filter(s=>[s.name,s.phone,s.area,s.address,s.fuseNo,ampTypeLabel(s.ampType)].join(' ').toLowerCase().includes(q));subsBody.innerHTML=arr.length?arr.map((s,i)=>{let st=statusFor(s,m),paid=paidFor(s.id,m),due=monthlyDue(s),remain=Math.max(0,due-paid),label=st==='paid'?'دافع':st==='partial'?'دافع جزء':'غير دافع',address=[s.area,s.address].filter(Boolean).join(' - ')||'-';return `<tr class="subscriber-${st}"><td>${i+1}</td><td><b>${esc(s.name)}</b></td><td><b>${s.amps}</b></td><td>${ampTypeBadge(s.ampType)}</td><td>${esc(s.fuseNo||'-')}</td><td>${phoneLink(s.phone)}</td><td><span class="address-nowrap">${esc(address)}</span></td><td><b>${fmt(due)}</b></td><td class="ok-text"><b>${fmt(paid)}</b></td><td class="${remain>0?'danger-text':'ok-text'}"><b>${fmt(remain)}</b></td><td><span class="badge ${st}">${label}</span></td><td><button class="btn small secondary" onclick="printGeneratorStatement('${s.id}')">طباعة كشف</button> <button class="btn small" onclick="openCollection('${s.id}')">دفع</button> <button class="btn small secondary" onclick="openSubscriber('${s.id}')">تعديل</button> <button class="btn small red" onclick="deleteSubscriber('${s.id}')">حذف</button></td></tr>`}).join(''):`<tr><td colspan="12" class="empty">لا يوجد مشتركون</td></tr>`;
   const mobile=document.getElementById('subsMobileCards');if(mobile){mobile.innerHTML=arr.length?arr.map(s=>{let st=statusFor(s,m),paid=paidFor(s.id,m),due=monthlyDue(s),remain=Math.max(0,due-paid),label=st==='paid'?'مدفوع':st==='partial'?'دفع جزئي':'غير مدفوع',address=[s.area,s.address].filter(Boolean).join(' - ')||'-';return `<article class="subscriber-mobile-card ${st}"><div class="subscriber-mobile-top"><div><div class="subscriber-mobile-name">${esc(s.name)}</div><div class="subscriber-mobile-meta">${Number(s.amps||0)} أمبير &nbsp;${ampTypeBadge(s.ampType)}&nbsp; | &nbsp;رقم الجوزة ${esc(s.fuseNo||'-')}<br>📍 ${esc(address)}</div></div><span class="badge ${st}">${label}</span></div><div class="subscriber-mobile-contact">${phoneLink(s.phone)}</div><div class="subscriber-mobile-balance"><span>المطلوب<b>${fmt(due)}</b></span><span>المدفوع<b>${fmt(paid)}</b></span><span>المتبقي<b>${fmt(remain)}</b></span></div><div class="subscriber-mobile-actions"><button class="btn secondary" onclick="printGeneratorStatement('${s.id}')">طباعة كشف</button><button class="btn" onclick="openCollection('${s.id}')">تسجيل دفع</button><button class="btn secondary" onclick="openSubscriber('${s.id}')">تعديل</button><button class="btn red" onclick="deleteSubscriber('${s.id}')">حذف</button></div></article>`}).join(''):`<div class="empty">لا يوجد مشتركون</div>`}
 }
-function renderCollections(){const q=(colSearch?.value||'').trim().toLowerCase(),mf=colMonthFilter?.value||'';let arr=[...db.collections].sort((a,b)=>b.createdAt-a.createdAt).filter(c=>{let s=db.subscribers.find(x=>x.id===c.subId);return (!q||(s?.name||'').toLowerCase().includes(q))&&(!mf||c.month===mf)});collectionsBody.innerHTML=arr.length?arr.map(c=>{let s=db.subscribers.find(x=>x.id===c.subId);let due=s?monthlyDue(s):0;let allPaid=s?paidFor(s.id,c.month):c.amount;return `<tr><td>${esc(s?.name||'محذوف')}</td><td>${c.month}</td><td>${fmt(due)}</td><td>${fmt(c.amount)}</td><td>${fmt(Math.max(0,due-allPaid))}</td><td>${c.date}</td><td><button class="btn small secondary" onclick="printGeneratorReceipt('${c.id}')">طباعة وصل</button> <button class="btn small red" onclick="deleteCollection('${c.id}')">حذف</button></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">لا توجد جبايات</td></tr>`}
+function renderCollections(){const q=(colSearch?.value||'').trim().toLowerCase(),mf=colMonthFilter?.value||'';let arr=[...db.collections].sort((a,b)=>b.createdAt-a.createdAt).filter(c=>{let s=db.subscribers.find(x=>x.id===c.subId);return (!q||(s?.name||'').toLowerCase().includes(q))&&(!mf||c.month===mf)});collectionsBody.innerHTML=arr.length?arr.map(c=>{let s=db.subscribers.find(x=>x.id===c.subId);let due=s?monthlyDue(s):0;let allPaid=s?paidFor(s.id,c.month):c.amount;return `<tr><td>${esc(s?.name||'محذوف')}${window.GEN_COLL&&GEN_COLL[c.id]?'<br><small style="color:#64748b;font-weight:400">👷 استلمها: '+esc(GEN_COLL[c.id])+'</small>':''}</td><td>${c.month}</td><td>${fmt(due)}</td><td>${fmt(c.amount)}</td><td>${fmt(Math.max(0,due-allPaid))}</td><td>${c.date}</td><td><button class="btn small secondary" onclick="printGeneratorReceipt('${c.id}')">طباعة وصل</button> <button class="btn small red" onclick="deleteCollection('${c.id}')">حذف</button></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">لا توجد جبايات</td></tr>`}
 function renderDebts(){const m=monthNow();let arr=db.subscribers.map(s=>({s,debt:debtForMonth(s,m),paid:paidFor(s.id,m),st:statusFor(s,m)})).filter(x=>x.debt>0).sort((a,b)=>{if(a.st!==b.st)return a.st==='due'?-1:1;return b.debt-a.debt});debtsBody.innerHTML=arr.length?arr.map(x=>{const label=x.st==='due'?'غير دافع':'دافع جزء';return `<tr class="subscriber-${x.st}"><td><b>${esc(x.s.name)}</b></td><td>${phoneLink(x.s.phone)}</td><td>${x.s.amps}</td><td>${ampTypeBadge(x.s.ampType)}</td><td>${fmt(monthlyDue(x.s))}</td><td>${fmt(x.paid)}</td><td class="danger-text"><b>${fmt(x.debt)}</b></td><td><span class="badge ${x.st}">${label}</span></td><td><button class="btn small" onclick="openCollection('${x.s.id}')">تسجيل دفع</button></td></tr>`}).join(''):`<tr><td colspan="9" class="empty">لا توجد ديون لهذا الشهر</td></tr>`}
 function renderExpenses(){let arr=[...db.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||''));expensesBody.innerHTML=arr.length?arr.map(e=>`<tr><td>${esc(e.type)}</td><td>${esc(e.title)}</td><td>${e.qty??'-'}</td><td>${e.unitPrice!=null?fmt(e.unitPrice):'-'}</td><td>${fmt(e.amount)}</td><td>${e.date}</td><td>${esc(e.notes||'-')}</td><td><button class="btn small red" onclick="deleteExpense('${e.id}')">حذف</button></td></tr>`).join(''):`<tr><td colspan="8" class="empty">لا توجد مصاريف</td></tr>`}
 function renderFuel(){let arr=[...db.fuel].sort((a,b)=>(b.date||'').localeCompare(a.date||''));let liters=arr.reduce((a,e)=>a+Number(e.liters||0),0),cost=arr.reduce((a,e)=>a+Number(e.total||0),0);fuelLiters.textContent=liters.toLocaleString('ar-IQ');fuelCost.textContent=fmt(cost);fuelDefaultPrice.textContent=fmt(db.settings.fuelPrice||0);fuelAvgPrice.textContent=fmt(liters?Math.round(cost/liters):0);fuelBody.innerHTML=arr.length?arr.map(e=>`<tr><td>${e.liters}</td><td>${fmt(e.price)}</td><td>${fmt(e.total)}</td><td>${e.date}</td><td>${esc(e.notes||'-')}</td><td><button class="btn small red" onclick="deleteFuel('${e.id}')">حذف</button></td></tr>`).join(''):`<tr><td colspan="6" class="empty">لا توجد سجلات وقود</td></tr>`}
@@ -440,11 +448,11 @@ function deleteFuel(id){if(confirm('حذف سجل الوقود؟')){db.fuel=db.f
 function deleteMaintenance(id){if(confirm('حذف سجل الصيانة؟')){db.maintenance=db.maintenance.filter(x=>x.id!==id);save()}}
 function fillSettings(){
   setName.value=db.settings.name||'';setOwner.value=db.settings.owner||'';setPhone.value=db.settings.phone||'';setArea.value=db.settings.area||'';setAmpPrice.value=db.settings.ampPrice||0;setFuelPrice.value=db.settings.fuelPrice||0;setOilPrice.value=db.settings.oilPrice||0;setWorkerCost.value=db.settings.workerCost||0;setOperatingCost.value=db.settings.operatingCost||0;setCurrency.value='د.ع';
-  const locked=!isSuperAdmin();[setName,setOwner,setPhone,setArea].forEach(el=>{el.disabled=locked;el.title=locked?'يتطلب موافقة الأدمن الرئيسي':''});
+  const locked=!(isSuperAdmin()||isGenOwner());[setName,setOwner,setPhone,setArea].forEach(el=>{el.disabled=locked;el.title=locked?'يتطلب موافقة الأدمن الرئيسي':''});
   const note=document.getElementById('settingsIdentityNote');if(note)note.textContent=locked?'اسم المولدة واسم المالك والهاتف والعنوان لا تتغير مباشرة. استخدم «طلب تعديل الحساب» ليوافق الأدمن الرئيسي. أما الأسعار التشغيلية فيمكنك تعديلها مباشرة.':'يمكن للأدمن الرئيسي تعديل بيانات الحسابات من صفحة إدارة الحسابات.'
 }
 function saveSettings(){
-  const identity=isSuperAdmin()?{name:setName.value.trim()||'مولدتي',owner:setOwner.value.trim(),phone:setPhone.value.trim(),area:setArea.value.trim()}:{name:db.settings.name,owner:db.settings.owner,phone:db.settings.phone,area:db.settings.area};
+  const identity=(isSuperAdmin()||isGenOwner())?{name:setName.value.trim()||'مولدتي',owner:setOwner.value.trim(),phone:setPhone.value.trim(),area:setArea.value.trim()}:{name:db.settings.name,owner:db.settings.owner,phone:db.settings.phone,area:db.settings.area};
   db.settings={...db.settings,...identity,ampPrice:Number(setAmpPrice.value||0),fuelPrice:Number(setFuelPrice.value||0),oilPrice:Number(setOilPrice.value||0),workerCost:Number(setWorkerCost.value||0),operatingCost:Number(setOperatingCost.value||0),currency:'د.ع'};save();alert('تم الحفظ')
 }
 function openSettings(){showView('settings')}
@@ -529,7 +537,7 @@ async function loadCurrentProfile(){try{if(navigator.onLine)await sb.rpc('ha_gen
   }else p=readProfileLocal(uid);
   if(!p)return null;if(p.active===false)throw new Error('الحساب غير فعال.');
   currentProfile=p;currentWorkspaceId=p.workspace_id||null;
-  currentAccountState={id:p.user_id,name:p.display_name||p.username,username:p.username,role:p.role==='super_admin'?'superadmin':'owner',enabled:p.active!==false,workspaceId:p.workspace_id||null};
+  currentAccountState={id:p.user_id,name:p.display_name||p.username,username:p.username,role:p.role==='super_admin'?'superadmin':(p.role==='staff'?'staff':'owner'),perms:p.perms||{},enabled:p.active!==false,workspaceId:p.workspace_id||null};
   return currentAccountState
 }
 async function enterFromSession(){
@@ -770,7 +778,7 @@ initAuth();
   var MN=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
   function mname(m){var a=String(m||'').split('-');return (MN[+a[1]-1]||m)+' '+(a[0]||'');}
   function card(){
-    var d=document.getElementById('dashboard');if(!d||document.getElementById('genNotify'))return document.getElementById('genNotify');
+    var d=document.getElementById('dashboard');if(typeof isGenStaff==='function'&&isGenStaff())return null;if(!d||document.getElementById('genNotify'))return document.getElementById('genNotify');
     var c=document.createElement('div');c.id='genNotify';
     c.innerHTML='<div class="gn-top"><div><b>🔔 تبليغ المشتركين بالتطبيق</b><small id="gnInfo">جاري الحساب...</small></div><button type="button" class="gn-btn" id="gnSend">📣 بلّغ الي ما دافعين</button></div>'+
       '<label class="gn-auto"><input type="checkbox" id="gnAuto"> بلّغهم تلقائياً كل شهر يوم <select id="gnDay"></select></label><div class="gn-msg" id="gnMsg"></div>';
@@ -806,6 +814,69 @@ initAuth();
   }
   function start(){if(!client())return setTimeout(start,800);setTimeout(load,1500);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<style>
+body.gen-staff #genNotify,body.gen-staff [onclick^="resetAll("],body.gen-staff [onclick^="exportData("],body.gen-staff [onclick^="openSettings("],body.gen-staff [onclick^="deleteCollection("],body.gen-staff input[type=file][onchange*="importData"]{display:none!important}
+body.gen-no-subs [onclick^="openSubscriber("],body.gen-no-subs [onclick^="deleteSubscriber("]{display:none!important}
+body.gen-no-collect [onclick^="openCollection("]{display:none!important}
+body.gen-no-exp [onclick^="openExpense("],body.gen-no-exp [onclick^="openFuel("],body.gen-no-exp [onclick^="openMaintenance("],body.gen-no-exp [onclick^="deleteExpense("],body.gen-no-exp [onclick^="deleteFuel("],body.gen-no-exp [onclick^="deleteMaintenance("],body.gen-no-exp [onclick="showView('fuel')"],body.gen-no-exp [onclick="showView('expenses')"]{display:none!important}
+body.gen-no-rep [onclick="showView('reports')"]{display:none!important}
+#genStaffTag{margin:0 0 12px;border-radius:14px;padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13.5px;line-height:1.7}
+.gs-add{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:14px}
+.gs-add .gs-in{display:flex;gap:8px;flex-wrap:wrap}.gs-add input[type=text]{flex:1;min-width:160px;border:1px solid #cbd5e1;border-radius:12px;padding:10px;font-family:inherit;font-size:15px}
+.gs-perms{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.gs-perms label{display:flex;gap:6px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer}
+.gs-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.gs-card .gs-h{display:flex;justify-content:space-between;gap:8px;align-items:center}.gs-card b{font-size:15px}.gs-card small{color:#64748b;display:block;font-size:12.5px}
+.gs-stat{font-size:13px;color:#065f46;margin-top:6px;font-weight:700}
+.gs-act{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.gs-b{border:0;border-radius:10px;padding:8px 12px;font:700 13px inherit;font-family:inherit;cursor:pointer;background:#078a63;color:#fff}.gs-b.l{background:#f1f5f9;color:#334155}.gs-b.r{background:#fee2e2;color:#b91c1c}
+.gs-off{opacity:.6}
+</style>
+<script>
+/* مولدتي: موظفيني (لصاحب المولدة) + شريط الموظف */
+(function(){
+  var P={collect:'💵 يسجل جباية',subs:'👥 يضيف ويعدل مشتركين',expenses:'🧾 مصاريف ووقود وصيانة',reports:'📊 يشوف التقارير'};
+  function c(){try{return sb}catch(_){return null}}
+  function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})}
+  function f(n){return Number(n||0).toLocaleString('en-US')+' د.ع'}
+  function permBoxes(pref,perms){return '<div class="gs-perms">'+Object.keys(P).map(function(k){return '<label><input type="checkbox" data-'+pref+'="'+k+'"'+(perms&&perms[k]?' checked':'')+'> '+P[k]+'</label>'}).join('')+'</div>'}
+  function read(root,pref){var o={};root.querySelectorAll('[data-'+pref+']').forEach(function(i){o[i.getAttribute('data-'+pref)]=i.checked});return o}
+  window.genLoadCollectors=async function(){var s=c();if(!s)return;try{var r=await s.rpc('ha_gen_collectors');if(!r.error){window.GEN_COLL=r.data||{};if(typeof renderCollections==='function')renderCollections();if(typeof renderDashboard==='function')try{renderDashboard()}catch(_){}}}catch(_){}};
+  window.genStaffRender=async function(msg){
+    var box=document.getElementById('genStaffBox'),s=c();if(!box||!s)return;
+    box.innerHTML='<div class="gs-add"><b>➕ ضيف موظف</b><div style="color:#64748b;font-size:13px;margin:4px 0 8px">اكتب يوزر حسابه بالتطبيق (مثلاً @ali). لازم يكون عنده حساب.</div><div class="gs-in"><input type="text" id="gsUser" placeholder="@يوزر الموظف" autocomplete="off"><button type="button" class="gs-b" id="gsAdd">إضافة</button></div>'+permBoxes('np',{collect:true})+'<div id="gsMsg" style="margin-top:8px;font-weight:700;font-size:13px;color:#065f46">'+e(msg||'')+'</div></div><div id="gsList">…</div>';
+    document.getElementById('gsAdd').onclick=async function(){
+      var u=document.getElementById('gsUser').value.trim(),m=document.getElementById('gsMsg');if(!u){m.textContent='اكتب اليوزر';return}
+      this.disabled=true;var r=await s.rpc('ha_gen_staff_add',{p_username:u,p_perms:read(box.querySelector('.gs-add'),'np')});this.disabled=false;
+      if(r.error||r.data&&r.data.error){m.style.color='#b91c1c';m.textContent=(r.data&&r.data.error)||r.error.message;return}
+      genStaffRender('✅ انضاف '+(r.data.name||'')+' ووصله إشعار.');
+    };
+    var r=await s.rpc('ha_gen_staff_list');var list=document.getElementById('gsList');
+    if(r.error||r.data&&r.data.error){list.textContent=(r.data&&r.data.error)||r.error.message;return}
+    var rows=(r.data.staff||[]);
+    list.innerHTML=rows.map(function(x){
+      if(x.me)return '<div class="gs-card"><div class="gs-h"><div><b>👑 '+e(x.name)+' (أنت)</b><small>صاحب المولدة · كل الصلاحيات</small></div></div></div>';
+      return '<div class="gs-card'+(x.active?'':' gs-off')+'" data-u="'+e(x.user_id)+'"><div class="gs-h"><div><b>👷 '+e(x.name)+'</b><small>@'+e(x.username||'')+(x.active?'':' · موقوف')+'</small></div></div>'+
+        '<div class="gs-stat">جبى هذا الشهر: '+f(x.month_sum)+' ('+x.month_count+' دفعة)</div>'+permBoxes('p',x.perms||{})+
+        '<div class="gs-act"><button type="button" class="gs-b" data-save>💾 حفظ الصلاحيات</button><button type="button" class="gs-b l" data-toggle="'+(x.active?'0':'1')+'">'+(x.active?'⏸️ إيقاف':'▶️ تفعيل')+'</button><button type="button" class="gs-b r" data-del>🗑️ حذف</button></div></div>'}).join('')||'';
+    list.querySelectorAll('.gs-card[data-u]').forEach(function(card){
+      var uid=card.getAttribute('data-u'),act=!card.classList.contains('gs-off');
+      card.querySelector('[data-save]').onclick=async function(){var q=await s.rpc('ha_gen_staff_set',{p_user:uid,p_perms:read(card,'p'),p_active:act});genStaffRender(q.error?q.error.message:'✅ انحفظت الصلاحيات')};
+      card.querySelector('[data-toggle]').onclick=async function(){var q=await s.rpc('ha_gen_staff_set',{p_user:uid,p_perms:read(card,'p'),p_active:this.getAttribute('data-toggle')==='1'});genStaffRender(q.error?q.error.message:'✅ تم')};
+      card.querySelector('[data-del]').onclick=async function(){if(!confirm('نحذف هذا الموظف من مولدتك؟ الجبايات الي سجلها تبقى.'))return;var q=await s.rpc('ha_gen_staff_remove',{p_user:uid});genStaffRender(q.error?q.error.message:'✅ انحذف')};
+    });
+  };
+  async function tag(){
+    var s=c();if(!s||typeof isGenStaff!=='function'||!currentAccount())return setTimeout(tag,1000);
+    if(!isGenStaff())return;
+    var r=await s.rpc('ha_gen_me');if(r.error||!r.data)return;
+    var d=document.getElementById('dashboard');if(!d||document.getElementById('genStaffTag'))return;
+    var p=r.data.perms||{},can=Object.keys(P).filter(function(k){return p[k]}).map(function(k){return P[k]}).join('، ')||'تشوف بس';
+    var t=document.createElement('div');t.id='genStaffTag';t.innerHTML='👷 أنت موظف بـ<b>'+e(r.data.generator)+'</b> (صاحبها '+e(r.data.owner||'')+')<br>صلاحياتك: '+e(can);
+    d.prepend(t);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(tag,1500)});else setTimeout(tag,1500);
 })();
 </script>
 </body>
