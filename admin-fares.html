@@ -20,6 +20,7 @@
 .fg input{height:40px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:800 15px inherit}
 .nt{width:100%;box-sizing:border-box;height:34px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font:600 12.5px inherit;margin-bottom:8px;color:#475569}
 .ex{margin-top:10px;background:#f0fdf4;border:1px dashed #86efac;border-radius:12px;padding:9px 10px;font-size:12.5px;font-weight:700;color:#065f46;line-height:1.8}
+.xr{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #f1f5f9}.xr:first-of-type{border:0}.xr span{font-size:20px}.xr input[type=text]{flex:1;min-width:0;height:36px;border:1px solid #cbd5e1;border-radius:10px;padding:0 8px;font:700 13px inherit}.xr input[type=number]{width:74px;height:36px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:800 14px inherit}.xr em{font-style:normal;font-size:11px;color:#64748b;font-weight:800}.xr input[type=checkbox]{width:20px;height:20px}
 .calc{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:800;color:#334155;flex-wrap:wrap}.calc input{width:64px;height:36px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:800 14px inherit}
 </style>
 </head>
@@ -46,16 +47,17 @@ function fare(f,km,mn){return Math.max(+f.min_fare||0,r250((+f.base||0)+km*(+f.p
 function read(el){const g=n=>+el.querySelector('[data-f='+n+']').value||0;return{base:g('base'),per_km:g('km'),per_min:g('min'),min_fare:g('minf')}}
 function ex(el){const f=read(el),km=+$('tk').value||0,mn=+$('tm').value||0,t=fare(f,km,mn);
  el.querySelector('.ex').innerHTML=`${M(f.base)} + ${km}×${M(f.per_km)} + ${mn}×${M(f.per_min)} = <b style="font-size:15px">${M(t)} دينار</b>${t===f.min_fare&&f.min_fare>0?' (أقل أجرة)':''}`}
-function draw(){const L=ALL.filter(f=>f.kind===K).sort((a,b)=>a.sort-b.sort);
+function draw(){const L=ALL.filter(f=>f.kind===K&&f.code[0]!=='+').sort((a,b)=>a.sort-b.sort),EX=ALL.filter(f=>f.kind===K&&f.code[0]==='+').sort((a,b)=>a.sort-b.sort);
  $('list').innerHTML=L.map(f=>`<div class="fc ${f.active?'':'off'}" data-c="${esc(f.code)}"><div class="hd"><span>${esc(f.icon)}</span><input type="text" data-f="label" maxlength="40" value="${esc(f.label)}"><label><input type="checkbox" data-f="act" ${f.active?'checked':''}> شغّال</label></div>
   <input class="nt" data-f="note" maxlength="60" placeholder="وصف صغير (مثل: أوفر)" value="${esc(f.note||'')}">
   <div class="fg"><label>فتح العداد<small>دينار</small><input type="number" data-f="base" value="${f.base}" lang="en"></label><label>كل كيلو<small>دينار</small><input type="number" data-f="km" value="${f.per_km}" lang="en"></label>
   <label>كل دقيقة<small>دينار</small><input type="number" data-f="min" value="${f.per_min}" lang="en"></label><label>أقل أجرة<small>0 = بدون</small><input type="number" data-f="minf" value="${f.min_fare||0}" lang="en"></label></div>
   <div class="ex"></div></div>`).join('');
+ $('list').insertAdjacentHTML('beforeend',EX.length?`<div class="ec-box"><h3>➕ رسوم إضافية</h3><div class="hb-mut" style="margin-bottom:6px">تنضاف للأجرة إذا الزبون اختارها. شيل الصح حتى يختفي الخيار.</div>${EX.map(f=>`<div class="xr" data-c="${esc(f.code)}"><span>${esc(f.icon)}</span><input type="text" data-f="label" maxlength="40" value="${esc(f.label)}"><input type="number" data-f="base" value="${f.base}" lang="en"><em>د.ع</em><input type="checkbox" data-f="act" ${f.active?'checked':''}></div>`).join('')}</div>`:'');
  document.querySelectorAll('.fc').forEach(el=>{ex(el);el.querySelectorAll('input').forEach(i=>i.oninput=()=>{ex(el);if(i.dataset.f==='act')el.classList.toggle('off',!i.checked)})})}
 document.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>{K=b.dataset.k;document.querySelectorAll('.tb button').forEach(x=>x.classList.toggle('on',x===b));draw()});
 $('tk').oninput=$('tm').oninput=()=>document.querySelectorAll('.fc').forEach(ex);
-$('save').onclick=async()=>{try{for(const el of document.querySelectorAll('.fc')){const f=read(el);
+$('save').onclick=async()=>{try{for(const el of document.querySelectorAll('.xr')){await rpc('ha_admin_fare_save',{p_kind:K,p_code:el.dataset.c,p_base:+el.querySelector('[data-f=base]').value||0,p_km:null,p_min:null,p_min_fare:null,p_active:el.querySelector('[data-f=act]').checked,p_label:el.querySelector('[data-f=label]').value,p_note:null})}for(const el of document.querySelectorAll('.fc')){const f=read(el);
   await rpc('ha_admin_fare_save',{p_kind:K,p_code:el.dataset.c,p_base:f.base,p_km:f.per_km,p_min:f.per_min,p_min_fare:f.min_fare,p_active:el.querySelector('[data-f=act]').checked,p_label:el.querySelector('[data-f=label]').value,p_note:el.querySelector('[data-f=note]').value})}
   try{localStorage.removeItem('ha_fares_'+K)}catch(_){}toast('✅ انحفظت الأسعار');load()}catch(x){toast(err(x))}};
 async function load(){try{if(!await rpc('is_super_admin'))throw new Error('Not allowed');const {data,error}=await H.db.from('ha_transport_fares').select('*');if(error)throw error;ALL=data||[];$('app').hidden=false;draw()}catch(x){if(/allowed/i.test(x.message||''))$('denied').hidden=false;else toast(err(x))}}
