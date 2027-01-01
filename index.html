@@ -187,6 +187,7 @@ html body #haInv em{margin-inline-start:auto;font-style:normal;background:#f59e0
   <a href="ha-identity.html"><span>🪪</span>هويتي ورسائل الإدارة</a>
   <a href="rewards.html"><span>🏆</span>الجوائز والخصومات</a>
   <a href="invite.html"><span>🎁</span>ادعُ صديق واربح فلوس</a>
+  <a href="#" id="mLang"><span>🌐</span>اللغة <small id="mLangV" style="margin-inline-start:auto;opacity:.7;font-size:12px"></small></a>
   <div class="gt">الأقسام</div>
   <div class="dgrid">
     <a href="study.html"><span>🎓</span>الدراسة</a>
@@ -294,4 +295,19 @@ html body #haInv em{margin-inline-start:auto;font-style:normal;background:#f59e0
 <script src="ha-biz-home.js?v=20261231-2" defer></script>
 <script src="ha-notification-route.js?v=20261010-request-open1" defer></script>
 <script src="ha-notification-open.js?v=20261010-speed1" defer></script>
+<script>
+(function(){var K='ha_language_v1',N={ar:'العربية',ku:'کوردی',en:'English',iq:'العربية',fa:'فارسی'};
+ function cur(){try{return localStorage.getItem(K)||'ar'}catch(e){return 'ar'}}
+ var a=document.getElementById('mLang');if(!a)return;var v=document.getElementById('mLangV');if(v){v.textContent=N[cur()]||'';v.setAttribute('data-no-i18n','')}
+ a.addEventListener('click',function(e){e.preventDefault();var c=cur();if(c==='iq')c='ar';
+  var w=document.createElement('div');w.setAttribute('data-hm-keep','');w.setAttribute('data-no-i18n','');
+  w.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#0f172a88;display:flex;align-items:flex-end';
+  w.innerHTML='<div style="background:#fff;width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));direction:rtl;font-family:inherit">'
+   +'<b style="display:block;text-align:center;font-size:17px;margin-bottom:10px">🌐 اللغة • زمان • Language</b>'
+   +[['ar','العربية','🇮🇶'],['ku','کوردی','☀️'],['en','English','🇬🇧']].map(function(x){return '<button type="button" data-l="'+x[0]+'" style="display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:13px 14px;border-radius:14px;border:2px solid '+(x[0]===c?'#078a63':'#e2e8f0')+';background:'+(x[0]===c?'#ecfdf5':'#fff')+';font:800 16px inherit;color:#0f172a;cursor:pointer"><span style="font-size:22px">'+x[2]+'</span>'+x[1]+(x[0]===c?'<span style="margin-inline-start:auto;color:#078a63">✓</span>':'')+'</button>'}).join('')+'</div>';
+  document.body.appendChild(w);
+  w.addEventListener('click',function(ev){var b=ev.target.closest('[data-l]');if(b){try{localStorage.setItem(K,b.dataset.l)}catch(_){}location.reload();return}if(ev.target===w)w.remove()});
+ });
+})();
+</script>
 </body></html>

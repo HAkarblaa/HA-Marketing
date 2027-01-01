@@ -71,15 +71,10 @@ html[dir=ltr] .lg3 .f input{padding:0 14px 0 44px}html[dir=ltr] .lg3 .f span{rig
 </head>
 <body class="lg3">
 <section class="scr" id="welcome"><div class="in">
-  <div class="lang"><button type="button" data-l="ar">العربية</button><button type="button" data-l="en">English</button></div>
+  <div class="lang"><button type="button" data-l="ar">العربية</button><button type="button" data-l="ku">کوردی</button><button type="button" data-l="en">English</button></div>
   <div class="logo"><img src="ha-logo-transparent.png" alt="HA"></div>
   <h1>HA <b>Marketing</b></h1>
   <p class="tg">دراسة • ترفيه • تواصل — كلها بمكان واحد</p>
-  <div class="feat">
-    <div><img src="ha-home-study.webp" alt=""><b>الدراسة</b></div>
-    <div><img src="ha-home-fun.webp" alt=""><b>الترفيه</b></div>
-    <div><img src="ha-home-contact.webp" alt=""><b>تواصل معنا</b></div>
-  </div>
   <button class="bw w" type="button" id="goLogin">تسجيل الدخول</button>
   <a class="bw o" href="register.html" data-pick-lang>إنشاء حساب جديد</a>
   <button class="guest" type="button" data-guest>الدخول كضيف (الدراسة والترفيه)</button>
@@ -172,8 +167,8 @@ showPw.onclick=()=>{const t=password.type==='password';password.type=t?'text':'p
 const LKEY='ha_language_v1';
 function curLang(){try{return localStorage.getItem(LKEY)||'ar'}catch(e){return 'ar'}}
 function pickLang(){try{if(!localStorage.getItem(LKEY))localStorage.setItem(LKEY,'ar')}catch(e){}}
-function markLang(){const l=curLang();document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',(b.dataset.l==='en')===(l==='en')))}
-function loadI18n(){if(window.__haI18nLoaded)return;window.__haI18nRequested=true;const s=document.createElement('script');s.src='ha-i18n.js?v=20261008-all-sections1';document.head.appendChild(s)}
+function markLang(){const l=curLang();document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===(l==='iq'?'ar':l)))}
+function loadI18n(){if(window.__haI18nLoaded)return;window.__haI18nRequested=true;const s=document.createElement('script');s.src='ha-i18n.js?v=20270101-ku1';document.head.appendChild(s)}
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{
   try{localStorage.setItem(LKEY,b.dataset.l)}catch(e){}
   location.reload();

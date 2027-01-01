@@ -206,7 +206,7 @@
   try{var L=localStorage.getItem('ha_language_v1');if(!L||L==='ar')return;}catch(_e){}
   window.__haI18nRequested=true;
   var s=document.createElement('script');
-  s.src='ha-i18n.js?v=20261008-all-sections1';
+  s.src='ha-i18n.js?v=20270101-ku1';
   s.defer=true;
   document.head.appendChild(s);
 })();
