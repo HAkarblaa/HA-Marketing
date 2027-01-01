@@ -12435,6 +12435,7 @@ window.HA_PARTNER_BRIDGE={
  print:(html,title,mode)=>window.HABusinessPrint?.open(html,title,mode)
 };
 adminDemoSeedReturns();document.getElementById('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});document.getElementById('companyShort').textContent=state.company.name;render();bind();document.addEventListener('click',e=>{const b=e.target.closest('[data-export-action]');if(!b)return;const action=b.dataset.exportAction;if(action==='print')window.HABusinessPrint?.report('print');else if(action==='pdf')window.HABusinessPrint?.report('pdf');else window.HABusinessPrint?.report('share',action);});notifyOverdue();notifyProductExpiry();if(location.hostname==='appassets.androidplatform.net')save();setInterval(()=>{notifyOverdue();notifyProductExpiry();},60000);window.HA_WORKSPACE_CONTEXT=()=>({account:KEY,module:activeModuleType,owner:state});window.HA_APP_GO=go;window.HA_APP_FMT_TITLE=fmtTitle;window.HA_APP_PAGE=()=>page;window.HA_APP_MODULE_TYPE=activeModuleType;window.HA_APP_MODULE_PAGES=modulePages;
+window.HAStorePro={get data(){return processorData},ensure:processorEnsure,allowed:processorInvoiceReviewAllowed,reviews:processorInvoiceReviewRows,atomic:processorReturnAtomic,render:()=>render()};
 })();
 </script>
 <script>
@@ -15214,4 +15215,5 @@ body:has(#view.ha-market-sales) #invoiceReviewBanner{display:none!important}
 })();
 </script>
 <a id="hmBack" href="../index.html">↩ HA Marketing</a>
+<script src="./ha-app-orders.js?v=1"></script>
 </body></html>
