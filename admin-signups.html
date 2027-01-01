@@ -72,7 +72,7 @@ function card(r){
   if(r.status==='pending'){
     h+='<div class="cd"><span>'+(KIND==='login'?'كود الدخول':'كود التفعيل')+'</span><b>'+esc(r.code)+'</b></div>';
     if(r.attempts>=5)h+='<div class="warn">🔒 كتب الكود غلط 5 مرات. سوّيله كود جديد.</div>';
-    h+='<div class="acts" data-hm-keep><a class="key" target="_blank" rel="noopener" href="'+waLink(r.phone,codeMsg(r))+'" onclick="act(\''+RID(r)+'\',\'sent\',1)">💬 إرسال الكود واتساب</a>'
+    h+='<div class="acts" data-hm-keep><a class="key" target="_blank" rel="noopener" href="'+waLink(r.phone,codeMsg(r))+'" onclick="act(\''+RID(r)+'\',\'sent\',1)">💬 إرسال الكود واتساب</a><a class="call" href="sms:+'+esc(r.phone)+'?body='+encodeURIComponent(codeMsg(r))+'" onclick="act(\''+RID(r)+'\',\'sent\',1)">✉️ إرسال رسالة SMS</a>'
      +'<a class="call" href="tel:+'+esc(r.phone)+'">📞 اتصال</a><button type="button" onclick="copyCode(\''+RID(r)+'\',this)">📋 نسخ الرسالة</button>'
      +'<button class="ok" type="button" onclick="act(\''+RID(r)+'\',\'approve\')">'+(KIND==='login'?'✔️ سماح بدون كود':'✔️ تفعيل بدون كود')+'</button><button type="button" onclick="act(\''+RID(r)+'\',\'new_code\')">🔄 كود جديد</button>'
      +'<button class="no" type="button" style="grid-column:1/-1" onclick="act(\''+RID(r)+'\',\'reject\')">✖️ رفض</button></div>';
