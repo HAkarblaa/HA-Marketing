@@ -63,7 +63,7 @@ async function me(){const {data:{session}}=await db.auth.getSession();if(!sessio
 async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
 async function ai(prompt){const {data,error}=await db.functions.invoke('ai-assistant',{body:{message:prompt}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return String(data?.answer||'')}
 let LINK='';
-let CODE='';const msg=()=>'تعال جرّب تطبيق HA Marketing 🎓🎮 دراسة وألعاب ورسائل وخدمات بمكان واحد. نزّل التطبيق وسجّل وخذ 50 نقطة هدية:\n'+'https://play.google.com/store/apps/details?id=com.hamarketing.ap&referrer='+encodeURIComponent('ref='+CODE)+'\nأو من المتصفح: '+LINK;
+let CODE='';const msg=()=>'تعال جرّب تطبيق HA Marketing 🎓🎮 دراسة وألعاب ورسائل وخدمات بمكان واحد. نزّل التطبيق وسجّل وخذ 50 نقطة هدية:\n'+'https://play.google.com/store/apps/details?id=com.hamarketing.ap&referrer='+encodeURIComponent('ref='+CODE)+'\nكود الدعوة: '+CODE;
 const M=v=>Math.round(+v||0).toLocaleString('en-US');
 const MT={superkey:'سوبر كي',mastercard:'ماستر كارد',zaincash:'زين كاش',zain:'رصيد زين',asia:'رصيد آسيا'};
 const ST={credited:['s-ok','✅ +'],pending:['s-wait','⏳ ينتظر التفعيل'],rejected:['s-no','✖️ ما انحسب'],legacy:['s-old','دعوة قديمة']};
