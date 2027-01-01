@@ -16,6 +16,8 @@ export function startDailySummary() {
     if (h >= HOUR) await run('select public.ha_admin_daily_push()', 'daily summary');
     // أول كل شهر (أيام 1-5) بعد 10 الصبح: كشف حساب تلقائي لكل زبون عليه دين (الدالة تمنع التكرار)
     if (h >= 10) await run('select public.ha_biz_monthly_statements()', 'monthly statements');
+    // أول كل شهر: ملخص «حسابات HA» للأدمن الرئيسي + المصاريف الشهرية المتكررة
+    if (h >= 9) await run('select public.ha_fin_monthly_push()', 'finance month');
   };
   setInterval(tick, 5 * 60_000).unref();
   setTimeout(tick, 60_000).unref();
