@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نقاطي - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.hero{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;border-radius:20px;padding:16px;text-align:center;margin-bottom:10px}.hero b{display:block;font-size:32px}.hero small{opacity:.92;font-size:12.5px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px;text-align:center}.kp b{display:block;font-size:19px}.kp small{color:#64748b;font-size:11.5px;font-weight:700}
+.g{color:#065f46}.o{color:#b45309}.s{color:#64748b}
+.cd{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:13.5px}.cd:first-of-type{border:0}.cd .t{flex:1}
+.bar{height:7px;background:#f1f5f9;border-radius:9px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#078a63}
+.terms{font-size:13px;line-height:1.9;margin:0;padding-inline-start:20px;color:#334155}
+.sh{position:fixed;inset:0;background:#0f172a88;z-index:9999;display:flex;align-items:flex-end}.sh[hidden]{display:none}
+.sh .in{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+html body .mt button{border:1.5px solid #e2e8f0!important;background:#fff!important;color:#0f172a!important;border-radius:12px!important;padding:11px 6px!important;font:800 13.5px inherit!important;box-shadow:none!important}
+html body .mt button.on{border-color:#078a63!important;background:#ecfdf5!important;color:#065f46!important}
+.sh input{width:100%;box-sizing:border-box;height:46px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px;font:600 15px inherit;margin-top:6px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>💰 نقاطي</h1></header>
+<main class="ps-wrap"><div id="app"><div class="ec-empty">جاري التحميل…</div></div></main>
+<div class="sh" id="sh" hidden><div class="in"><b style="font-size:17px">💸 سحب فلوس</b><div class="hb-mut" style="margin-top:6px">كم نقطة تسحب؟</div><input id="wPts" type="number" inputmode="numeric"><div class="hb-mut" id="wAmt" style="margin-top:4px"></div>
+<div class="hb-mut" style="margin-top:10px">وين توصلك الفلوس؟</div><div class="mt" id="mt" data-hm-keep><button data-m="superkey">💳 سوبر كي</button><button data-m="mastercard">💳 ماستر كارد</button><button data-m="zaincash">📱 زين كاش</button><button data-m="zain">📶 رصيد زين</button><button data-m="asia" style="grid-column:1/-1">📶 رصيد آسيا</button></div>
+<input id="wAcc" placeholder="الرقم أو رقم البطاقة"><button class="ec-btn" id="wSend" type="button" data-hm-keep>إرسال الطلب</button><button class="ec-btn l" id="wX" type="button" data-hm-keep>إلغاء</button></div></div>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script src="ha-eclass.js?v=20270101-3"></script>
+<script>
+const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id),M=v=>Math.round(+v||0).toLocaleString('en-US');
+let D=null,METH='';const MT={superkey:'سوبر كي',mastercard:'ماستر كارد',zaincash:'زين كاش',zain:'رصيد زين',asia:'رصيد آسيا'};
+const val=p=>Math.floor(p*D.rate/D.per);
+function draw(){const s=D.state,ok=s.age_ok&&s.active_ok&&s.verified_ok,can=ok&&D.enabled&&s.ready>=D.min;
+ const G={activity:'📅 كل يوم',games:'🎮 الألعاب',invite:'🎁 الدعوات'};
+ $('app').innerHTML=`<div class="hero"><small>${esc(D.page_title)}</small><b>${M(s.total)}</b><small>كل ${M(D.per)} نقطة = ${M(D.rate)} دينار</small></div>
+ <div class="kp"><div><b class="g">${M(s.ready)}</b><small>🟢 ثابتة = ${M(val(s.ready))} د.ع</small></div><div><b class="o">${M(s.pending)}</b><small>⏳ تنتظر حتى تثبت${s.next?'<br>أقربها '+new Date(s.next).toLocaleDateString('en-GB'):''}</small></div><div><b class="s">${M(s.game)}</b><small>⭐ للألعاب بس</small></div><div><b class="s">${M(s.withdrawn)}</b><small>↗️ مسحوبة</small></div></div>
+ <div class="ec-box"><h3>الشروط</h3>
+  <div class="cd"><div class="t">عمر الحساب ${D.min_account_days} يوم<div class="bar"><i style="width:${Math.min(100,s.age/Math.max(1,D.min_account_days)*100)}%"></i></div></div><b class="${s.age_ok?'g':'o'}">${s.age_ok?'✅ ':''}${s.age} يوم</b></div>
+  <div class="cd"><div class="t">تفتح التطبيق ${D.min_active_days} يوم من آخر 30<div class="bar"><i style="width:${Math.min(100,s.active/Math.max(1,D.min_active_days)*100)}%"></i></div></div><b class="${s.active_ok?'g':'o'}">${s.active_ok?'✅ ':''}${s.active}/${D.min_active_days}</b></div>
+  <div class="cd"><div class="t">حساب مفعّل</div><b class="${s.verified_ok?'g':'o'}">${s.verified_ok?'✅':'❌'}</b></div>
+  <button class="ec-btn" id="wd" data-hm-keep ${can?'':'disabled style="background:#cbd5e1!important;color:#475569!important"'}>💸 ${can?'اسحب فلوسي':!D.enabled?'السحب متوقف هسة':!ok?'كمّل الشروط وتگدر تسحب':'أقل سحب '+M(D.min)+' نقطة ثابتة'}</button></div>
+ <div class="ps-h">شلون تجمع نقاط</div>`+['activity','games','invite'].map(g=>{const L=D.rules.filter(r=>r.grp===g);return L.length?`<div class="ec-box"><h3>${G[g]}</h3>`+L.map(r=>`<div class="ec-li"><span style="font-size:18px">${esc(r.icon)}</span><div class="t"><b>${esc(r.label)}</b><small>${r.cap?'لحد '+r.cap+' باليوم • ':''}${r.note?esc(r.note)+' • ':''}تثبت بعد ${r.days} يوم${r.cash?' • 💰 فلوس':' • ⭐ للألعاب بس'}</small></div><b class="g">${r.editable?'+'+r.points:''}</b></div>`).join('')+'</div>':''}).join('')
+ +(D.recent.length?'<div class="ps-h">آخر النقاط</div><div class="ec-box">'+D.recent.map(l=>`<div class="ec-li"><span>${esc(l.icon)}</span><div class="t">${esc(l.label)}<small>${new Date(l.at).toLocaleDateString('en-GB')} • ${!l.cash?'⭐ للألعاب':l.ready?'🟢 ثابتة':'⏳ تثبت '+new Date(l.matures).toLocaleDateString('en-GB')}</small></div><b class="${l.points<0?'o':'g'}">${l.points>0?'+':''}${l.points}</b></div>`).join('')+'</div>':'')
+ +`<div class="ps-h">📜 الشروط</div><div class="ec-box"><ol class="terms">${String(D.terms||'').split('\n').filter(x=>x.trim()).map(x=>'<li>'+esc(x)+'</li>').join('')}</ol></div><a class="ec-btn l" href="invite.html">🎁 ادعُ صديق واربح</a>`;
+ const w=$('wd');if(w&&can)w.onclick=()=>{$('wPts').value=s.ready;amt();$('sh').hidden=false}}
+function amt(){const p=Math.floor(+$('wPts').value||0);$('wAmt').textContent=p?'= '+M(val(p))+' د.ع':''}
+$('wPts').oninput=amt;$('wX').onclick=()=>$('sh').hidden=true;$('sh').onclick=e=>{if(e.target.id==='sh')$('sh').hidden=true};
+$('mt').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;METH=b.dataset.m;$('mt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('wAcc').placeholder=METH==='superkey'||METH==='mastercard'?'رقم البطاقة':'رقم '+MT[METH]+' (07…)'};
+$('wSend').onclick=async()=>{const p=Math.floor(+$('wPts').value||0),acc=$('wAcc').value.trim();if(!METH)return toast('اختار وين توصلك الفلوس');if(acc.length<4)return toast('اكتب الرقم');
+ $('wSend').disabled=true;try{const r=await rpc('ha_ref_payout_request',{p_points:p,p_method:METH,p_account:acc});$('sh').hidden=true;toast('✅ انرسل الطلب: '+M(r.amount)+' د.ع');load()}catch(x){toast(err(x))}$('wSend').disabled=false};
+async function load(){try{D=await rpc('ha_my_points');draw()}catch(x){$('app').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
+(async()=>{if(!await H.me())return;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>النقاط والفلوس - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px;text-align:center}.kp b{display:block;font-size:18px;color:#065f46}.kp small{color:#64748b;font-size:11.5px;font-weight:700}
+.rw{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:13px}.rw:first-of-type{border:0}.rw .t{flex:1;min-width:0}.rw small{display:block;color:#64748b;font-size:11px}
+.rw input[type=number]{width:54px;height:34px;border:1px solid #cbd5e1;border-radius:9px;text-align:center;font:700 13px inherit;padding:0}
+.rw input[type=checkbox]{width:20px;height:20px}
+.hd{display:flex;gap:6px;font-size:10.5px;color:#64748b;font-weight:800;padding:0 0 4px}.hd .t{flex:1}.hd span{width:54px;text-align:center}
+.st label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;padding:6px 0}
+.st input[type=number]{width:90px;height:36px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:700 14px inherit}
+.st textarea,.st input[type=text]{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font:600 13.5px inherit;margin-top:4px}
+.st textarea{min-height:150px;line-height:1.8}
+.pv{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px;font-size:12.5px;line-height:1.8;white-space:pre-wrap}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>💰 النقاط والفلوس</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+ <div class="kp" id="kp"></div>
+ <a class="ec-btn l" href="admin-ref-payouts.html" style="margin:0 0 10px">💸 طلبات السحب</a>
+ <div class="ec-tabs" id="tabs" data-hm-keep><button data-t="price" class="on">💵 السعر والشروط</button><button data-t="rules">⚙️ الأنشطة</button><button data-t="text">✍️ الكتابة</button></div>
+ <div id="body"></div>
+</div>
+</main>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script src="ha-eclass.js?v=20270101-3"></script>
+<script>
+const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id),M=v=>Math.round(+v||0).toLocaleString('en-US');
+let D=null,T='price';
+const GR={activity:'📅 الأنشطة اليومية',games:'🎮 الألعاب',invite:'🎁 الدعوات',system:'🗂️ أخرى'};
+function kp(){const s=D.stats;$('kp').innerHTML=`<div><b>${M(s.cash_points)}</b><small>نقاط فلوس عند الناس</small></div><div><b>${M(s.value)}</b><small>تسوى (د.ع)</small></div><div><b>${M(s.ready)}</b><small>🟢 ثابتة (${M(s.ready_value)} د.ع)</small></div><div><b>${s.pending_payouts}</b><small>طلبات سحب • دفعت ${M(s.paid)}</small></div>`}
+function price(){const s=D.settings;$('body').innerHTML=`<div class="ec-box st"><h3>💵 السعر والسحب</h3>
+ <label>كل <input type="number" id="per" value="${s.rate_per}"> نقطة</label><label>تسوى (دينار) <input type="number" id="rate" value="${s.rate}"></label>
+ <label>أقل سحب (نقطة) <input type="number" id="min" value="${s.min_withdraw}"></label><label>السحب شغال <input type="checkbox" id="en" ${s.enabled?'checked':''} style="width:22px;height:22px"></label></div>
+ <div class="ec-box st"><h3>⏳ شروط السحب</h3>
+ <label>عمر الحساب أقل شي (يوم) <input type="number" id="age" value="${s.min_account_days}"></label>
+ <label>يفتح التطبيق أقل شي (يوم من آخر 30) <input type="number" id="act" value="${s.min_active_days}"></label>
+ <label>الحساب مفعّل بالكود <input type="checkbox" id="ver" ${s.require_verified?'checked':''} style="width:22px;height:22px"></label>
+ <div class="hb-mut">وكل نشاط إله «كم يوم حتى تثبت» بتبويب الأنشطة.</div></div>
+ <button class="ec-btn" id="save" data-hm-keep>حفظ</button>`;
+ $('save').onclick=()=>saveS({rate:+$('rate').value,rate_per:+$('per').value,min_withdraw:+$('min').value,enabled:$('en').checked,min_account_days:+$('age').value,min_active_days:+$('act').value,require_verified:$('ver').checked})}
+function rules(){const R=D.rules;let h='<div class="hb-mut" style="margin-bottom:8px">نقاط = كل مرة • حد = باليوم (فارغ = بدون) • يثبت = بعد كم يوم تصير جاهزة للسحب • 💰 = تتحول فلوس. النقاط 0 = طافي.</div>';
+ ['activity','games','invite','system'].forEach(g=>{const L=R.filter(r=>r.grp===g&&r.key!=='other');if(!L.length)return;
+  h+=`<div class="ec-box"><h3>${GR[g]}</h3><div class="hd"><span class="t"></span><span>نقاط</span><span>حد</span><span>يثبت</span><span style="width:24px">💰</span></div>`+L.map(r=>`<div class="rw" data-k="${r.key}"><span style="font-size:18px">${esc(r.icon)}</span><div class="t">${esc(r.label)}${r.note?'<small>'+esc(r.note)+'</small>':''}</div>
+   ${r.editable?`<input type="number" data-f="p" value="${r.points}" min="0"><input type="number" data-f="c" value="${r.daily_cap??''}" min="0" placeholder="∞">`:'<span style="width:54px;text-align:center;font-size:11px;color:#64748b">حسب اللعبة</span><span style="width:54px"></span>'}
+   <input type="number" data-f="d" value="${r.confirm_days}" min="0" max="365"><input type="checkbox" data-f="m" ${r.cash?'checked':''}></div>`).join('')+'</div>'});
+ $('body').innerHTML=h+'<button class="ec-btn" id="saveR" data-hm-keep>حفظ الأنشطة</button>';
+ $('saveR').onclick=async()=>{const b=$('saveR');b.disabled=true;try{for(const row of document.querySelectorAll('.rw[data-k]')){const g=f=>row.querySelector('[data-f='+f+']');
+   await rpc('ha_admin_points_rule',{p_key:row.dataset.k,p_points:g('p')?+g('p').value:null,p_cap:g('c')?(g('c').value===''?0:+g('c').value):null,p_days:+g('d').value,p_cash:g('m').checked,p_label:null})}
+   toast('✅ انحفظت');await load()}catch(x){toast(err(x))}b.disabled=false}}
+function text(){const s=D.settings;$('body').innerHTML=`<div class="ec-box st"><h3>✍️ الكتابة اللي يشوفها الناس</h3>
+ <div class="hb-mut">تگدر تكتب: <b>{rate}</b> السعر • <b>{per}</b> عدد النقاط • <b>{min}</b> أقل سحب • <b>{invite}</b> نقاط الدعوة • <b>{days}</b> عمر الحساب • <b>{active}</b> أيام النشاط — وتتبدل وحدها بالأرقام.</div>
+ <label style="display:block">عنوان مربع الواجهة<input type="text" id="ht" maxlength="80" value="${esc(s.home_title)}"></label>
+ <label style="display:block">نص مربع الواجهة<input type="text" id="hx" maxlength="200" value="${esc(s.home_text)}"></label>
+ <label style="display:block">عنوان صفحة النقاط<input type="text" id="pt" maxlength="120" value="${esc(s.page_title)}"></label>
+ <label style="display:block">الشروط (كل سطر شرط)<textarea id="tr" maxlength="3000">${esc(s.terms)}</textarea></label></div>
+ <div class="ec-box"><h3>👀 شكلها هسة</h3><div class="pv" id="pv"></div></div><button class="ec-btn" id="saveT" data-hm-keep>حفظ الكتابة</button>`;
+ const fill=t=>String(t).replaceAll('{rate}',s.rate).replaceAll('{per}',s.rate_per).replaceAll('{min}',s.min_withdraw).replaceAll('{days}',s.min_account_days).replaceAll('{active}',s.min_active_days).replaceAll('{invite}',(D.rules.find(r=>r.key==='invite_signup')||{}).points||0);
+ const pv=()=>{$('pv').textContent='🎁 '+fill($('ht').value)+'\n'+fill($('hx').value)+'\n\n'+fill($('pt').value)+'\n'+fill($('tr').value).split('\n').map((l,i)=>(i+1)+'. '+l).join('\n')};pv();
+ ['ht','hx','pt','tr'].forEach(i=>$(i).oninput=pv);
+ $('saveT').onclick=()=>saveS({home_title:$('ht').value,home_text:$('hx').value,page_title:$('pt').value,terms:$('tr').value})}
+async function saveS(p){try{await rpc('ha_admin_points_settings',{p});toast('✅ انحفظ');await load()}catch(x){toast(err(x))}}
+function draw(){kp();({price,rules,text})[T]()}
+async function load(){try{D=await rpc('ha_admin_points_get');$('app').hidden=false;draw()}catch(x){if(/allowed/i.test(x.message))$('denied').hidden=false;else toast(err(x))}}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;T=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+(async()=>{if(!await H.me())return;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

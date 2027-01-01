@@ -34,7 +34,7 @@ html body .save{display:block;width:100%;margin-top:8px;border:0!important;borde
 </style>
 </head>
 <body class="ps">
-<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>💸 سحب الدعوات</h1></header>
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>💸 طلبات سحب النقاط</h1></header>
 <main class="ps-wrap">
 <div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
 <div id="app" hidden>
@@ -64,8 +64,7 @@ function card(r){
 async function load(){try{D=await rpc('ha_admin_ref_payouts',{p_status:S});$('app').hidden=false;
   $('kPend').textContent=D.counts.pending;$('kPaid').textContent=M(D.counts.paid_sum);
   $('list').innerHTML=D.rows.length?D.rows.map(card).join(''):'<div class="empty">'+(S==='pending'?'🎉 ماكو طلبات تنتظر':'📭 ماكو شي')+'</div>';
-  const st=D.settings;$('set').innerHTML=`<b>⚙️ إعدادات الدعوات</b><label>نقاط كل دعوة<input type="number" id="sPer" value="${st.per_invite}"></label><label>كل 1000 نقطة = (د.ع)<input type="number" id="sRate" value="${st.iqd_per_1000}"></label><label>أقل سحب (نقطة)<input type="number" id="sMin" value="${st.min_points}"></label><label>السحب شغال<input type="checkbox" id="sOn" ${st.enabled?'checked':''} style="width:20px;height:20px"></label><button class="save" id="sSave" data-hm-keep>حفظ</button>`;
-  $('sSave').onclick=async()=>{try{await rpc('ha_admin_ref_settings',{p_per_invite:+$('sPer').value||0,p_rate:+$('sRate').value||0,p_min:+$('sMin').value||0,p_enabled:$('sOn').checked});toast('✅ انحفظت')}catch(e){toast(err(e))}};
+  $('set').innerHTML='<a class="ec-btn l" href="admin-points.html" style="display:block;text-align:center;padding:11px;border-radius:12px;background:#e8f5ef;color:#065f46;font-weight:800;text-decoration:none">💰 السعر والشروط والكتابة ← النقاط والفلوس</a>';
  }catch(e){if(/allowed/i.test(e.message)){$('denied').hidden=false}else{$('app').hidden=false;$('list').innerHTML='<div class="empty">'+esc(err(e))+'</div>'}}}
 async function review(uid){const box=$('iv'+uid);box.innerHTML='<div class="s">جاري…</div>';try{const L=await rpc('ha_admin_ref_invitees',{p_user:uid});
   L.sort((a,b)=>(b.shared?1:0)-(a.shared?1:0));box.innerHTML=L.length?L.map(i=>`<div class="iv"><div>${i.shared?'⚠️ ':''}${esc(i.name)}<small>${i.phone?esc(ph(i.phone))+' • ':''}${i.status==='credited'?'✅ محسوب':i.status==='pending'?'⏳ ما فعّل':'✖️ مرفوض'}${i.shared?' • نفس الجهاز':''}</small></div>${i.status==='rejected'?`<button class="back" data-back="${i.invitee}" data-u="${uid}">رجّعه</button>`:`<button data-no="${i.invitee}" data-u="${uid}">ما ينحسب</button>`}</div>`).join(''):'<div class="s">ماكو أصدقاء</div>'}catch(e){box.innerHTML='<div class="s">'+esc(err(e))+'</div>'}}
