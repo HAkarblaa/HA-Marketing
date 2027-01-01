@@ -26,7 +26,7 @@ create table if not exists public.ha_edu_subjects (
   icon text not null default '📘',
   sort int not null default 0,
   active boolean not null default true,
-  book_material uuid,               -- study_materials.id
+  book_material text,               -- study_materials.id (نص حتى يمشي ويا أي نوع)
   book_name text,
   created_at timestamptz not null default now()
 );
@@ -268,9 +268,9 @@ end $$;
 grant execute on function public.ha_admin_edu_subject_delete(bigint) to authenticated;
 
 -- كتاب المادة: ينضاف لمكتبة الكتب (study_materials) ويطلع بملفات كل صف مال المادة
-create or replace function public.ha_admin_edu_subject_book(p_subject bigint, p_file_url text, p_title text) returns uuid
+create or replace function public.ha_admin_edu_subject_book(p_subject bigint, p_file_url text, p_title text) returns text
 language plpgsql security definer set search_path = public, pg_temp as $$
-declare s public.ha_edu_subjects; st text; gr text; br text; k text; nm text; pid bigint; mid uuid; cur bigint;
+declare s public.ha_edu_subjects; st text; gr text; br text; k text; nm text; pid bigint; mid text; cur bigint;
 begin
   if not public.ha_edu_is_admin() then raise exception 'Not allowed'; end if;
   select * into s from public.ha_edu_subjects where id = p_subject;
@@ -283,11 +283,11 @@ begin
     cur := pid;
   end loop;
   if s.book_material is not null then
-    update public.study_materials set is_active = false where id = s.book_material;
+    update public.study_materials set is_active = false where id::text = s.book_material;
   end if;
   insert into public.study_materials(stage, grade, branch_name, subject, title, material_type, file_url, is_active)
     values (st, gr, br, s.name, coalesce(nullif(btrim(p_title), ''), 'كتاب ' || s.name), 'book', p_file_url, true)
-    returning id into mid;
+    returning id::text into mid;
   update public.ha_edu_subjects set book_material = mid, book_name = coalesce(nullif(btrim(p_title), ''), 'كتاب ' || s.name) where id = p_subject;
   return mid;
 end $$;
@@ -604,7 +604,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
     )
     or exists (
       select 1 from public.study_materials m
-      join public.ha_edu_subjects s on s.book_material = m.id
+      join public.ha_edu_subjects s on s.book_material = m.id::text
       join public.ha_eclasses e on e.subject_id = s.id
       where m.file_url like '%/study-materials/' || p_name
         and (e.teacher_id = auth.uid() or exists (select 1 from public.ha_eclass_members x where x.class_id = e.id and x.user_id = auth.uid() and x.status = 'active'))
