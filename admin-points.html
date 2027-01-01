@@ -21,6 +21,7 @@
 .st input[type=number]{width:90px;height:36px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:700 14px inherit}
 .st textarea,.st input[type=text]{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font:600 13.5px inherit;margin-top:4px}
 .st textarea{min-height:150px;line-height:1.8}
+.vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;padding:2px 0 10px 0;border-bottom:1px dashed #e2e8f0;margin-bottom:4px}.vals label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#475569;font-weight:700}.vals input{height:34px;border:1px solid #cbd5e1;border-radius:9px;text-align:center;font:700 13px inherit}
 .pv{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px;font-size:12.5px;line-height:1.8;white-space:pre-wrap}
 </style>
 </head>
@@ -55,11 +56,13 @@ function price(){const s=D.settings;$('body').innerHTML=`<div class="ec-box st">
 function rules(){const R=D.rules;let h='<div class="hb-mut" style="margin-bottom:8px">نقاط = كل مرة • حد = باليوم (فارغ = بدون) • يثبت = بعد كم يوم تصير جاهزة للسحب • 💰 = تتحول فلوس. النقاط 0 = طافي.</div>';
  ['activity','games','invite','system'].forEach(g=>{const L=R.filter(r=>r.grp===g&&r.key!=='other');if(!L.length)return;
   h+=`<div class="ec-box"><h3>${GR[g]}</h3><div class="hd"><span class="t"></span><span>نقاط</span><span>حد</span><span>يثبت</span><span style="width:24px">💰</span></div>`+L.map(r=>`<div class="rw" data-k="${r.key}"><span style="font-size:18px">${esc(r.icon)}</span><div class="t">${esc(r.label)}${r.note?'<small>'+esc(r.note)+'</small>':''}</div>
-   ${r.editable?`<input type="number" data-f="p" value="${r.points}" min="0"><input type="number" data-f="c" value="${r.daily_cap??''}" min="0" placeholder="∞">`:'<span style="width:54px;text-align:center;font-size:11px;color:#64748b">حسب اللعبة</span><span style="width:54px"></span>'}
-   <input type="number" data-f="d" value="${r.confirm_days}" min="0" max="365"><input type="checkbox" data-f="m" ${r.cash?'checked':''}></div>`).join('')+'</div>'});
+   ${r.editable?`<input type="number" data-f="p" value="${r.points}" min="0"><input type="number" data-f="c" value="${r.daily_cap??''}" min="0" placeholder="∞">`:`<span style="width:108px;text-align:center;font-size:11px;color:#64748b">${r.vals?'النقاط تحت ↓':'—'}</span>`}
+   <input type="number" data-f="d" value="${r.confirm_days}" min="0" max="365"><input type="checkbox" data-f="m" ${r.cash?'checked':''}></div>`
+   +(r.vals&&r.vals.length?`<div class="vals" data-v="${r.key}">${r.vals.map((v,i)=>`<label>${esc((r.val_labels||[])[i]||('قيمة '+(i+1)))}<input type="number" min="0" value="${v}"></label>`).join('')}</div>`:'')).join('')+'</div>'});
  $('body').innerHTML=h+'<button class="ec-btn" id="saveR" data-hm-keep>حفظ الأنشطة</button>';
  $('saveR').onclick=async()=>{const b=$('saveR');b.disabled=true;try{for(const row of document.querySelectorAll('.rw[data-k]')){const g=f=>row.querySelector('[data-f='+f+']');
-   await rpc('ha_admin_points_rule',{p_key:row.dataset.k,p_points:g('p')?+g('p').value:null,p_cap:g('c')?(g('c').value===''?0:+g('c').value):null,p_days:+g('d').value,p_cash:g('m').checked,p_label:null})}
+   await rpc('ha_admin_points_rule',{p_key:row.dataset.k,p_points:g('p')?+g('p').value:null,p_cap:g('c')?(g('c').value===''?0:+g('c').value):null,p_days:+g('d').value,p_cash:g('m').checked,p_label:null})
+   for(const v of document.querySelectorAll('.vals[data-v]')){await rpc('ha_admin_points_vals',{p_key:v.dataset.v,p_vals:[...v.querySelectorAll('input')].map(i=>Math.max(0,Math.round(+i.value||0)))})}}
    toast('✅ انحفظت');await load()}catch(x){toast(err(x))}b.disabled=false}}
 function text(){const s=D.settings;$('body').innerHTML=`<div class="ec-box st"><h3>✍️ الكتابة اللي يشوفها الناس</h3>
  <div class="hb-mut">تگدر تكتب: <b>{rate}</b> السعر • <b>{per}</b> عدد النقاط • <b>{min}</b> أقل سحب • <b>{invite}</b> نقاط الدعوة • <b>{days}</b> عمر الحساب • <b>{active}</b> أيام النشاط — وتتبدل وحدها بالأرقام.</div>
@@ -77,6 +80,7 @@ function draw(){kp();({price,rules,text})[T]()}
 async function load(){try{D=await rpc('ha_admin_points_get');$('app').hidden=false;draw()}catch(x){if(/allowed/i.test(x.message))$('denied').hidden=false;else toast(err(x))}}
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;T=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
 (async()=>{if(!await H.me())return;load()})();
+new MutationObserver(()=>document.querySelectorAll('input[type=number]:not([lang])').forEach(i=>i.setAttribute('lang','en'))).observe(document.body,{childList:true,subtree:true});
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>
