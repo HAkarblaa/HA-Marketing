@@ -53,13 +53,20 @@ function price(){const s=D.settings;$('body').innerHTML=`<div class="ec-box st">
  <label>يفتح التطبيق أقل شي (يوم من آخر 30) <input type="number" id="act" value="${s.min_active_days}"></label>
  <label>الحساب مفعّل بالكود <input type="checkbox" id="ver" ${s.require_verified?'checked':''} style="width:22px;height:22px"></label>
  <div class="hb-mut">وكل نشاط إله «كم يوم حتى تثبت» بتبويب الأنشطة.</div></div>
+ <div class="ec-box st"><h3>🛡️ قواعد السحب</h3>
+ <label>نسبة على كل سحب (ربحك) % <input type="number" id="wf" value="${+s.withdraw_fee_pct||0}" step="0.5"></label>
+ <label>أكثر شي بالأسبوع (دينار، 0 = بدون) <input type="number" id="wmx" value="${s.weekly_max??100000}"></label>
+ <label>السحب بس لنفس رقم الحساب <input type="checkbox" id="wsp" ${s.same_phone!==false?'checked':''} style="width:22px;height:22px"></label>
+ <label>فلوس كروت الشحن تنسحب <input type="checkbox" id="wcw" ${s.code_withdrawable!==false?'checked':''} style="width:22px;height:22px"></label>
+ <label>تنسحب بعد (يوم) <input type="number" id="wcd" value="${s.code_unlock_days??1}"></label>
+ <div class="hb-mut">الكارت ينصرف فوراً، واللي ما انصرف منه يصير قابل للسحب بعد هالمدة. نفس الرقم = زين كاش، سوبر كي، رصيد زين وآسيا.</div></div>
  <div class="ec-box st"><h3>🛠️ صديق صار سائق / مقدّم خدمة / صاحب متجر</h3>
  <div class="hb-mut">مكافأتك ما توصل إلا لما صديقك يستمر ويشتغل.</div>
  <label>يستخدم التطبيق أقل شي (يوم) <input type="number" id="wd" value="${s.work_days??7}"></label>
  <label>ينجز أقل شي (طلب) <input type="number" id="wj" value="${s.work_jobs??3}"></label>
  <label>نقاط «كل طلب ينجزه» لمدة (يوم) <input type="number" id="wjd" value="${s.work_job_days??90}"></label></div>
  <button class="ec-btn" id="save" data-hm-keep>حفظ</button>`;
- $('save').onclick=async()=>{try{await rpc('ha_admin_points_work',{p_days:+$('wd').value,p_jobs:+$('wj').value,p_job_days:+$('wjd').value})}catch(x){}saveS({rate:+$('rate').value,rate_per:+$('per').value,min_withdraw:+$('min').value,enabled:$('en').checked,min_account_days:+$('age').value,min_active_days:+$('act').value,require_verified:$('ver').checked})}}
+ $('save').onclick=async()=>{try{await rpc('ha_admin_withdraw_rules',{p_fee:+$('wf').value||0,p_weekly:Math.round(+$('wmx').value||0),p_same_phone:$('wsp').checked,p_code_days:Math.round(+$('wcd').value||0),p_code_withdrawable:$('wcw').checked})}catch(x){}try{await rpc('ha_admin_points_work',{p_days:+$('wd').value,p_jobs:+$('wj').value,p_job_days:+$('wjd').value})}catch(x){}saveS({rate:+$('rate').value,rate_per:+$('per').value,min_withdraw:+$('min').value,enabled:$('en').checked,min_account_days:+$('age').value,min_active_days:+$('act').value,require_verified:$('ver').checked})}}
 function fillW(t){const s=D.settings||{};return String(t||'').replaceAll('{wdays}',s.work_days??7).replaceAll('{wjobs}',s.work_jobs??3).replaceAll('{wjobdays}',s.work_job_days??90)}
 function rules(){const R=D.rules;let h='<div class="hb-mut" style="margin-bottom:8px">دينار = كل مرة (⭐ للألعاب إذا 💰 طافي) • حد = باليوم (فارغ = بدون) • يثبت = بعد كم يوم تصير جاهزة للسحب • 💰 = تتحول فلوس. النقاط 0 = طافي.</div>';
  ['activity','games','invite','system'].forEach(g=>{const L=R.filter(r=>r.grp===g&&r.key!=='other');if(!L.length)return;

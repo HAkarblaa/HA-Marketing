@@ -57,10 +57,11 @@ const MT={superkey:'💳 سوبر كي',mastercard:'💳 ماستر / فيزا',
 let S='pending',D=null;
 function card(r){
  let h=`<div class="rq" id="r${r.id}"><div class="t"><div><b>${esc(r.name)}</b><div class="s">${r.phone?esc(ph(r.phone))+' • ':''}${new Date(r.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><b class="a">${M(r.amount)} د.ع</b></div>
- <div class="s">${MT[r.method]||r.method}: <span class="acc">${esc(r.account)}</span><br>${M(r.points)} نقطة • ${r.invites} صديق فعّلوا${r.rejected?' • '+r.rejected+' مرفوض':''}${r.status==='pending'?' • الرصيد بعد الطلب '+M(r.balance):''}${r.note?'<br>📝 '+esc(r.note):''}</div>`;
+ <div class="s">${MT[r.method]||r.method}: <span class="acc">${esc(r.account)}</span><br>${r.fee?'نسبة السحب '+M(r.fee)+' د.ع • ':''}<a href="#" data-src="${r.user_id}" style="color:#047857;font-weight:800">📊 منين فلوسه</a> • ${r.invites} صديق فعّلوا${r.rejected?' • '+r.rejected+' مرفوض':''}${r.status==='pending'?' • الرصيد بعد الطلب '+M(r.balance):''}${r.note?'<br>📝 '+esc(r.note):''}</div>`;
  if(+r.shared>0)h+=`<div class="warn">⚠️ ${r.shared} من أصدقاءه على نفس الجهاز وياه أو ويا بعض. راجعهم قبل الدفع.</div>`;
  if(r.status==='pending')h+=`<div class="acts" data-hm-keep><button class="ok" data-paid="${r.id}">✔️ دفعت</button><button data-rev="${r.user_id}">🔍 راجع الأصدقاء</button><button class="no" data-rej="${r.id}" style="grid-column:1/-1">✖️ رفض الطلب</button></div><div id="iv${r.user_id}"></div>`;
  return h+'</div>'}
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-src]');if(!a)return;e.preventDefault();try{const d=await rpc('ha_admin_money_sources',{p_user:a.dataset.src});const L=['🎟️ كروت شحن: '+M(d.codes),'🎁 هدايا محفظة: '+M(d.gifts),'🚕🛍️ من شغل (زبائن): '+M(d.jobs),'↗️ تحويلات وصلته: '+M(d.transfers_in),'🛒 صرف بالتطبيق: '+M(d.spent),'💸 سحب قبل: '+M(d.paid_out),'— الأرباح —'].concat((d.earn||[]).filter(x=>x.amount>0).map(x=>x.icon+' '+x.label+': '+M(x.amount)));alert(L.join('\n'))}catch(x){alert(x.message)}});
 async function load(){try{D=await rpc('ha_admin_ref_payouts',{p_status:S});$('app').hidden=false;
   $('kPend').textContent=D.counts.pending;$('kPaid').textContent=M(D.counts.paid_sum);
   $('list').innerHTML=D.rows.length?D.rows.map(card).join(''):'<div class="empty">'+(S==='pending'?'🎉 ماكو طلبات تنتظر':'📭 ماكو شي')+'</div>';

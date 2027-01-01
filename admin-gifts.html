@@ -36,7 +36,7 @@ html body .tb button.on,html body .ds button.on{border-color:#078a63!important;b
  <div class="qk" data-hm-keep><button data-a="500">500</button><button data-a="1000">1,000</button><button data-a="2000">2,000</button><button data-a="5000">5,000</button><button data-a="10000">10,000</button></div>
  <label>وين توصل</label>
  <div class="ds" data-hm-keep><button data-d="earnings" class="on">💰 فلوسه<small>تنسحب أو تنرسل</small></button><button data-d="wallet">💳 محفظته<small>يدفع بيها فوراً</small></button></div>
- <div id="dBox"><label>تصير جاهزة للسحب بعد (يوم)<input id="days" type="number" inputmode="numeric" lang="en" value="0"></label><div class="hb-mut">0 = جاهزة فوراً</div></div>
+ <div id="uBox" hidden><label>تصير قابلة للسحب بعد (يوم)<input id="ud" type="number" inputmode="numeric" lang="en" placeholder="فارغ = ما تنسحب، تنصرف بس"></label></div><div id="dBox"><label>تصير جاهزة للسحب بعد (يوم)<input id="days" type="number" inputmode="numeric" lang="en" value="0"></label><div class="hb-mut">0 = جاهزة فوراً</div></div>
  <label>العنوان<input id="ttl" maxlength="80" value="هدية من HA 🎁"></label>
  <label>رسالة (اختياري)<textarea id="note" maxlength="300" placeholder="مثلاً: مبروك، فزت بمسابقة الأسبوع"></textarea></label>
  <div class="pv" id="pv">…</div>
@@ -56,16 +56,16 @@ $('gov').innerHTML='<option value="">اختار المحافظة</option>'+GOVS.
 const args=()=>W==='one'?{p_user:$('usr').value.trim(),p_audience:null,p_value:null}:{p_user:null,p_audience:$('aud').value,p_value:$('aud').value==='gov'?$('gov').value:null};
 function pv(){const a=Math.round(+$('amt').value||0),d=Math.max(0,Math.round(+$('days').value||0));
  if(CNT==null){$('pv').textContent='…';return}if(!CNT){$('pv').textContent=W==='one'?'ما لگينا هذا الحساب':'ماكو أحد بهاي الفئة';return}
- $('pv').innerHTML=`${W==='one'?'👤 '+esc(NAME||'')+'<br>':'👥 '+M(CNT)+' شخص<br>'}💵 ${M(a)} دينار لكل واحد${CNT>1?' • المجموع <b>'+M(a*CNT)+'</b> دينار':''}<br>${DST==='wallet'?'💳 توصل لمحفظته فوراً':d?'💰 لفلوسه، تصير جاهزة بعد '+d+' يوم':'💰 لفلوسه، جاهزة فوراً'}`}
+ $('pv').innerHTML=`${W==='one'?'👤 '+esc(NAME||'')+'<br>':'👥 '+M(CNT)+' شخص<br>'}💵 ${M(a)} دينار لكل واحد${CNT>1?' • المجموع <b>'+M(a*CNT)+'</b> دينار':''}<br>${DST==='wallet'?'💳 توصل لمحفظته فوراً'+($('ud').value!==''?'، وتصير قابلة للسحب بعد '+(+$('ud').value)+' يوم':'، وما تنسحب'):d?'💰 لفلوسه، تصير جاهزة بعد '+d+' يوم':'💰 لفلوسه، جاهزة فوراً'}`}
 async function count(){clearTimeout(tm);tm=setTimeout(async()=>{const a=args();if(W==='one'&&!a.p_user){CNT=null;pv();return}if(a.p_audience==='gov'&&!a.p_value){CNT=null;pv();return}
  try{const r=await rpc('ha_admin_gift_preview',a);CNT=r.count;NAME=r.name}catch(x){CNT=null;toast(err(x))}pv()},350)}
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{W=b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b));$('wOne').hidden=W!=='one';$('wMany').hidden=W==='one';CNT=null;count()});
-document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{DST=b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',x===b));$('dBox').hidden=DST==='wallet';pv()});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{DST=b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',x===b));$('dBox').hidden=DST==='wallet';$('uBox').hidden=DST!=='wallet';pv()});
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{$('amt').value=b.dataset.a;pv()});
-$('aud').onchange=()=>{$('gov').hidden=$('aud').value!=='gov';count()};$('gov').onchange=count;$('usr').oninput=count;$('amt').oninput=pv;$('days').oninput=pv;
+$('aud').onchange=()=>{$('gov').hidden=$('aud').value!=='gov';count()};$('gov').onchange=count;$('usr').oninput=count;$('amt').oninput=pv;$('days').oninput=pv;$('ud').oninput=pv;
 $('send').onclick=async()=>{const a=Math.round(+$('amt').value||0);if(a<250)return toast('أقل مبلغ 250 دينار');if(!CNT)return toast(W==='one'?'اكتب معرّف أو رقم صحيح':'اختار فئة بيها ناس');
  if(!confirm('ترسل '+M(a)+' دينار لـ '+(W==='one'?(NAME||'هذا الشخص'):M(CNT)+' شخص')+(CNT>1?' (المجموع '+M(a*CNT)+' دينار)':'')+'؟'))return;$('send').disabled=true;
- try{const r=await rpc('ha_admin_gift_send',Object.assign(args(),{p_amount:a,p_dest:DST,p_days:Math.max(0,Math.round(+$('days').value||0)),p_title:$('ttl').value,p_note:$('note').value}));
+ try{const r=await rpc('ha_admin_gift_send2',Object.assign(args(),{p_unlock:DST==='wallet'&&$('ud').value!==''?Math.max(0,Math.round(+$('ud').value)):null,p_amount:a,p_dest:DST,p_days:Math.max(0,Math.round(+$('days').value||0)),p_title:$('ttl').value,p_note:$('note').value}));
   toast('✅ انرسلت لـ '+M(r.count)+' شخص');$('note').value='';hist()}catch(x){toast(err(x))}$('send').disabled=false};
 async function hist(){try{const L=await rpc('ha_admin_gifts_list');$('hist').innerHTML=L&&L.length?L.map(g=>`<div class="hi"><div class="t"><b>${esc(g.title)}</b><small>${g.audience==='user'?'👤 '+esc(g.name||''):'👥 '+esc(AL[g.audience]||g.audience)+(g.value?' • '+esc(g.value):'')} • ${g.dest==='wallet'?'💳 محفظة':'💰 فلوس'+(g.days?' بعد '+g.days+' يوم':'')} • ${new Date(g.at).toLocaleDateString('en-GB')}</small></div><div class="m">${M(g.total)} د.ع<small>${M(g.count)} × ${M(g.amount)}</small></div></div>`).join(''):'<div class="hb-mut" style="text-align:center;padding:12px">بعد ما انرسلت هدايا</div>'}catch(x){}}
 (async()=>{if(!await H.me())return;try{if(!await rpc('is_super_admin'))throw new Error('Not allowed');$('app').hidden=false;pv();hist()}catch(x){$('denied').hidden=false}})();
