@@ -1108,7 +1108,7 @@ html[data-ha-theme="light"] .extra-address-confirm{color:#fff!important}
 <div id="tripSheet">
   <div class="trip-sheet-title">تفاصيل الرحلة</div>
   <div id="vehicleStep" style="display:none">
-    <div class="vehicle-title">اختر نوع السيارة</div>
+    <div class="vehicle-title">اختر نوع السيارة أو التكتك</div>
 
     <div class="type selected" data-name="اقتصادي" data-base="1000" data-km="500" data-min="20">
       <div class="vehicle">🚕</div>
@@ -1125,6 +1125,12 @@ html[data-ha-theme="light"] .extra-address-confirm{color:#fff!important}
     <div class="type" data-name="VIP" data-base="2500" data-km="900" data-min="35">
       <div class="vehicle">🚘</div>
       <div class="info"><b>VIP</b><small>مميز</small></div>
+      <div class="price">—</div>
+    </div>
+
+    <div class="type" data-name="تكتك" data-dispatch="tuktuk" data-base="750" data-km="400" data-min="15">
+      <div class="vehicle">🛺</div>
+      <div class="info"><b>تكتك</b><small>أرخص للمشاوير القريبة</small></div>
       <div class="price">—</div>
     </div>
   </div>
@@ -2047,8 +2053,8 @@ order.onclick=async()=>{
     pickup:{lat:start.lat,lng:start.lng},
     destination:{lat:end.lat,lng:end.lng},
     vehicleType:selected.dataset.name,
-    serviceType:'taxi',
-    dispatchType:'taxi',
+    serviceType:selected.dataset.dispatch==='tuktuk'?'tuktuk':'taxi',
+    dispatchType:selected.dataset.dispatch||'taxi',
     price:Number(selected.dataset.price),
     distanceKm:Number(routeKm||0),
     tripMinutes:Number(routeMin||0),
