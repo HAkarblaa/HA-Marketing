@@ -102,7 +102,11 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
     'html body #haStudyCat a.sc-big{display:flex;align-items:center;gap:12px;border-radius:18px;padding:13px 14px;color:#fff!important;text-decoration:none;margin-bottom:8px;box-shadow:0 8px 20px #0f172a1a}' +
     '#haStudyCat a.sc-big i{font-style:normal;font-size:32px}#haStudyCat a.sc-big b{display:block;font-size:15.5px;color:#fff!important}#haStudyCat a.sc-big small{display:block;font-size:12px;opacity:.93;color:#fff!important}' +
     '#haStudyCat a.sc-big em{margin-inline-start:auto;font-style:normal;background:#ffffff30;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;white-space:nowrap}' +
-    '#haStudyCat .sc-hide{display:none!important}';
+    '#haStudyCat .sc-hide{display:none!important}'+
+    'html body #haStudyCat .sc-pick{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:2px dashed #38bdf8!important;background:#f0f9ff!important;border-radius:16px!important;padding:12px!important;margin-bottom:10px;color:#0c4a6e!important;font:800 13.5px inherit!important;text-align:start;box-shadow:none!important}'+
+    '#haStudyCat .sc-pick i{font-style:normal;font-size:28px}#haStudyCat .sc-pick small{display:block;font-weight:600;font-size:11.5px;color:#0369a1}#haStudyCat .sc-pick em{margin-inline-start:auto;font-style:normal;background:#0284c7;color:#fff;border-radius:99px;padding:6px 12px;font-size:12px}'+
+    '.sc-sheet{position:fixed;inset:0;background:#0f172a88;z-index:2147483600;display:flex;align-items:flex-end}.sc-sheet .in{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto;direction:rtl}'+
+    '.sc-sheet .r{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}html body .sc-sheet .r button{border:1px solid #e2e8f0!important;background:#fff!important;color:#334155!important;border-radius:99px!important;padding:8px 13px!important;font:800 13px inherit!important;box-shadow:none!important}html body .sc-sheet .r button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}';
   document.head.appendChild(css);
   var AI = !!window.HA_AI_ENABLED;
   var MINE = [['study-mine.html', '🎒', 'دراستي حسب صفي', 'كتب • ملازم • وزاري حسب صفك', 'linear-gradient(135deg,#0ea5e9,#0369a1)', 'صفي دراستي'],
@@ -121,7 +125,8 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
     var box = document.getElementById('haStudyCat'); if (!box) return;
     var mine = MINE.map(function (t, i) { var s = t.slice(); if (i === 0 && C.grade) s[3] = C.grade + ' • كتب، ملازم، وزاري'; if (i === 1 && C.classes) s[3] = C.classes + ' صف' + (C.unread ? ' • 📢 ' + C.unread + ' تبليغ جديد' : ''); return big(s, i === 1 && C.unread ? '📢 ' + C.unread : ''); }).join('');
     var src = F === 'src' ? SRC.map(function (t) { return big(t, cnt(t[6])); }).join('') : '<div class="sc-g3">' + SRC.map(function (t) { return tile([t[0], t[1], t[2], t[5]], 'src'); }).join('') + '</div>';
-    box.querySelector('[data-s=mine] .sc-b').innerHTML = mine;
+    var noLeaf = !(+localStorage.getItem('ha_my_leaf')) && !!tok();
+    box.querySelector('[data-s=mine] .sc-b').innerHTML = (noLeaf ? '<button type="button" class="sc-pick" data-pick><i>🎒</i><span>اختار صفك مرة وحدة<small>حتى تطلعلك الكتب والملازم والوزاري حسب صفك</small></span><em>اختار ←</em></button>' : '') + mine;
     box.querySelector('[data-s=src] .sc-b').innerHTML = src;
     box.querySelector('[data-s=src] h3 small').textContent = C.grade ? 'حسب صفك: ' + C.grade : 'حسب صفك';
     box.querySelector('[data-s=tools] .sc-b').innerHTML = '<div class="sc-g3">' + TOOLS.map(function (t) { return tile([t[0], t[1], t[2], t[3], t[4]]); }).join('') + '</div>';
@@ -141,8 +146,34 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
       '<div class="sc-sec" data-s="tools"><h3>🛠️ أدوات الدراسة</h3><div class="sc-b"></div></div>';
     grid.insertAdjacentElement('afterend', box); grid.style.setProperty('display', 'none', 'important');
     box.querySelector('.sc-chips').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; F = b.dataset.f; box.querySelectorAll('.sc-chips button').forEach(function (x) { x.classList.toggle('on', x === b); }); render(); });
+    box.addEventListener('click', function (e) { if (e.target.closest('[data-pick]')) { e.preventDefault(); pick(); } });
     var s = document.getElementById('haSearch'); if (s) s.addEventListener('input', search);
     render(); counts(); return true;
+  }
+  function pick() {
+    rpc('ha_edu_tree').then(function (T) {
+      if (!T || !T.nodes) return;
+      var sel = { stage: null, grade: null, branch: null }, w = document.createElement('div'); w.className = 'sc-sheet'; w.setAttribute('data-hm-keep', ''); document.body.appendChild(w);
+      function kids(p, k) { return T.nodes.filter(function (n) { return n.parent === p && (!k || n.kind === k); }); }
+      function row(list, cur, key) { return list.length ? '<div class="r" data-k="' + key + '">' + list.map(function (n) { return '<button type="button" data-id="' + n.id + '" class="' + (n.id === cur ? 'on' : '') + '">' + esc(n.icon) + ' ' + esc(n.name) + '</button>'; }).join('') + '</div>' : ''; }
+      function leaf() { return sel.branch || (sel.grade && !kids(sel.grade, 'branch').length ? sel.grade : null); }
+      function draw() {
+        var L = leaf();
+        w.innerHTML = '<div class="in"><b style="display:block;text-align:center;font-size:17px">🎒 شنو صفك؟</b><div style="text-align:center;color:#64748b;font-size:12.5px;margin-top:4px">تختاره مرة وحدة، وتگدر تغيّره بعدين من «دراستي»</div>' +
+          row(kids(null, 'stage'), sel.stage, 'stage') + (sel.stage ? row(kids(sel.stage, 'grade'), sel.grade, 'grade') : '') + (sel.grade ? row(kids(sel.grade, 'branch'), sel.branch, 'branch') : '') +
+          '<button type="button" data-save>' + (L ? 'حفظ صفي' : 'كمّل الاختيار') + '</button></div>';
+        var sv = w.querySelector('[data-save]'), st = { display: 'block', width: '100%', 'margin-top': '10px', border: '0', 'border-radius': '12px', padding: '12px', 'font-weight': '800', 'font-size': '14.5px', background: L ? '#078a63' : '#cbd5e1', color: '#fff' };
+        Object.keys(st).forEach(function (k) { sv.style.setProperty(k, st[k], 'important'); });
+        w.querySelectorAll('.r button.on').forEach(function (b) { b.style.setProperty('background', '#078a63', 'important'); b.style.setProperty('color', '#fff', 'important'); b.style.setProperty('border-color', '#078a63', 'important'); });
+      }
+      w.addEventListener('click', function (e) {
+        if (e.target === w) return w.remove();
+        var b = e.target.closest('[data-id]');
+        if (b) { var k = b.parentNode.dataset.k, id = +b.dataset.id; sel[k] = id; if (k === 'stage') { sel.grade = null; sel.branch = null; } if (k === 'grade') sel.branch = null; draw(); return; }
+        if (e.target.closest('[data-save]') && leaf()) { try { localStorage.setItem('ha_my_leaf', String(leaf())); } catch (x) {} w.remove(); C = {}; render(); counts(); }
+      });
+      draw();
+    });
   }
   function tok() { try { var a = JSON.parse(localStorage.getItem('ha-marketing-auth') || 'null'); return a && a.access_token && !(a.user && a.user.is_anonymous) ? a.access_token : null; } catch (e) { return null; } }
   function rpc(n, b) { var t = tok(); return fetch(URL_ + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
