@@ -19,6 +19,7 @@
  <div class="ec-row2" data-hm-keep><button class="ec-btn" id="bCode" type="button">🔑 عندي كود</button><button class="ec-btn l" id="bScan" type="button">📷 امسح الباركود</button></div>
  <a class="ec-btn o" id="bAdmin" href="admin-edu.html" hidden>🛠️ المراحل والمواد (أدمن)</a>
  <div id="mine" style="margin-top:12px"><div class="ec-empty">جاري التحميل…</div></div>
+ <div id="forMe"></div>
  <div class="ps-h" style="margin-top:6px">🔎 دوّر على صفك</div>
  <div class="ec-chips" id="cStage" data-hm-keep></div>
  <div class="ec-chips" id="cGrade" data-hm-keep></div>
@@ -65,7 +66,19 @@ function mine(){const m=M,h=[];
 async function load(){try{[T,M]=await Promise.all([rpc('ha_edu_tree'),rpc('ha_eclass_mine')]);$('bAdmin').hidden=!T.admin;mine();
   const qs=+new URLSearchParams(location.search).get('s'),sub=qs&&T.subjects.find(x=>x.id===qs);
   if(sub){let n=T.nodes.find(x=>x.id===sub.node);while(n){sel[n.kind]=n.id;n=T.nodes.find(x=>x.id===n.parent)}paint();openSub(sub.id);setTimeout(()=>$('sc'+sub.id)?.scrollIntoView({block:'center'}),300);return}
+  const L=await E.syncLeaf();const ln=L&&T.nodes.find(x=>x.id===+L);
+  if(ln){let n=ln;while(n){sel[n.kind]=n.id;n=T.nodes.find(x=>x.id===n.parent)}forMe(+L)}
   paint()}catch(x){$('mine').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
+async function forMe(L){const box=$('forMe'),subs=T.subjects.filter(x=>x.node===L&&x.classes>0),n=T.nodes.find(x=>x.id===L),p=n&&T.nodes.find(x=>x.id===n.parent);
+  const gname=n?(n.kind==='branch'&&p?p.name+' '+n.name:n.name):'';
+  if(!subs.length){box.innerHTML=`<div class="ec-box" style="text-align:center"><b>🎒 ${esc(gname)}</b><div class="hb-mut" style="margin-top:4px">بعد ماكو صفوف إلكترونية لصفك. إذا عندك كود من المدرس اكتبه فوك.</div></div>`;return}
+  const mineIds=new Set([...(M.learning||[]),...(M.teaching||[])].map(c=>c.id));
+  const lists=await Promise.all(subs.map(s=>rpc('ha_eclass_browse',{p_subject:s.id}).catch(()=>[])));
+  const rows=[];lists.forEach((L2,i)=>L2.forEach(c=>{if(!mineIds.has(c.id))rows.push(Object.assign({sub:subs[i]},c))}));
+  if(!rows.length){box.innerHTML='';return}
+  box.innerHTML=`<div class="ps-h">🎒 صفوف صفك — ${esc(gname)}</div>`+rows.slice(0,12).map(c=>`<div class="ec-card"><span class="i">${esc(c.sub.icon)}</span><span class="t"><b>${esc(c.sub.name)} — ${esc(c.title)}</b><small>👨‍🏫 ${esc(c.teacher)} • ${c.students} طالب</small></span>${c.my==='pending'?'<span class="ec-pill w">⏳ ينتظر</span>':`<button class="ec-x g" data-req="${c.id}" data-hm-keep>${c.mode==='open'?'انضم':'طلب انضمام'}</button>`}</div>`).join('')
+   +(rows.length>12?'<div class="hb-mut" style="text-align:center">وصفوف ثانية تحت حسب المادة 👇</div>':'');
+  box.onclick=async e=>{const r=e.target.closest('[data-req]');if(!r)return;r.disabled=true;try{const x=await rpc('ha_eclass_request',{p_id:+r.dataset.req});toast(x.status==='student'?'✅ انضميت':'✅ انبعث الطلب للمدرس');load()}catch(x){toast(err(x));r.disabled=false}}}
 $('bCode').onclick=()=>E.codeSheet();$('bScan').onclick=()=>E.scan();
 (async()=>{if(!await H.me())return;const c=new URLSearchParams(location.search).get('code');if(c)E.codeSheet(c);load()})();
 </script>
