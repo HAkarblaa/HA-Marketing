@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حسابات HA - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.seg{display:flex;gap:5px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+html body .seg button{flex:1 0 auto;border:1px solid #e2e8f0!important;background:#fff!important;color:#334155!important;border-radius:999px!important;padding:7px 12px!important;font:800 12.5px inherit!important;box-shadow:none!important;white-space:nowrap}
+html body .seg button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+.hero{background:linear-gradient(135deg,#078a63,#0b6b50);color:#fff;border-radius:20px;padding:16px;text-align:center;margin-bottom:10px}
+.hero small{opacity:.9;font-size:12.5px;font-weight:700}.hero b{display:block;font-size:30px;margin:2px 0}.hero .ch{font-size:12.5px;opacity:.95}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px}.kp b{display:block;font-size:17px}.kp small{color:#64748b;font-size:11.5px;font-weight:700}
+.g{color:#047857}.r{color:#b91c1c}.o{color:#c2410c}
+.box{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:10px}.box h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #f1f5f9;font-size:13.5px}.row:first-of-type{border-top:0}.row .t{flex:1;min-width:0}.row small{display:block;color:#64748b;font-size:11.5px}.row b{white-space:nowrap}
+.pb{height:6px;background:#f1f5f9;border-radius:9px;margin-top:4px;overflow:hidden}.pb i{display:block;height:100%;background:#10b981;border-radius:9px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px}.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;align-items:stretch}
+.chart i{display:block;border-radius:5px 5px 0 0;min-height:2px}.chart .in{background:#10b981}.chart .ex{background:#f87171}.chart small{font-size:10px;color:#64748b;text-align:center}
+.warn{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.7;margin-top:8px}
+.danger{background:#fef2f2;border-color:#fecaca}
+.f input,.f select{width:100%;box-sizing:border-box;height:44px;border:1px solid #cbd5e1;border-radius:12px;padding:0 10px;font:600 14px inherit;margin-top:6px;background:#fff}
+.f .two{display:flex;gap:6px}
+html body .btn2{display:block;width:100%;border:0!important;border-radius:12px!important;padding:11px!important;font:800 14px inherit!important;background:#078a63!important;color:#fff!important;margin-top:8px;text-align:center;text-decoration:none;box-shadow:none!important}
+html body .btn2.l{background:#e8f5ef!important;color:#065f46!important}html body .btn2.s{display:inline-block;width:auto;padding:6px 10px!important;font-size:12px!important;margin:0}
+html body .x{border:0!important;background:#f1f5f9!important;color:#64748b!important;border-radius:8px!important;padding:4px 8px!important;font-size:12px!important;box-shadow:none!important}
+.empty{text-align:center;color:#64748b;padding:14px;font-size:13px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>📊 حسابات HA</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+ <div class="seg" id="per" data-hm-keep><button data-p="day">اليوم</button><button data-p="week">أسبوع</button><button data-p="month" class="on">هذا الشهر</button><button data-p="prev_month">الشهر اللي فات</button><button data-p="year">هذي السنة</button></div>
+ <div class="seg" id="tabs" data-hm-keep><button data-t="sum" class="on">📊 الملخص</button><button data-t="in">💰 الدخل</button><button data-t="ex">🧾 المصاريف</button><button data-t="due">📒 إلنا وعلينا</button><button data-t="rep">📤 التقارير</button></div>
+ <div id="body"><div class="empty">جاري التحميل…</div></div>
+</div>
+</main>
+<div class="ps-toast" id="toast" hidden></div>
+<script>
+const db=supabase.createClient('https://marketing.hakrb.cc','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ha-marketing-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=v=>Math.round(+v||0).toLocaleString('en-US');
+const ph=p=>{p=String(p||'');return p.startsWith('964')?'0'+p.slice(3):p.startsWith('98')?'0'+p.slice(2):p};
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const err=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
+async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
+const EXC={server:'🖥️ السيرفر والدومين',ads_paid:'📣 إعلانات ممولة',salary:'👷 رواتب',prizes:'🎁 جوائز ورصيد مجاني',fees:'🏦 رسوم (جوجل، تحويل)',other:'📦 أخرى'};
+const INC={ads:'📺 إعلانات جوجل',sponsor:'🤝 رعاية وإعلانات مباشرة',other:'💵 دخل ثاني'};
+const PER={day:'اليوم',week:'آخر 7 أيام',month:'هذا الشهر',prev_month:'الشهر اللي فات',year:'هذي السنة'};
+let P='month',T='sum',D=null;
+function src(){const s=D.sources;return [['🚕','عمولة التكسي والتوصيل',+s.ride,'تنحسب وحدها من الرحلات'],['🎟️','الباقات والأكواد',+s.plans,'حسب سعر الباقة × الأكواد المستعملة'],['💸','عمولة تحويلات المحفظة',+s.transfer,'تنحسب وحدها'],['🔋','شحن رصيد الصلاحيات',+s.recharge,'أكواد الشحن القديمة'],['✍️','دخل تكتبه بيدك',+s.manual,'إعلانات جوجل، رعاية…']]}
+function sum(){const inc=+D.income,ex=+D.expense,net=+D.net,pn=+D.prev_net,ch=pn?Math.round((net-pn)/Math.abs(pn)*100):null,box=(+D.cash.cash)+(+D.cash.zaincash)+(+D.cash.other),mx=Math.max(1,...D.months.map(m=>Math.max(+m.in,+m.ex)));
+ return `<div class="hero"><small>الربح الصافي — ${PER[P]}</small><b>${M(net)} د.ع</b><div class="ch">${ch==null?'':(ch>=0?'▲ ':'▼ ')+Math.abs(ch)+'% عن الفترة اللي قبلها'}</div></div>
+  <div class="kp"><div><b class="g">${M(inc)}</b><small>الداخل</small></div><div><b class="r">${M(ex)}</b><small>المصاريف</small></div><div><b>${M(D.wallets)}</b><small>فلوس الناس بالمحافظ (${D.wallet_count})</small></div><div><b class="o">${M(D.dues_total)}</b><small>إلنا بذمة السواق</small></div></div>
+  ${box<+D.wallets?`<div class="warn danger">⚠️ الصندوق (${M(box)}) أقل من أرصدة الناس بالمحافظ (${M(D.wallets)}). إذا الكل طلبوا يسحبون ما يكفي.</div>`:''}
+  <div class="box"><h3>📈 آخر 6 شهور</h3><div class="chart">${D.months.map(m=>`<div><i class="in" style="height:${Math.round(+m.in/mx*95)}px" title="${M(m.in)}"></i><i class="ex" style="height:${Math.round(+m.ex/mx*95)}px" title="${M(m.ex)}"></i><small>${m.m}</small></div>`).join('')}</div><div class="row" style="border:0;font-size:12px;color:#64748b">🟩 الداخل  🟥 المصاريف</div></div>
+  <div class="box"><h3>💰 مصادر الدخل</h3>${src().map(s=>`<div class="row"><span>${s[0]}</span><div class="t">${s[1]}<div class="pb"><i style="width:${inc?Math.round(s[2]/inc*100):0}%"></i></div></div><b>${M(s[2])}</b></div>`).join('')}</div>`}
+function incTab(){const tops=D.top_drivers||[],man=D.entries.filter(e=>e.kind==='income');
+ return `<div class="box"><h3>💰 الداخل من التطبيق</h3>${src().slice(0,4).map(s=>`<div class="row"><span>${s[0]}</span><div class="t">${s[1]}<small>${s[3]}</small></div><b class="g">${M(s[2])}</b></div>`).join('')}</div>
+  <div class="box"><h3>🎟️ أسعار الباقات (لـ 30 يوم)</h3><div class="hb-mut" style="color:#64748b;font-size:12px">حتى ينحسب دخل الأكواد. الكود لـ 90 يوم ينحسب 3 أضعاف.</div>${D.plan_prices.map(p=>`<div class="row"><span>${esc(p.icon)}</span><div class="t">${esc(p.label)}</div><input data-price="${esc(p.kind)}" type="number" min="0" step="500" value="${+p.price||0}" style="width:110px;height:36px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:700 13px inherit"></div>`).join('')}<button class="btn2 l" id="savePrices">حفظ الأسعار</button></div>
+  <div class="box"><h3>🚕 أكثر السواق عمولة — ${PER[P]}</h3>${tops.length?tops.map(d=>`<div class="row"><span>👨</span><div class="t">${esc(d.name||'سائق')}<small>${d.rides} رحلة</small></div><b>${M(d.commission)}</b></div>`).join(''):'<div class="empty">ماكو عمولات بهاي الفترة</div>'}</div>
+  <div class="box f"><h3>✍️ دخل تكتبه بيدك</h3><select id="iCat">${Object.entries(INC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="iTitle" placeholder="الوصف (مثلاً: أرباح AdMob شهر 12)"><div class="two"><input id="iAmt" type="number" inputmode="numeric" placeholder="المبلغ د.ع"><input id="iDate" type="date"></div><label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;font-weight:700"><input id="iRec" type="checkbox" style="width:18px;height:18px;margin:0">يتكرر كل شهر</label><button class="btn2" id="addInc">حفظ</button>
+  ${man.length?'<div style="margin-top:10px">'+man.map(e=>row(e)).join('')+'</div>':''}</div>`}
+function row(e){return `<div class="row"><div class="t">${esc(e.title)}<small>${(e.kind==='income'?INC:EXC)[e.category]||e.category} • ${esc(e.on_date)}${e.recurring_of?' • 🔁 شهري':''}</small></div><b class="${e.kind==='income'?'g':'r'}">${M(e.amount)}</b><button class="x" data-del="${e.id}" data-hm-keep>✕</button></div>`}
+function exTab(){const ex=D.entries.filter(e=>e.kind==='expense'),cats=D.expense_by_cat||{},tp=(D.templates||[]).filter(t=>t.kind==='expense');
+ return `<div class="box f"><h3>➕ مصروف جديد</h3><select id="eCat">${Object.entries(EXC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="eTitle" placeholder="شنو (مثلاً: سيرفر Contabo، إعلان انستغرام)"><div class="two"><input id="eAmt" type="number" inputmode="numeric" placeholder="المبلغ د.ع"><input id="eDate" type="date"></div><label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;font-weight:700"><input id="eRec" type="checkbox" style="width:18px;height:18px;margin:0">🔁 يتكرر كل شهر (ينضاف وحده)</label><button class="btn2" id="addEx">حفظ</button></div>
+  ${Object.keys(cats).length?`<div class="box"><h3>📂 حسب النوع — ${PER[P]}</h3>${Object.entries(cats).map(([k,v])=>`<div class="row"><div class="t">${EXC[k]||k}</div><b class="r">${M(v)}</b></div>`).join('')}</div>`:''}
+  <div class="box"><h3>🧾 المصاريف — ${PER[P]}</h3>${ex.length?ex.map(row).join(''):'<div class="empty">ماكو مصاريف بهاي الفترة</div>'}</div>
+  ${tp.length?`<div class="box"><h3>🔁 المصاريف الشهرية</h3>${tp.map(t=>`<div class="row"><div class="t">${esc(t.title)}<small>${EXC[t.category]||''} • من ${esc(t.on_date)}${t.stopped?' • ⏸️ واقف':''}</small></div><b class="r">${M(t.amount)}</b><button class="x" data-stop="${t.id}" data-on="${t.stopped?0:1}" data-hm-keep>${t.stopped?'▶️ رجّع':'⏸️ وقّف'}</button></div>`).join('')}</div>`:''}`}
+function dueTab(){const c=D.cash,box=(+c.cash)+(+c.zaincash)+(+c.other),dues=D.dues||[];
+ return `<div class="box"><h3>🟠 إلنا بذمة السواق (عمولات رحلات كاش)</h3>${dues.length?dues.map(d=>`<div class="row"><span>🚕</span><div class="t">${esc(d.name||'سائق')}<small>${d.rides} رحلة كاش${d.phone?' • '+esc(ph(d.phone)):''}${+d.owed>=50000?' • ⚠️ تراكمت':''}</small></div><b class="o">${M(d.owed)}</b><button class="btn2 s" data-col="${d.id}" data-owed="${d.owed}" data-hm-keep>استلمت</button></div>`).join('')+'<button class="btn2 l" id="remind">🔔 ذكّرهم كلهم</button>':'<div class="empty">✅ محد عليه عمولات</div>'}
+  <div style="color:#64748b;font-size:11.5px;margin-top:6px">العمولة تنحسب على كل رحلة انتهت وما انْدفعت من المحفظة (لأن الدفع بالمحفظة يقطع العمولة وحده).</div></div>
+  <div class="box"><h3>🔵 علينا للناس</h3><div class="row"><span>💳</span><div class="t">أرصدة المحافظ<small>${D.wallet_count} محفظة بيها رصيد</small></div><b>${M(D.wallets)}</b></div><div class="warn">⚠️ هاي فلوس الناس مو ربحك. لازم تبقى موجودة عندك حتى إذا أحد طلب يسحب رصيده.</div></div>
+  <div class="box f"><h3>🏦 الصندوق (شگد عندك فعلاً)</h3><div class="row"><span>💵</span><div class="t">كاش</div><input id="cCash" type="number" value="${+c.cash}" style="width:130px;height:38px;margin:0;text-align:center"></div><div class="row"><span>📱</span><div class="t">زين كاش / آسيا حوالة</div><input id="cZain" type="number" value="${+c.zaincash}" style="width:130px;height:38px;margin:0;text-align:center"></div><div class="row"><span>🏦</span><div class="t">بنك / ثاني</div><input id="cOther" type="number" value="${+c.other}" style="width:130px;height:38px;margin:0;text-align:center"></div>
+  <div class="row"><div class="t"><b>المجموع</b><small>آخر تحديث ${new Date(c.updated_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div><b class="${box<+D.wallets?'r':'g'}">${M(box)}</b></div>${box<+D.wallets?'<div class="warn danger">⚠️ الصندوق أقل من أرصدة الناس</div>':''}<button class="btn2" id="saveCash">حفظ الصندوق</button></div>`}
+function repTab(){return `<div class="box"><h3>📅 تقرير — ${PER[P]} (${esc(D.from)} ← ${esc(D.to)})</h3><div class="row"><span>💰</span><div class="t">الداخل</div><b class="g">${M(D.income)}</b></div><div class="row"><span>🧾</span><div class="t">المصاريف</div><b class="r">${M(D.expense)}</b></div><div class="row"><span>✅</span><div class="t"><b>الصافي</b></div><b class="g">${M(D.net)}</b></div>
+  <button class="btn2" id="pdf">📄 تنزيل PDF / طباعة</button><button class="btn2 l" id="csv">📊 تنزيل Excel</button></div>
+  <div class="box"><h3>🔔 التنبيهات التلقائية</h3><div style="font-size:13px;line-height:1.9;color:#334155">• أول كل شهر يوصلك ملخص الشهر اللي فات بالإشعارات<br>• إذا الصندوق أقل من أرصدة الناس يطلعلك تحذير هنا وبالإشعار<br>• السواق اللي تراكمت عليهم عمولات يطلعون بـ «إلنا وعلينا»</div></div>
+  <div class="box"><h3>🔒 الحماية</h3><div style="font-size:13px;color:#334155;line-height:1.8">الصفحة للأدمن الرئيسي بس، وتنطلب رمز الأدمن، وكل إضافة أو تعديل ينكتب بسجل الأدمنية.</div></div>`}
+function lines(){const L=[['البيان','المبلغ']];src().forEach(s=>L.push([s[1],s[2]]));L.push(['— مجموع الداخل',D.income]);D.entries.filter(e=>e.kind==='expense').forEach(e=>L.push(['مصروف: '+e.title+' ('+e.on_date+')',-e.amount]));L.push(['— مجموع المصاريف',-D.expense]);L.push(['— الصافي',D.net]);L.push(['أرصدة الناس بالمحافظ',D.wallets]);L.push(['إلنا بذمة السواق',D.dues_total]);return L}
+function paint(){const b=$('body');b.innerHTML=T==='sum'?sum():T==='in'?incTab():T==='ex'?exTab():T==='due'?dueTab():repTab();
+ const today=new Date().toISOString().slice(0,10);['iDate','eDate'].forEach(i=>{if($(i))$(i).value=today});
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('addInc',()=>add('income','i'));on('addEx',()=>add('expense','e'));
+ on('savePrices',async()=>{try{for(const i of document.querySelectorAll('[data-price]'))await rpc('ha_fin_set_price',{p_kind:i.dataset.price,p_price:+i.value||0});toast('✅ انحفظت الأسعار');load()}catch(e){toast(err(e))}});
+ on('saveCash',async()=>{try{await rpc('ha_fin_set_cash',{p_cash:+$('cCash').value||0,p_zaincash:+$('cZain').value||0,p_other:+$('cOther').value||0});toast('✅ انحفظ الصندوق');load()}catch(e){toast(err(e))}});
+ on('remind',async()=>{try{const n=await rpc('ha_fin_remind_dues');toast(n?'✅ وصل تذكير لـ '+n+' سائق':'ذكّرتهم اليوم')}catch(e){toast(err(e))}});
+ on('csv',()=>{const csv='\ufeff'+lines().map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='HA-accounts-'+D.from+'.csv';a.click()});
+ on('pdf',()=>{const h='<html dir="rtl"><head><meta charset="utf-8"><title>حسابات HA</title><style>body{font-family:Tahoma;padding:24px}h1{color:#065f46}table{width:100%;border-collapse:collapse}td{border:1px solid #cbd5e1;padding:7px}td:last-child{text-align:left;font-weight:bold}</style></head><body><h1>📊 حسابات HA</h1><div>'+PER[P]+' ('+D.from+' ← '+D.to+')</div><br><table>'+lines().slice(1).map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+M(r[1])+'</td></tr>').join('')+'</table></body></html>';
+   if(window.HAAndroid&&typeof HAAndroid.printHtml==='function')return HAAndroid.printHtml(h,'حسابات HA');const w=window.open('','_blank');if(!w)return toast('اسمح بفتح النوافذ');w.document.write(h+'<script>setTimeout(function(){print()},400)<\/script>');w.document.close()});
+ b.querySelectorAll('[data-del]').forEach(x=>x.onclick=async()=>{if(!confirm('تحذف هذا القيد؟'))return;try{await rpc('ha_fin_delete',{p_id:+x.dataset.del});load()}catch(e){toast(err(e))}});
+ b.querySelectorAll('[data-stop]').forEach(x=>x.onclick=async()=>{try{await rpc('ha_fin_stop_recurring',{p_id:+x.dataset.stop,p_stop:x.dataset.on==='1'});load()}catch(e){toast(err(e))}});
+ b.querySelectorAll('[data-col]').forEach(x=>x.onclick=async()=>{const v=Math.round(+(prompt('شگد استلمت؟ (عليه '+M(x.dataset.owed)+')',x.dataset.owed)||0));if(!v)return;try{const left=await rpc('ha_fin_collect',{p_driver:x.dataset.col,p_amount:v,p_note:null});toast('✅ انسجل. الباقي عليه '+M(left));load()}catch(e){toast(err(e))}});}
+async function add(kind,p){const t=$(p+'Title').value.trim(),a=Math.round(+$(p+'Amt').value||0);if(!t||!a)return toast('اكتب الوصف والمبلغ');
+ try{await rpc('ha_fin_add',{p_kind:kind,p_title:t,p_amount:a,p_category:$(p+'Cat').value,p_date:$(p+'Date').value||null,p_recurring:$(p+'Rec').checked,p_note:null});toast('✅ انحفظ');load()}catch(e){toast(err(e))}}
+async function load(){try{D=await rpc('ha_fin_summary',{p_period:P});$('app').hidden=false;paint()}catch(e){if(/allowed/i.test(e.message)){$('denied').hidden=false;$('app').hidden=true}else{$('app').hidden=false;$('body').innerHTML='<div class="empty">'+esc(err(e))+'</div>'}}}
+$('per').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;P=b.dataset.p;$('per').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));load()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;T=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));paint()};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=admin-finance.html');return}load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>
