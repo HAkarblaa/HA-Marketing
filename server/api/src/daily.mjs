@@ -18,6 +18,8 @@ export function startDailySummary() {
     if (h >= 10) await run('select public.ha_biz_monthly_statements()', 'monthly statements');
     // أول كل شهر: ملخص «حسابات HA» للأدمن الرئيسي + المصاريف الشهرية المتكررة
     if (h >= 9) await run('select public.ha_fin_monthly_push()', 'finance month');
+    // «مولدتي»: المولدات الي مفعلة التبليغ التلقائي، من يوصل يومها (مرة بالشهر لكل مشترك)
+    if (h >= 11) await run('select public.ha_gen_notify_auto()', 'generator bills');
   };
   setInterval(tick, 5 * 60_000).unref();
   setTimeout(tick, 60_000).unref();
