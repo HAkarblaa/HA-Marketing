@@ -29,7 +29,7 @@ html body .add{display:block;width:100%;border:1.5px dashed #86efac!important;ba
 </div>
 </main>
 <script src="ha-biz.js?v=20261231-3"></script>
-<script src="ha-eclass.js?v=20270101-1"></script>
+<script src="ha-eclass.js?v=20270101-2"></script>
 <script>
 const H=window.HABiz,{rpc,esc,err,toast,db}=H,$=id=>document.getElementById(id);
 let T=null,open=new Set(),leaf=null;
@@ -49,16 +49,29 @@ function draw(){$('tree').innerHTML=kids(null).map(n=>row(n,0)).join('')+'<butto
 }
 function subjects(){const box=$('subj');if(!leaf){box.innerHTML='';return}const n=T.nodes.find(x=>x.id===leaf);const S=T.subjects.filter(s=>s.node===leaf);
   box.innerHTML=`<div class="ec-box" style="margin-top:10px"><h3>📘 مواد ${esc(n.name)}${n.parent&&T.nodes.find(x=>x.id===n.parent)?.kind==='grade'?' — '+esc(T.nodes.find(x=>x.id===n.parent).name):''}</h3>`
-   +(S.length?S.map(s=>`<div class="ec-li"><span style="font-size:20px">${esc(s.icon)}</span><div class="t"><b>${esc(s.name)}</b><small>${s.book?'📚 '+esc(s.book_name||'الكتاب مرفوع'):'⚠️ ماكو كتاب'} • ${s.classes} صف</small></div><label class="ec-x g" style="cursor:pointer">📚 ${s.book?'تغيير':'رفع'} الكتاب<input type="file" accept="application/pdf" data-book="${s.id}" hidden></label><button class="ec-x" data-sed="${s.id}" data-hm-keep>✏️</button><button class="ec-x r" data-sdl="${s.id}" data-hm-keep>🗑️</button></div>`).join(''):'<div class="ec-empty">ماكو مواد</div>')
+   +(S.length?S.map(s=>`<div class="ec-li"><span style="font-size:20px">${esc(s.icon)}</span><div class="t"><b>${esc(s.name)}</b><small>${s.book?'📚 '+esc(s.book_name||'الكتاب مرفوع'):'⚠️ ماكو كتاب'} • ${s.classes} صف</small></div><label class="ec-x g" style="cursor:pointer">📚 ${s.book?'تغيير':'رفع'} الكتاب<input type="file" accept="application/pdf" data-book="${s.id}" hidden></label><button class="ec-x g" data-min="${s.id}" data-hm-keep>📝 وزاري</button><button class="ec-x" data-sed="${s.id}" data-hm-keep>✏️</button><button class="ec-x r" data-sdl="${s.id}" data-hm-keep>🗑️</button></div>`).join(''):'<div class="ec-empty">ماكو مواد</div>')
    +`<button class="ec-btn l" id="sAdd" data-hm-keep>➕ إضافة مادة</button><div class="hb-mut" id="bSt" style="margin-top:8px">📚 الكتاب ينضاف لمكتبة «الكتب» ولملفات كل صف إلكتروني مال المادة تلقائياً.</div></div>`;
   $('sAdd').onclick=async()=>{const v=prompt('اسم المادة (مثلاً: التربية الإسلامية):');if(!v||!v.trim())return;const ic=prompt('أيقونة (إيموجي، اختياري):','📘');try{await rpc('ha_admin_edu_subject_save',{p_id:null,p_node:leaf,p_name:v.trim(),p_icon:ic||null,p_sort:null});load()}catch(x){toast(err(x))}};
   box.onclick=async e=>{const ed=e.target.closest('[data-sed]'),dl=e.target.closest('[data-sdl]');
     try{if(ed){const s=T.subjects.find(x=>x.id==ed.dataset.sed);const v=prompt('اسم المادة:',s.name);if(!v||!v.trim())return;const ic=prompt('الأيقونة:',s.icon);await rpc('ha_admin_edu_subject_save',{p_id:s.id,p_node:null,p_name:v.trim(),p_icon:ic||null,p_sort:null});load()}
-    if(dl){if(!confirm('تحذف المادة؟ (إذا بيها صفوف تنخفي بس)'))return;await rpc('ha_admin_edu_subject_delete',{p_id:+dl.dataset.sdl});load()}}catch(x){toast(err(x))}};
+    if(dl){if(!confirm('تحذف المادة؟ (إذا بيها صفوف تنخفي بس)'))return;await rpc('ha_admin_edu_subject_delete',{p_id:+dl.dataset.sdl});load()}
+    const mn=e.target.closest('[data-min]');if(mn)minSheet(T.subjects.find(x=>x.id==mn.dataset.min),n)}catch(x){toast(err(x))}};
   box.onchange=async e=>{const i=e.target.closest('[data-book]');if(!i||!i.files[0])return;const f=i.files[0],s=T.subjects.find(x=>x.id==i.dataset.book);
     const title=prompt('عنوان الكتاب:','كتاب '+s.name+' — '+n.name);if(title===null)return;$('bSt').textContent='جاري رفع الكتاب…';
     try{const path='books/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.pdf';const {error}=await db.storage.from('study-materials').upload(path,f,{contentType:'application/pdf'});if(error)throw error;
       const url=db.storage.from('study-materials').getPublicUrl(path).data.publicUrl;await rpc('ha_admin_edu_subject_book',{p_subject:s.id,p_file_url:url,p_title:title});toast('✅ انرفع الكتاب وانضاف للمكتبة والصفوف');load()}catch(x){toast(err(x));$('bSt').textContent=err(x)}}}
+async function minSheet(s,n){const y=new Date().getFullYear();
+  const w=H.sheet(`<h3 style="margin:0 0 4px;text-align:center">📝 وزاري ${esc(s.name)}</h3><p class="hb-mut" style="text-align:center;margin:0">${esc(n.name)}</p>
+   <div class="ec-f"><div class="ec-row2"><div><label>السنة</label><input id="mY" type="number" min="1990" max="2100" value="${y-1}"></div><div><label>الدور</label><select id="mR"><option>الدور الأول</option><option>الدور الثاني</option><option>الدور الثالث</option><option>التمهيدي</option></select></div></div>
+   <label>النوع</label><select id="mK"><option value="questions">📄 الأسئلة</option><option value="solutions">✅ الحلول</option></select><label>الملف (PDF أو صورة)</label><input id="mF" type="file" accept="application/pdf,image/*"></div>
+   <button class="ec-btn" id="mGo" data-hm-keep>رفع</button><div class="hb-mut" id="mSt" style="margin-top:6px"></div><div id="mL" style="margin-top:10px"></div>`);
+  const list=async()=>{try{const Y=await rpc('ha_ministerial_subject',{p_subject:s.id});w.querySelector('#mL').innerHTML=Y.length?Y.map(x=>'<div class="ec-box" style="margin-bottom:6px"><b>'+x.year+'</b>'+x.rounds.map(f=>`<div class="ec-li"><div class="t">${f.kind==='questions'?'📄 أسئلة':'✅ حلول'} • ${esc(f.round)}</div><button class="ec-x r" data-hide="${f.id}" data-hm-keep>✕</button></div>`).join('')+'</div>').join(''):'<div class="ec-empty">بعد ماكو وزاري</div>'}catch(x){}};
+  list();
+  w.querySelector('#mL').onclick=async e=>{const h=e.target.closest('[data-hide]');if(h&&confirm('تشيل الملف؟')){await rpc('ha_admin_material_hide',{p_id:h.dataset.hide});list();load()}};
+  w.querySelector('#mGo').onclick=async()=>{const f=w.querySelector('#mF').files[0];if(!f)return toast('اختار الملف');const st=w.querySelector('#mSt');st.textContent='جاري الرفع…';
+    try{const ext=(f.name.split('.').pop()||'pdf').toLowerCase();const path='ministerial/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;const {error}=await db.storage.from('study-materials').upload(path,f,{contentType:f.type||undefined});if(error)throw error;
+      const url=db.storage.from('study-materials').getPublicUrl(path).data.publicUrl;await rpc('ha_admin_ministerial_add',{p_subject:s.id,p_year:+w.querySelector('#mY').value,p_round:w.querySelector('#mR').value,p_kind:w.querySelector('#mK').value,p_file_url:url,p_title:null});
+      st.textContent='✅ انرفع';w.querySelector('#mF').value='';list()}catch(x){st.textContent=err(x)}}}
 async function load(){try{T=await rpc('ha_edu_tree');if(!T.admin){$('denied').hidden=false;return}$('app').hidden=false;draw();subjects()}catch(x){toast(err(x))}}
 (async()=>{if(!await H.me())return;load()})();
 </script>

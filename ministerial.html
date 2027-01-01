@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الأسئلة الوزارية - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sg button{background:#fff!important;border:1px solid #e2e8f0!important;border-radius:14px!important;padding:12px 6px!important;color:#0f172a!important;font:800 13px inherit!important;box-shadow:none!important;text-align:center}
+.sg button i{display:block;font-style:normal;font-size:28px;margin-bottom:4px}.sg button small{display:block;color:#64748b;font-weight:600;font-size:11px}.sg button.dim{opacity:.55}
+.yr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}html body .yr button{background:#fff!important;border:1px solid #e2e8f0!important;border-radius:11px!important;padding:10px 4px!important;font:800 14px inherit!important;color:#0f172a!important;box-shadow:none!important}
+html body .yr button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="study.html" aria-label="رجوع" id="back">→</a><h1 id="ttl">📝 الأسئلة الوزارية</h1></header>
+<main class="ps-wrap">
+ <div id="pick"><div class="ec-chips" id="c1" data-hm-keep></div><div class="ec-chips" id="c2" data-hm-keep></div><div class="ec-chips" id="c3" data-hm-keep></div></div>
+ <div id="body"><div class="ec-empty">جاري التحميل…</div></div>
+ <a class="ec-btn o" href="ministerial-questions.html?old=1" style="margin-top:16px">🗂️ الملفات القديمة (قبل التصنيف)</a>
+</main>
+<script src="ha-biz.js?v=20261231-3"></script>
+<script src="ha-eclass.js?v=20270101-2"></script>
+<script>
+const H=window.HABiz,E=window.HAEclass,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id);
+let T=null,SUB=null,Y=null,YEAR=null,ROUND=null,SUMS={};
+const ROUNDS=['الدور الأول','الدور الثاني','الدور الثالث','التمهيدي'];
+async function subjects(L){SUB=null;const b=$('body');$('ttl').textContent='📝 الأسئلة الوزارية';if(!L){b.innerHTML='<div class="ec-empty">اختار الصف والفرع</div>';return}
+  let S=[];try{S=await rpc('ha_study_grade_summary',{p_leaf:L})}catch(x){return b.innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}
+  if(SUB)return;
+  b.innerHTML=S.length?'<div class="ps-h">اختار المادة</div><div class="sg" data-hm-keep>'+S.map(s=>`<button data-s="${s.id}" class="${s.years?'':'dim'}"><i>${esc(s.icon)}</i>${esc(s.name)}<small>${s.years?s.years+' سنة':'بعد ماكو'}</small></button>`).join('')+'</div>':'<div class="ec-empty">ماكو مواد</div>';
+  b.onclick=e=>{const c=e.target.closest('[data-s]');if(c){const s=S.find(x=>x.id===+c.dataset.s);subject(s.id,s.icon+' '+s.name)}}}
+async function subject(sid,name){SUB=sid;$('pick').hidden=true;$('ttl').textContent=name||'📝 الوزاري';const b=$('body');b.innerHTML='<div class="ec-empty">…</div>';
+  try{Y=await rpc('ha_ministerial_subject',{p_subject:sid})}catch(x){return b.innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}
+  YEAR=Y[0]?Y[0].year:null;ROUND=null;years()}
+function years(){const b=$('body');
+  if(!Y.length){b.innerHTML='<div class="ec-box" style="text-align:center"><div style="font-size:40px">📭</div><b>بعد ماكو أسئلة وزارية لهاي المادة</b><div class="hb-mut">راح تنضاف قريباً</div></div><button class="ec-btn l" id="bk" data-hm-keep>↩️ مادة ثانية</button>';$('bk').onclick=back;return}
+  const y=Y.find(x=>x.year===YEAR)||Y[0],have=ROUNDS.filter(r=>y.rounds.some(f=>f.round===r));if(!ROUND||!have.includes(ROUND))ROUND=have[0];
+  const files=y.rounds.filter(f=>f.round===ROUND);
+  b.innerHTML='<div class="ps-h">السنة</div><div class="yr" id="yr" data-hm-keep>'+Y.map(x=>`<button data-y="${x.year}" class="${x.year===y.year?'on':''}">${x.year}</button>`).join('')+'</div>'
+   +'<div class="ps-h" style="margin-top:12px">الدور</div><div class="ec-chips" id="rd" data-hm-keep>'+have.map(r=>`<button data-r="${r}" class="${r===ROUND?'on':''}">${r}</button>`).join('')+'</div>'
+   +'<div class="ec-box">'+files.map(f=>`<div class="ec-li"><span style="font-size:22px">${f.kind==='questions'?'📄':'✅'}</span><div class="t"><b>${f.kind==='questions'?'الأسئلة':'الحلول النموذجية'}</b><small>${esc(f.title)}</small></div><a class="ec-x g" href="study-view.html?id=${encodeURIComponent(f.id)}">فتح</a></div>`).join('')
+   +(files.some(f=>f.kind==='solutions')?'':'<div class="hb-mut" style="margin-top:6px">الحلول مال هاي السنة بعد ما انضافت</div>')+'</div><button class="ec-btn l" id="bk" data-hm-keep>↩️ مادة ثانية</button>';
+  $('yr').onclick=e=>{const c=e.target.closest('[data-y]');if(c){YEAR=+c.dataset.y;years()}};$('rd').onclick=e=>{const c=e.target.closest('[data-r]');if(c){ROUND=c.dataset.r;years()}};$('bk').onclick=back}
+function back(){$('pick').hidden=false;history.replaceState(null,'','ministerial.html');subjects(P.leaf())}
+let P=null;
+(async()=>{if(!await H.me())return;try{T=await rpc('ha_edu_tree');const s=+new URLSearchParams(location.search).get('s');
+  const sub=s&&T.subjects.find(x=>x.id===s);
+  P=E.Picker(T,[$('c1'),$('c2'),$('c3')],L=>{if(!SUB)subjects(L)},{start:sub?sub.node:null});
+  if(sub)subject(sub.id,sub.icon+' '+sub.name)}catch(x){$('body').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

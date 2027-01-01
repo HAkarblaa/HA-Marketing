@@ -26,7 +26,7 @@
  <div id="subs"></div>
 </main>
 <script src="ha-biz.js?v=20261231-3"></script>
-<script src="ha-eclass.js?v=20270101-1"></script>
+<script src="ha-eclass.js?v=20270101-2"></script>
 <script>
 const H=window.HABiz,E=window.HAEclass,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id);
 let T=null,M=null,sel={stage:null,grade:null,branch:null};
@@ -62,7 +62,10 @@ function mine(){const m=M,h=[];
     :`<a class="ec-card" href="eclass.html?id=${c.id}"><span class="i">${esc(c.icon)}</span><span class="t"><b>${esc(c.subject)} — ${esc(c.title)}</b><small>👨‍🏫 ${esc(c.teacher)}${c.exams?' • 📝 '+c.exams+' امتحان':''}</small></span>${c.unread?`<span class="ec-pill r">📢 ${c.unread}</span>`:'<span class="ec-pill">‹</span>'}</a>`).join(''));
   if(!h.length)h.push('<div class="ec-box" style="text-align:center"><div style="font-size:40px">🏫</div><b>بعدك ما داخل أي صف</b><div class="hb-mut" style="margin-top:4px">'+(m.teacher?'دوّر على المادة اللي تدرّسها وسوّي صف، أو':'دوّر على صفك وأرسل طلب انضمام، أو')+' اكتب كود الصف.</div></div>');
   $('mine').innerHTML=h.join('')}
-async function load(){try{[T,M]=await Promise.all([rpc('ha_edu_tree'),rpc('ha_eclass_mine')]);$('bAdmin').hidden=!T.admin;mine();paint()}catch(x){$('mine').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
+async function load(){try{[T,M]=await Promise.all([rpc('ha_edu_tree'),rpc('ha_eclass_mine')]);$('bAdmin').hidden=!T.admin;mine();
+  const qs=+new URLSearchParams(location.search).get('s'),sub=qs&&T.subjects.find(x=>x.id===qs);
+  if(sub){let n=T.nodes.find(x=>x.id===sub.node);while(n){sel[n.kind]=n.id;n=T.nodes.find(x=>x.id===n.parent)}paint();openSub(sub.id);setTimeout(()=>$('sc'+sub.id)?.scrollIntoView({block:'center'}),300);return}
+  paint()}catch(x){$('mine').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
 $('bCode').onclick=()=>E.codeSheet();$('bScan').onclick=()=>E.scan();
 (async()=>{if(!await H.me())return;const c=new URLSearchParams(location.search).get('code');if(c)E.codeSheet(c);load()})();
 </script>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دراستي - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+</head>
+<body class="ps">
+<header class="ps-top"><a href="study.html" aria-label="رجوع">→</a><h1>📚 دراستي</h1></header>
+<main class="ps-wrap">
+ <div class="ec-box" style="padding:10px 12px"><div class="hb-mut" style="margin-bottom:6px">صفي:</div><div class="ec-chips" id="c1" data-hm-keep></div><div class="ec-chips" id="c2" data-hm-keep></div><div class="ec-chips" id="c3" data-hm-keep></div></div>
+ <div class="ec-tabs" id="tabs" data-hm-keep><button data-t="books" class="on">📚 كتب</button><button data-t="notes">📒 ملازم</button><button data-t="min">📝 وزاري</button><button data-t="classes">🏫 صفوف</button><button data-t="tools">⏱️ أدوات</button></div>
+ <div id="list"><div class="ec-empty">جاري التحميل…</div></div>
+</main>
+<script src="ha-biz.js?v=20261231-3"></script>
+<script src="ha-eclass.js?v=20270101-2"></script>
+<script>
+const H=window.HABiz,E=window.HAEclass,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id);
+let T=null,LEAF=null,S=[],TAB=new URLSearchParams(location.search).get('t')||'books';
+function open(m){if(m.file)location.href='study-view.html?id='+encodeURIComponent(m.id);else if(m.url)window.open(m.url,'_blank');else toast('هذا الملف بعده ما مرفوع')}
+function draw(){const b=$('list');
+  if(TAB==='tools'){b.innerHTML='<div class="ps-tiles">'+[['study-focus.html','⏱️','مؤقت الدراسة'],['study-quiz.html','❓','بنك الأسئلة'],['study-flashcards.html','🧠','بطاقات الحفظ'],['file-tools.html','🧰','أدوات الملفات'],['open-file.html','📂','فتح ملف'],['study-library.html','🗂️','كل المكتبة']].map(t=>`<a class="ps-tile" href="${t[0]}"><i>${t[1]}</i><span><b>${t[2]}</b></span></a>`).join('')+'</div>';return}
+  if(!LEAF){b.innerHTML='<div class="ec-empty">اختار صفك فوك مرة وحدة، وكلشي يطلعلك حسب صفك</div>';return}
+  if(!S.length){b.innerHTML='<div class="ec-empty">ماكو مواد لهذا الصف بعد</div>';return}
+  const info=s=>TAB==='books'?(s.books?'📚 '+s.books+' كتاب':'ماكو كتاب بعد'):TAB==='notes'?(s.notes?'📒 '+s.notes+' ملف':'ماكو ملازم بعد'):TAB==='min'?(s.years?'📝 '+s.years+' سنة':'ماكو وزاري بعد'):(s.classes?'🏫 '+s.classes+' صف':'ماكو صفوف بعد');
+  b.innerHTML=S.map(s=>`<div class="ec-card" data-s="${s.id}" role="button"><span class="i">${esc(s.icon)}</span><span class="t"><b>${esc(s.name)}</b><small>${info(s)}</small></span><span class="ec-pill">‹</span></div><div id="x${s.id}"></div>`).join('');
+  b.onclick=async e=>{const c=e.target.closest('[data-s]');if(!c)return;const s=S.find(x=>x.id===+c.dataset.s),box=$('x'+s.id);
+    if(TAB==='min')return location.href='ministerial.html?s='+s.id;
+    if(TAB==='classes')return location.href='eclasses.html?s='+s.id;
+    if(box.innerHTML){box.innerHTML='';return}
+    if(TAB==='books'&&s.book&&s.books<=1)return open({id:s.book,file:true});
+    box.innerHTML='<div class="ec-empty">…</div>';
+    try{const L=await rpc('ha_study_subject_files',{p_subject:s.id,p_kind:TAB});box.innerHTML='<div class="ec-box" style="margin-top:-4px">'+(L.length?L.map((m,i)=>`<div class="ec-li"><span style="font-size:20px">${m.type==='book'?'📚':m.type==='video'?'🎥':'📒'}</span><div class="t"><b>${esc(m.title)}</b>${m.desc?'<small>'+esc(m.desc)+'</small>':''}</div><button class="ec-x g" data-i="${i}" data-hm-keep>فتح</button></div>`).join(''):'<div class="ec-empty">ماكو ملفات بعد</div>')+'</div>';
+      box.onclick=ev=>{const o=ev.target.closest('[data-i]');if(o){ev.stopPropagation();open(L[+o.dataset.i])}}}catch(x){box.innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}}
+async function leaf(L){LEAF=L;if(!L){S=[];draw();return}try{S=await rpc('ha_study_grade_summary',{p_leaf:L})}catch(x){S=[];toast(err(x))}draw()}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===TAB));
+(async()=>{if(!await H.me())return;try{T=await rpc('ha_edu_tree');E.Picker(T,[$('c1'),$('c2'),$('c3')],leaf)}catch(x){$('list').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

@@ -94,3 +94,22 @@
   function ago(t) { var s = (Date.now() - new Date(t)) / 1000; if (s < 60) return 'هسة'; if (s < 3600) return 'قبل ' + Math.floor(s / 60) + ' د'; if (s < 86400) return 'قبل ' + Math.floor(s / 3600) + ' س'; return new Date(t).toLocaleDateString('en-GB'); }
   window.HAEclass = { join: join, scan: scan, codeSheet: codeSheet, invite: invite, cleanCode: cleanCode, size: size, ago: ago, PRE_E: PRE_E };
 })();
+/* اختيار الصف (مرحلة ← صف ← فرع) — يحفظ ha_my_leaf (2027-01-01) */
+(function(){'use strict';var H=window.HABiz,esc=H.esc;
+  function Picker(T,boxes,onLeaf,opt){opt=opt||{};var sel={stage:null,grade:null,branch:null};
+    function kids(p,k){return T.nodes.filter(function(n){return n.parent===p&&(!k||n.kind===k)})}
+    function chips(el,list,cur,on){el.innerHTML=list.map(function(n){return '<button class="'+(n.id===cur?'on':'')+'" data-id="'+n.id+'">'+esc(n.icon)+' '+esc(n.name)+'</button>'}).join('');el.hidden=!list.length;el.onclick=function(e){var b=e.target.closest('[data-id]');if(b)on(+b.dataset.id)}}
+    function leaf(){return sel.branch||((sel.grade&&!kids(sel.grade,'branch').length)?sel.grade:null)}
+    function paint(){var st=kids(null,'stage');if(opt.grades)st=st.filter(function(s){return kids(s.id).some(function(g){return opt.grades.test(g.name)})});
+      chips(boxes[0],st,sel.stage,function(id){sel={stage:id,grade:null,branch:null};paint()});
+      var gr=sel.stage?kids(sel.stage,'grade'):[];if(opt.grades)gr=gr.filter(function(g){return opt.grades.test(g.name)});
+      chips(boxes[1],gr,sel.grade,function(id){sel.grade=id;sel.branch=null;paint()});
+      chips(boxes[2],sel.grade?kids(sel.grade,'branch'):[],sel.branch,function(id){sel.branch=id;paint()});
+      var L=leaf();if(L){try{localStorage.setItem('ha_my_leaf',String(L))}catch(_){}}onLeaf(L,sel)}
+    function set(L){var n=T.nodes.find(function(x){return x.id===+L});if(!n)return false;var path=[];while(n){path.unshift(n);n=T.nodes.find(function(x){return x.id===n.parent})}
+      sel={stage:null,grade:null,branch:null};path.forEach(function(p){sel[p.kind]=p.id});return true}
+    var saved=null;try{saved=+localStorage.getItem('ha_my_leaf')}catch(_){}
+    if(opt.start&&set(opt.start)){}else if(saved&&set(saved)){if(opt.grades){var g=T.nodes.find(function(x){return x.id===sel.grade});if(!g||!opt.grades.test(g.name))sel={stage:null,grade:null,branch:null}}}
+    paint();return{paint:paint,leaf:leaf,sel:sel}}
+  window.HAEclass.Picker=Picker;
+})();

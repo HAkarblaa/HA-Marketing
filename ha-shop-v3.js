@@ -114,3 +114,32 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+/* 2027-01-01: فلاتر المتاجر: مفتوح هسة • توصيل سريع • الكل */
+(function () {
+  'use strict';
+  var file = (location.pathname.split('/').pop() || '').replace('.html', '');
+  if (file !== 'shop' && file !== 'shop-section') return;
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+  var sel = file === 'shop' ? 'a.ha-direct-store-card' : '#list > a.card', F = 'all', info = {};
+  function idOf(a) { var m = String(a.getAttribute('href') || '').match(/[?&]id=(\d+)/); return m ? m[1] : null; }
+  function open(b) { if (!b || !b.open_time || !b.close_time) return null; var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), o = +b.open_time.slice(0, 2) * 60 + +b.open_time.slice(3, 5), c = +b.close_time.slice(0, 2) * 60 + +b.close_time.slice(3, 5); return o <= c ? (m >= o && m < c) : (m >= o || m < c); }
+  function apply() {
+    var cards = [].slice.call(document.querySelectorAll(sel)), need = cards.map(idOf).filter(function (i) { return i && !(i in info); });
+    var p = need.length ? fetch('https://marketing.hakrb.cc/rest/v1/shop_businesses?select=id,open_time,close_time,delivery_minutes&id=in.(' + need.join(',') + ')', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }) : Promise.resolve([]);
+    p.then(function (rows) { (rows || []).forEach(function (r) { info[r.id] = r; }); need.forEach(function (i) { if (!(i in info)) info[i] = {}; });
+      var shown = 0; cards.forEach(function (a) { var b = info[idOf(a)] || {}, ok = F === 'all' || (F === 'open' && open(b) === true) || (F === 'fast' && b.delivery_minutes && +b.delivery_minutes <= 60); a.style.display = ok ? '' : 'none'; if (ok) shown++; });
+      var e = document.getElementById('sh4Empty'); if (e) e.hidden = shown > 0 || F === 'all'; });
+  }
+  function mount() {
+    var first = document.querySelector(sel); if (!first || document.getElementById('sh4Filter')) return !!first;
+    var box = document.createElement('div'); box.id = 'sh4Filter'; box.setAttribute('data-hm-keep', '');
+    box.style.cssText = 'display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none';
+    box.innerHTML = [['all', 'كل المتاجر'], ['open', '🟢 مفتوح هسة'], ['fast', '🛵 توصيل خلال ساعة']].map(function (x) { return '<button type="button" data-f="' + x[0] + '" style="flex:none;border:1px solid #e2e8f0;background:' + (x[0] === F ? '#078a63' : '#fff') + ';color:' + (x[0] === F ? '#fff' : '#334155') + ';border-radius:99px;padding:7px 12px;font:800 12.5px inherit">' + x[1] + '</button>'; }).join('') + '<span id="sh4Empty" hidden style="align-self:center;color:#64748b;font-size:12px">ماكو متاجر بهذا الفلتر</span>';
+    var host = file === 'shop' ? (document.getElementById('haShopStoreGroups') || first.parentNode) : document.getElementById('list');
+    host.parentNode.insertBefore(box, host);
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; F = b.dataset.f; box.querySelectorAll('[data-f]').forEach(function (x) { var on = x === b; x.style.background = on ? '#078a63' : '#fff'; x.style.color = on ? '#fff' : '#334155'; }); apply(); });
+    return true;
+  }
+  var t = 0, iv = setInterval(function () { if (mount() || ++t > 60) clearInterval(iv); }, 300);
+  var db; new MutationObserver(function () { if (F === 'all') return; clearTimeout(db); db = setTimeout(apply, 400); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
