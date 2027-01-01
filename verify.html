@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="ha-account-gate.js?v=20261231-sv1">
 (async()=>{try{const {data}=await db.rpc('ha_my_contact_email');if(data)$('em').value=data}catch(e){}})();
-$('emSave').onclick=async e=>{e.preventDefault();const v=$('em').value.trim();$('emMsg').style.color='#065f46';try{const {error}=await db.rpc('ha_set_contact_email',{p_email:v});if(error)throw error;$('emMsg').textContent=v?'✅ انحفظ. الإدارة تگدر تدزلك الكود عليه هم':'انشال الإيميل'}catch(x){$('emMsg').style.color='#b91c1c';$('emMsg').textContent=String(x.message||x).replace(/^.*?ERROR:\s*/,'')}};
+$('emSave').onclick=async e=>{e.preventDefault();const v=$('em').value.trim();$('emMsg').style.color='#065f46';try{const {error}=await db.rpc('ha_set_contact_email',{p_email:v});if(error)throw error;$('emMsg').textContent=v?'✅ انحفظ. ممكن يوصلك الكود عليه هم':'انشال الإيميل'}catch(x){$('emMsg').style.color='#b91c1c';$('emMsg').textContent=String(x.message||x).replace(/^.*?ERROR:\s*/,'')}};
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تفعيل الحساب - HA Marketing</title>
@@ -48,7 +48,7 @@ html body{background:#f2f6f4!important;font-family:'HA Plex',Tahoma,sans-serif}
   <div class="hd"><div class="logo"><img src="ha-logo-transparent.png" alt="HA"></div><b>تفعيل الحساب ✉️</b></div>
   <div class="card" id="card">
     <h2>اكتب كود التفعيل</h2>
-    <p class="t">الإدارة راح تدزلك كود من 6 أرقام على رقمك (واتساب أو رسالة) <span class="ph" id="myPh"></span></p>
+    <p class="t">راح يوصلك كود تحقق من 6 أرقام على رقمك أو إيميلك <span class="ph" id="myPh"></span></p>
     <div class="otp" id="otp" data-hm-keep></div>
     <div class="msg2" id="msg"></div>
     <button class="bl" type="button" id="go" data-hm-keep="1">تفعيل</button>
@@ -75,7 +75,7 @@ ins.forEach((e,i)=>{
 function done(){$('card').innerHTML=LOGIN?'<div class="done">✅</div><h2>تم الدخول</h2><p class="t">هذا الجهاز صار موثوق</p>':'<div class="done">🎉</div><h2>تفعّل حسابك</h2><p class="t">أهلاً بيك بـ HA Marketing</p>';try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth'));if(LOGIN){localStorage.removeItem('ha_devchk_'+a.user.id);localStorage.setItem('ha_devok_'+a.user.id+'_'+DEV(),'1')}else localStorage.setItem('ha_signup_ok_'+a.user.id,'1')}catch(_){}setTimeout(()=>location.replace('index.html'),1400)}
 const LOGIN=new URLSearchParams(location.search).get('login')==='1';
 const DEV=()=>{try{return localStorage.getItem('ha_device_id')||''}catch(_){return ''}};
-if(LOGIN){document.querySelector('.hd b').textContent='دخول من جهاز جديد 🔐';document.querySelector('#card h2').textContent='اكتب كود الدخول';document.querySelector('#card .t').innerHTML='دخلت من جهاز جديد. الإدارة راح تدزلك كود من 6 أرقام على رقمك (واتساب أو رسالة) <span class="ph" id="myPh"></span>';$('go').textContent='دخول'}
+if(LOGIN){document.querySelector('.hd b').textContent='دخول من جهاز جديد 🔐';document.querySelector('#card h2').textContent='اكتب كود الدخول';document.querySelector('#card .t').innerHTML='دخلت من جهاز جديد. راح يوصلك كود تحقق من 6 أرقام على رقمك أو إيميلك <span class="ph" id="myPh"></span>';$('go').textContent='دخول'}
 async function go(){
   const c=ins.map(x=>x.value).join('');if(c.length<6){$('msg').className='msg2 b';$('msg').textContent='اكتب الـ 6 أرقام';return}
   $('go').disabled=true;
@@ -83,13 +83,13 @@ async function go(){
   if(error){$('msg').className='msg2 b';$('msg').textContent='صار خطأ، جرّب مرة ثانية';return}
   if(data.ok)return done();
   box.classList.add('bad');ins.forEach(x=>x.value='');ins[0].focus();$('msg').className='msg2 b';
-  $('msg').textContent=data.why==='locked'?'🔒 خلصت المحاولات. الإدارة راح تدزلك كود جديد.':data.why==='rejected'?'❌ طلبك مرفوض. راسل الإدارة.':'❌ الكود غلط، باقي '+data.left+' محاولات';
+  $('msg').textContent=data.why==='locked'?'🔒 خلصت المحاولات. راح يوصلك كود جديد.':data.why==='rejected'?'❌ طلبك مرفوض. راسل الدعم.':'❌ الكود غلط، باقي '+data.left+' محاولات';
 }
 $('go').onclick=go;
 $('out').onclick=async e=>{e.preventDefault();await db.auth.signOut();localStorage.removeItem('ha_logged_in');location.replace('login.html')};
 (async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html');return}
   const ph=session.user.user_metadata?.phone||'';$('myPh').textContent=ph.startsWith('964')?'0'+ph.slice(3):ph.startsWith('98')?'0'+ph.slice(2):ph;
-  async function st(){if(LOGIN){const {data}=await db.rpc('ha_device_check',{p_device:DEV(),p_label:null});if(data==='trusted')done();else if(data==='rejected'){$('msg').className='msg2 b';$('msg').textContent='❌ الإدارة رفضت الدخول من هذا الجهاز. راسل الإدارة.'}return}const {data}=await db.rpc('ha_signup_status');if(data==='verified'||data==='none')done();else if(data==='rejected'){$('msg').className='msg2 b';$('msg').textContent='❌ طلبك مرفوض. راسل الإدارة.'}}
+  async function st(){if(LOGIN){const {data}=await db.rpc('ha_device_check',{p_device:DEV(),p_label:null});if(data==='trusted')done();else if(data==='rejected'){$('msg').className='msg2 b';$('msg').textContent='❌ انرفض الدخول من هذا الجهاز. راسل الدعم.'}return}const {data}=await db.rpc('ha_signup_status');if(data==='verified'||data==='none')done();else if(data==='rejected'){$('msg').className='msg2 b';$('msg').textContent='❌ طلبك مرفوض. راسل الدعم.'}}
   if(!LOGIN&&window.HASendInvite)HASendInvite(session.access_token);
   st();setInterval(st,20000);ins[0].focus();
 })();
