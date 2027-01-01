@@ -42,14 +42,14 @@ html body .ac button,html body .ac a{background:#ffffff1f!important;border:0!imp
 <body class="ps">
 <header class="ps-top"><a href="friend-leagues.html" aria-label="رجوع">→</a><h1>🏆 الدوري</h1></header>
 <main class="ps-wrap"><div id="app"><div class="empty">جاري التحميل…</div></div></main>
-<script src="ha-biz.js?v=20261231-3"></script>
+<script src="ha-biz.js?v=20270101-1"></script>
 <script>
 const H=window.HABiz,{rpc,esc,err,toast,sheet}=H,$=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search),ID=q.get('id');let D=null,TAB='table';
 const GI={ludo:'🎲',domino:'🁫',chess:'♟️',dama:'⛀',xo:'❌'},GP={ludo:'ludo.html',domino:'domino.html',chess:'chess.html',dama:'dama.html',xo:'tic-tac-toe.html'};
 function nm(id){const m=D.members.find(x=>x.id===id);return m?(m.team||m.name||'لاعب'):'لاعب'}
 function invite(){const l=D.league;H.invite({code:l.code,name:l.name,noPrint:true,title:'📲 ادعُ أصدقاءك للدوري',sub:'أي واحد يفتح الرابط وينضم يدخل الدوري والكروب',
-  msg:'🏆 تعال انضم لدوري «'+l.name+'» ('+l.game_label+') بتطبيق HA Marketing!\nنزّل التطبيق: {play}\nوبعدين افتح: {link}\nأو اكتب الكود: '+l.code})}
+  msg:'🏆 تعال انضم لدوري «'+l.name+'» ('+l.game_label+') بتطبيق HA Marketing!\nنزّل التطبيق: {play}\nكود الدوري: '+l.code})}
 function paint(){const l=D.league,me=l.me,mine=D.matches.filter(m=>m.home===me||m.away===me);
   document.querySelector('.ps-top h1').textContent=(l.kind==='football'?'⚽ ':(GI[l.game]||'🎮')+' ')+l.name;
   let h='';

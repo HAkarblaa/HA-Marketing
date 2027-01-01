@@ -87,7 +87,7 @@
   function invite(c) {
     H.invite({ name: c.subject + ' — ' + c.title, code: c.code, kind: 'teacher', title: '🔗 دعوة لصف ' + c.subject,
       sub: 'الطالب يمسح الباركود أو يفتح الرابط أو يكتب الكود، ويدخل الصف مباشرة',
-      msg: 'هلا 👋 انضم لصف ' + c.subject + ' (' + c.title + ') بتطبيق HA Marketing.\nنزّل التطبيق: {play}\nوبعدين افتح الرابط: {link}\nأو اكتب الكود: ' + c.code,
+      msg: 'هلا 👋 انضم لصف ' + c.subject + ' (' + c.title + ') بتطبيق HA Marketing.\nنزّل التطبيق: {play}\nكود الصف: ' + c.code,
       onRegen: c.onRegen });
   }
   function size(n) { n = +n || 0; return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }

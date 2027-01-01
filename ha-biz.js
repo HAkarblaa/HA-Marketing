@@ -27,10 +27,10 @@
     var link = SITE + 'j.html?c=' + encodeURIComponent(opt.code);
     var play = PLAY + '&referrer=' + encodeURIComponent('biz=' + opt.code);
     var msg = opt.staff
-      ? 'هلا 👋 انضم كموظف عندي (' + opt.name + ') بتطبيق HA Marketing.\nنزّل التطبيق: ' + play + '\nوبعدين افتح هذا الرابط: ' + link + '\nأو اكتب الكود: ' + opt.code
-      : opt.kind === 'teacher' ? 'هلا 👋 هذا ' + opt.name + ' صار بتطبيق HA Marketing. نزّل التطبيق وسجّل حتى توصلك أخبار الدروس وتتابع حسابك ويايه:\n' + play + '\nوبعد التسجيل افتح: ' + link + '\nأو اكتب الكود: ' + opt.code
-      : 'هلا 👋 هذا ' + opt.name + ' صار بتطبيق HA Marketing. نزّل التطبيق وسجّل حتى تطلب مني وتتابع حسابك:\n' + play + '\nوبعد التسجيل افتح: ' + link + '\nأو اكتب الكود: ' + opt.code;
-    if (opt.msg) msg = opt.msg.replace('{play}', play).replace('{link}', link);
+      ? 'هلا 👋 انضم كموظف عندي (' + opt.name + ') بتطبيق HA Marketing.\nنزّل التطبيق: ' + play + '\nكود الدعوة: ' + opt.code
+      : opt.kind === 'teacher' ? 'هلا 👋 هذا ' + opt.name + ' صار بتطبيق HA Marketing. نزّل التطبيق وسجّل حتى توصلك أخبار الدروس وتتابع حسابك ويايه:\n' + play + '\nكود الدعوة: ' + opt.code
+      : 'هلا 👋 هذا ' + opt.name + ' صار بتطبيق HA Marketing. نزّل التطبيق وسجّل حتى تطلب مني وتتابع حسابك:\n' + play + '\nكود الدعوة: ' + opt.code;
+    if (opt.msg) msg = opt.msg.replace('{play}', play).replace(/\n[^\n]*\{link\}/, '').replace('{link}', '');
     var qr = '';
     try { var q = window.qrcode(0, 'M'); q.addData(link); q.make(); qr = q.createDataURL(6, 8); } catch (e) {}
     var w = sheet('<h3 style="margin:0 0 4px;text-align:center">' + (opt.title ? esc(opt.title) : opt.staff ? '👷 دعوة موظف' : '📲 ادعُ ' + W(opt.kind).many + 'ك') + '</h3>' +
