@@ -255,5 +255,14 @@ a[href*="chat.html"],a[href*="study-class-messages.html"],.c-chat,.chat-card-pre
 html body .ha-bottom-inner,html body .ha-modern-bottominner,html body .bottom-inner{display:flex!important}
 html body .ha-bottom-inner>a,html body .ha-modern-bottominner>a,html body .bottom-inner>a{flex:1 1 0!important;min-width:0!important}
 </style>
-<script>document.getElementById('materialSearch').addEventListener('input',render);document.getElementById('materialSort').addEventListener('change',render);</script></body>
+<script>document.getElementById('materialSearch').addEventListener('input',render);document.getElementById('materialSort').addEventListener('change',render);</script><script>
+/* 2027-01-01: تفتح على صف الطالب المحفوظ (ha_my_leaf) إذا ما اختار شي بالرابط */
+(function(){if(/[?&](stage_name|type)=/.test(location.search))return;var K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+ var leaf=+localStorage.getItem('ha_my_leaf')||0;if(!leaf)return;
+ fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_edu_tree',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(T){if(!T||!T.nodes)return;
+  var n=T.nodes.find(function(x){return x.id===leaf}),p={};while(n){p[n.kind]=n.lib||n.name;n=T.nodes.find(function(x){return x.id===n.parent})}
+  function click(sel,v){var b=v&&[].find.call(document.querySelectorAll(sel+' .choice'),function(x){return x.dataset.value===v});if(b)b.click();return !!b}
+  setTimeout(function(){if(click('#stageChoices',p.stage)){if(p.branch)click('#branchChoices',p.branch);setTimeout(function(){click('#gradeChoices',p.grade)},150)}},400)}).catch(function(){})})();
+</script>
+</body>
 </html>

@@ -65,13 +65,13 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
       const { data } = await db.from('ha_study_settings').select('value').eq('key', 'exam_dates').maybeSingle();
       const now = new Date(); now.setHours(0, 0, 0, 0);
       (data?.value || []).map((x) => ({ ...x, d: Math.round((new Date(x.date + 'T00:00:00') - now) / 864e5) })).filter((x) => x.d >= 0).sort((a, b) => a.d - b.d)
-        .forEach((x) => chips.push(`<a class="sp-chip sp-ex" href="ministerial-questions.html"><span class="e">⏳</span><span><b>${x.d === 0 ? 'اليوم!' : x.d + ' يوم'}</b><small>على وزاري ${esc(x.label)}</small></span></a>`));
+        .forEach((x) => chips.push(`<a class="sp-chip sp-ex" href="ministerial-questions.html"><span class="e">⏳</span><span><b>${x.d === 0 ? 'اليوم!' : x.d + ' يوم'}</b><small>وزاري ${esc(String(x.label||'').replace(/\s*(الإعدادي|الاعدادي|المتوسط|الابتدائي)\s*/g,' ').trim())}</small></span></a>`));
     } catch {}
     try {
       const { data: { session } } = await db.auth.getSession();
       if (session) {
         const { data: s } = await db.rpc('ha_study_stats');
-        if (s) chips.unshift(`<a class="sp-chip sp-fire" href="study-focus.html"><span class="e">🔥</span><span><b>${s.streak} ${s.streak === 1 ? 'يوم' : 'أيام'}</b><small>${s.studied_today ? 'درست اليوم ' + s.today + ' دقيقة 👏' : 'ادرس اليوم حتى ما تنقطع'}</small></span></a>`);
+        if (s) chips.unshift(`<a class="sp-chip sp-fire" href="study-focus.html"><span class="e">🔥</span><span><b>${s.streak} ${s.streak === 1 ? 'يوم' : 'أيام'}</b><small>${s.studied_today ? 'درست اليوم ' + s.today + ' دقيقة 👏' : 'ادرس اليوم'}</small></span></a>`);
       }
     } catch {}
     row.innerHTML = chips.join('');
@@ -91,6 +91,7 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
     'html body #haStudyToolsGrid{display:none!important}' +
     '#haStudyPlus .sp-row{flex-wrap:nowrap!important;gap:6px!important}#haStudyPlus .sp-chip{flex:1 1 0!important;padding:7px 8px!important;border-radius:12px!important;gap:6px!important}' +
     '#haStudyPlus .sp-chip b{font-size:15px!important}#haStudyPlus .sp-chip small{font-size:10.5px!important;line-height:1.35}#haStudyPlus .sp-chip .e{font-size:18px!important}' +
+    'html body.ha-family-study [data-ha-slider="study"]{display:none!important}' +
     '#haStudyCat{margin:4px 0 16px}#haStudyCat .sc-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}#haStudyCat .sc-chips::-webkit-scrollbar{display:none}' +
     'html body #haStudyCat .sc-chips button{flex:none;border:1px solid #e2e8f0!important;background:#fff!important;color:#334155!important;border-radius:99px!important;padding:7px 13px!important;font:800 13px inherit!important;box-shadow:none!important}' +
     'html body #haStudyCat .sc-chips button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}' +
@@ -111,8 +112,8 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
   var AI = !!window.HA_AI_ENABLED;
   var MINE = [['study-mine.html', '🎒', 'دراستي حسب صفي', 'كتب • ملازم • وزاري حسب صفك', 'linear-gradient(135deg,#0ea5e9,#0369a1)', 'صفي دراستي'],
               ['eclasses.html', '🏫', 'الصفوف الإلكترونية', 'صفك ومدرسك وامتحاناتك', 'linear-gradient(135deg,#078a63,#065f46)', 'صف صفوف مدرس امتحان تبليغ']];
-  var SRC = [['study-library.html', '📚', 'الكتب', 'كتب المنهج', 'linear-gradient(135deg,#7c3aed,#4338ca)', 'كتب كتاب منهج مكتبة', 'books'],
-             ['study-notes.html', '📒', 'الملازم والملخصات', 'ملازم المدرسين', 'linear-gradient(135deg,#0d9488,#0f766e)', 'ملازم ملخصات ملزمة', 'notes'],
+  var SRC = [['study-mine.html?t=books', '📚', 'الكتب', 'كتب المنهج', 'linear-gradient(135deg,#7c3aed,#4338ca)', 'كتب كتاب منهج مكتبة', 'books'],
+             ['study-mine.html?t=notes', '📒', 'الملازم والملخصات', 'ملازم المدرسين', 'linear-gradient(135deg,#0d9488,#0f766e)', 'ملازم ملخصات ملزمة', 'notes'],
              ['ministerial.html', '📝', 'الأسئلة الوزارية', 'كل مادة • كل سنة • كل دور', 'linear-gradient(135deg,#0284c7,#1d4ed8)', 'وزاري اسئلة حلول امتحان', 'years']];
   var TOOLS = [['study-focus.html', '⏱️', 'مؤقت الدراسة', 'مؤقت بومودورو دراسة ساعة'], ['study-quiz.html', '❓', 'بنك الأسئلة', 'اسئلة اختبار بنك'],
                ['file-tools.html', '🔄', 'تحويل الملفات', 'تحويل pdf word ملفات'], ['open-file.html', '📂', 'فتح ملف', 'فتح ملف pdf صورة'],
