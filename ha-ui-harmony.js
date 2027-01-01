@@ -73,7 +73,7 @@
     if (!back) back = /^(study|course|ministerial|teacher|student|parent)/.test(file) ? 'study.html' : /^(religious|quran|duas|ziyarat|adhkar|tasbeeh|qibla|prayer|asmaa|tajweed|hussaini|worship)/.test(file) ? 'religious.html' : 'index.html';
     var bar = document.createElement('header');
     bar.className = 'ha-hm-bar';
-    bar.innerHTML = '<a class="ha-hm-back" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a><h1></h1><a class="ha-hm-home" href="index.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></a>';
+    bar.innerHTML = '<a class="ha-hm-back" aria-label="رجوع">→</a><h1></h1>';
     bar.querySelector('h1').textContent = title;
     var bl = bar.querySelector('.ha-hm-back');
     bl.href = back;

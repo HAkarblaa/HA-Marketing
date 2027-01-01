@@ -68,7 +68,7 @@ html.ha-hm{--hm-pri:#078a63;--hm-pri2:#06a271;--hm-dark:#065f46;--hm-soft:#e7f6e
 html:root body:not(#ha0) .ha-hm-bar{position:sticky!important;top:0!important;z-index:8500!important;display:flex!important;align-items:center!important;gap:10px!important;margin:0 0 12px!important;padding:calc(9px + env(safe-area-inset-top,0px)) 12px 9px!important;background:linear-gradient(135deg,#087b59,#06946a 55%,#08a974)!important;color:#fff!important;box-shadow:0 6px 18px rgba(8,120,85,.18)!important;border-radius:0 0 18px 18px!important;direction:rtl!important;box-sizing:border-box!important;width:100%!important}
 html:root body:not(#ha0) .ha-hm-bar a{flex:0 0 auto!important;width:38px!important;height:38px!important;border-radius:12px!important;background:rgba(255,255,255,.18)!important;display:grid!important;place-items:center!important;color:#fff!important;text-decoration:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
 html:root body:not(#ha0) .ha-hm-bar svg{width:22px!important;height:22px!important;fill:none!important;stroke:#fff!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-html:root body:not(#ha0) .ha-hm-bar h1{flex:1!important;min-width:0!important;margin:0!important;padding:0!important;font:700 17px/1.3 Tahoma,Arial,sans-serif!important;color:#fff!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;background:none!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
+html:root body:not(#ha0) .ha-hm-bar h1{flex:1!important;min-width:0!important;margin:0!important;padding:0!important;font:700 17px/1.3 inherit!important;color:#fff!important;text-align:start!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;background:none!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
 @media(min-width:901px){html:root body:not(#ha0) .ha-hm-bar{border-radius:0 0 22px 22px!important;padding-inline:max(16px,calc((100vw - 1100px)/2))!important}}
 html.ha-hm-inner .ha-global-shell,html.ha-hm-inner .ha-global-search,html.ha-hm-inner .ha-family-strip,html.ha-hm-inner .ha-modern-appbar,html.ha-hm .ha-hm-dup{display:none!important}
 /* العناوين بالصفحات الداخلية */
@@ -150,3 +150,7 @@ html body :is(input,textarea)::placeholder{color:#8a9b96!important;opacity:1}
 html body :is(label){color:#24443b}
 html body small,html body .muted{color:#5f736e}
 html:not([data-ha-dark]) body :is(.ha-cat,.ps-tile,.card,.box) :is(strong,b,h2,h3){color:inherit}
+
+/* 2027-01-01: شريط واحد بكل التطبيق: سهم رجوع + عنوان (بدون زر البيت) */
+html:root body:not(#ha0) .ha-hm-bar .ha-hm-back{font-size:19px!important;line-height:1!important;width:36px!important;height:36px!important;border-radius:11px!important}
+html:root body:not(#ha0) .ha-hm-bar .ha-hm-home{display:none!important}
