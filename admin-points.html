@@ -21,6 +21,7 @@
 .st input[type=number]{width:90px;height:36px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:700 14px inherit}
 .st textarea,.st input[type=text]{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font:600 13.5px inherit;margin-top:4px}
 .st textarea{min-height:150px;line-height:1.8}
+.rt{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #e2e8f0}.rt>b{font-size:20px;width:26px;padding-top:6px}.rt>div{flex:1;display:flex;flex-direction:column;gap:5px}.rt input{width:100%;height:36px;border:1px solid #cbd5e1;border-radius:9px;padding:0 10px;font:inherit;box-sizing:border-box}.rt input[data-f=n]{font-size:12px;color:#475569;height:32px}
 .vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;padding:2px 0 10px 0;border-bottom:1px dashed #e2e8f0;margin-bottom:4px}.vals label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#475569;font-weight:700}.vals input{height:34px;border:1px solid #cbd5e1;border-radius:9px;text-align:center;font:700 13px inherit}
 .pv{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px;font-size:12.5px;line-height:1.8;white-space:pre-wrap}
 </style>
@@ -51,8 +52,13 @@ function price(){const s=D.settings;$('body').innerHTML=`<div class="ec-box st">
  <label>يفتح التطبيق أقل شي (يوم من آخر 30) <input type="number" id="act" value="${s.min_active_days}"></label>
  <label>الحساب مفعّل بالكود <input type="checkbox" id="ver" ${s.require_verified?'checked':''} style="width:22px;height:22px"></label>
  <div class="hb-mut">وكل نشاط إله «كم يوم حتى تثبت» بتبويب الأنشطة.</div></div>
+ <div class="ec-box st"><h3>🛠️ صديق صار سائق / مقدّم خدمة / صاحب متجر</h3>
+ <div class="hb-mut">مكافأتك ما توصل إلا لما صديقك يستمر ويشتغل.</div>
+ <label>يستخدم التطبيق أقل شي (يوم) <input type="number" id="wd" value="${s.work_days??7}"></label>
+ <label>ينجز أقل شي (طلب) <input type="number" id="wj" value="${s.work_jobs??3}"></label>
+ <label>نقاط «كل طلب ينجزه» لمدة (يوم) <input type="number" id="wjd" value="${s.work_job_days??90}"></label></div>
  <button class="ec-btn" id="save" data-hm-keep>حفظ</button>`;
- $('save').onclick=()=>saveS({rate:+$('rate').value,rate_per:+$('per').value,min_withdraw:+$('min').value,enabled:$('en').checked,min_account_days:+$('age').value,min_active_days:+$('act').value,require_verified:$('ver').checked})}
+ $('save').onclick=async()=>{try{await rpc('ha_admin_points_work',{p_days:+$('wd').value,p_jobs:+$('wj').value,p_job_days:+$('wjd').value})}catch(x){}saveS({rate:+$('rate').value,rate_per:+$('per').value,min_withdraw:+$('min').value,enabled:$('en').checked,min_account_days:+$('age').value,min_active_days:+$('act').value,require_verified:$('ver').checked})}}
 function rules(){const R=D.rules;let h='<div class="hb-mut" style="margin-bottom:8px">نقاط = كل مرة • حد = باليوم (فارغ = بدون) • يثبت = بعد كم يوم تصير جاهزة للسحب • 💰 = تتحول فلوس. النقاط 0 = طافي.</div>';
  ['activity','games','invite','system'].forEach(g=>{const L=R.filter(r=>r.grp===g&&r.key!=='other');if(!L.length)return;
   h+=`<div class="ec-box"><h3>${GR[g]}</h3><div class="hd"><span class="t"></span><span>نقاط</span><span>حد</span><span>يثبت</span><span style="width:24px">💰</span></div>`+L.map(r=>`<div class="rw" data-k="${r.key}"><span style="font-size:18px">${esc(r.icon)}</span><div class="t">${esc(r.label)}${r.note?'<small>'+esc(r.note)+'</small>':''}</div>
@@ -70,11 +76,15 @@ function text(){const s=D.settings;$('body').innerHTML=`<div class="ec-box st"><
  <label style="display:block">نص مربع الواجهة<input type="text" id="hx" maxlength="200" value="${esc(s.home_text)}"></label>
  <label style="display:block">عنوان صفحة النقاط<input type="text" id="pt" maxlength="120" value="${esc(s.page_title)}"></label>
  <label style="display:block">الشروط (كل سطر شرط)<textarea id="tr" maxlength="3000">${esc(s.terms)}</textarea></label></div>
- <div class="ec-box"><h3>👀 شكلها هسة</h3><div class="pv" id="pv"></div></div><button class="ec-btn" id="saveT" data-hm-keep>حفظ الكتابة</button>`;
+ <div class="ec-box"><h3>👀 شكلها هسة</h3><div class="pv" id="pv"></div></div>
+ <div class="ec-box st" id="rtx"><h3>📝 اسم ونص كل نشاط</h3>
+ <div class="hb-mut">السطر الأول الاسم، والثاني النص الصغير تحته (فارغ = ماكو). تگدر تكتب <b>{wdays}</b> أيام الاستمرار • <b>{wjobs}</b> عدد الطلبات • <b>{wjobdays}</b> مدة نقاط كل طلب.</div>
+ ${D.rules.filter(r=>r.grp!=='system').map(r=>`<div class="rt" data-k="${esc(r.key)}"><b>${esc(r.icon||'')}</b><div><input type="text" data-f="l" maxlength="80" value="${esc(r.label||'')}"><input type="text" data-f="n" maxlength="200" placeholder="نص صغير (اختياري)" value="${esc(r.note||'')}"></div></div>`).join('')}</div>
+ <button class="ec-btn" id="saveT" data-hm-keep>حفظ الكتابة</button>`;
  const fill=t=>String(t).replaceAll('{rate}',s.rate).replaceAll('{per}',s.rate_per).replaceAll('{min}',s.min_withdraw).replaceAll('{days}',s.min_account_days).replaceAll('{active}',s.min_active_days).replaceAll('{invite}',(D.rules.find(r=>r.key==='invite_signup')||{}).points||0);
  const pv=()=>{$('pv').textContent='🎁 '+fill($('ht').value)+'\n'+fill($('hx').value)+'\n\n'+fill($('pt').value)+'\n'+fill($('tr').value).split('\n').map((l,i)=>(i+1)+'. '+l).join('\n')};pv();
  ['ht','hx','pt','tr'].forEach(i=>$(i).oninput=pv);
- $('saveT').onclick=()=>saveS({home_title:$('ht').value,home_text:$('hx').value,page_title:$('pt').value,terms:$('tr').value})}
+ $('saveT').onclick=async()=>{try{for(const d of document.querySelectorAll('#rtx .rt')){const r=D.rules.find(x=>x.key===d.dataset.k),l=d.querySelector('[data-f=l]').value.trim(),n=d.querySelector('[data-f=n]').value.trim();if(r&&(l!==(r.label||'')||n!==(r.note||'')))await rpc('ha_admin_points_text',{p_key:r.key,p_label:l,p_note:n})}}catch(x){toast(err(x));return}saveS({home_title:$('ht').value,home_text:$('hx').value,page_title:$('pt').value,terms:$('tr').value})}}
 async function saveS(p){try{await rpc('ha_admin_points_settings',{p});toast('✅ انحفظ');await load()}catch(x){toast(err(x))}}
 function draw(){kp();({price,rules,text})[T]()}
 async function load(){try{D=await rpc('ha_admin_points_get');$('app').hidden=false;draw()}catch(x){if(/allowed/i.test(x.message))$('denied').hidden=false;else toast(err(x))}}
