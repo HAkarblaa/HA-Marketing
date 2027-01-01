@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الإعلانات - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.st label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;padding:7px 0;border-top:1px solid #f1f5f9}.st label:first-of-type{border:0}
+.st input[type=number]{width:80px;height:36px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:800 14px inherit}.st input[type=checkbox]{width:22px;height:22px}
+.dy{display:flex;gap:8px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:13px}.dy:first-of-type{border:0}.dy b{flex:1}.dy span{min-width:62px;text-align:center;color:#475569;font-weight:700}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>📺 الإعلانات</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="ec-box st"><h3>⚙️ الحدود لكل شخص باليوم</h3>
+ <label>الإعلانات شغالة <input type="checkbox" id="en"></label>
+ <label>🎮 الألعاب (إعلان حتى يكمل اللعبة) <input type="number" id="gm" lang="en"></label>
+ <label>📚 الدراسة (بعد تحويل ملف / امتحان / مؤقت) <input type="number" id="sm" lang="en"></label>
+ <label>المجموع باليوم <input type="number" id="tm" lang="en"></label>
+ <label>⏱️ بين إعلان وإعلان (دقيقة) <input type="number" id="gp" lang="en"></label>
+ <label>🎓 باقة الطالب بدون إعلانات دراسة <input type="checkbox" id="se"></label>
+ <div class="hb-mut" style="margin-top:6px">ماكو إعلان بنص اللعبة أو الدراسة، وماكو جوائز على الإعلانات. الحدود تمشي بالموقع هسة، وبالتطبيق من نسخة 1.6.5.</div>
+ <button class="ec-btn" id="save" data-hm-keep style="margin-top:10px">حفظ</button></div>
+<div class="ec-box"><h3>📊 آخر 7 أيام</h3><div class="dy" style="font-size:11.5px;color:#64748b"><b>اليوم</b><span>🎮 ألعاب</span><span>📚 دراسة</span><span>👥 ناس</span></div><div id="days"></div></div>
+</div>
+</main>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script src="ha-eclass.js?v=20270101-4"></script>
+<script>
+const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id),M=v=>Math.round(+v||0).toLocaleString('en-US');
+async function load(){try{const d=await rpc('ha_admin_ads_get');if(!d)throw new Error('Not allowed');const s=d.settings;$('app').hidden=false;
+ $('en').checked=s.enabled;$('gm').value=s.game_max;$('sm').value=s.study_max;$('tm').value=s.total_max;$('gp').value=s.gap_min;$('se').checked=s.student_exempt;
+ $('days').innerHTML=(d.days||[]).length?d.days.map(x=>`<div class="dy"><b>${new Date(x.day).toLocaleDateString('en-GB')}</b><span>${M(x.game)}</span><span>${M(x.study)}</span><span>${M(x.users)}</span></div>`).join(''):'<div class="hb-mut" style="text-align:center;padding:12px">بعد ماكو إعلانات انعرضت</div>'}catch(x){if(/allowed/i.test(x.message||''))$('denied').hidden=false;else toast(err(x))}}
+$('save').onclick=async()=>{try{await rpc('ha_admin_ads_set',{p:{enabled:$('en').checked,game_max:+$('gm').value||0,study_max:+$('sm').value||0,total_max:+$('tm').value||0,gap_min:+$('gp').value||0,student_exempt:$('se').checked}});try{localStorage.removeItem('ha_ad_cfg')}catch(_){}toast('✅ انحفظ');load()}catch(x){toast(err(x))}};
+(async()=>{if(!await H.me())return;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body>
+</html>

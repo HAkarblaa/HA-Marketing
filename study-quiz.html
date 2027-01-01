@@ -64,7 +64,7 @@ $('choices').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)
   if(q.explanation){$('exp').textContent='💡 '+q.explanation;$('exp').hidden=false}$('next').hidden=false;$('next').textContent=qi+1<qs.length?'التالي ←':'النتيجة 🏁'};
 $('next').onclick=()=>{qi++;if(qi<qs.length)show();else done()};
 $('quit').onclick=()=>{if(qi===0||confirm('تنهي الاختبار؟'))qi>0?done(true):view('vPick')};
-async function done(partial){const total=partial?qi:qs.length;if(!total)return view('vPick');const pc=Math.round(ok/total*100);view('vDone');$('dSub').textContent=cur.g+' • '+cur.s;$('dScore').textContent=pc+'%';
+async function done(partial){if(!partial)try{window.HAContentAds?.breakAfterWork()}catch(_){}const total=partial?qi:qs.length;if(!total)return view('vPick');const pc=Math.round(ok/total*100);view('vDone');$('dSub').textContent=cur.g+' • '+cur.s;$('dScore').textContent=pc+'%';
   $('dMsg').textContent=`${ok} صح من ${total} `+(pc>=90?'🌟 ممتاز!':pc>=70?'👏 زين كلش':pc>=50?'💪 تحتاج مراجعة بسيطة':'📖 راجع المادة وحاول مرة ثانية');
   try{const r=await rpc('ha_quiz_submit',{p_grade:cur.g,p_subject:cur.s,p_total:total,p_correct:ok});$('dBest').textContent=`أعلى نتيجة إلك: ${r.best}% • محاولات: ${r.tries}`}catch(e){}}
 $('again').onclick=()=>start(cur.g,cur.s);$('other').onclick=()=>view('vPick');

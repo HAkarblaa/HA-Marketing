@@ -513,56 +513,73 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
 (function(){const b=document.currentScript.src,d=document;if(!d.querySelector('link[data-ha-ui-unified]')){const l=d.createElement("link");l.rel="stylesheet";l.href=new URL("ha-ui-unified.css?v=20270101-1",b).href;l.dataset.haUiUnified="1";(d.head||d.documentElement).append(l)}if(!d.querySelector('script[src*="ha-ui-harmony.js"]')){const h=d.createElement("script");h.src=new URL("ha-ui-harmony.js?v=20270101-1",b).href;h.defer=true;d.head.append(h)}if(!d.querySelector('script[src*="ha-contrast.js"]')){const c=d.createElement("script");c.src=new URL("ha-contrast.js?v=20261231-1",b).href;c.defer=true;d.head.append(c)}if(!d.querySelector('script[src*="ha-top-ticker.js"]')){const k=d.createElement("script");k.src=new URL("ha-top-ticker.js?v=20261231-1",b).href;k.defer=true;d.head.append(k)}const nav=()=>{if(!d.querySelector('script[src*="ha-role-bottom-nav.js"]')){const s=d.createElement("script");s.src=new URL("ha-role-bottom-nav.js?v=20261231-2",b).href;s.defer=true;s.dataset.auto="1";d.head.append(s)}};d.readyState==="loading"?d.addEventListener("DOMContentLoaded",nav,{once:true}):nav();})();
 (function(){if(!/HAAndroid\//.test(navigator.userAgent)||window.__haNativePush)return;const s=document.createElement("script");s.src=new URL("ha-native-notifications.js?v=20261231-1",document.currentScript.src).href;s.defer=true;document.head.append(s)})();
 
-/* سياسة الإعلانات (2026-12-29): بس إعلان المكافأة بالألعاب 3 باليوم، وإعلان أدوات الملفات 2 باليوم. أي إعلان ثاني (بين الصفحات، نهاية الجولة، الدراسة) ما يطلع. */
+/* سياسة الإعلانات (2027-01-01): حدود يحددها الأدمن (ha_ad_settings): افتراضي 10 باليوم = 5 ألعاب (إعلان حتى يكمل اللعبة)
+   + 5 دراسة (بعد ما يخلص شغلة: تحويل ملف، امتحان، ملخص)، 3 دقايق بين إعلان وإعلان، باقة الطالب بدون إعلانات دراسة.
+   بدون جوائز. أي adBreak ثاني ينلغى. التطبيق 1.6.5 ياخذ نفس الحدود عبر setAdLimits. */
 (function(){
  'use strict';if(window.HAAdPolicy)return;
- const LIM={reward:3,files:2};
+ const DEF={enabled:true,game_max:5,study_max:5,total_max:10,gap_min:3,student_exempt:true};
+ let CFG=DEF;try{const c=JSON.parse(localStorage.getItem('ha_ad_cfg')||'null');if(c&&c.cfg)CFG=Object.assign({},DEF,c.cfg);}catch(_){}
+ const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+ function tok(){try{return JSON.parse(localStorage.getItem('ha-marketing-auth')||'null')?.access_token||'';}catch(_){return ''}}
+ function rpc(n,a){const t=tok();return fetch('https://marketing.hakrb.cc/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+(t||K),'Content-Type':'application/json'},body:JSON.stringify(a||{})}).then(r=>r.ok?r.json():null).catch(()=>null);}
  function day(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
  function uid(){try{return (JSON.parse(localStorage.getItem('ha-marketing-auth')||'null')?.user?.id)||'guest';}catch(_){return 'guest';}}
  function key(k){return 'ha_ads_'+k+'_'+uid()+'_'+day();}
  function used(k){return +(localStorage.getItem(key(k))||0);}
- function bump(k){try{localStorage.setItem(key(k),String(used(k)+1));}catch(_){}}
- let filesTurn=false;
+ function bump(k){try{localStorage.setItem(key(k),String(used(k)+1));localStorage.setItem('ha_ads_last_'+uid(),String(Date.now()));}catch(_){}rpc('ha_ad_log',{p_kind:k==='reward'?'game':'study'}).then(st=>{if(st)sync(st)});}
+ function sync(st){try{if(st.game>used('reward'))localStorage.setItem(key('reward'),String(st.game));if(st.study>used('files'))localStorage.setItem(key('files'),String(st.study));}catch(_){}}
+ function gapOk(){const l=+(localStorage.getItem('ha_ads_last_'+uid())||0);return !l||Date.now()-l>=CFG.gap_min*60000;}
+ function totalLeft(){return Math.max(0,CFG.total_max-used('reward')-used('files'));}
+ function gameLeft(){return CFG.enabled?Math.min(Math.max(0,CFG.game_max-used('reward')),totalLeft()):0;}
+ function studyLeft(){return CFG.enabled?Math.min(Math.max(0,CFG.study_max-used('files')),totalLeft()):0;}
+ function native(){const api=window.HAAndroid;if(api&&api.adsApiVersion>=4&&typeof api.setAdLimits==='function'){try{api.setAdLimits({total:CFG.enabled?CFG.total_max:0,reward:CFG.enabled?CFG.game_max:0,break:CFG.enabled?CFG.study_max:0,gap:Math.max(30,CFG.gap_min*60)});}catch(_){}}}
+ function load(){let c=null;try{c=JSON.parse(localStorage.getItem('ha_ad_cfg')||'null');}catch(_){}
+  if(c&&Date.now()-c.at<36e5){native();return;}
+  rpc('ha_ad_state').then(st=>{if(!st)return;CFG=Object.assign({},DEF,{enabled:st.enabled,game_max:st.game_max,study_max:st.study_max,total_max:st.total_max,gap_min:st.gap_min,student_exempt:st.student_exempt});
+   try{localStorage.setItem('ha_ad_cfg',JSON.stringify({at:Date.now(),cfg:CFG}));}catch(_){}sync(st);native();});}
+ let breakTurn=false;
  const page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
- /* باقة الطالب أو "بلا إعلانات": ما يطلع إعلان أدوات الملفات */
+ const STUDY=/^(file-tools|open-file|study-|ha-summary|summary|ministerial|eclass)/.test(page);
  async function plans(){
   const k='ha_plans_'+uid();try{const c=JSON.parse(localStorage.getItem(k)||'null');if(c&&Date.now()-c.at<36e5)return c.kinds;}catch(_){}
   let kinds=[];
-  try{const a=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');if(!a?.access_token)return kinds;
-   const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
-   const r=await fetch('https://marketing.hakrb.cc/rest/v1/ha_user_plans?select=kind&active_until=gt.'+encodeURIComponent(new Date().toISOString()),{headers:{apikey:key,Authorization:'Bearer '+a.access_token}});
+  try{const t=tok();if(!t)return kinds;
+   const r=await fetch('https://marketing.hakrb.cc/rest/v1/ha_user_plans?select=kind&active_until=gt.'+encodeURIComponent(new Date().toISOString()),{headers:{apikey:K,Authorization:'Bearer '+t}});
    if(r.ok)kinds=(await r.json()).map(x=>x.kind);
   }catch(_){}
   try{localStorage.setItem(k,JSON.stringify({at:Date.now(),kinds}));}catch(_){}
   return kinds;
  }
- window.HAAdPolicy={rewardedLeft:()=>Math.max(0,LIM.reward-used('reward')),filesLeft:()=>Math.max(0,LIM.files-used('files')),plans};
+ window.HAAdPolicy={rewardedLeft:gameLeft,filesLeft:studyLeft,studyLeft,gameLeft,plans,config:()=>CFG,used:()=>({game:used('reward'),study:used('files')})};
+ /* بعد ما يخلص شغلة: دراسة (أو حد مرحلة بلعبة مثل البرج = ألعاب) */
  window.HAContentAds={breakAfterWork:async function(){
   const api=window.HAAndroid;if(!api||api.adsApiVersion<2||!api.adBreak)return;
-  if(page!=='file-tools.html'||used('files')>=LIM.files)return;
-  const pk=await plans();if(pk.includes('student')||pk.includes('premium'))return;
-  filesTurn=true;try{await api.adBreak();bump('files');}catch(_){}finally{filesTurn=false;}
+  const kind=STUDY?'files':'reward';
+  if(!gapOk()||(kind==='files'?studyLeft():gameLeft())<=0)return;
+  if(kind==='files'&&CFG.student_exempt){const pk=await plans();if(pk.includes('student')||pk.includes('premium'))return;}
+  breakTurn=true;try{const r=await api.adBreak();if(r&&(r.status==='dismissed'||r.status==='shown'))bump(kind);}catch(_){}finally{breakTurn=false;}
  }};
  function apply(){
-  const api=window.HAAndroid;if(!api)return;
+  const api=window.HAAndroid;if(!api)return;native();
   if(typeof api.adBreak==='function'&&!api.__haPolicyAd){api.__haPolicyAd=true;
    const orig=api.adBreak;
-   const w=function(){if(!filesTurn)return Promise.resolve({status:'skipped'});return orig.apply(this,arguments);};
+   const w=function(){if(!breakTurn)return Promise.resolve({status:'skipped'});return orig.apply(this,arguments);};
    w.__haPolicy=true;api.adBreak=w;
   }
   if(typeof api.showRewarded==='function'&&!api.__haPolicyRw){api.__haPolicyRw=true;
    const orig=api.showRewarded;
    const w=async function(options){
     if(options?.purpose==='focus')return {status:'disabled',earned:false};
-    if(used('reward')>=LIM.reward)return {status:'limit',earned:false};
+    if(gameLeft()<=0)return {status:'limit',earned:false};
     const r=await orig.apply(this,arguments);
-    if(r&&r.earned)bump('reward');
+    if(r&&(r.earned||r.status==='dismissed'))bump('reward');
     return r;
    };
    w.__haPolicy=true;w.__haNoFocus=true;api.showRewarded=w;
   }
  }
- addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',apply);apply();setTimeout(apply,1500);
+ load();addEventListener('ha:native-ready',apply);addEventListener('ha:native-resume',apply);apply();setTimeout(apply,1500);
 })();
 
 /* كود الدعوة من رابط Google Play (2026-12-31، التطبيق 1.6.4): التطبيق يقرا referrer=biz=CODE أو ref=CODE بعد التثبيت،

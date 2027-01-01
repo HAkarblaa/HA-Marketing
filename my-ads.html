@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إعلاناتي اليوم - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>.rw2{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:10px}.bar{height:10px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#078a63}</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="account.html" aria-label="رجوع">→</a><h1>📺 إعلاناتي اليوم</h1></header>
+<main class="ps-wrap"><div class="ec-box" id="box">…</div>
+<div class="ec-box" id="plan" hidden style="background:#f0fdf4;border-color:#bbf7d0"><b>🎓 باقة الطالب</b><div class="hb-mut">بدون إعلانات بالدراسة. إعلانات الألعاب تبقى باختيارك.</div></div>
+<div class="hb-mut" id="rules" style="line-height:1.9;padding:4px 6px"></div></main>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script src="ha-eclass.js?v=20270101-4"></script>
+<script>
+const H=window.HABiz,{rpc}=H,$=id=>document.getElementById(id);
+const row=(t,a,b)=>`<div class="rw2"><span>${t}</span><span>${a} / ${b}</span></div><div class="bar"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div>`;
+(async()=>{if(!await H.me())return;let s=null;try{s=await rpc('ha_ad_state')}catch(_){}if(!s){$('box').textContent='ما كدرنا نجيب العداد';return}
+ $('box').innerHTML=row('🎮 الألعاب',s.game,s.game_max)+row('📚 الدراسة',s.study,s.study_max)+row('المجموع',s.game+s.study,s.total_max);
+ $('rules').innerHTML='• بين إعلان وإعلان '+s.gap_min+' دقايق على الأقل<br>• ماكو إعلان بنص اللعبة أو الدراسة<br>• بالألعاب تشوف إعلان إذا تريد تكمل اللعبة<br>• بالدراسة يطلع بعد ما تخلص شغلة (تحويل ملف، امتحان، مؤقت)<br>• العداد يرجع صفر كل يوم';
+ try{const pk=await window.HAAdPolicy?.plans?.();if(s.student_exempt&&pk&&(pk.includes('student')||pk.includes('premium')))$('plan').hidden=false}catch(_){}})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body>
+</html>
