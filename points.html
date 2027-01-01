@@ -30,13 +30,13 @@ html body .mt button.on{border-color:#078a63!important;background:#ecfdf5!import
 <header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>💰 فلوسي</h1></header>
 <main class="ps-wrap"><div id="app"><div class="ec-empty">جاري التحميل…</div></div></main>
 <div class="sh" id="sh" hidden><div class="in"><b style="font-size:17px">💸 سحب فلوس</b><div class="hb-mut" style="margin-top:6px">شكد تسحب؟ (دينار)</div><input id="wPts" type="number" inputmode="numeric"><div class="hb-mut" id="wAmt" style="margin-top:4px"></div>
-<div class="hb-mut" style="margin-top:10px">وين توصلك الفلوس؟</div><div class="mt" id="mt" data-hm-keep><button data-m="superkey">💳 سوبر كي</button><button data-m="mastercard">💳 ماستر كارد</button><button data-m="zaincash">📱 زين كاش</button><button data-m="zain">📶 رصيد زين</button><button data-m="asia" style="grid-column:1/-1">📶 رصيد آسيا</button></div>
+<div class="hb-mut" style="margin-top:10px">وين توصلك الفلوس؟</div><div class="mt" id="mt" data-hm-keep><button data-m="superkey">💳 سوبر كي</button><button data-m="mastercard">💳 ماستر / فيزا</button><button data-m="zaincash">📱 زين كاش</button><button data-m="zain">📶 رصيد زين</button><button data-m="asia" style="grid-column:1/-1">📶 رصيد آسيا</button></div>
 <input id="wAcc" placeholder="الرقم أو رقم البطاقة"><button class="ec-btn" id="wSend" type="button" data-hm-keep>إرسال الطلب</button><button class="ec-btn l" id="wX" type="button" data-hm-keep>إلغاء</button></div></div>
 <script src="ha-biz.js?v=20270101-1"></script>
 <script src="ha-eclass.js?v=20270101-4"></script>
 <script>
 const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id),M=v=>Math.round(+v||0).toLocaleString('en-US');
-let D=null,METH='';const MT={superkey:'سوبر كي',mastercard:'ماستر كارد',zaincash:'زين كاش',zain:'رصيد زين',asia:'رصيد آسيا'};
+let D=null,METH='';const MT={superkey:'سوبر كي',mastercard:'ماستر / فيزا',zaincash:'زين كاش',zain:'رصيد زين',asia:'رصيد آسيا'};
 const val=p=>Math.floor(p*D.rate/D.per);
 function draw(){const s=D.state,ok=s.age_ok&&s.active_ok&&s.verified_ok,can=ok&&D.enabled&&s.ready>=D.min;
  const G={activity:'📅 كل يوم',games:'🎮 الألعاب',invite:'🎁 الدعوات'};
@@ -53,9 +53,10 @@ function draw(){const s=D.state,ok=s.age_ok&&s.active_ok&&s.verified_ok,can=ok&&
  const w=$('wd');if(w&&can)w.onclick=()=>{$('wPts').value=val(s.ready);amt();$('sh').hidden=false}}
 const toP=d=>Math.ceil(d*D.per/Math.max(1,D.rate));function amt(){$('wAmt').textContent=''}
 $('wPts').oninput=amt;$('wX').onclick=()=>$('sh').hidden=true;$('sh').onclick=e=>{if(e.target.id==='sh')$('sh').hidden=true};
-$('mt').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;METH=b.dataset.m;$('mt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('wAcc').placeholder=METH==='superkey'||METH==='mastercard'?'رقم البطاقة':'رقم '+MT[METH]+' (07…)'};
-$('wSend').onclick=async()=>{const p=Math.min(D.state.ready,toP(Math.floor(+$('wPts').value||0))),acc=$('wAcc').value.trim();if(!METH)return toast('اختار وين توصلك الفلوس');if(acc.length<4)return toast('اكتب الرقم');
- $('wSend').disabled=true;try{const r=await rpc('ha_ref_payout_request',{p_points:p,p_method:METH,p_account:acc});$('sh').hidden=true;toast('✅ انرسل الطلب: '+M(r.amount)+' د.ع');load()}catch(x){toast(err(x))}$('wSend').disabled=false};
+$('mt').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;METH=b.dataset.m;$('mt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('wAcc').placeholder=METH==='mastercard'?'رقم البطاقة (10 أو 12 رقم)':'رقم الموبايل مال '+MT[METH]+' (07XXXXXXXXX)';$('wAcc').inputMode='numeric';$('wAcc').setAttribute('lang','en')};
+const accOk=()=>{const v=String($('wAcc').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^0-9]/g,'');if(METH==='mastercard')return v.length>=10&&v.length<=12?v:null;let x=v;if(/^9647\d{9}$/.test(x))x='0'+x.slice(3);if(/^7\d{9}$/.test(x))x='0'+x;return /^07\d{9}$/.test(x)?x:null};
+$('wSend').onclick=async()=>{const p=Math.min(D.state.ready,toP(Math.floor(+$('wPts').value||0))),acc=$('wAcc').value.trim();if(!METH)return toast('اختار وين توصلك الفلوس');if(!accOk())return toast(METH==='mastercard'?'رقم الماستر / الفيزا لازم 10 أو 12 رقم':'اكتب رقم موبايل صحيح 07XXXXXXXXX');
+ $('wSend').disabled=true;try{const r=await rpc('ha_ref_payout_request',{p_points:p,p_method:METH,p_account:accOk()});$('sh').hidden=true;toast('✅ انرسل الطلب: '+M(r.amount)+' د.ع');load()}catch(x){toast(err(x))}$('wSend').disabled=false};
 let W=[];async function load(){try{try{W=await rpc('ha_my_work_invites')}catch(_){W=[]}D=await rpc('ha_my_points');draw()}catch(x){$('app').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
 (async()=>{if(!await H.me())return;load()})();
 </script>

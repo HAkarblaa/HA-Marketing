@@ -53,7 +53,7 @@ const ph=p=>{p=String(p||'');return p.startsWith('964')?'0'+p.slice(3):p.startsW
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 const err=e=>String(e?.message||e||'صار خطأ').replace(/^.*?ERROR:\s*/,'');
 async function rpc(n,a){const {data,error}=await db.rpc(n,a||{});if(error)throw error;return data}
-const MT={superkey:'💳 سوبر كي',mastercard:'💳 ماستر كارد',zaincash:'📱 زين كاش',zain:'📶 رصيد زين',asia:'📶 رصيد آسيا'};
+const MT={superkey:'💳 سوبر كي',mastercard:'💳 ماستر / فيزا',zaincash:'📱 زين كاش',zain:'📶 رصيد زين',asia:'📶 رصيد آسيا'};
 let S='pending',D=null;
 function card(r){
  let h=`<div class="rq" id="r${r.id}"><div class="t"><div><b>${esc(r.name)}</b><div class="s">${r.phone?esc(ph(r.phone))+' • ':''}${new Date(r.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><b class="a">${M(r.amount)} د.ع</b></div>
