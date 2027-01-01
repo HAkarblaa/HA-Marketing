@@ -326,7 +326,7 @@ html body #haInv em{margin-inline-start:auto;font-style:normal;background:#f59e0
  if(!tok)return;function put(v){if(v==null)return;n.textContent=Math.max(0,Math.round(+v||0)).toLocaleString('en-US');a.hidden=false}
  try{put(localStorage.getItem('ha_money_total'))}catch(e){}
  var k='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
- fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_my_points',{method:'POST',headers:{apikey:k,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(d){var t=d&&d.state?Math.floor(((+d.state.ready||0)+(+d.state.pending||0))*(+d.rate||0)/Math.max(1,+d.per||1)):null;if(t!=null){put(t);try{localStorage.setItem('ha_money_total',String(t))}catch(e){}}}).catch(function(){});
+ fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_my_points',{method:'POST',headers:{apikey:k,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(d){var t=d&&d.state?Math.floor(((+d.state.ready||0)+(+d.state.pending||0))*(+d.rate||0)/Math.max(1,+d.per||1)):null;if(t!=null){put(t);fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_wallet_me',{method:'POST',headers:{apikey:k,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(w){if(w&&+w.balance){var tt=t+(+w.balance);put(tt);try{localStorage.setItem('ha_money_total',String(tt))}catch(e){}}}).catch(function(){});try{localStorage.setItem('ha_money_total',String(t))}catch(e){}}}).catch(function(){});
 })();
 </script>
 </body></html>
