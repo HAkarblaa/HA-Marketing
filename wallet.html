@@ -5,6 +5,7 @@
 <style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
 .cc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.cc div{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:8px;text-align:center}.cc small{display:block;color:#64748b;font-size:11px;font-weight:700}.cc b{font-size:17px;letter-spacing:1px;direction:ltr;display:block}
 .r2{display:flex;gap:8px}.r2 button{flex:1}
+.src{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}html body .sh .src button{height:auto!important;padding:10px 4px!important;background:#fff!important;color:#334155!important;border:1.5px solid #e2e8f0!important;font:800 12.5px inherit!important}html body .sh .src button.on{border-color:#078a63!important;background:#ecfdf5!important;color:#065f46!important}.src small{display:block;font-size:11px;color:#64748b}
 </style>
 <script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
 <noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
@@ -44,7 +45,7 @@ html body .sh button.l{background:#f1f5f9!important;color:#334155!important;marg
 <div class="sh" id="send" hidden data-hm-keep>
  <h3>↗️ إرسال فلوس</h3>
  <div id="s1"><input id="to" placeholder="@المعرّف مال المستلم" autocomplete="off" dir="ltr"><input id="code" placeholder="كود المستلم (6 أرقام)" inputmode="numeric" maxlength="6" lang="en" autocomplete="off"><div class="muted" style="margin:-2px 2px 8px">اطلب من المستلم معرّفه وكوده، يلگاهن بمحفظته.</div><button id="find" type="button">تأكد</button></div>
- <div id="s2" hidden><div class="who" id="who"></div><input id="amt" type="number" inputmode="numeric" min="250" step="250" placeholder="المبلغ (د.ع)"><div id="feeTx" style="font-size:12.5px;color:#64748b;margin:-2px 2px 8px"></div><input id="note" maxlength="100" placeholder="ملاحظة (اختياري)"><button id="pay" type="button">إرسال</button><button id="back" class="l" type="button">رجوع</button></div>
+ <div id="s2" hidden><div class="who" id="who"></div><div class="src" id="src" hidden data-hm-keep><button type="button" data-s="w" class="on">💳 من المحفظة</button><button type="button" data-s="e">💰 من أرباحي <small id="eR"></small></button></div><input id="amt" type="number" inputmode="numeric" min="250" step="250" placeholder="المبلغ (د.ع)"><div id="feeTx" style="font-size:12.5px;color:#64748b;margin:-2px 2px 8px"></div><input id="note" maxlength="100" placeholder="ملاحظة (اختياري)"><button id="pay" type="button">إرسال</button><button id="back" class="l" type="button">رجوع</button></div>
  <div id="msg"></div>
 </div>
 <div class="sh" id="myc" data-hm-keep><h3>↙️ حتى يحوّلولك</h3><div class="muted">انطي هذني للي يريد يحوّلك:</div><div class="cc"><div><small>معرّفك</small><b id="myU">…</b></div><div><small>كودك</small><b id="myK">……</b></div></div><div class="r2"><button id="cpK" type="button">📋 نسخ</button><button id="nwK" class="l" type="button">🔄 كود جديد</button></div></div>
@@ -74,15 +75,19 @@ $('find').onclick=async()=>{msg('');const q=$('to').value.trim();if(!q)return;$(
 $('back').onclick=()=>{$('s2').hidden=true;$('s1').hidden=false;TO=null;msg('')};
 $('pay').onclick=async()=>{msg('');const a=Math.round(+$('amt').value||0);if(a<250)return msg('أقل مبلغ 250 د.ع');
   if(!confirm('ترسل '+money(a)+' د.ع لـ '+(TO.name||'هذا الحساب')+(FEE?' (يوصله '+money(a-Math.round(a*FEE/100))+' بعد عمولة '+FEE+'%)':'')+'؟'))return;$('pay').disabled=true;
-  const {data,error}=await db.rpc('ha_wallet_send',{p_user:$('to').value.trim(),p_code:$('code').value,p_amount:a,p_ref:'tr:'+Date.now()+':'+Math.random().toString(36).slice(2,8),p_note:$('note').value.trim()||null});$('pay').disabled=false;
-  if(error)return msg(String(error.message).replace(/^.*?ERROR:\s*/,''));if(data&&data.ok===false)return msg(data.error||'ما انبعثت');msg('✅ انبعثت '+money(a)+' د.ع',true);$('amt').value='';$('note').value='';$('code').value='';setTimeout(()=>{$('back').click();$('send').hidden=true},1500);load()};
+  const {data,error}=SRC==='e'?await db.rpc('ha_pts_send',{p_user:$('to').value.trim(),p_code:$('code').value,p_amount:a,p_note:$('note').value.trim()||null}):await db.rpc('ha_wallet_send',{p_user:$('to').value.trim(),p_code:$('code').value,p_amount:a,p_ref:'tr:'+Date.now()+':'+Math.random().toString(36).slice(2,8),p_note:$('note').value.trim()||null});$('pay').disabled=false;
+  if(error)return msg(String(error.message).replace(/^.*?ERROR:\s*/,''));if(data&&data.ok===false)return msg(data.error||'ما انبعثت');msg('✅ انبعثت '+money(a)+' د.ع',true);$('amt').value='';$('note').value='';$('code').value='';earn();setTimeout(()=>{$('back').click();$('send').hidden=true},1500);load()};
 $('amt').oninput=()=>{const a=Math.round(+$('amt').value||0);$('feeTx').textContent=FEE&&a?('عمولة '+FEE+'% • يوصله '+money(a-Math.round(a*FEE/100))+' د.ع'):''};
 $('to').addEventListener('keydown',e=>{if(e.key==='Enter')$('find').click()});
+let SRC='w',READY=0;
+async function earn(){try{const {data}=await db.rpc('ha_my_points');if(!data||!data.state)return;READY=Math.floor((+data.state.ready||0)*(+data.rate||0)/Math.max(1,+data.per||1));const st=data.state;
+ if(READY>=250&&st.age_ok&&st.active_ok&&st.verified_ok&&data.enabled){$('src').hidden=false;$('eR').textContent='('+money(READY)+')'}}catch(e){}}
+$('src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;SRC=b.dataset.s;$('src').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(SRC==='e')$('amt').value=READY};
 async function myCode(n){const {data}=await db.rpc('ha_wallet_my_code',{p_new:!!n});if(data)$('myK').textContent=data}
 $('cpK').onclick=async()=>{const t='معرّفي: '+$('myU').textContent+'\nكود الاستلام: '+$('myK').textContent;try{await navigator.clipboard.writeText(t);msg('');$('cpK').textContent='✅ انتسخ';setTimeout(()=>$('cpK').textContent='📋 نسخ',1500)}catch(e){prompt('انسخ:',t)}};
 $('nwK').onclick=()=>{if(confirm('تسوي كود جديد؟ الكود القديم يبطل.'))myCode(true)};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('find').click()});
-(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=wallet.html');return}load();myCode();
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace('login.html?next=wallet.html');return}load();myCode();earn();
  try{const {data:p}=await db.from('profiles').select('username').eq('id',session.user.id).maybeSingle();$('myU').textContent=p&&p.username?'@'+p.username:'— (سوّي معرّف من حسابي)'}catch(e){}})();
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
