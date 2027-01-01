@@ -20,7 +20,7 @@
  <div id="list"><div class="ec-empty">جاري التحميل…</div></div>
 </main>
 <script src="ha-biz.js?v=20270101-1"></script>
-<script src="ha-eclass.js?v=20270101-3"></script>
+<script src="ha-eclass.js?v=20270101-4"></script>
 <script>
 const H=window.HABiz,E=window.HAEclass,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id);
 let T=null,LEAF=null,S=[],TAB=new URLSearchParams(location.search).get('t')||'books';
@@ -42,7 +42,7 @@ function draw(){const b=$('list');
 async function leaf(L){LEAF=L;if(!L){S=[];draw();return}try{S=await rpc('ha_study_grade_summary',{p_leaf:L})}catch(x){S=[];toast(err(x))}draw()}
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
 $('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===TAB));
-(async()=>{if(!await H.me())return;try{T=await rpc('ha_edu_tree');E.Picker(T,[$('c1'),$('c2'),$('c3')],leaf)}catch(x){$('list').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}})();
+(async()=>{if(!await H.me())return;try{await E.syncLeaf();T=await rpc('ha_edu_tree');E.Picker(T,[$('c1'),$('c2'),$('c3')],leaf)}catch(x){$('list').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}})();
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>

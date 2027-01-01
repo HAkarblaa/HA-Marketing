@@ -105,11 +105,14 @@
       var gr=sel.stage?kids(sel.stage,'grade'):[];if(opt.grades)gr=gr.filter(function(g){return opt.grades.test(g.name)});
       chips(boxes[1],gr,sel.grade,function(id){sel.grade=id;sel.branch=null;paint()});
       chips(boxes[2],sel.grade?kids(sel.grade,'branch'):[],sel.branch,function(id){sel.branch=id;paint()});
-      var L=leaf();if(L){try{localStorage.setItem('ha_my_leaf',String(L))}catch(_){}}onLeaf(L,sel)}
+      var L=leaf();if(L){var prev=null;try{prev=localStorage.getItem('ha_my_leaf');localStorage.setItem('ha_my_leaf',String(L))}catch(_){}if(String(prev)!==String(L)&&!opt.grades)H.rpc('ha_set_my_leaf',{p_leaf:L}).catch(function(){})}onLeaf(L,sel)}
     function set(L){var n=T.nodes.find(function(x){return x.id===+L});if(!n)return false;var path=[];while(n){path.unshift(n);n=T.nodes.find(function(x){return x.id===n.parent})}
       sel={stage:null,grade:null,branch:null};path.forEach(function(p){sel[p.kind]=p.id});return true}
     var saved=null;try{saved=+localStorage.getItem('ha_my_leaf')}catch(_){}
     if(opt.start&&set(opt.start)){}else if(saved&&set(saved)){if(opt.grades){var g=T.nodes.find(function(x){return x.id===sel.grade});if(!g||!opt.grades.test(g.name))sel={stage:null,grade:null,branch:null}}}
     paint();return{paint:paint,leaf:leaf,sel:sel}}
-  window.HAEclass.Picker=Picker;
+  /* صفي من الحساب إذا هذا التلفون ما بي */
+  function syncLeaf(){var have=null;try{have=localStorage.getItem('ha_my_leaf')}catch(_){}if(have)return Promise.resolve(+have);
+    return H.rpc('ha_my_leaf').then(function(v){if(v){try{localStorage.setItem('ha_my_leaf',String(v))}catch(_){}}return v||null}).catch(function(){return null})}
+  window.HAEclass.Picker=Picker;window.HAEclass.syncLeaf=syncLeaf;
 })();

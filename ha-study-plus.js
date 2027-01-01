@@ -170,7 +170,7 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
         if (e.target === w) return w.remove();
         var b = e.target.closest('[data-id]');
         if (b) { var k = b.parentNode.dataset.k, id = +b.dataset.id; sel[k] = id; if (k === 'stage') { sel.grade = null; sel.branch = null; } if (k === 'grade') sel.branch = null; draw(); return; }
-        if (e.target.closest('[data-save]') && leaf()) { try { localStorage.setItem('ha_my_leaf', String(leaf())); } catch (x) {} w.remove(); C = {}; render(); counts(); }
+        if (e.target.closest('[data-save]') && leaf()) { try { localStorage.setItem('ha_my_leaf', String(leaf())); } catch (x) {} rpc('ha_set_my_leaf', { p_leaf: leaf() }); w.remove(); C = {}; render(); counts(); }
       });
       draw();
     });
@@ -180,6 +180,7 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
   function counts() {
     if (!tok()) return;
     var leaf = +localStorage.getItem('ha_my_leaf') || 0;
+    if (!leaf && !counts.tried) { counts.tried = 1; rpc('ha_my_leaf').then(function (v) { if (v) { try { localStorage.setItem('ha_my_leaf', String(v)); } catch (x) {} render(); counts(); } }); }
     rpc('ha_eclass_mine').then(function (m) { if (!m) return; var L = (m.learning || []).filter(function (x) { return x.status === 'active'; }); C.classes = L.length + (m.teaching || []).length; C.unread = L.reduce(function (a, x) { return a + (+x.unread || 0); }, 0); render(); });
     if (!leaf) return;
     Promise.all([rpc('ha_edu_tree'), rpc('ha_study_grade_summary', { p_leaf: leaf })]).then(function (r) {

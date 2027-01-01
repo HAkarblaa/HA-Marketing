@@ -26,7 +26,7 @@ html body .yr button.on{background:#078a63!important;color:#fff!important;border
  <a class="ec-btn o" href="ministerial-questions.html?old=1" style="margin-top:16px">🗂️ الملفات القديمة (قبل التصنيف)</a>
 </main>
 <script src="ha-biz.js?v=20270101-1"></script>
-<script src="ha-eclass.js?v=20270101-3"></script>
+<script src="ha-eclass.js?v=20270101-4"></script>
 <script>
 const H=window.HABiz,E=window.HAEclass,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id);
 let T=null,SUB=null,Y=null,YEAR=null,ROUND=null,SUMS={};
@@ -50,7 +50,7 @@ function years(){const b=$('body');
   $('yr').onclick=e=>{const c=e.target.closest('[data-y]');if(c){YEAR=+c.dataset.y;years()}};$('rd').onclick=e=>{const c=e.target.closest('[data-r]');if(c){ROUND=c.dataset.r;years()}};$('bk').onclick=back}
 function back(){$('pick').hidden=false;history.replaceState(null,'','ministerial.html');subjects(P.leaf())}
 let P=null;
-(async()=>{if(!await H.me())return;try{T=await rpc('ha_edu_tree');const s=+new URLSearchParams(location.search).get('s');
+(async()=>{if(!await H.me())return;try{await E.syncLeaf();T=await rpc('ha_edu_tree');const s=+new URLSearchParams(location.search).get('s');
   const sub=s&&T.subjects.find(x=>x.id===s);
   P=E.Picker(T,[$('c1'),$('c2'),$('c3')],L=>{if(!SUB)subjects(L)},{start:sub?sub.node:null});
   if(sub)subject(sub.id,sub.icon+' '+sub.name)}catch(x){$('body').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}})();
