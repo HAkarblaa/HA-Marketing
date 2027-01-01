@@ -123,7 +123,7 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
   function cnt(k) { var v = C[k]; if (!v) return ''; return k === 'years' ? v + ' سنة' : String(v); }
   function render() {
     var box = document.getElementById('haStudyCat'); if (!box) return;
-    var mine = MINE.map(function (t, i) { var s = t.slice(); if (i === 0 && C.grade) s[3] = C.grade + ' • كتب، ملازم، وزاري'; if (i === 1 && C.classes) s[3] = C.classes + ' صف' + (C.unread ? ' • 📢 ' + C.unread + ' تبليغ جديد' : ''); return big(s, i === 1 && C.unread ? '📢 ' + C.unread : ''); }).join('');
+    var mine = MINE.map(function (t, i) { var s = t.slice(); if (i === 0 && C.grade) s[3] = C.grade + ' • كتب، ملازم، وزاري'; if (i === 1 && C.classes) s[3] = C.classes + ' صف' + (C.unread ? ' • 📢 ' + C.unread + ' تبليغ جديد' : ''); if (i === 1 && C.teacherNew) s[3] = '👨‍🏫 سوّي صفك وادعُ طلابك بالباركود'; return big(s, i === 1 && C.unread ? '📢 ' + C.unread : ''); }).join('');
     var src = F === 'src' ? SRC.map(function (t) { return big(t, cnt(t[6])); }).join('') : '<div class="sc-g3">' + SRC.map(function (t) { return tile([t[0], t[1], t[2], t[5]], 'src'); }).join('') + '</div>';
     var noLeaf = !(+localStorage.getItem('ha_my_leaf')) && !!tok();
     box.querySelector('[data-s=mine] .sc-b').innerHTML = (noLeaf ? '<button type="button" class="sc-pick" data-pick><i>🎒</i><span>اختار صفك مرة وحدة<small>حتى تطلعلك الكتب والملازم والوزاري حسب صفك</small></span><em>اختار ←</em></button>' : '') + mine;
@@ -181,7 +181,7 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
     if (!tok()) return;
     var leaf = +localStorage.getItem('ha_my_leaf') || 0;
     if (!leaf && !counts.tried) { counts.tried = 1; rpc('ha_my_leaf').then(function (v) { if (v) { try { localStorage.setItem('ha_my_leaf', String(v)); } catch (x) {} render(); counts(); } }); }
-    rpc('ha_eclass_mine').then(function (m) { if (!m) return; var L = (m.learning || []).filter(function (x) { return x.status === 'active'; }); C.classes = L.length + (m.teaching || []).length; C.unread = L.reduce(function (a, x) { return a + (+x.unread || 0); }, 0); render(); });
+    rpc('ha_eclass_mine').then(function (m) { if (!m) return; var L = (m.learning || []).filter(function (x) { return x.status === 'active'; }); C.classes = L.length + (m.teaching || []).length; C.teacherNew = !!m.teacher && !(m.teaching || []).length; C.unread = L.reduce(function (a, x) { return a + (+x.unread || 0); }, 0); render(); });
     if (!leaf) return;
     Promise.all([rpc('ha_edu_tree'), rpc('ha_study_grade_summary', { p_leaf: leaf })]).then(function (r) {
       var T = r[0], S = r[1] || []; if (T && T.nodes) { var n = T.nodes.find(function (x) { return x.id === leaf; }), p = n && T.nodes.find(function (x) { return x.id === n.parent; }); C.grade = n ? (n.kind === 'branch' && p ? p.name.replace(' الإعدادي', '') + ' ' + n.name.replace('ال', '') : n.name) : ''; }
