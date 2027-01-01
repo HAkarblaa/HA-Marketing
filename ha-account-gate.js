@@ -725,3 +725,22 @@ window.HASendInvite=function(token){try{let c=null;for(const k of ['ha_biz_join'
 
 /* 2026-12-31: المصادقة بتطبيق انشالت بطلب صاحب التطبيق؛ الحماية الثانية = كود الإدارة للجهاز الجديد */
 
+
+/* 2027-01-01: من تزيد نقاط المستخدم يطلعله «+N نقطة ⭐» صغير يختفي وحده (يقارن نقاط الحساب كل 45 ثانية) */
+(function(){'use strict';if(window.__haPtsToast)return;window.__haPtsToast=1;
+ var f=(location.pathname.split('/').pop()||'index.html');if(/^(login|register|verify|j|admin)/.test(f))return;
+ var K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+ function auth(){try{var s=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');return s&&s.access_token&&s.user&&!s.user.is_anonymous?s:null}catch(e){return null}}
+ function toast(n){var d=document.createElement('a');d.href='points.html';d.setAttribute('data-hm-keep','');d.textContent=(n>0?'+':'')+n+' نقطة ⭐';
+  d.style.cssText='position:fixed;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-20px);opacity:0;z-index:2147483000;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:9px 18px;border-radius:99px;font:800 15px inherit;box-shadow:0 8px 24px #0003;text-decoration:none;transition:all .35s;direction:rtl';
+  document.body.appendChild(d);requestAnimationFrame(function(){d.style.opacity='1';d.style.transform='translate(-50%,0)'});
+  setTimeout(function(){d.style.opacity='0';d.style.transform='translate(-50%,-20px)';setTimeout(function(){d.remove()},400)},2600)}
+ function check(){var a=auth();if(!a||document.hidden)return;
+  fetch('https://marketing.hakrb.cc/rest/v1/profiles?select=points&id=eq.'+a.user.id,{headers:{apikey:K,Authorization:'Bearer '+a.access_token}}).then(function(r){return r.ok?r.json():null}).then(function(rows){
+   var p=rows&&rows[0]&&rows[0].points;if(p==null)return;p=+p;var key='ha_pts_seen_'+a.user.id,old=null;try{old=localStorage.getItem(key)}catch(e){}
+   try{localStorage.setItem(key,String(p))}catch(e){}
+   if(old!=null&&p>+old&&document.body)toast(p-(+old));
+   var chip=document.getElementById('hmPtsN');if(chip&&old!=null&&p>+old){try{var t=(+localStorage.getItem('ha_pts_total')||0)+(p-(+old));localStorage.setItem('ha_pts_total',String(t));chip.textContent=t.toLocaleString('en-US')}catch(e){}}
+  }).catch(function(){})}
+ setTimeout(check,2500);setInterval(check,45000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,800)});
+})();
