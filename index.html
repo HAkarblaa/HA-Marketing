@@ -138,7 +138,7 @@ html body #haInv em{margin-inline-start:auto;font-style:normal;background:#f59e0
 <header class="top">
   <div class="bar">
     <a class="av" id="av" href="account.html">HA</a>
-    <div class="hi"><small id="greet">أهلاً بيك 👋</small><b id="uname">HA Marketing</b></div>
+    <div class="hi"><small id="greet">أهلاً بيك 👋</small><b id="uname">HA Marketing</b><a id="hmPts" href="points.html" hidden>⭐ <span id="hmPtsN">0</span> نقطة</a></div>
     <a class="ib" href="notifications-center.html" aria-label="الإشعارات">🔔<i id="nb" hidden></i></a>
     <button class="ib" id="mOpen" type="button" aria-label="القائمة">☰</button>
   </div>
@@ -317,6 +317,16 @@ html body #haInv em{margin-inline-start:auto;font-style:normal;background:#f59e0
  try{put(JSON.parse(localStorage.getItem(K)||'null'))}catch(e){}
  var k='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
  fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_points_public',{method:'POST',headers:{apikey:k,Authorization:'Bearer '+k,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.home_text!==undefined){put(d);try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}}else if(!x.textContent)x.textContent='ادعُ أصدقاءك واجمع نقاط تتحول فلوس 💰'}).catch(function(){if(!x.textContent)x.textContent='ادعُ أصدقاءك واجمع نقاط تتحول فلوس 💰'});
+})();
+</script>
+<style>html body #hmPts{display:inline-flex;align-items:center;gap:4px;margin-top:4px;background:#ffffff2b;color:#fff!important;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;text-decoration:none;width:max-content}html body #hmPts[hidden]{display:none!important}</style>
+<script>
+(function(){var a=document.getElementById('hmPts'),n=document.getElementById('hmPtsN');if(!a)return;var tok=null;
+ try{var s=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');if(s&&s.access_token&&!(s.user&&s.user.is_anonymous))tok=s.access_token}catch(e){}
+ if(!tok)return;function put(v){if(v==null)return;n.textContent=Math.max(0,Math.round(+v||0)).toLocaleString('en-US');a.hidden=false}
+ try{put(localStorage.getItem('ha_pts_total'))}catch(e){}
+ var k='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
+ fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_my_points',{method:'POST',headers:{apikey:k,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(d){var t=d&&d.state&&d.state.total;if(t!=null){put(t);try{localStorage.setItem('ha_pts_total',String(t))}catch(e){}}}).catch(function(){});
 })();
 </script>
 </body></html>
