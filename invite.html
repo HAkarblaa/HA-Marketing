@@ -85,7 +85,7 @@ $('wPts').oninput=amt;$('wX').onclick=()=>$('sh').hidden=true;$('sh').onclick=e=
 $('mt').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;METH=b.dataset.m;$('mt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('wAcc').placeholder=METH==='superkey'||METH==='mastercard'?'رقم البطاقة':'رقم '+MT[METH]+' (07…)'};
 $('wSend').onclick=async()=>{const p=Math.floor(+$('wPts').value||0),acc=$('wAcc').value.trim();if(!METH)return toast('اختار وين توصلك الفلوس');if(acc.length<4)return toast('اكتب الرقم');
   $('wSend').disabled=true;try{const r=await rpc('ha_ref_payout_request',{p_points:p,p_method:METH,p_account:acc});$('sh').hidden=true;toast('✅ انرسل الطلب: '+M(r.amount)+' د.ع');load()}catch(e){toast(errMsg(e))}$('wSend').disabled=false};
-$('cp').onclick=async()=>{if(!LINK)return;try{await navigator.clipboard.writeText(LINK);toast('📋 انتسخ الرابط')}catch{prompt('انسخ الرابط:',LINK)}};
+$('cp').onclick=async()=>{if(!CODE)return;const P='https://play.google.com/store/apps/details?id=com.hamarketing.ap&referrer='+encodeURIComponent('ref='+CODE);try{await navigator.clipboard.writeText(P);toast('📋 انتسخ رابط التطبيق')}catch{prompt('انسخ الرابط:',P)}};
 $('more').onclick=async()=>{if(!LINK)return;if(navigator.share){try{await navigator.share({title:'HA Marketing',text:msg()})}catch{}}else $('cp').click()};
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
