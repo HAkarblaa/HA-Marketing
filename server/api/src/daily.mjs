@@ -20,6 +20,8 @@ export function startDailySummary() {
     if (h >= 9) await run('select public.ha_fin_monthly_push()', 'finance month');
     // «مولدتي»: المولدات الي مفعلة التبليغ التلقائي، من يوصل يومها (مرة بالشهر لكل مشترك)
     if (h >= 11) await run('select public.ha_gen_notify_auto()', 'generator bills');
+    // «حسابات متجري» و«مولدتي»: تذكير قبل انتهاء الاشتراك بـ3 أيام
+    if (h >= 12) await run('select public.ha_app_remind()', 'app reminders');
   };
   setInterval(tick, 5 * 60_000).unref();
   setTimeout(tick, 60_000).unref();
