@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>عمولة التطبيق - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px;text-align:center}.kp b{display:block;font-size:18px;color:#065f46}.kp small{color:#64748b;font-size:11.5px;font-weight:700}.kp .w{background:#fff7ed;border-color:#fed7aa}.kp .w b{color:#c2410c}
+.cm{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9}.cm:first-of-type{border:0}.cm>span{font-size:24px}.cm .t{flex:1;min-width:0}.cm .t b{display:block;font-size:14px}.cm .t small{color:#64748b;font-size:11.5px}
+.cm input{width:84px;height:38px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;font:800 15px inherit}.cm em{font-style:normal;font-size:12px;color:#475569;font-weight:800;width:34px}
+.du{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #f1f5f9}.du:first-of-type{border:0}.du .t{flex:1;min-width:0}.du .t b{display:block;font-size:13.5px}.du .t small{color:#64748b;font-size:11.5px}.du .m{font-weight:900;color:#c2410c;font-size:14px;white-space:nowrap}
+.du button{border:0!important;border-radius:9px!important;padding:7px 9px!important;font:800 12px inherit!important;background:#ecfdf5!important;color:#047857!important}.du button.r{background:#fff7ed!important;color:#c2410c!important}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>💸 عمولة التطبيق</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="kp" id="kp"></div>
+<div class="ec-box"><h3>⚙️ شكد ياخذ التطبيق</h3>
+ <div class="cm"><span>🚕</span><div class="t"><b>السائق</b><small>نسبة من أجرة كل رحلة تخلص</small></div><input id="rp" type="number" min="0" max="50" step="0.5" lang="en"><em>%</em></div>
+ <div class="cm"><span>🏪</span><div class="t"><b>صاحب المتجر</b><small>نسبة من مبيعاته بكل طلب يتوصل</small></div><input id="sp" type="number" min="0" max="50" step="0.5" lang="en"><em>%</em></div>
+ <div class="cm"><span>🛠️</span><div class="t"><b>مقدّم الخدمة</b><small>نسبة من المبلغ اللي يكتبه لما يخلص الشغل</small></div><input id="sf" type="number" min="0" max="50" step="0.5" lang="en"><em>%</em></div>
+ <div class="hb-mut" style="margin-top:6px">0 = بدون عمولة. التغيير يمشي على الطلبات الجاية بس.</div>
+ <button class="ec-btn" id="save" data-hm-keep style="margin-top:10px">حفظ</button></div>
+<div class="ec-box"><h3>🧾 منو عليه عمولة</h3><div id="dues"></div>
+ <div class="hb-mut" style="margin-top:6px">عمولة السواق تلگاها بـ <a href="admin-finance.html">حسابات HA</a> (مستحقات السواق).</div></div>
+</div>
+</main>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script src="ha-eclass.js?v=20270101-4"></script>
+<script>
+const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id),M=v=>Math.round(+v||0).toLocaleString('en-US');let D;
+const ph=p=>{p=String(p||'');return p.startsWith('9647')?'0'+p.slice(3):p};
+function draw(){const m=D.month;
+ $('kp').innerHTML=`<div><b>${M(m.ride)}</b><small>🚕 عمولة السواق هالشهر</small></div><div><b>${M(m.shop)}</b><small>🏪 عمولة المتاجر هالشهر</small></div><div><b>${M(m.service)}</b><small>🛠️ عمولة الخدمات هالشهر</small></div><div class="w"><b>${M(D.owed)}</b><small>باقي عليهم (متاجر وخدمات)</small></div>`;
+ $('rp').value=+D.ride_pct||0;$('sp').value=+D.shop_pct||0;$('sf').value=+D.service_pct||0;
+ $('dues').innerHTML=D.dues.length?D.dues.map(d=>`<div class="du"><div class="t"><b>${d.kind==='shop'?'🏪':'🛠️'} ${esc(d.name)}</b><small>${esc(ph(d.phone))} • ${d.n} ${d.kind==='shop'?'طلب':'خدمة'} من ${new Date(d.since).toLocaleDateString('en-GB')}</small></div><div class="m">${M(d.amount)} د.ع</div><button class="r" data-rm="${d.worker}" data-hm-keep>🔔</button><button data-co="${d.worker}" data-k="${d.kind}" data-hm-keep>✅ استلمت</button></div>`).join(''):'<div class="hb-mut" style="text-align:center;padding:14px">ماكو أحد عليه عمولة 👌</div>';
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{try{await rpc('ha_admin_comm_remind',{p_worker:b.dataset.rm});toast('🔔 وصله تذكير')}catch(x){toast(err(x))}});
+ document.querySelectorAll('[data-co]').forEach(b=>b.onclick=async()=>{if(!confirm('استلمت العمولة منه؟ تنضاف دخل بحسابات HA.'))return;try{const a=await rpc('ha_admin_comm_collect',{p_worker:b.dataset.co,p_kind:b.dataset.k});toast('✅ انستلم '+M(a)+' د.ع');load()}catch(x){toast(err(x))}});}
+$('save').onclick=async()=>{try{await rpc('ha_admin_set_commission',{p_pct:+$('rp').value||0});await rpc('ha_admin_comm_set',{p_shop_pct:+$('sp').value||0,p_service_pct:+$('sf').value||0});toast('✅ انحفظ');load()}catch(x){toast(err(x))}};
+async function load(){try{D=await rpc('ha_admin_comm_get');$('app').hidden=false;draw()}catch(x){if(/allowed/i.test(x.message))$('denied').hidden=false;else toast(err(x))}}
+(async()=>{if(!await H.me())return;load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body>
+</html>

@@ -138,7 +138,7 @@ html body #haInv em{margin-inline-start:auto;font-style:normal;background:#f59e0
 <header class="top">
   <div class="bar">
     <a class="av" id="av" href="account.html">HA</a>
-    <div class="hi"><small id="greet">أهلاً بيك 👋</small><b id="uname">HA Marketing</b><a id="hmPts" href="points.html" hidden>⭐ <span id="hmPtsN">0</span> نقطة</a></div>
+    <div class="hi"><small id="greet">أهلاً بيك 👋</small><b id="uname">HA Marketing</b><a id="hmPts" href="points.html" hidden>💰 <span id="hmPtsN">0</span> دينار</a></div>
     <a class="ib" href="notifications-center.html" aria-label="الإشعارات">🔔<i id="nb" hidden></i></a>
     <button class="ib" id="mOpen" type="button" aria-label="القائمة">☰</button>
   </div>
@@ -324,9 +324,9 @@ html body #haInv em{margin-inline-start:auto;font-style:normal;background:#f59e0
 (function(){var a=document.getElementById('hmPts'),n=document.getElementById('hmPtsN');if(!a)return;var tok=null;
  try{var s=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');if(s&&s.access_token&&!(s.user&&s.user.is_anonymous))tok=s.access_token}catch(e){}
  if(!tok)return;function put(v){if(v==null)return;n.textContent=Math.max(0,Math.round(+v||0)).toLocaleString('en-US');a.hidden=false}
- try{put(localStorage.getItem('ha_pts_total'))}catch(e){}
+ try{put(localStorage.getItem('ha_money_total'))}catch(e){}
  var k='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
- fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_my_points',{method:'POST',headers:{apikey:k,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(d){var t=d&&d.state&&d.state.total;if(t!=null){put(t);try{localStorage.setItem('ha_pts_total',String(t))}catch(e){}}}).catch(function(){});
+ fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_my_points',{method:'POST',headers:{apikey:k,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(d){var t=d&&d.state?Math.floor(((+d.state.ready||0)+(+d.state.pending||0))*(+d.rate||0)/Math.max(1,+d.per||1)):null;if(t!=null){put(t);try{localStorage.setItem('ha_money_total',String(t))}catch(e){}}}).catch(function(){});
 })();
 </script>
 </body></html>

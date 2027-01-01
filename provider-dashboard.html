@@ -404,6 +404,10 @@ async function acceptReq(id,source='requests'){
 }
 async function declineReq(id){return requestAction('decline_service_request',{p_request_id:id});}
 async function setReqStatus(id,source,status){
+  if(status==='completed'&&source!=='orders'){const r=await requestAction('service_provider_update_request_status',{p_request_id:id,p_status:status});
+    try{const v=prompt('💰 شكد أخذت من الزبون على هالشغل؟ (دينار)','');const a=Math.round(+String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,''));
+      if(a>0){await db.rpc('ha_service_done_price',{p_id:String(id),p_amount:a});}}catch(e){}
+    return r}
   return requestAction(source==='orders'?'provider_update_general_service_order':'service_provider_update_request_status',source==='orders'?{p_order_id:id,p_status:status}:{p_request_id:id,p_status:status});
 }
 

@@ -616,7 +616,7 @@ setAccess(window.HAPrintAccess?.mainAdmin===true);
   fetch('https://marketing.hakrb.cc/rest/v1/rpc/ha_ref_claim',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_code:s.code})})
    .then(r=>r.ok?r.json():null).then(r=>{
     if(!r)return;if(r.why!=='login')localStorage.removeItem(K);
-    if(r.ok){const t=document.createElement('div');t.textContent='🎁 أخذت 50 نقطة هدية لأنك سجّلت بدعوة صديق';
+    if(r.ok){const t=document.createElement('div');t.textContent='🎁 أخذت هدية لأنك سجّلت بدعوة صديق';
      t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;background:#4c1d95;color:#fff;padding:12px 16px;border-radius:14px;font:800 14px Tahoma,Arial;box-shadow:0 8px 24px #0004;direction:rtl;max-width:90%';
      document.body.appendChild(t);setTimeout(()=>t.remove(),5000);}
    }).catch(()=>{});
@@ -731,7 +731,7 @@ window.HASendInvite=function(token){try{let c=null;for(const k of ['ha_biz_join'
  var f=(location.pathname.split('/').pop()||'index.html');if(/^(login|register|verify|j|admin)/.test(f))return;
  var K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImhhLW1hcmtldGluZyIsImlhdCI6MTc5NzI4NjQxMiwiZXhwIjoyMTEyNjQ2NDEyfQ.P3gzWv_hQ47FSYFoixb9AMR3996L-YPP2mTLn4RjA_w';
  function auth(){try{var s=JSON.parse(localStorage.getItem('ha-marketing-auth')||'null');return s&&s.access_token&&s.user&&!s.user.is_anonymous?s:null}catch(e){return null}}
- function toast(n){var d=document.createElement('a');d.href='points.html';d.setAttribute('data-hm-keep','');d.textContent=(n>0?'+':'')+n+' نقطة ⭐';
+ function toast(n){var d=document.createElement('a');d.href='points.html';d.setAttribute('data-hm-keep','');d.textContent='🎉 ربحت '+(n>0?'+':'')+n;
   d.style.cssText='position:fixed;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-20px);opacity:0;z-index:2147483000;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:9px 18px;border-radius:99px;font:800 15px inherit;box-shadow:0 8px 24px #0003;text-decoration:none;transition:all .35s;direction:rtl';
   document.body.appendChild(d);requestAnimationFrame(function(){d.style.opacity='1';d.style.transform='translate(-50%,0)'});
   setTimeout(function(){d.style.opacity='0';d.style.transform='translate(-50%,-20px)';setTimeout(function(){d.remove()},400)},2600)}
@@ -740,7 +740,7 @@ window.HASendInvite=function(token){try{let c=null;for(const k of ['ha_biz_join'
    var p=rows&&rows[0]&&rows[0].points;if(p==null)return;p=+p;var key='ha_pts_seen_'+a.user.id,old=null;try{old=localStorage.getItem(key)}catch(e){}
    try{localStorage.setItem(key,String(p))}catch(e){}
    if(old!=null&&p>+old&&document.body)toast(p-(+old));
-   var chip=document.getElementById('hmPtsN');if(chip&&old!=null&&p>+old){try{var t=(+localStorage.getItem('ha_pts_total')||0)+(p-(+old));localStorage.setItem('ha_pts_total',String(t));chip.textContent=t.toLocaleString('en-US')}catch(e){}}
+   
   }).catch(function(){})}
  setTimeout(check,2500);setInterval(check,45000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,800)});
 })();

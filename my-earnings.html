@@ -27,6 +27,7 @@
 <header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>📊 أرباحي</h1></header>
 <main class="ps-wrap">
 <div class="per" data-hm-keep id="per"><button data-p="today" class="on">اليوم</button><button data-p="week">7 أيام</button><button data-p="month">30 يوم</button></div>
+<div id="commBox"></div>
 <div id="out"><div class="ps-card">جاري الحساب…</div></div>
 <p class="muted center">الأرقام من الطلبات المكتملة بس. أرباح السائق محفوظة بالسيرفر، ما تروح إذا غيّرت الموبايل.</p>
 </main>
@@ -64,7 +65,7 @@ async function rides(U){const {data:tp}=await db.from('transport_profiles').sele
     const fin=out.filter(x=>x.status==='finished').map(x=>({id:x.id,kind:x.kind==='delivery'?'delivery':'taxi',price:+x.price||0,km:+x.km||null,customer:x.customer||null,at:+x.createdAt||null}));
     if(fin.length){try{await rpc('ha_ride_record',{p_rows:fin});SRV=await rpc('ha_my_ride_earnings');paint()}catch(e){}}
   }catch(e){console.warn('rides',e)}}
-(async()=>{const U=await me();if(!U)return;try{DATA=await rpc('ha_my_earnings')}catch(e){DATA={}}paint();rides(U)})();
+(async()=>{const U=await me();if(!U)return;rpc('ha_my_comm').then(c=>{if(c&&+c.owed>0){document.getElementById('commBox').innerHTML='<div class="ps-card" style="background:#fff7ed;border:1px solid #fed7aa;margin-bottom:10px"><b style="color:#c2410c">💸 عليك '+Math.round(c.owed).toLocaleString('en-US')+' دينار عمولة للتطبيق</b><div style="color:#64748b;font-size:12px;margin-top:4px">من '+c.n+' طلب. تسددها بالتواصل ويا الدعم.</div></div>'}}).catch(()=>{});try{DATA=await rpc('ha_my_earnings')}catch(e){DATA={}}paint();rides(U)})();
 </script>
 <script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body></html>
