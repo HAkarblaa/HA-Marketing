@@ -17,6 +17,7 @@ html body .ha-cat.ha-plus-card{display:flex!important;flex-direction:column;alig
 html body .ha-cat.ha-plus-card::before{background-image:none!important}
 html body .ha-cat.ha-plus-card .ico{font-size:46px;line-height:1;margin-bottom:8px;display:block}
 html body .ha-cat.ha-plus-card strong,html body .ha-cat.ha-plus-card small{color:#fff!important;opacity:1!important}
+html body .ha-cat.ha-plus-card[href="eclasses.html"]{background:linear-gradient(135deg,#078a63,#065f46)!important}
 html body .ha-cat.ha-plus-card[href="study-focus.html"]{background:linear-gradient(135deg,#f97316,#c2410c)!important}
 html body .ha-cat.ha-plus-card[href="ministerial-questions.html"]{background:linear-gradient(135deg,#0284c7,#1d4ed8)!important}
 html body .ha-cat.ha-plus-card[href="study-library.html"]{background:linear-gradient(135deg,#7c3aed,#4338ca)!important}
@@ -26,6 +27,7 @@ html body #haStudyToolsGrid a[href="study-my-files.html"],html body #haStudyTool
 
   // 2026-12-31: شلنا بطاقات الحفظ وملفاتي الدراسية، وضفنا الكتب والملازم، والوزاري صار «الحلول الوزارية»
   const CARDS = [
+    ['eclasses.html', '🏫', 'الصفوف الإلكترونية', 'صفك ومدرسك وامتحاناتك', 'صف صفوف الكترونية مدرس امتحان تبليغ'],
     ['study-focus.html', '⏱️', 'مؤقت الدراسة', 'مؤقت أو حساب وقت دراستك', 'مؤقت بومودورو دراسة حساب وقت ساعة'],
     ['ministerial-questions.html', '📝', 'الحلول الوزارية', 'ابتدائية • متوسطة • إعدادية', 'وزاري أسئلة وزارية حلول امتحان'],
     ['study-library.html', '📚', 'الكتب', 'الكتب المنهجية والمصادر', 'كتب منهج مكتبة مصادر'],

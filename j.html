@@ -50,6 +50,7 @@ function save(){try{localStorage.setItem('ha_biz_join',JSON.stringify({code:C,at
 (async()=>{
   if(!C){$('app').innerHTML='<div class="empty">الرابط ناقص.</div>';return}
   if(/^L[A-Z0-9]{6}$/.test(C))return league();
+  if(/^E[A-Z2-9]{6}$/.test(C))return eclass();
   let b=null;try{b=await rpc('ha_biz_public',{p_code:C})}catch(e){}
   if(!b){$('app').innerHTML='<div class="empty">الكود غلط أو انتهى. اطلب رابط جديد من صاحبه.</div>';return}
   const {data:{session}}=await H.db.auth.getSession();
@@ -68,6 +69,21 @@ function save(){try{localStorage.setItem('ha_biz_join',JSON.stringify({code:C,at
     $('app').insertAdjacentHTML('afterbegin',`<div class="ps-card" style="background:#ecfdf5;border-color:#a7f3d0;text-align:center"><b>${r.staff?'✅ انبعث طلبك، ينتظر موافقة صاحب الشغل':'✅ صرت من '+H.W(b.kind).many+' '+esc(r.name)}</b></div>`);
     go.remove();setTimeout(()=>location.href=r.staff?'index.html':'my-accounts.html?b='+r.biz,1600)}catch(e){toast(err(e));go.disabled=false}};
 })();
+// الصف الإلكتروني
+async function eclass(){
+  let c=null;try{c=await rpc('ha_eclass_public',{p_code:C})}catch(e){}
+  if(!c){$('app').innerHTML='<div class="empty">كود الصف غلط أو الصف انحذف. اطلب كود جديد من المدرس.</div>';return}
+  const {data:{session}}=await H.db.auth.getSession();const inApp=!!(window.HAAndroid||/; wv\)/.test(navigator.userAgent));save();
+  $('app').innerHTML=`<div class="jh"><div class="av" style="border-radius:50%;display:grid;place-items:center">${esc(c.icon||'🏫')}</div><b>🏫 ${esc(c.subject)} — ${esc(c.title)}</b><small>${esc(c.path)}<br>👨‍🏫 ${esc(c.teacher)} • ${c.students} طالب</small>
+     <div style="margin-top:10px;font-size:14px">دعوة لصف إلكتروني 📚</div><div style="margin-top:8px;font-size:22px;font-weight:900;letter-spacing:4px;direction:ltr">${esc(C)}</div></div>
+   ${session?'<button class="hb-btn" id="go" data-hm-keep>انضم للصف</button>':
+     `${inApp?'':`<a class="hb-btn play" href="${H.PLAY}&referrer=${encodeURIComponent('biz='+C)}">▶️ حمّل التطبيق من Google Play</a>`}<a class="hb-btn ${inApp?'':'hb-l'}" href="register.html">سوّي حساب جديد</a><a class="hb-btn hb-l" href="login.html?next=${encodeURIComponent('j.html?c='+C)}">عندي حساب — سجّل دخول</a>
+      <p class="hb-mut" style="text-align:center">الكود محفوظ، وبعد التسجيل تدخل الصف وحدك. أو اكتبه بـ «الصفوف الإلكترونية».</p>`}
+   <div class="ps-card" style="margin-top:12px"><b>شنو بالصف؟</b><ul class="bn"><li>📢 تبليغات المدرس توصلك إشعار</li><li>📁 ملفات الصف وكتاب المادة</li><li>📝 امتحانات تنصحح وحدها</li><li>💬 كروب الصف ويا المدرس والطلاب</li></ul></div>`;
+  const go=$('go');if(go)go.onclick=async()=>{go.disabled=true;try{const r=await rpc('ha_eclass_join',{p_code:C});localStorage.removeItem('ha_biz_join');
+    if(!r.ok){go.disabled=false;return toast(r.why==='removed'?'المدرس شالك من هذا الصف':r.why==='full'?'الصف مليان':'تعذر الانضمام')}
+    location.href='eclass.html?id='+r.id}catch(e){toast(err(e));go.disabled=false}};
+}
 // دوري الأصدقاء
 async function league(){
   let l=null;try{l=await rpc('ha_fleague_public',{p_code:C})}catch(e){}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الصف الإلكتروني - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<script src="ha-vendor-qrcode.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.qz{position:fixed;inset:0;background:#f3f6f8;z-index:2147483500;overflow:auto;padding:0 0 calc(90px + env(safe-area-inset-bottom))}
+.qz .hd{position:sticky;top:0;background:#078a63;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px;font-weight:800;z-index:2}
+.qz .hd .tm{margin-inline-start:auto;background:#ffffff26;border-radius:10px;padding:4px 10px;direction:ltr}
+.qz .q{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin:10px 12px}.qz .q b{display:block;margin-bottom:8px;font-size:14.5px;line-height:1.7}
+.qz label{display:flex;align-items:center;gap:8px;border:1.5px solid #e2e8f0;border-radius:11px;padding:9px 10px;margin-top:6px;font-size:14px}
+.qz label.on{border-color:#078a63;background:#ecfdf5}.qz label.ok{border-color:#16a34a;background:#dcfce7}.qz label.bad{border-color:#dc2626;background:#fee2e2}
+.qz .ft{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0001}
+.qb .qi{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-top:8px;background:#f8fafc}
+.qb .op{display:flex;align-items:center;gap:6px;margin-top:6px}.qb .op input[type=text]{flex:1;margin:0}.qb .op input[type=radio]{width:20px;height:20px;flex:none}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="eclasses.html" aria-label="رجوع">→</a><h1 id="ttl">🏫 الصف</h1></header>
+<main class="ps-wrap"><div id="app"><div class="ec-empty">جاري التحميل…</div></div></main>
+<script src="ha-biz.js?v=20261231-3"></script>
+<script src="ha-eclass.js?v=20270101-1"></script>
+<script>
+const H=window.HABiz,E=window.HAEclass,{rpc,esc,err,toast,db}=H,$=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search),ID=+Q.get('id');let C=null,TAB=Q.get('t')||'posts';
+const teacher=()=>C&&C.role==='teacher';
+function hero(){const c=C.card;return `<div class="ec-hero"><b>${esc(c.icon)} ${esc(c.subject)} — ${esc(c.title)}</b><small>${esc(c.path)}<br>👨‍🏫 ${esc(c.teacher)} • ${c.students} طالب${C.code?' • الكود <b style="display:inline;letter-spacing:2px;font-size:13px">'+esc(C.code)+'</b>':''}</small></div>`}
+function shell(){
+  const tabs=[['posts','📢 التبليغات'],['files','📁 الملفات'],['exams','📝 الامتحانات']];if(teacher())tabs.push(['students','👥 الطلاب'+(C.pending?'<i>'+C.pending+'</i>':'')]);
+  $('app').innerHTML=hero()+(teacher()?`<div class="ec-row2" data-hm-keep><button class="ec-btn" id="bInv">🔗 دعوة طلاب</button>${C.chat_id?`<a class="ec-btn l" href="messages.html#c=${C.chat_id}">💬 كروب الصف</a>`:''}<button class="ec-btn l" id="bSet" style="flex:0 0 52px">⚙️</button></div>`
+    :(C.chat_id?`<div class="ec-row2" data-hm-keep><a class="ec-btn l" href="messages.html#c=${C.chat_id}">💬 كروب الصف</a><button class="ec-btn l" id="bLeave" style="flex:0 0 52px">🚪</button></div>`:''))
+    +`<div class="ec-tabs" id="tabs" data-hm-keep style="margin-top:10px">${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===TAB?'on':''}">${t[1]}</button>`).join('')}</div><div id="body"></div>`;
+  $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tab()};
+  if($('bInv'))$('bInv').onclick=()=>E.invite({subject:C.card.subject,title:C.card.title,code:C.code,onRegen:()=>rpc('ha_eclass_new_code',{p_id:ID}).then(c=>{C.code=c;shell();E.invite({subject:C.card.subject,title:C.card.title,code:c})})});
+  if($('bSet'))$('bSet').onclick=settings;
+  if($('bLeave'))$('bLeave').onclick=async()=>{if(!confirm('تطلع من الصف؟'))return;await rpc('ha_eclass_leave',{p_id:ID});location.href='eclasses.html'};
+  tab()}
+function tab(){({posts,files,exams,students})[TAB]?.()}
+/* التبليغات */
+async function posts(){const b=$('body');b.innerHTML='<div class="ec-empty">…</div>';
+  try{const r=await rpc('ha_eclass_posts',{p_id:ID});
+   b.innerHTML=(teacher()?`<div class="ec-box ec-f"><h3>📢 تبليغ جديد</h3><textarea id="pB" maxlength="3000" placeholder="مثلاً: امتحان يوم الأحد الفصل الثاني كامل"></textarea><button class="ec-btn" id="pGo" data-hm-keep>نشر التبليغ</button><div class="hb-mut" style="margin-top:6px">يوصل إشعار لكل الطلاب وينكتب بكروب الصف</div></div>`:'')
+    +(r.posts.length?r.posts.map(p=>`<div class="ec-box"><div style="white-space:pre-wrap;line-height:1.8;font-size:14px">${esc(p.body)}</div><div class="hb-mut" style="display:flex;align-items:center;gap:8px;margin-top:6px">🕒 ${E.ago(p.at)}${p.seen!=null?' • 👁️ شافه '+p.seen+' من '+r.students:''}${teacher()?`<button class="ec-x r" data-del="${p.id}" style="margin-inline-start:auto" data-hm-keep>حذف</button>`:''}</div></div>`).join(''):'<div class="ec-empty">ماكو تبليغات بعد</div>');
+   if($('pGo'))$('pGo').onclick=async()=>{const v=$('pB').value.trim();if(!v)return toast('اكتب التبليغ');$('pGo').disabled=true;try{await rpc('ha_eclass_post',{p_id:ID,p_body:v});toast('✅ انْنشر');posts()}catch(x){toast(err(x));$('pGo').disabled=false}};
+   b.onclick=async e=>{const d=e.target.closest('[data-del]');if(d&&confirm('تحذف التبليغ؟')){await rpc('ha_eclass_post_delete',{p_post:+d.dataset.del});posts()}};
+  }catch(x){b.innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
+/* الملفات */
+async function files(){const b=$('body');const F=C.files||[];
+  b.innerHTML=(teacher()?`<div class="ec-box"><h3>⬆️ رفع ملف</h3><input type="file" id="fIn" multiple style="width:100%"><div class="hb-mut" id="fSt" style="margin-top:6px">PDF، صور، صوت، Word… لحد 50 MB للملف</div></div>`:'')
+   +'<div class="ec-box"><h3>📁 ملفات الصف</h3>'+(C.book?`<div class="ec-li"><span style="font-size:22px">📚</span><div class="t"><b>${esc(C.book.name)}</b><small>كتاب المادة • ينضاف وحده من مكتبة الكتب</small></div><a class="ec-x g" href="study-view.html?id=${encodeURIComponent(C.book.id)}">فتح</a></div>`:'')
+   +(F.length?F.map(f=>`<div class="ec-li"><span style="font-size:22px">${/pdf/.test(f.mime)?'📄':/image/.test(f.mime)?'🖼️':/audio/.test(f.mime)?'🎙️':/video/.test(f.mime)?'🎬':'📎'}</span><div class="t"><b>${esc(f.name)}</b><small>${E.size(f.size)} • ${E.ago(f.at)}</small></div><button class="ec-x g" data-open="${esc(f.path)}" data-n="${esc(f.name)}" data-hm-keep>فتح</button>${teacher()?`<button class="ec-x r" data-fdel="${f.id}" data-hm-keep>✕</button>`:''}</div>`).join(''):(C.book?'':'<div class="ec-empty">ماكو ملفات بعد</div>'))+'</div>';
+  const inp=$('fIn');if(inp)inp.onchange=async()=>{const st=$('fSt');for(const f of inp.files){if(f.size>50*1048576){toast(f.name+': أكبر من 50 MB');continue}
+    st.textContent='جاري رفع '+f.name+'…';const safe=f.name.replace(/[^\w.\-]+/g,'_').slice(-60)||'file';const path=ID+'/'+Date.now()+'-'+safe;
+    try{const {error}=await db.storage.from('eclass').upload(path,f,{contentType:f.type||undefined});if(error)throw error;await rpc('ha_eclass_file_add',{p_id:ID,p_name:f.name,p_path:path,p_size:f.size,p_mime:f.type||''})}catch(x){toast(err(x))}}
+    st.textContent='✅ انرفعت';await reload();TAB='files';shell()};
+  b.onclick=async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-fdel]');
+    if(o){const {data,error}=await db.storage.from('eclass').createSignedUrl(o.dataset.open,600);if(error)return toast(err(error));
+      window.open(data.signedUrl,'_blank')}
+    if(d&&confirm('تحذف الملف؟')){try{const p=await rpc('ha_eclass_file_delete',{p_file:+d.dataset.fdel});await db.storage.from('eclass').remove([p]);await reload();TAB='files';shell()}catch(x){toast(err(x))}}}}
+/* الامتحانات */
+async function exams(){const b=$('body');b.innerHTML='<div class="ec-empty">…</div>';
+  try{const L=await rpc('ha_eclass_exams',{p_class:ID});
+   b.innerHTML=(teacher()?'<button class="ec-btn" id="xNew" data-hm-keep style="margin:0 0 10px">➕ امتحان جديد</button>':'')
+    +(L.length?L.map(x=>`<div class="ec-box"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>📝 ${esc(x.title)}</b><div class="hb-mut">${x.count} سؤال • ${x.minutes} دقيقة${x.closed?' • 🔒 منسد':''}${teacher()&&!x.published?' • مسودة':''}</div></div>
+      ${teacher()?`<span class="ec-pill">${x.done||0} امتحنوا${x.avg!=null?' • '+x.avg+'%':''}</span>`:x.mine&&x.mine.done?`<span class="ec-pill">${x.mine.score}/${x.mine.total}</span>`:x.closed?'<span class="ec-pill r">انسد</span>':'<span class="ec-pill w">جديد</span>'}</div>
+      <div class="ec-row2" data-hm-keep>${teacher()?`<button class="ec-btn l" data-res="${x.id}">📊 النتائج</button>${!x.done?`<button class="ec-btn l" data-edit="${x.id}">✏️ تعديل</button>`:''}<button class="ec-btn l" data-cl="${x.id}" data-c="${x.closed?0:1}">${x.closed?'🔓 افتحه':'🔒 سدّه'}</button>`
+        :x.mine&&x.mine.done?`<button class="ec-btn l" data-take="${x.id}">👀 شوف أجوبتي</button>`:x.closed?'':`<button class="ec-btn" data-take="${x.id}">${x.mine?'كمّل الامتحان':'ابدي الامتحان'}</button>`}</div></div>`).join(''):'<div class="ec-empty">ماكو امتحانات بعد</div>');
+   if($('xNew'))$('xNew').onclick=()=>builder(null);
+   b.onclick=async e=>{const t=e.target.closest('[data-take]'),r=e.target.closest('[data-res]'),ed=e.target.closest('[data-edit]'),cl=e.target.closest('[data-cl]');
+     if(t){if(!e.target.closest('.ec-btn.l')&&!confirm('يبدي الوقت من هسة. جاهز؟'))return;take(+t.dataset.take)}
+     if(r)results(+r.dataset.res);if(ed)builder(+ed.dataset.edit);
+     if(cl){await rpc('ha_eclass_exam_close',{p_exam:+cl.dataset.cl,p_closed:cl.dataset.c==='1'});exams()}};
+  }catch(x){b.innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
+async function builder(eid){let X={title:'',minutes:20,questions:[{q:'',options:['',''],answer:0}],published:false};
+  if(eid){try{const r=await rpc('ha_eclass_exam_get',{p_exam:eid});X=r.exam}catch(x){return toast(err(x))}}
+  const w=document.createElement('div');w.className='qz qb';w.setAttribute('data-hm-keep','');document.body.appendChild(w);
+  function qs(){return X.questions.map((q,i)=>`<div class="qi" data-i="${i}"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">سؤال ${i+1}</b>${X.questions.length>1?`<button class="ec-x r" data-rq="${i}">حذف</button>`:''}</div>
+    <div class="ec-f"><input type="text" data-q="${i}" value="${esc(q.q)}" placeholder="نص السؤال"></div>
+    ${q.options.map((o,j)=>`<div class="op ec-f"><input type="radio" name="a${i}" data-a="${i}" value="${j}" ${+q.answer===j?'checked':''} title="الجواب الصح"><input type="text" data-o="${i}" data-j="${j}" value="${esc(o)}" placeholder="اختيار ${j+1}">${q.options.length>2?`<button class="ec-x" data-ro="${i}" data-j="${j}">✕</button>`:''}</div>`).join('')}
+    ${q.options.length<6?`<button class="ec-x g" data-ao="${i}" style="margin-top:6px">➕ اختيار</button>`:''}<div class="hb-mut" style="margin-top:4px">⚪ علّم الجواب الصح</div></div>`).join('')}
+  function sync(){w.querySelectorAll('[data-q]').forEach(i=>X.questions[+i.dataset.q].q=i.value);w.querySelectorAll('[data-o]').forEach(i=>X.questions[+i.dataset.o].options[+i.dataset.j]=i.value);
+    w.querySelectorAll('[data-a]:checked').forEach(i=>X.questions[+i.dataset.a].answer=+i.value);X.title=$('bT').value;X.minutes=+$('bM').value||20}
+  function draw(){w.innerHTML=`<div class="hd"><button class="ec-x" id="bX">✕</button><span>${eid?'✏️ تعديل امتحان':'➕ امتحان جديد'}</span></div>
+    <div class="q ec-f"><label>عنوان الامتحان</label><input id="bT" value="${esc(X.title)}" placeholder="مثلاً: امتحان الفصل الأول"><label>الوقت (دقائق)</label><input id="bM" type="number" min="1" max="300" value="${X.minutes}"></div>
+    <div class="q">${qs()}<button class="ec-btn l" id="bAdd">➕ سؤال</button></div>
+    <div class="ft ec-row2"><button class="ec-btn l" id="bDraft">حفظ مسودة</button><button class="ec-btn" id="bPub">نشر للطلاب</button></div>`;
+    $('bX').onclick=()=>w.remove();$('bAdd').onclick=()=>{sync();X.questions.push({q:'',options:['',''],answer:0});draw();w.scrollTop=1e6};
+    w.onclick=e=>{const rq=e.target.closest('[data-rq]'),ao=e.target.closest('[data-ao]'),ro=e.target.closest('[data-ro]');
+      if(rq){sync();X.questions.splice(+rq.dataset.rq,1);draw()}if(ao){sync();X.questions[+ao.dataset.ao].options.push('');draw()}
+      if(ro){sync();const q=X.questions[+ro.dataset.ro],j=+ro.dataset.j;q.options.splice(j,1);if(q.answer>=q.options.length)q.answer=0;draw()}};
+    const save=async pub=>{sync();const bad=X.questions.findIndex(q=>!q.q.trim()||q.options.filter(o=>o.trim()).length<q.options.length);if(bad>=0)return toast('كمّل سؤال '+(bad+1));
+      try{await rpc('ha_eclass_exam_save',{p_class:ID,p_id:eid,p_title:X.title.trim()||'امتحان',p_questions:X.questions.map(q=>({q:q.q.trim(),options:q.options.map(o=>o.trim()),answer:+q.answer})),p_minutes:X.minutes,p_publish:pub});toast(pub?'✅ انْنشر ووصل إشعار للطلاب':'✅ انحفظت المسودة');w.remove();exams()}catch(x){toast(err(x))}};
+    $('bDraft').onclick=()=>save(false);$('bPub').onclick=()=>save(true)}
+  draw()}
+async function take(eid){let r;try{r=await rpc('ha_eclass_exam_get',{p_exam:eid})}catch(x){return toast(err(x))}
+  const w=document.createElement('div');w.className='qz';w.setAttribute('data-hm-keep','');document.body.appendChild(w);
+  if(r.done){w.innerHTML=`<div class="hd"><button class="ec-x" id="qX">✕</button><span>${esc(r.title)}</span><span class="tm">${r.score}/${r.total}</span></div>`
+    +r.review.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="${j===q.answer?'ok':j===q.mine?'bad':''}">${j===q.answer?'✅':j===q.mine?'❌':'⚪'} ${esc(o)}</label>`).join('')}</div>`).join('');
+    $('qX').onclick=()=>w.remove();return}
+  const A=new Array(r.questions.length).fill(null);let left=r.left,timer;
+  w.innerHTML=`<div class="hd"><span>📝 ${esc(r.title)}</span><span class="tm" id="qT"></span></div>`+r.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label data-i="${i}" data-j="${j}"><input type="radio" name="q${i}" style="width:18px;height:18px"> ${esc(o)}</label>`).join('')}</div>`).join('')
+    +`<div class="ft"><button class="ec-btn" id="qGo" data-hm-keep>تسليم الامتحان</button></div>`;
+  w.onclick=e=>{const l=e.target.closest('label[data-i]');if(!l)return;const i=+l.dataset.i;A[i]=+l.dataset.j;w.querySelectorAll('label[data-i="'+i+'"]').forEach(x=>x.classList.toggle('on',x===l));l.querySelector('input').checked=true};
+  const submit=async auto=>{clearInterval(timer);if(!auto&&A.some(a=>a===null)&&!confirm('أكو أسئلة ما جاوبتها. تسلّم؟')){timer=setInterval(tick,1000);return}
+    try{const s=await rpc('ha_eclass_exam_submit',{p_exam:eid,p_answers:A});w.remove();
+      H.sheet(`<div style="text-align:center"><div style="font-size:54px">${s.score/s.total>=.5?'🎉':'📚'}</div><h3 style="margin:4px 0">درجتك ${s.score} من ${s.total}</h3><p class="hb-mut">${s.score/s.total>=.9?'ممتاز! 🌟':s.score/s.total>=.5?'زين، كمّل 💪':'راجع المادة وحاول مرة ثانية'}</p><button class="ec-btn" onclick="this.closest('.hb-sheet').remove()">تمام</button></div>`);exams()}catch(x){toast(err(x))}};
+  function tick(){left--;const m=Math.max(0,Math.floor(left/60)),s=Math.max(0,left%60);$('qT').textContent=m+':'+String(s).padStart(2,'0');if(left<=0){toast('⏰ خلص الوقت');submit(true)}}
+  tick();timer=setInterval(tick,1000);$('qGo').onclick=()=>submit(false)}
+async function results(eid){try{const r=await rpc('ha_eclass_exam_get',{p_exam:eid});
+  H.sheet(`<h3 style="margin:0 0 8px;text-align:center">📊 ${esc(r.exam.title)}</h3>`+(r.results.length?r.results.map((x,i)=>`<div class="ec-li"><b style="width:22px">${i+1}</b><div class="t">${esc(x.name)}<small>${E.ago(x.at)}</small></div><span class="ec-pill ${x.score/x.total<.5?'r':''}">${x.score}/${x.total}</span></div>`).join(''):'<div class="ec-empty">بعد محد امتحن</div>'))}catch(x){toast(err(x))}}
+/* الطلاب */
+async function students(){const b=$('body');b.innerHTML='<div class="ec-empty">…</div>';
+  try{const L=await rpc('ha_eclass_members_list',{p_id:ID}),P=L.filter(x=>x.status==='pending'),A=L.filter(x=>x.status==='active');
+   b.innerHTML=(P.length?'<div class="ec-box"><h3>🙋 طلبات انضمام ('+P.length+')</h3>'+P.map(m=>`<div class="ec-li"><div class="t"><b>${esc(m.name)}</b><small>${E.ago(m.at)}</small></div><button class="ec-x g" data-acc="${m.user_id}" data-hm-keep>✔️ قبول</button><button class="ec-x r" data-rej="${m.user_id}" data-hm-keep>✖️</button></div>`).join('')+'</div>':'')
+    +'<div class="ec-box"><h3>👥 الطلاب ('+A.length+')</h3>'+(A.length?A.map(m=>`<div class="ec-li"><div class="t"><b>${esc(m.name)}</b><small>${m.last?'آخر امتحان '+m.last:'انضم '+E.ago(m.at)}</small></div><button class="ec-x" data-rm="${m.user_id}" data-hm-keep>شيل</button></div>`).join(''):'<div class="ec-empty">بعد ماكو طلاب. دز الكود أو الباركود لطلابك</div>')+'</div>';
+   b.onclick=async e=>{const a=e.target.closest('[data-acc]'),r=e.target.closest('[data-rej]'),m=e.target.closest('[data-rm]');
+     try{if(a)await rpc('ha_eclass_member_set',{p_id:ID,p_user:a.dataset.acc,p_action:'accept'});if(r)await rpc('ha_eclass_member_set',{p_id:ID,p_user:r.dataset.rej,p_action:'reject'});
+      if(m){if(!confirm('تشيل الطالب من الصف؟'))return;await rpc('ha_eclass_member_set',{p_id:ID,p_user:m.dataset.rm,p_action:'remove'})}
+      if(a||r||m){await reload();TAB='students';shell()}}catch(x){toast(err(x))}};
+  }catch(x){b.innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
+function settings(){const w=H.sheet(`<h3 style="margin:0 0 6px;text-align:center">⚙️ إعدادات الصف</h3><div class="ec-f"><label>اسم الصف</label><input id="sT" maxlength="80" value="${esc(C.card.title)}"><label>الانضمام بدون كود</label><select id="sM"><option value="approve" ${C.mode==='approve'?'selected':''}>🔒 بموافقتي</option><option value="open" ${C.mode==='open'?'selected':''}>🔓 مفتوح</option></select></div>
+  <button class="ec-btn" id="sGo" data-hm-keep>حفظ</button><button class="ec-btn r" id="sArc" data-hm-keep>🗄️ أرشفة الصف (يختفي عن الطلاب)</button>`);
+  w.querySelector('#sGo').onclick=async()=>{try{await rpc('ha_eclass_update',{p_id:ID,p_title:w.querySelector('#sT').value,p_mode:w.querySelector('#sM').value,p_archived:false});w.remove();await reload();shell()}catch(x){toast(err(x))}};
+  w.querySelector('#sArc').onclick=async()=>{if(!confirm('تأرشف الصف؟'))return;await rpc('ha_eclass_update',{p_id:ID,p_title:null,p_mode:null,p_archived:true});location.href='eclasses.html'}}
+async function reload(){C=await rpc('ha_eclass_get',{p_id:ID})}
+function outsider(){const c=C.card;$('app').innerHTML=hero()+`<div class="ec-box" style="text-align:center"><b>انت مو بهذا الصف</b><div class="hb-mut" style="margin:4px 0 8px">${c.mode==='open'?'الصف مفتوح، تگدر تنضم هسة':'ترسل طلب والمدرس يوافق، أو تكتب الكود'}</div>
+  <button class="ec-btn" id="oReq" data-hm-keep>${c.mode==='open'?'انضم':'طلب انضمام'}</button><button class="ec-btn l" id="oCode" data-hm-keep>🔑 عندي كود</button></div>`;
+  $('oReq').onclick=async()=>{try{const r=await rpc('ha_eclass_request',{p_id:ID});if(r.status==='student'){await reload();shell()}else{toast('✅ انبعث الطلب للمدرس');$('oReq').disabled=true;$('oReq').textContent='⏳ ينتظر الموافقة'}}catch(x){toast(err(x))}};
+  $('oCode').onclick=()=>E.codeSheet()}
+(async()=>{if(!await H.me())return;if(!ID){$('app').innerHTML='<div class="ec-empty">الصف مو موجود</div>';return}
+  try{await reload();$('ttl').textContent=C.card.icon+' '+C.card.subject;
+    if(!C.role||C.role==='pending'){outsider();if(C.role==='pending'){$('oReq').disabled=true;$('oReq').textContent='⏳ طلبك ينتظر موافقة المدرس'}return}
+    shell();if(Q.get('new')&&teacher())$('bInv').click()}catch(x){$('app').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>

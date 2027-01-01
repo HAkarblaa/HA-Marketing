@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الصفوف الإلكترونية - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<script src="ha-vendor-qrcode.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+</head>
+<body class="ps">
+<header class="ps-top"><a href="study.html" aria-label="رجوع">→</a><h1>🏫 الصفوف الإلكترونية</h1></header>
+<main class="ps-wrap">
+ <div class="ec-row2" data-hm-keep><button class="ec-btn" id="bCode" type="button">🔑 عندي كود</button><button class="ec-btn l" id="bScan" type="button">📷 امسح الباركود</button></div>
+ <a class="ec-btn o" id="bAdmin" href="admin-edu.html" hidden>🛠️ المراحل والمواد (أدمن)</a>
+ <div id="mine" style="margin-top:12px"><div class="ec-empty">جاري التحميل…</div></div>
+ <div class="ps-h" style="margin-top:6px">🔎 دوّر على صفك</div>
+ <div class="ec-chips" id="cStage" data-hm-keep></div>
+ <div class="ec-chips" id="cGrade" data-hm-keep></div>
+ <div class="ec-chips" id="cBranch" data-hm-keep></div>
+ <div id="subs"></div>
+</main>
+<script src="ha-biz.js?v=20261231-3"></script>
+<script src="ha-eclass.js?v=20270101-1"></script>
+<script>
+const H=window.HABiz,E=window.HAEclass,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id);
+let T=null,M=null,sel={stage:null,grade:null,branch:null};
+const kids=(p,k)=>T.nodes.filter(n=>n.parent===p&&(!k||n.kind===k));
+function chips(el,list,cur,on){el.innerHTML=list.map(n=>`<button class="${n.id===cur?'on':''}" data-id="${n.id}">${esc(n.icon)} ${esc(n.name)}</button>`).join('');el.hidden=!list.length;el.onclick=e=>{const b=e.target.closest('[data-id]');if(b)on(+b.dataset.id)}}
+function leaf(){return sel.branch||((sel.grade&&!kids(sel.grade,'branch').length)?sel.grade:null)}
+function paint(){
+  chips($('cStage'),kids(null,'stage'),sel.stage,id=>{sel={stage:id,grade:null,branch:null};paint()});
+  chips($('cGrade'),sel.stage?kids(sel.stage,'grade'):[],sel.grade,id=>{sel.grade=id;sel.branch=null;paint()});
+  chips($('cBranch'),sel.grade?kids(sel.grade,'branch'):[],sel.branch,id=>{sel.branch=id;paint()});
+  const L=leaf(),box=$('subs');
+  if(!L){box.innerHTML='<div class="ec-empty">'+(sel.stage?(sel.grade?'اختار الفرع':'اختار الصف'):'اختار المرحلة')+'</div>';return}
+  const subs=T.subjects.filter(s=>s.node===L);
+  box.innerHTML=subs.length?subs.map(s=>`<div class="ec-card" data-s="${s.id}" role="button"><span class="i">${esc(s.icon)}</span><span class="t"><b>${esc(s.name)}</b><small>${s.classes?s.classes+' صف':'ماكو صفوف بعد'}${s.book?' • 📚 الكتاب':''}</small></span><span class="ec-pill">‹</span></div><div id="sc${s.id}"></div>`).join(''):'<div class="ec-empty">ماكو مواد هنا بعد</div>';
+  box.onclick=e=>{const c=e.target.closest('[data-s]');if(c)openSub(+c.dataset.s)};
+}
+async function openSub(sid){const box=$('sc'+sid);if(box.innerHTML){box.innerHTML='';return}box.innerHTML='<div class="ec-empty">…</div>';
+  try{const L=await rpc('ha_eclass_browse',{p_subject:sid});
+    box.innerHTML='<div class="ec-box" style="margin-top:-4px">'+(L.length?L.map(c=>`<div class="ec-li"><div class="t"><b>${esc(c.title)}</b><small>👨‍🏫 ${esc(c.teacher)} • ${c.students} طالب${c.mode==='open'?' • مفتوح':''}</small></div>${c.my==='teacher'||c.my==='student'?`<a class="ec-x g" href="eclass.html?id=${c.id}">ادخل</a>`:c.my==='pending'?'<span class="ec-pill w">⏳ ينتظر</span>':`<button class="ec-x g" data-req="${c.id}" data-hm-keep>${c.mode==='open'?'انضم':'طلب انضمام'}</button>`}</div>`).join(''):'<div class="ec-empty">ماكو صفوف لهاي المادة بعد</div>')
+      +(T.teacher?`<button class="ec-btn" data-new="${sid}" data-hm-keep>➕ سوّي صف لهاي المادة</button>`:'')+'</div>';
+    box.onclick=async e=>{const r=e.target.closest('[data-req]'),n=e.target.closest('[data-new]');
+      if(r){r.disabled=true;try{const x=await rpc('ha_eclass_request',{p_id:+r.dataset.req});toast(x.status==='student'?'✅ انضميت':'✅ انبعث الطلب للمدرس');load()}catch(x){toast(err(x));r.disabled=false}}
+      if(n)create(+n.dataset.new)}}catch(x){box.innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
+function create(sid){const s=T.subjects.find(x=>x.id===sid);
+  const w=H.sheet(`<h3 style="margin:0 0 4px;text-align:center">➕ صف إلكتروني جديد</h3><p class="hb-mut" style="text-align:center;margin:0">${esc(s.icon)} ${esc(s.name)}</p>
+   <div class="ec-f"><label>اسم الصف</label><input id="nT" maxlength="80" placeholder="مثلاً: شعبة أ — إعدادية النجاح"><label>الانضمام</label><select id="nM"><option value="approve">🔒 بموافقتي (الطلبات تنتظرني)</option><option value="open">🔓 مفتوح (أي طالب يدخل)</option></select></div>
+   <p class="hb-mut" style="margin:8px 0 0">الكود والرابط والباركود يدخلون الطالب مباشرة بكل الحالتين.</p><button class="ec-btn" id="nGo" data-hm-keep>إنشاء الصف</button>`);
+  w.querySelector('#nGo').onclick=async()=>{const t=w.querySelector('#nT').value.trim();if(t.length<2)return toast('اكتب اسم الصف');
+    try{const r=await rpc('ha_eclass_create',{p_subject:sid,p_title:t,p_mode:w.querySelector('#nM').value});location.href='eclass.html?id='+r.id+'&new=1'}catch(x){toast(err(x))}}}
+function mine(){const m=M,h=[];
+  if(m.teaching.length)h.push('<div class="ps-h">👨‍🏫 صفوفي (أدرّسها)</div>'+m.teaching.map(c=>`<a class="ec-card" href="eclass.html?id=${c.id}"><span class="i">${esc(c.icon)}</span><span class="t"><b>${esc(c.subject)} — ${esc(c.title)}</b><small>${esc(c.path)} • ${c.students} طالب</small></span>${c.pending?`<span class="ec-pill w">🙋 ${c.pending}</span>`:'<span class="ec-pill">‹</span>'}</a>`).join(''));
+  if(m.learning.length)h.push('<div class="ps-h">🎒 صفوفي</div>'+m.learning.map(c=>c.status==='pending'?`<div class="ec-card"><span class="i">${esc(c.icon)}</span><span class="t"><b>${esc(c.subject)} — ${esc(c.title)}</b><small>👨‍🏫 ${esc(c.teacher)}</small></span><span class="ec-pill w">⏳ ينتظر الموافقة</span></div>`
+    :`<a class="ec-card" href="eclass.html?id=${c.id}"><span class="i">${esc(c.icon)}</span><span class="t"><b>${esc(c.subject)} — ${esc(c.title)}</b><small>👨‍🏫 ${esc(c.teacher)}${c.exams?' • 📝 '+c.exams+' امتحان':''}</small></span>${c.unread?`<span class="ec-pill r">📢 ${c.unread}</span>`:'<span class="ec-pill">‹</span>'}</a>`).join(''));
+  if(!h.length)h.push('<div class="ec-box" style="text-align:center"><div style="font-size:40px">🏫</div><b>بعدك ما داخل أي صف</b><div class="hb-mut" style="margin-top:4px">'+(m.teacher?'دوّر على المادة اللي تدرّسها وسوّي صف، أو':'دوّر على صفك وأرسل طلب انضمام، أو')+' اكتب كود الصف.</div></div>');
+  $('mine').innerHTML=h.join('')}
+async function load(){try{[T,M]=await Promise.all([rpc('ha_edu_tree'),rpc('ha_eclass_mine')]);$('bAdmin').hidden=!T.admin;mine();paint()}catch(x){$('mine').innerHTML='<div class="ec-empty">'+esc(err(x))+'</div>'}}
+$('bCode').onclick=()=>E.codeSheet();$('bScan').onclick=()=>E.scan();
+(async()=>{if(!await H.me())return;const c=new URLSearchParams(location.search).get('code');if(c)E.codeSheet(c);load()})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body></html>
