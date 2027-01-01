@@ -752,5 +752,61 @@ async function bootApp(){
 
 initAuth();
 </script>
+<style>
+#genNotify{margin:0 0 14px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:16px;padding:12px 14px;font-family:inherit}
+#genNotify .gn-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#genNotify b{font-size:15px;color:#065f46}#genNotify small{display:block;color:#475569;font-size:12.5px;margin-top:3px;line-height:1.6}
+#genNotify .gn-btn{border:0;border-radius:12px;padding:10px 14px;background:#078a63;color:#fff;font:700 14px inherit;font-family:inherit;cursor:pointer}
+#genNotify .gn-btn[disabled]{opacity:.6}
+#genNotify .gn-auto{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #bbf7d0;font-size:13px;color:#334155}
+#genNotify .gn-auto select{border:1px solid #cbd5e1;border-radius:8px;padding:4px 6px;font-family:inherit}
+#genNotify .gn-msg{margin-top:8px;font-size:13px;color:#065f46;font-weight:700}
+</style>
+<script>
+/* مولدتي: تبليغ المشتركين الي عندهم حساب بالتطبيق (نفس رقم الموبايل) بمبلغ جبايتهم */
+(function(){
+  function client(){try{return sb}catch(_){return null}}
+  function fmt(n){return Number(n||0).toLocaleString('en-US')}
+  var MN=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+  function mname(m){var a=String(m||'').split('-');return (MN[+a[1]-1]||m)+' '+(a[0]||'');}
+  function card(){
+    var d=document.getElementById('dashboard');if(!d||document.getElementById('genNotify'))return document.getElementById('genNotify');
+    var c=document.createElement('div');c.id='genNotify';
+    c.innerHTML='<div class="gn-top"><div><b>🔔 تبليغ المشتركين بالتطبيق</b><small id="gnInfo">جاري الحساب...</small></div><button type="button" class="gn-btn" id="gnSend">📣 بلّغ الي ما دافعين</button></div>'+
+      '<label class="gn-auto"><input type="checkbox" id="gnAuto"> بلّغهم تلقائياً كل شهر يوم <select id="gnDay"></select></label><div class="gn-msg" id="gnMsg"></div>';
+    var note=d.querySelector('.note');if(note)note.after(c);else d.prepend(c);
+    var sel=c.querySelector('#gnDay');for(var i=1;i<=28;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o);}
+    c.querySelector('#gnSend').onclick=send;
+    c.querySelector('#gnAuto').onchange=saveAuto;sel.onchange=saveAuto;
+    return c;
+  }
+  async function load(){
+    var s=client(),c=card();if(!s||!c)return;
+    var r=await s.rpc('ha_gen_notify_preview',{p_month:null});if(r.error||!r.data||r.data.error){document.getElementById('gnInfo').textContent='المشتركين الي رقمهم مسجل بالتطبيق يوصلهم إشعار بمبلغهم.';return;}
+    var x=r.data;
+    document.getElementById('gnInfo').innerHTML=fmt(x.linked)+' من '+fmt(x.total)+' مشترك عندهم حساب بالتطبيق · <b>'+fmt(x.unpaid_linked)+'</b> منهم ما دافعين شهر '+mname(x.month)+
+      '<br>من تسجل دفعة، المشترك يوصله وصل بالتطبيق وحده.';
+    document.getElementById('gnSend').disabled=!x.unpaid_linked;
+    document.getElementById('gnAuto').checked=!!x.auto;document.getElementById('gnDay').value=x.day||1;
+  }
+  async function send(){
+    var s=client(),b=document.getElementById('gnSend'),m=document.getElementById('gnMsg');if(!s)return;
+    if(!confirm('نرسل إشعار لكل مشترك عنده حساب وما دافع هذا الشهر؟ (كل مشترك ينبلّغ مرة وحدة بالشهر)'))return;
+    b.disabled=true;m.textContent='جاري الإرسال...';
+    var r=await s.rpc('ha_gen_notify_bills',{p_month:null});
+    if(r.error||r.data&&r.data.error){m.textContent='ما صار: '+((r.data&&r.data.error)||r.error.message);b.disabled=false;return;}
+    var x=r.data;m.textContent='✅ انبلّغ '+fmt(x.sent)+' مشترك'+(x.already?' · '+fmt(x.already)+' منبلّغين قبل':'')+(x.no_account?' · '+fmt(x.no_account)+' ما عندهم حساب':'');
+    load();
+  }
+  async function saveAuto(){
+    var s=client(),m=document.getElementById('gnMsg');if(!s)return;
+    var on=document.getElementById('gnAuto').checked,day=+document.getElementById('gnDay').value||1;
+    var r=await s.rpc('ha_gen_notify_settings',{p_auto:on,p_day:day});
+    m.textContent=r.error?'ما انحفظ: '+r.error.message:(on?'✅ تلقائي: كل شهر يوم '+day+' يوصلهم إشعار.':'انطفى الإرسال التلقائي.');
+  }
+  function start(){if(!client())return setTimeout(start,800);setTimeout(load,1500);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body>
 </html>

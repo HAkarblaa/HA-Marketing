@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>فاتورة المولدة - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.gb-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px;margin-bottom:14px}
+.gb-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.gb-h b{font-size:16px}.gb-h small{display:block;color:#64748b;font-size:12.5px;margin-top:2px}
+.gb-due{margin:12px 0;border-radius:14px;padding:12px;text-align:center}
+.gb-due.owe{background:#fef2f2;color:#b91c1c}.gb-due.ok{background:#f0fdf4;color:#047857}
+.gb-due strong{display:block;font-size:26px;margin-top:2px}
+.gb-row{display:flex;justify-content:space-between;padding:8px 2px;border-top:1px dashed #e2e8f0;font-size:14px}
+.gb-row span:last-child{font-weight:800}
+.gb-t{font-weight:800;font-size:13.5px;color:#334155;margin:12px 2px 4px}
+.gb-act{display:flex;gap:8px;margin-top:10px}.gb-act a{flex:1;text-align:center;border-radius:12px;padding:10px;font-weight:800;text-decoration:none;background:#078a63;color:#fff}
+.gb-act a.l{background:#e8f3ef;color:#065f46}
+.gb-empty{text-align:center;color:#475569;line-height:1.9;padding:22px 10px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="index.html" aria-label="رجوع">→</a><h1>⚡ فاتورة المولدة</h1></header>
+<main class="ps-wrap"><div id="box"><div class="ec-box">…</div></div></main>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script>
+const H=window.HABiz,{rpc}=H,$=id=>document.getElementById(id);
+const M=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const mn=m=>{const[y,mo]=String(m||'').split('-');return (M[+mo-1]||m)+' '+(y||'')};
+const f=n=>Number(n||0).toLocaleString('en-US')+' د.ع';
+const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ph=p=>{p=String(p||'').replace(/\D/g,'');return p.startsWith('964')?'0'+p.slice(3):p};
+(async()=>{if(!await H.me())return;let list=[];try{list=await rpc('ha_gen_my_bills')||[]}catch(_){}
+ if(!list.length){$('box').innerHTML='<div class="gb-card gb-empty">⚡ ما لكينا اشتراك مولدة على رقمك.<br>إذا صاحب مولدتك يستخدم «مولدتي» بالتطبيق، خلّيه يسجّل رقم موبايلك نفس رقم حسابك، وراح توصلك فاتورتك هنا وإشعار كل شهر.</div>';return}
+ $('box').innerHTML=list.map(g=>{const owe=+g.due>0,o=ph(g.owner_phone);
+  return '<div class="gb-card"><div class="gb-h"><div><b>⚡ '+e(g.generator)+'</b><small>باسم: '+e(g.name||'')+' · '+e(g.amps)+' أمبير × '+f(g.amp_price)+'</small></div></div>'+
+  '<div class="gb-due '+(owe?'owe':'ok')+'">'+(owe?'عليك لشهر '+mn(g.month):'شهر '+mn(g.month))+'<strong>'+(owe?f(g.due):'✅ مدفوع')+'</strong></div>'+
+  '<div class="gb-t">آخر الأشهر</div>'+(g.months||[]).map(x=>'<div class="gb-row"><span>'+mn(x.month)+'</span><span style="color:'+(+x.due>0?'#b91c1c':'#047857')+'">'+(+x.due>0?'باقي '+f(x.due):'✅ '+f(x.paid))+'</span></div>').join('')+
+  ((g.payments||[]).length?'<div class="gb-t">دفعاتي</div>'+g.payments.slice(0,6).map(p=>'<div class="gb-row"><span>'+e(String(p.date||'').slice(0,10))+' · '+mn(p.month)+'</span><span>'+f(p.amount)+'</span></div>').join(''):'')+
+  (o?'<div class="gb-act"><a href="tel:'+e(o)+'">📞 اتصل بصاحب المولدة</a><a class="l" href="https://wa.me/964'+e(o.slice(1))+'">واتساب</a></div>':'')+'</div>'}).join('')})();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body>
+</html>
