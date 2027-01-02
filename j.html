@@ -52,6 +52,7 @@ function save(){try{localStorage.setItem('ha_biz_join',JSON.stringify({code:C,at
   if(/^L[A-Z0-9]{6}$/.test(C))return league();
   if(/^E[A-Z2-9]{6}$/.test(C))return eclass();
   if(/^[GPWK][A-Z2-9]{6}$/.test(C))return appJoin();
+  if(/^F[A-Z2-9]{6}$/.test(C))return circleJoin();
   let b=null;try{b=await rpc('ha_biz_public',{p_code:C})}catch(e){}
   if(!b){$('app').innerHTML='<div class="empty">الكود غلط أو انتهى. اطلب رابط جديد من صاحبه.</div>';return}
   const {data:{session}}=await H.db.auth.getSession();
@@ -70,6 +71,18 @@ function save(){try{localStorage.setItem('ha_biz_join',JSON.stringify({code:C,at
     $('app').insertAdjacentHTML('afterbegin',`<div class="ps-card" style="background:#ecfdf5;border-color:#a7f3d0;text-align:center"><b>${r.staff?'✅ انبعث طلبك، ينتظر موافقة صاحب الشغل':'✅ صرت من '+H.W(b.kind).many+' '+esc(r.name)}</b></div>`);
     go.remove();setTimeout(()=>location.href=r.staff?'index.html':'my-accounts.html?b='+r.biz,1600)}catch(e){toast(err(e));go.disabled=false}};
 })();
+// دفتري: مجموعة عائلة أو أصدقاء
+async function circleJoin(){
+  let c=null;try{c=await rpc('ha_circle_code_info',{p_code:C})}catch(e){}
+  if(!c){$('app').innerHTML='<div class="empty">الكود غلط. اطلب كود جديد من صاحب المجموعة.</div>';return}
+  const {data:{session}}=await H.db.auth.getSession();const inApp=!!(window.HAAndroid||/; wv\)/.test(navigator.userAgent));save();
+  $('app').innerHTML=`<div class="jh"><div class="av" style="border-radius:50%;display:grid;place-items:center">${esc(c.icon||'🏠')}</div><b>${esc(c.name)}</b><small>${esc(c.owner||'')} يدعوك · 👥 ${c.members}</small>
+    <div style="margin-top:10px;font-size:14px">مجموعة «📔 دفتري»: مواعيد، قائمة البيت، جدول، دردشة وألعاب</div></div>
+   ${session?'<button class="hb-btn" id="go" data-hm-keep>✅ انضم للمجموعة</button>':`${inApp?'':`<a class="hb-btn play" href="${H.PLAY}&referrer=${encodeURIComponent('biz='+C)}">▶️ حمّل التطبيق من Google Play</a>`}
+      <a class="hb-btn ${inApp?'':'hb-l'}" href="register.html">سوّي حساب جديد</a><a class="hb-btn hb-l" href="login.html?next=${encodeURIComponent('j.html?c='+C)}">عندي حساب — سجّل دخول</a>
+      <p class="hb-mut" style="text-align:center">بعد ما تسجّل تنضم وحدك.</p>`}`;
+  const go=$('go');if(go)go.onclick=async()=>{go.disabled=true;try{const r=await rpc('ha_circle_join',{p_code:C});localStorage.removeItem('ha_biz_join');if(r.error){toast(r.error);go.disabled=false;return}location.href='diary.html#c='+r.id}catch(e){toast(err(e));go.disabled=false}};
+}
 // مولدتي / حسابات متجري: انضمام مشترك أو موظف
 async function appJoin(){
   let c=null;try{c=await rpc('ha_app_code_info',{p_code:C})}catch(e){}
