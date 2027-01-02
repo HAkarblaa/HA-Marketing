@@ -32,6 +32,7 @@ window.HASupabaseReady=function(){if(have())return Promise.resolve(window.supaba
  'html.ha-in-app.ha-tc body .hc-viewer button,html.ha-in-app.ha-tc body .hc-min{top:12px!important}html.ha-in-app.ha-tc body .hc-self{top:70px!important}html.ha-in-app.ha-tc body .hc-banner{top:10px!important}'+
  'html.ha-in-app.ha-tc body .qz .hd{padding-top:12px!important}html.ha-in-app.ha-tc body .lg3 .hd,html.ha-in-app.ha-tc body .fp .hd{padding-top:22px!important}html.ha-in-app.ha-tc body .lg3 .back,html.ha-in-app.ha-tc body .fp a.back{top:14px!important}'+
  'html.ha-in-app.ha-tc body.gm-top-fix .top{padding-top:10px!important}'+
+ 'html.ha-in-app.ha-tc:root body:not(#ha0) #haNav{padding-bottom:6px!important}html.ha-in-app.ha-tc.ha-unav:root body{padding-bottom:76px!important}html.ha-in-app.ha-tc body #haWorkSheet .ws-box{padding-bottom:20px!important}html.ha-in-app.ha-tc body .ps-toast{bottom:90px!important}'+
  'html.ha-tc body .hc-hd{padding-bottom:8px!important}html.ha-tc body .hc-tabs{padding-bottom:8px!important}html.ha-tc body .hc-tabs button{padding:6px!important}';
  var st=document.createElement('style');st.id='haTopCompact';st.textContent=c;(document.head||d).appendChild(st);
  addEventListener('ha:native-ready',function(){d.classList.add('ha-in-app')});}catch(_){}})();
