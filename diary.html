@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+.mbox{background:linear-gradient(135deg,#078a63,#045a42);color:#fff;border-radius:20px;padding:14px 16px;margin:4px 0 12px;text-align:center}.mbox small{display:block;font-size:12px;opacity:.9}.mbox b{display:block;font-size:30px;margin:4px 0}.mbox b span{font-size:14px}
+.mtiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 12px}@media(min-width:700px){.mtiles{grid-template-columns:repeat(4,1fr)}}
+.mt{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1.5px solid #e2e8f0;border-inline-start:5px solid var(--c);border-radius:16px;padding:11px 12px;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i s" "i b" "i m";column-gap:10px;align-items:center;font-family:inherit}
+.mt i{grid-area:i;font-style:normal;font-size:26px;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff)}
+.mt span{grid-area:s;font:800 13.5px inherit;color:#334155}.mt b{grid-area:b;font-size:17px;color:var(--c)}.mt small{grid-area:m;font-size:10.5px;color:#64748b}
+.mt.on{background:color-mix(in srgb,var(--c) 10%,#fff);border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}.mt.add{--c:#078a63;border-style:dashed}.sheet .mt,.sh .mt{grid-template-areas:"i s";padding:12px}
+html.dark .mt{background:#15263a;border-color:#243a52}html.dark .mt span{color:#e2e8f0}
 </style>
 <script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
 <noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
@@ -60,7 +67,7 @@ label.l{display:block;font-size:12.5px;color:#475569;margin-top:8px;font-weight:
 <main class="ps-wrap" id="app"><div class="card">…</div></main>
 <button class="fab" id="fab" hidden>＋</button>
 <script src="ha-biz.js?v=20270101-1"></script>
-<script src="diary.js?v=1"></script>
+<script src="diary.js?v=2"></script>
 <script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
 </body>
 </html>

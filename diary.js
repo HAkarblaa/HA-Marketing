@@ -291,6 +291,11 @@
   // ================= الحسابات =================
   var CATS = { food: ['🍞', 'أكل وسوق'], fuel: ['⛽', 'بانزين'], home: ['🏠', 'بيت'], bills: ['💡', 'فواتير'], clothes: ['👕', 'ملابس'], health: ['💊', 'علاج'], study: ['🎓', 'دراسة'], fun: ['🎉', 'طلعات'], other: ['📦', 'غيرها'] };
   var INC = { salary: ['💼', 'راتب'], work: ['🛠️', 'شغل'], gift: ['🎁', 'هدية'], other: ['💰', 'غيرها'] };
+  var RCV = { cust: ['👤', 'من زبون'], debt: ['🤝', 'دين رجعلي'], sale: ['🏷️', 'بيع'], other: ['📥', 'غيرها'] };
+  var PAY = { supplier: ['🚚', 'لمورد'], rent: ['🏠', 'إيجار'], loan: ['🏦', 'قسط'], debt: ['🤝', 'سددت دين'], other: ['📤', 'غيرها'] };
+  var CAP = { own: ['💼', 'من جيبي'], partner: ['🤝', 'شريك'], loan: ['🏦', 'قرض'], other: ['🏛️', 'غيرها'] };
+  var FT = { in: ['💚', 'دخل', INC, '#065f46', '+'], out: ['💸', 'مصاريف', CATS, '#b91c1c', '−'], rcv: ['📥', 'قبض', RCV, '#0369a1', '+'], pay: ['📤', 'دفع', PAY, '#c2410c', '−'], cap: ['🏛️', 'رأس مال', CAP, '#6d28d9', '+'] };
+  var MFILT = '';
   var COLORS = ['#f59e0b', '#3b82f6', '#ef4444', '#10b981', '#a855f7', '#ec4899', '#14b8a6', '#64748b', '#84cc16'];
   async function money() {
     $('ttl').textContent = '💵 حساباتي';
@@ -311,26 +316,45 @@
     var byCat = {}; cur.filter(function (r) { return r.data.type === 'out'; }).forEach(function (r) { byCat[r.data.cat || 'other'] = (byCat[r.data.cat || 'other'] || 0) + (+r.data.amount || 0); });
     var keys = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; }), acc = 0;
     var grad = keys.map(function (k, i) { var p0 = acc; acc += byCat[k] / (out || 1) * 100; return COLORS[i % COLORS.length] + ' ' + p0 + '% ' + acc + '%'; }).join(',');
-    var h = '<div class="fin"><div><b style="color:#065f46">' + f(inc) + '</b>دخل الشهر</div><div><b style="color:#b91c1c">' + f(out) + '</b>مصاريف' + (pout ? ' <span class="tag ' + (out > pout ? 'b' : '') + '">' + (out > pout ? '↑' : '↓') + Math.abs(Math.round((out - pout) / pout * 100)) + '%</span>' : '') + '</div><div><b>' + f(inc - out) + '</b>باقي</div></div>';
-    h += '<div class="two"><button class="btn" id="aIn">➕ دخل</button><button class="btn r" id="aOut">➖ مصروف</button></div>';
-    if (out) h += '<div class="card"><b style="font-size:13px">📊 وين راحت فلوسك (' + MN[start.getMonth()] + ')</b><div class="pie" style="background:conic-gradient(' + grad + ')"></div>' + keys.map(function (k, i) { var b = budgets[k]; return '<div class="row"><span class="t"><span style="color:' + COLORS[i % COLORS.length] + '">●</span> ' + CATS[k][0] + ' ' + CATS[k][1] + (b ? '<div class="bar"><i style="width:' + Math.min(100, byCat[k] / b * 100) + '%;background:' + (byCat[k] > b ? '#dc2626' : byCat[k] > b * .8 ? '#f59e0b' : '#078a63') + '"></i></div>' : '') + '</span><b>' + f(byCat[k]) + (b ? ' / ' + f(b) : '') + '</b></div>'; }).join('') + '<button class="btn l" id="bud">🎯 الميزانية لكل باب</button></div>';
-    h += '<div class="sec">🤝 الديون <button id="aDebt">➕ دين</button></div><div class="card">' + (debts.map(function (d) { var left = (+d.data.amount || 0) - (+d.data.paid || 0); return '<div class="row"><span class="t">👤 ' + esc(d.title) + '<small>' + (d.data.dir === 'owed' ? 'إلي عنده' : 'علي إله') + (d.at ? ' · يرجع ' + nice(d.at) : '') + (+d.data.paid ? ' · دفع ' + f(d.data.paid) : '') + '</small></span><b style="color:' + (d.data.dir === 'owed' ? '#065f46' : '#b91c1c') + '">' + f(left) + '</b><button class="pill l" data-pay="' + d.id + '">💵</button>' + (d.data.phone ? '<a class="pill l" target="_blank" href="https://wa.me/' + esc(waNum(d.data.phone)) + '?text=' + encodeURIComponent('هلا ' + d.title + ' 🌹 تذكير بالمبلغ ' + f(left) + ' د.ع') + '">💬</a>' : '') + '</div>'; }).join('') || '<div class="mu">ماكو ديون 👍</div>') + '</div>';
-    h += '<div class="sec">🧾 حركات الشهر <button id="csv">📄 CSV</button></div><div class="card">' + (cur.slice(0, 60).map(function (r) { var c = r.data.type === 'in' ? INC[r.data.cat] || INC.other : CATS[r.data.cat] || CATS.other; return '<div class="row"><span class="t">' + c[0] + ' ' + esc(r.title || c[1]) + '<small>' + nice(r.at) + (r.data.tpl || r.repeat === 'monthly' ? ' · 🔁 شهري' : '') + '</small></span><b style="color:' + (r.data.type === 'in' ? '#065f46' : '#b91c1c') + '">' + (r.data.type === 'in' ? '+ ' : '− ') + f(r.data.amount) + '</b><button class="pill l" data-del="' + r.id + '">🗑️</button></div>'; }).join('') || '<div class="mu">—</div>') + '</div>';
+    var rcv = sum(cur, 'rcv'), pay = sum(cur, 'pay'), capAll = 0;
+    try { capAll = (await q('fin', function (r) { return r.eq('owner', ME.id).contains('data', { type: 'cap' }); })).reduce(function (a, r) { return a + (+r.data.amount || 0); }, 0); } catch (_) {}
+    var dl = function (dir) { return debts.filter(function (d) { return (d.data.dir || 'owed') === dir; }).reduce(function (a, d) { return a + (+d.data.amount || 0) - (+d.data.paid || 0); }, 0); };
+    var owed = dl('owed'), owe = dl('owe'), box = inc + rcv + sum(cur, 'cap') - out - pay;
+    var h = '<div class="mbox"><small>💰 الباقي بيدك هذا الشهر (' + MN[start.getMonth()] + ')</small><b>' + f(box) + ' <span>د.ع</span></b><small>دخل + قبض + رأس مال − مصاريف − دفع</small></div>';
+    var T = [['in', inc, 'هذا الشهر'], ['out', out, pout ? (out > pout ? '↑ ' : '↓ ') + Math.abs(Math.round((out - pout) / pout * 100)) + '% عن الشهر الفات' : 'هذا الشهر'], ['rcv', rcv, 'هذا الشهر'], ['pay', pay, 'هذا الشهر'], ['owed', owed, debts.filter(function (d) { return (d.data.dir || 'owed') === 'owed'; }).length + ' أشخاص'], ['owe', owe, debts.filter(function (d) { return d.data.dir === 'owe'; }).length + ' أشخاص'], ['cap', capAll, 'كل المجموع']];
+    var TL = { owed: ['🟢', 'ديون إلي', '#047857'], owe: ['🔴', 'ديون علي', '#b91c1c'] };
+    h += '<div class="mtiles">' + T.map(function (t) { var k = t[0], m = FT[k] ? [FT[k][0], FT[k][1], FT[k][3]] : TL[k]; return '<button class="mt' + (MFILT === k ? ' on' : '') + '" data-mt="' + k + '" style="--c:' + m[2] + '"><i>' + m[0] + '</i><span>' + m[1] + '</span><b>' + f(t[1]) + '</b><small>' + t[2] + '</small></button>'; }).join('') + '<button class="mt add" id="mAdd"><i>➕</i><span>أضف حركة</span><small>اختار النوع</small></button></div>';
+    if (MFILT) {
+      var isD = MFILT === 'owed' || MFILT === 'owe', lab = FT[MFILT] ? FT[MFILT][1] : TL[MFILT][1];
+      h += '<div class="sec">' + (FT[MFILT] ? FT[MFILT][0] : TL[MFILT][0]) + ' ' + lab + ' <button id="mAll">✖ كل الحركات</button></div><button class="btn" id="mAddOne">➕ أضف ' + lab.replace('ديون', 'دين') + '</button>';
+    }
+    if (out && (!MFILT || MFILT === 'out')) h += '<div class="card"><b style="font-size:13px">📊 وين راحت فلوسك (' + MN[start.getMonth()] + ')</b><div class="pie" style="background:conic-gradient(' + grad + ')"></div>' + keys.map(function (k, i) { var b = budgets[k]; return '<div class="row"><span class="t"><span style="color:' + COLORS[i % COLORS.length] + '">●</span> ' + CATS[k][0] + ' ' + CATS[k][1] + (b ? '<div class="bar"><i style="width:' + Math.min(100, byCat[k] / b * 100) + '%;background:' + (byCat[k] > b ? '#dc2626' : byCat[k] > b * .8 ? '#f59e0b' : '#078a63') + '"></i></div>' : '') + '</span><b>' + f(byCat[k]) + (b ? ' / ' + f(b) : '') + '</b></div>'; }).join('') + '<button class="btn l" id="bud">🎯 الميزانية لكل باب</button></div>';
+    var showD = !MFILT || MFILT === 'owed' || MFILT === 'owe', dv = debts.filter(function (d) { return !MFILT || !(MFILT === 'owed' || MFILT === 'owe') || (d.data.dir || 'owed') === MFILT; });
+    if (showD) h += (MFILT ? '' : '<div class="sec">🤝 الديون <button id="aDebt">➕ دين</button></div>') + '<div class="card">' + (dv.map(function (d) { var left = (+d.data.amount || 0) - (+d.data.paid || 0); return '<div class="row"><span class="t">👤 ' + esc(d.title) + '<small>' + (d.data.dir === 'owe' ? 'علي إله' : 'إلي عنده') + (d.at ? ' · يرجع ' + nice(d.at) : '') + (+d.data.paid ? ' · دفع ' + f(d.data.paid) : '') + '</small></span><b style="color:' + (d.data.dir === 'owe' ? '#b91c1c' : '#065f46') + '">' + f(left) + '</b><button class="pill l" data-pay="' + d.id + '">💵</button>' + (d.data.phone ? '<a class="pill l" target="_blank" href="https://wa.me/' + esc(waNum(d.data.phone)) + '?text=' + encodeURIComponent('هلا ' + d.title + ' 🌹 تذكير بالمبلغ ' + f(left) + ' د.ع') + '">💬</a>' : '') + '</div>'; }).join('') || '<div class="mu">ماكو ديون 👍</div>') + '</div>';
+    var mv = cur.filter(function (r) { return !MFILT || r.data.type === MFILT; });
+    if (!MFILT || FT[MFILT]) h += '<div class="sec">🧾 ' + (MFILT ? 'حركات ' + FT[MFILT][1] : 'حركات الشهر') + ' <button id="csv">📄 CSV</button></div><div class="card">' + (mv.slice(0, 80).map(function (r) { var ft = FT[r.data.type] || FT.out, c = ft[2][r.data.cat] || ft[2].other || ['•', '']; return '<div class="row"><span class="t">' + c[0] + ' ' + esc(r.title || c[1]) + '<small>' + ft[1] + ' · ' + nice(r.at) + (r.data.tpl || r.repeat === 'monthly' ? ' · 🔁 شهري' : '') + '</small></span><b style="color:' + ft[3] + '">' + ft[4] + ' ' + f(r.data.amount) + '</b><button class="pill l" data-del="' + r.id + '">🗑️</button></div>'; }).join('') || '<div class="mu">—</div>') + '</div>';
     app.innerHTML = h; fab(null);
-    $('aIn').onclick = function () { addFin('in'); }; $('aOut').onclick = function () { addFin('out'); };
-    $('aDebt').onclick = addDebt;
+    app.querySelectorAll('[data-mt]').forEach(function (b) { b.onclick = function () { MFILT = MFILT === b.dataset.mt ? '' : b.dataset.mt; money(); }; });
+    var addK = function (k) { if (k === 'owed' || k === 'owe') addDebt(k); else addFin(k); };
+    $('mAdd').onclick = function () {
+      var w = sheet('<h3 style="margin:0 0 8px">➕ شنو تريد تضيف؟</h3><div class="mtiles">' + ['in', 'out', 'rcv', 'pay', 'owed', 'owe', 'cap'].map(function (k) { var m = FT[k] ? [FT[k][0], FT[k][1], FT[k][3]] : TL[k]; return '<button class="mt" data-k="' + k + '" style="--c:' + m[2] + '"><i>' + m[0] + '</i><span>' + m[1] + '</span></button>'; }).join('') + '</div>');
+      w.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { w.remove(); addK(b.dataset.k); }; });
+    };
+    if ($('mAddOne')) $('mAddOne').onclick = function () { addK(MFILT); };
+    if ($('mAll')) $('mAll').onclick = function () { MFILT = ''; money(); };
+    if ($('aDebt')) $('aDebt').onclick = function () { addDebt(); };
     var bb = $('bud'); if (bb) bb.onclick = function () {
       var w = sheet('<h3 style="margin:0 0 6px">🎯 الميزانية الشهرية</h3>' + Object.keys(CATS).map(function (k) { return '<label class="l">' + CATS[k][0] + ' ' + CATS[k][1] + '</label><input class="in" type="number" data-b="' + k + '" value="' + (budgets[k] || '') + '">'; }).join('') + '<button class="btn" id="bgo">حفظ</button>');
       w.querySelector('#bgo').onclick = async function () { var b = {}; w.querySelectorAll('[data-b]').forEach(function (i) { if (+i.value) b[i.dataset.b] = +i.value; }); try { if (cfg) await upd(cfg.id, { data: Object.assign({}, cfg.data, { budgets: b }) }); else await ins({ kind: 'cfg', title: 'money', data: { budgets: b } }); w.remove(); money(); } catch (e) { toast(errm(e)); } };
     };
     app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف الحركة؟')) return; await del(+b.dataset.del); money(); }; });
-    app.querySelectorAll('[data-pay]').forEach(function (b) { b.onclick = async function () { var d = debts.filter(function (x) { return x.id === +b.dataset.pay; })[0]; var v = +prompt('شكد انرجع / دفعت؟', (+d.data.amount || 0) - (+d.data.paid || 0)); if (!v) return; var paid = (+d.data.paid || 0) + v; await upd(d.id, { data: Object.assign({}, d.data, { paid: paid }), done: paid >= +d.data.amount }); money(); }; });
-    $('csv').onclick = function () { var csv = 'التاريخ,النوع,الباب,الوصف,المبلغ\n' + cur.map(function (r) { return [dStr(r.at), r.data.type === 'in' ? 'دخل' : 'مصروف', r.data.cat || '', '"' + String(r.title || '').replace(/"/g, '""') + '"', r.data.amount].join(','); }).join('\n'); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'حساباتي-' + mk + '.csv'; a.click(); };
+    app.querySelectorAll('[data-pay]').forEach(function (b) { b.onclick = async function () { var d = debts.filter(function (x) { return x.id === +b.dataset.pay; })[0]; var v = +prompt('شكد انرجع / دفعت؟', (+d.data.amount || 0) - (+d.data.paid || 0)); if (!v) return; var paid = (+d.data.paid || 0) + v; await upd(d.id, { data: Object.assign({}, d.data, { paid: paid }), done: paid >= +d.data.amount }); try { await ins({ kind: 'fin', title: d.title, at: new Date().toISOString(), data: { type: d.data.dir === 'owe' ? 'pay' : 'rcv', amount: v, cat: 'debt', debt: d.id } }); } catch (_) {} money(); }; });
+    if ($('csv')) $('csv').onclick = function () { var csv = 'التاريخ,النوع,الباب,الوصف,المبلغ\n' + cur.map(function (r) { return [dStr(r.at), (FT[r.data.type] || FT.out)[1], r.data.cat || '', '"' + String(r.title || '').replace(/"/g, '""') + '"', r.data.amount].join(','); }).join('\n'); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'حساباتي-' + mk + '.csv'; a.click(); };
   }
   function waNum(p) { p = String(p || '').replace(/\D/g, ''); return p.startsWith('0') ? '964' + p.slice(1) : p; }
   function addFin(type) {
-    var C = type === 'in' ? INC : CATS, first = Object.keys(C)[0];
-    var w = sheet('<h3 style="margin:0 0 6px">' + (type === 'in' ? '➕ دخل' : '➖ مصروف') + '</h3><label class="l">المبلغ (د.ع)</label><input class="in" id="fa" type="number" inputmode="numeric" style="font-size:22px">' +
+    var C = (FT[type] || FT.out)[2], first = Object.keys(C)[0];
+    var w = sheet('<h3 style="margin:0 0 6px">' + FT[type][0] + ' ' + FT[type][1] + '</h3><label class="l">المبلغ (د.ع)</label><input class="in" id="fa" type="number" inputmode="numeric" style="font-size:22px">' +
       '<div class="cat" data-c>' + Object.keys(C).map(function (k) { return '<button type="button" data-v="' + k + '" class="' + (k === first ? 'on' : '') + '"><b>' + C[k][0] + '</b>' + C[k][1] + '</button>'; }).join('') + '</div>' +
       '<label class="l">ملاحظة</label><input class="in" id="fn" maxlength="100"><label class="l">التاريخ</label><input class="in" id="fd" type="date" value="' + todayKey() + '"><label class="chk"><input type="checkbox" id="fr"> 🔁 يتكرر كل شهر (إيجار، قسط، راتب)</label><button class="btn" id="fgo">حفظ</button>');
     chipsPick(w, 'data-c');
@@ -340,8 +364,9 @@
       try { await ins({ kind: 'fin', title: w.querySelector('#fn').value.trim() || C[cat][1], at: new Date(w.querySelector('#fd').value + 'T12:00:00+03:00').toISOString(), data: { type: type, amount: a, cat: cat }, repeat: w.querySelector('#fr').checked ? 'monthly' : 'none' }); w.remove(); money(); } catch (e) { toast(errm(e)); }
     };
   }
-  function addDebt() {
-    var w = sheet('<h3 style="margin:0 0 6px">🤝 دين جديد</h3><div class="chips" data-k><button data-v="owed" class="on">إلي عنده</button><button data-v="owe">علي إله</button></div><label class="l">الاسم</label><input class="in" id="dn" maxlength="60"><label class="l">المبلغ</label><input class="in" id="da" type="number">' +
+  function addDebt(dir) {
+    dir = dir === 'owe' ? 'owe' : 'owed';
+    var w = sheet('<h3 style="margin:0 0 6px">' + (dir === 'owe' ? '🔴 دين علي' : '🟢 دين إلي') + '</h3><div class="chips" data-k><button data-v="owed"' + (dir === 'owed' ? ' class="on"' : '') + '>🟢 إلي عنده</button><button data-v="owe"' + (dir === 'owe' ? ' class="on"' : '') + '>🔴 علي إله</button></div><label class="l">الاسم</label><input class="in" id="dn" maxlength="60"><label class="l">المبلغ</label><input class="in" id="da" type="number">' +
       '<label class="l">يرجع بتاريخ (اختياري)</label><input class="in" id="dd" type="date"><label class="l">رقمه (للتذكير بالواتساب، اختياري)</label><input class="in" id="dp" inputmode="tel"><button class="btn" id="dgo">حفظ</button>');
     chipsPick(w, 'data-k');
     w.querySelector('#dgo').onclick = async function () {
