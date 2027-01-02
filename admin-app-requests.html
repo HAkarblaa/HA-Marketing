@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style id="ha-account-gate-style">html[data-ha-account-lock] body,html[data-ha-account-lock] body *{visibility:hidden!important;pointer-events:none!important}#haAccountGate,#haAccountGate *{visibility:visible!important;pointer-events:auto!important}#haAccountGate{position:fixed;inset:0;z-index:2147483647;background:#f5f7fa;color:#15283b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font:16px Arial,Tahoma,sans-serif;text-align:center;direction:rtl}#haAccountGate [hidden]{display:none!important}html body #haNativePrinterEntry,html body #haSectionPrintEntry{display:none!important}
+</style>
+<script id="ha-account-gate-boot">document.documentElement.setAttribute("data-ha-account-lock","1");</script>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+<script src="ha-account-gate.js?v=20261229-1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طلبات البرامج - HA Marketing</title>
+<script src="ha-vendor-supabase.js"></script>
+<link rel="stylesheet" href="ha-page-shell.css?v=20261231-1">
+<style>
+.chips{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}.chips button{flex:none;border:1px solid #dbe4ea;background:#fff;border-radius:99px;padding:7px 13px;font:800 13px inherit;font-family:inherit;cursor:pointer}.chips button.on{background:#078a63!important;color:#fff!important;border-color:#078a63!important}
+.rq{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:10px;font-size:13px}.rq b{font-size:15px}.rq .m{color:#475569;line-height:1.85;margin-top:4px}
+.tg{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:800;background:#fef3c7;color:#92400e;margin-inline-end:4px}.tg.s{background:#dbeafe;color:#1e40af}
+.two{display:flex;gap:8px;margin-top:8px}.two button{flex:1;border:0;border-radius:12px;padding:10px;font:800 14px inherit;font-family:inherit;cursor:pointer}.two .y{background:#078a63;color:#fff}.two .n{background:#fee2e2;color:#b91c1c}
+.mu{color:#64748b;text-align:center;padding:16px;font-size:13px}
+</style>
+</head>
+<body class="ps">
+<header class="ps-top"><a href="admin-panel.html" aria-label="رجوع">→</a><h1>🗂️ طلبات البرامج</h1></header>
+<main class="ps-wrap">
+<div id="denied" class="ps-card" hidden>هاي الصفحة للأدمن الرئيسي بس.</div>
+<div id="app" hidden>
+<div class="chips" id="chips"><button data-s="pending" class="on">⏳ تنتظر</button><button data-s="approved">✅ المقبولة</button><button data-s="rejected">✖ المرفوضة</button></div>
+<div id="list"><div class="mu">…</div></div>
+<div class="mu">القبول يوصله إشعار «✅ انقبل طلبك» ويكدر يبدي التجربة. الرفض يوصله السبب ويكدر يعدّل ويرسل مرة ثانية.<br><a href="admin-apps.html">💳 أسعار البرامج وأيام التجربة</a></div>
+</div>
+</main>
+<script src="ha-biz.js?v=20270101-1"></script>
+<script>
+const H=window.HABiz,{rpc,esc,err,toast}=H,$=id=>document.getElementById(id);
+let ST='pending';
+const dt=t=>t?new Date(t).toLocaleString('ar-IQ-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';
+async function load(){let d;try{d=await rpc('ha_admin_app_applications',{p_status:ST})}catch(x){$('denied').hidden=false;return}
+ $('app').hidden=false;
+ $('list').innerHTML=d.length?d.map(r=>{const i=r.info||{},g=r.app==='gen';return `<div class="rq"><span class="tg ${g?'':'s'}">${g?'⚡ مولدة':'🏪 متجر'}</span><b>${esc(i.name)}</b>
+  <div class="m">👤 ${esc(i.owner||r.name||'')}${r.username?' · @'+esc(r.username):''}<br>📞 ${esc(i.phone||'')} · 📍 ${esc(i.place||'')}<br>${g?'👥 '+esc(i.size||'—')+' مشترك':'🏷️ '+esc(i.type||'—')}${i.note?' · «'+esc(i.note)+'»':''}<br>🕐 ${dt(r.created_at)}${r.decided_at?' · القرار '+dt(r.decided_at):''}${r.reason?'<br>✖ السبب: '+esc(r.reason):''}</div>
+  ${r.status==='pending'?`<div class="two"><button class="y" data-ok="${r.id}">✅ اقبل</button><button class="n" data-no="${r.id}">✖ ارفض</button></div>`:r.status==='rejected'?`<div class="two"><button class="y" data-ok="${r.id}">✅ اقبله هسة</button></div>`:''}</div>`}).join(''):'<div class="mu">ماكو طلبات هنا</div>';
+ document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('ha_admin_app_application_decide',{p_id:+b.dataset.ok,p_ok:true});toast('✅ انقبل');load()}catch(x){toast(err(x));b.disabled=false}});
+ document.querySelectorAll('[data-no]').forEach(b=>b.onclick=async()=>{const why=prompt('سبب الرفض (يوصله):','');if(why===null)return;b.disabled=true;try{await rpc('ha_admin_app_application_decide',{p_id:+b.dataset.no,p_ok:false,p_reason:why});toast('انرفض');load()}catch(x){toast(err(x));b.disabled=false}});
+}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST=b.dataset.s;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x===b));load()};
+load();
+</script>
+<script src="ha-role-bottom-nav.js?v=20261231-1" defer></script>
+</body>
+</html>

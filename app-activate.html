@@ -23,6 +23,16 @@
 .aa-ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:16px;padding:14px;text-align:center;margin-bottom:10px}.aa-ok b{font-size:16px;color:#065f46}
 .aa-warn{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:12px;margin-bottom:10px;font-size:13.5px;line-height:1.8;color:#92400e}
 .aa-note{color:#64748b;font-size:12.5px;line-height:1.8;text-align:center;margin-top:10px}
+.aa-g{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;border:0}.aa-s{background:linear-gradient(135deg,#0ea5e9,#1e40af);color:#fff;border:0}.aa-d{background:linear-gradient(135deg,#8b5cf6,#5b21b6);color:#fff;border:0}.aa-g small,.aa-s small,.aa-d small{color:#fff!important;opacity:.92}
+.aa-h{font-weight:800;font-size:14.5px;margin:14px 2px 7px}
+.aa-ft{display:grid;grid-template-columns:1fr 1fr;gap:7px}.aa-ft div{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:9px;font-size:12px;line-height:1.55;color:#475569}.aa-ft b{display:block;font-size:13px;color:#0f172a}
+.aa-pr{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.aa-pr div{background:#fff;border:1.5px solid #e2e8f0;border-radius:13px;padding:9px 4px;text-align:center;font-size:12px;color:#475569}.aa-pr b{display:block;font-size:15.5px;color:#065f46}
+.aa-trial{background:#ecfdf5;border:1px dashed #6ee7b7;color:#065f46;border-radius:13px;padding:9px;text-align:center;font-weight:800;font-size:13px;margin-top:9px}
+.aa-terms{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:10px 12px;font-size:12.5px;color:#475569;line-height:1.9}
+.aa-f label{display:block;font-weight:800;font-size:13px;margin:10px 2px 4px}.aa-f input,.aa-f textarea,.aa-f select{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;font:600 14px inherit;font-family:inherit;background:#fff}
+.aa-chk{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:700;margin:12px 2px 0}.aa-chk input{width:20px;height:20px;accent-color:#078a63}
+.aa-steps{display:flex;gap:5px;margin:0 0 12px}.aa-steps div{flex:1;text-align:center;font-size:11.5px;color:#64748b}.aa-steps i{display:block;height:6px;border-radius:9px;background:#e2e8f0;margin-bottom:4px}.aa-steps .d i{background:#078a63}.aa-steps .n i{background:#f59e0b}
+.aa-btn.o{background:#f59e0b}.aa-btn.w{background:#fff;color:#078a63;border:1.5px solid #078a63}
 </style>
 </head>
 <body class="ps">
@@ -36,42 +46,80 @@ const OPEN={store:'store-pro/index.html',gen:'my-generator.html',diary:'diary.ht
 const DESC={store:'نقطة بيع، مخزون، مبيعات، مشتريات، ديون، تقارير، طلبات التطبيق، وموظفين بصلاحيات',gen:'جباية، ديون، إشعارات وفواتير للمشتركين، انضمام بالكود، موظفين، تقارير',diary:'مواعيد وتذكيرات، أدوية، صحة، حساباتك وديونك، ملاحظات، أهداف، ومجموعات العائلة والأصدقاء (تقويم، قائمة البيت، مهام، ألبوم، وين صاروا)'}[APP];
 const f=n=>Number(n||0).toLocaleString('en-US')+' د.ع';
 const d10=t=>String(t||'').slice(0,10);
-let S=null,sel=1;
+let S=null,sel=1,VIEW='';
+const FEAT={
+ gen:[['💵 جباية وديون','كل مشترك وشكد دافع وباقي عليه'],['🔔 تبليغ بالتطبيق','فاتورة الشهر توصل للمشترك وحدها'],['👷 موظفين','جباة بصلاحيات وكل واحد شكد استلم'],['📥 انضمام بالكود','المشترك يطلب وانت توافق'],['📊 تقارير','الشهر، المصاريف، الربح'],['🧾 طباعة','وصولات وفواتير']],
+ store:[['🧾 بيع وشراء','فواتير مبيعات ومشتريات ومرتجعات'],['📦 مخزون','كميات وتنبيه النواقص'],['💳 ديون وسندات','قبض ودفع وكشف حساب'],['🖥️ نقطة بيع','بيع سريع بالاسم أو الباركود'],['👷 موظفين','كاشير، أمين مخزن، محاسب'],['🛒 طلبات التطبيق','طلبات متجرك توصل للحسابات']],
+ diary:[['📅 مواعيد','تذكير قبلها وتكرار'],['💊 أدوية','تنبيه بوقت كل جرعة'],['💵 حساباتي','دخل، مصاريف، ديون'],['⚖️ صحتي','وزن، ضغط، سكر'],['👨‍👩‍👧 عائلتي','تقويم، قائمة البيت، مهام'],['🆘 طوارئ','موقعك لأهلك (مجاني دائماً)']]};
+const TERMS={
+ gen:['بياناتك تبقى ملكك، وما يشوفها غير موظفينك.','بعد التجربة يتجدد بالدفع من رصيدك، ويوصلك تذكير قبل 3 أيام.','إذا خلص الاشتراك تشوف بياناتك بس وما تضيف جديد.','البرنامج لإدارة مولدة فقط.'],
+ store:['بياناتك تبقى ملكك، وما يشوفها غير موظفينك.','بعد التجربة يتجدد بالدفع من رصيدك، ويوصلك تذكير قبل 3 أيام.','إذا خلص الاشتراك تشوف بياناتك بس وما تضيف جديد.','الموظفين يشتغلون على اشتراكك وما يدفعون.'],
+ diary:['أهلك وأصدقائك بمجموعاتك يستخدمونه على اشتراكك.','إذا خلص الاشتراك تشوف بياناتك بس وما تضيف جديد.','زر الطوارئ 🆘 ودردشة المجموعة يبقون شغالين دائماً.']};
+const HERO={gen:'aa-g',store:'aa-s',diary:'aa-d'}[APP];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const feats=()=>'<div class="aa-h">✨ شنو تحصل</div><div class="aa-ft">'+FEAT[APP].map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div>';
+const terms=()=>'<div class="aa-terms">'+TERMS[APP].map(t=>'• '+t).join('<br>')+'</div>';
+function prices(){const p=S.prices||{},m1=+p['1']||0;const sv=m=>{const v=+p[m]||0,full=m1*m;return full>v&&m>1?'<small style="display:block;color:#92400e;font-size:10.5px">وفّر '+Math.round((1-v/full)*100)+'%</small>':''};
+  return '<div class="aa-h">💳 الأسعار</div><div class="aa-pr"><div>شهر<b>'+Number(p['1']||0).toLocaleString('en-US')+'</b>د.ع</div><div>3 أشهر<b>'+Number(p['3']||0).toLocaleString('en-US')+'</b>'+sv(3)+'</div><div>سنة<b>'+Number(p['12']||0).toLocaleString('en-US')+'</b>'+sv(12)+'</div></div>'}
+const steps=k=>'<div class="aa-steps"><div class="'+(k>=1?'d':'n')+'"><i></i>الطلب</div><div class="'+(k>=2?'d':k==1?'n':'')+'"><i></i>الموافقة</div><div class="'+(k>=3?'d':k==2?'n':'')+'"><i></i>التجربة</div></div>';
+function form(){const a=(S.application&&S.application.info)||{},gen=APP==='gen';
+  let h=steps(0)+'<div class="aa-f"><label>'+(gen?'اسم المولدة':'اسم المتجر')+'</label><input id="fName" maxlength="80" value="'+esc(a.name)+'">'+
+  '<label>اسم صاحبها</label><input id="fOwner" maxlength="80" value="'+esc(a.owner)+'"><label>رقم الهاتف</label><input id="fPhone" inputmode="tel" maxlength="20" value="'+esc(a.phone)+'" placeholder="07XXXXXXXXX">'+
+  '<label>المحافظة والمنطقة</label><input id="fPlace" maxlength="120" value="'+esc(a.place)+'" placeholder="بغداد · الشعلة">'+
+  (gen?'<label>عدد المشتركين تقريباً</label><input id="fSize" inputmode="numeric" maxlength="10" value="'+esc(a.size)+'">':'<label>نوع المتجر</label><input id="fType" maxlength="60" value="'+esc(a.type)+'" placeholder="مواد غذائية، ملابس، موبايلات…">')+
+  '<label>ملاحظة (اختياري)</label><textarea id="fNote" rows="2" maxlength="300">'+esc(a.note)+'</textarea></div><div class="aa-h">📄 الشروط</div>'+terms()+
+  '<label class="aa-chk"><input type="checkbox" id="fTerms">قريت الشروط وموافق</label><button class="aa-btn" id="fSend">📨 ارسل الطلب</button><button class="aa-btn l" id="fBack">رجوع</button>';
+  $('box').innerHTML=h;
+  $('fBack').onclick=()=>{VIEW='';load()};
+  $('fSend').onclick=async()=>{const b=$('fSend');if(!$('fTerms').checked){alert('لازم توافق على الشروط');return}b.disabled=true;
+    try{await rpc('ha_app_apply',{p_app:APP,p_info:{name:$('fName').value,owner:$('fOwner').value,phone:$('fPhone').value,place:$('fPlace').value,size:gen?$('fSize').value:'',type:gen?'':$('fType').value,note:$('fNote').value,terms:true}});VIEW='';window.scrollTo(0,0);load()}catch(e){alert(e.message);b.disabled=false}};
+}
 async function load(msg){
   if(!await H.me())return;
   try{S=await rpc('ha_app_state',{p_app:APP})}catch(e){$('box').innerHTML='<div class="ec-box">'+e.message+'</div>';return}
   $('ttl').textContent=ICON+' '+S.label;
   if(S.free){location.replace(OPEN);return}
-  // 2027-01-02: أول دخول = تجربة مجانية تبدأ وحدها، بدون صفحة قفل
-  if(!msg&&!S.active&&S.trial_available&&S.role==='owner'&&(APP!=='store'||S.eligible)){
-    $('box').innerHTML='<div class="aa-ok"><b>🎁 بدأت تجربتك المجانية '+S.trial_days+' أيام…</b></div>';
-    try{await rpc('ha_app_trial',{p_app:APP});location.replace(OPEN);return}catch(_){}
-  }
+  if(VIEW==='form')return form();
   let h=msg?'<div class="aa-ok"><b>'+msg+'</b></div>':'';
   if(S.role==='staff'||S.role==='staff_off'){
-    h+='<div class="aa-hero"><div class="ic">👷</div><b>أنت موظف</b><small>'+(S.role==='staff_off'?'صاحب الشغل موقف حسابك.':S.active?'اشتراك صاحب الشغل فعّال.':'اشتراك صاحب الشغل خلص. خلّيه يجدد حتى ترجع تشتغل.')+'</small></div>'+(S.active&&S.role==='staff'?'<a class="aa-btn" href="'+OPEN+'">افتح '+S.label+'</a>':'')+'<a class="aa-btn l" href="index.html">الرئيسية</a>';
+    h+='<div class="aa-hero"><div class="ic">👷</div><b>أنت موظف</b><small>'+(S.role==='staff_off'?'صاحب الشغل موقف حسابك.':S.active?'اشتراك صاحب الشغل فعّال.':'اشتراك صاحب الشغل خلص. خلّيه يجدّد حتى تكمل شغلك.')+'</small></div>'+(S.active?'<a class="aa-btn" href="'+OPEN+'">افتح</a>':'');
     $('box').innerHTML=h;return}
-  if(APP==='store'&&!S.eligible){
-    h+='<div class="aa-hero"><div class="ic">🏪</div><b>'+S.label+' لأصحاب المتاجر</b><small>سجّل متجرك بالتطبيق وانتظر الموافقة، بعدين تكدر تفعّل البرنامج.<br>إذا أنت موظف بمتجر، افتح رابط الموظفين الي دزه صاحب المتجر.</small></div><a class="aa-btn" href="seller-registration.html">سجّل متجرك</a><a class="aa-btn l" href="index.html">الرئيسية</a>';
-    $('box').innerHTML=h;return}
+  const hero='<div class="aa-hero '+HERO+'"><div class="ic">'+ICON+'</div><b>'+esc(S.label)+'</b><small>'+DESC+'</small></div>';
+  const A=S.application;
+  // طلب (المولدة والمتجر)
+  if(S.needs_request&&!S.approved&&!S.active){
+    if(A&&A.status==='pending'){
+      h+=steps(1)+'<div class="aa-hero"><div class="ic">⏳</div><b>طلبك قيد المراجعة</b><small>ارسلته '+new Date(A.created_at).toLocaleString('ar-IQ-u-nu-latn',{dateStyle:'medium',timeStyle:'short'})+'<br>الإدارة تراجعه وتوصلك إشعار أول ما ينقبل.</small></div>'+
+        '<div class="aa-h">📋 معلومات طلبك</div><div class="aa-terms">'+ICON+' '+esc(A.info.name)+'<br>📍 '+esc(A.info.place)+'<br>'+(APP==='gen'?'👥 '+esc(A.info.size||'—')+' مشترك تقريباً':'🏷️ '+esc(A.info.type||'—'))+'</div>'+
+        '<button class="aa-btn w" id="edit">✏️ عدّل الطلب</button><a class="aa-btn l" href="messages.html?support=chat">💬 راسل الإدارة</a>';
+      $('box').innerHTML=h;$('edit').onclick=()=>{VIEW='form';load()};return}
+    if(A&&A.status==='rejected')h+='<div class="aa-warn">✖ ما انقبل طلبك'+(A.reason?': '+esc(A.reason):'')+'<br>تكدر تعدّله وترسله مرة ثانية.</div>';
+    h+=hero+feats()+prices()+(S.trial_days>0?'<div class="aa-trial">🎁 أول '+S.trial_days+' أيام مجاناً بعد الموافقة</div>':'')+
+      '<button class="aa-btn" id="apply">📝 '+(A?'عدّل وارسل الطلب':(APP==='gen'?'قدّم طلب مولدة':'قدّم طلب حسابات متجر'))+'</button>';
+    $('box').innerHTML=h;$('apply').onclick=()=>{VIEW='form';window.scrollTo(0,0);load()};return}
   const days=S.expires_at?Math.ceil((new Date(S.expires_at)-Date.now())/864e5):0;
-  if(S.active)h+='<div class="aa-ok"><b>✅ فعّال لغاية '+d10(S.expires_at)+'</b><div class="aa-note" style="margin:4px 0 0">باقي '+Math.max(0,days)+' يوم · تكدر تجدد هسة وتنضاف المدة</div></div><a class="aa-btn" href="'+OPEN+'">افتح '+S.label+'</a>';
-  else h+='<div class="aa-hero"><div class="ic">🔒</div><b>فعّل '+S.label+'</b><small>'+DESC+'</small></div>'+(S.expires_at?'<div class="aa-warn">⏰ اشتراكك خلص بـ'+d10(S.expires_at)+'. بياناتك محفوظة وما تنمسح، جدّد وترجع تشتغل.</div>':'');
+  if(S.active)h+='<div class="aa-ok"><b>✅ فعّال لغاية '+d10(S.expires_at)+'</b><div class="aa-note" style="margin:4px 0 0">باقي '+Math.max(0,days)+' يوم · تكدر تجدد هسة وتنضاف المدة</div></div><a class="aa-btn" href="'+OPEN+'">افتح '+esc(S.label)+'</a>';
+  else if(S.trial_available){
+    if(S.needs_request)h+=steps(2)+'<div class="aa-ok"><b>✅ انقبل طلبك!</b>'+(A&&A.info?'<div class="aa-note" style="margin:2px 0 0">'+esc(A.info.name)+' جاهزة</div>':'')+'</div>';
+    else h+=hero+feats();
+    h+='<div class="aa-h">🎁 التجربة المجانية</div><div class="aa-terms" style="text-align:center">تكدر تستخدم كل المميزات <b style="color:#065f46">'+S.trial_days+' أيام</b> مجاناً. بعدها تختار اشتراك وتدفع من رصيدك.</div>'+
+      '<button class="aa-btn o" id="trial">🎁 ابدأ التجربة المجانية</button>'+(S.needs_request?'':'<div class="aa-h">📄 الشروط</div>'+terms());
+  }
+  else h+=hero+(S.expires_at?'<div class="aa-warn">⏰ اشتراكك خلص بـ'+d10(S.expires_at)+'. بياناتك محفوظة وما تنمسح، جدّد حتى تكمل.</div>':'');
   const p=S.prices||{},m1=+p['1']||0;
   const opt=(m,lbl)=>{const v=+p[m]||0,full=m1*m,sv=full>v&&m>1?Math.round((1-v/full)*100):0;return '<div class="aa-opt'+(sel===m?' on':'')+'" data-m="'+m+'"><div class="t"><b>'+lbl+(sv?'<span class="aa-save">وفّر '+sv+'%</span>':'')+'</b><small>'+(m>1?f(Math.round(v/m))+' بالشهر':'يتجدد يدوي')+'</small></div><div class="p">'+f(v)+'</div></div>'};
-  h+='<div style="font-weight:800;margin:12px 2px 6px">'+(S.active?'🔁 جدّد':'اختار المدة')+'</div>'+opt(1,'شهر')+opt(3,'3 أشهر')+opt(12,'سنة');
+  h+='<div style="font-weight:800;margin:14px 2px 6px">'+(S.active?'🔁 جدّد':S.trial_available?'أو اشترك مباشرة':'اختار المدة')+'</div>'+opt(1,'شهر')+opt(3,'3 أشهر')+opt(12,'سنة');
   if(APP==='gen'&&S.extra>0)h+='<div class="aa-note">السعر يشمل '+S.included+' مشترك. عندك '+S.subs+' مشترك'+(S.subs>S.included?' (زيادة '+(S.subs-S.included)+' × '+f(S.extra)+' بالشهر)':'')+'.</div>';
   const price=+p[sel]||0;
   h+='<div class="aa-bal"><span>💰 رصيدك المتاح</span><b>'+f(S.available)+'</b></div>';
-  if(S.available>=price)h+='<button class="aa-btn" id="pay">💳 ادفع '+f(price)+' من رصيدي'+(S.active?' وجدّد':' وفعّل')+'</button>';
-  else h+='<div class="aa-warn">رصيدك ما يكفي. يحتاج '+f(price-S.available)+' بعد.</div><a class="aa-btn" href="points.html">➕ اشحن رصيدي (كارت شحن)</a>';
-  if(S.trial_available&&!S.active)h+='<button class="aa-btn l" id="trial">🎁 جرّب '+S.trial_days+' أيام مجاناً</button>';
-  h+='<div class="aa-note">يندفع من 🔵 رصيد الشراء أولاً، بعدين من 🟢 القابل للسحب.<br>'+(APP==='diary'?'أهلك وأصدقائك بمجموعاتك يشتغلون على اشتراكك، ما يدفعون. ولو خلص تكدر تشوف بياناتك بس ما تضيف جديد. زر الطوارئ 🆘 يبقى شغال دائماً.':APP==='store'?'الموظفين يشتغلون على اشتراكك، ما يدفعون.':'موظفينك يشتغلون على اشتراكك، ما يدفعون. ولو خلص تكدر تشوف بياناتك بس ما تضيف جديد.')+'<br>قبل الانتهاء بـ3 أيام يوصلك تذكير.</div>';
+  if(S.available>=price)h+='<button class="aa-btn'+(S.trial_available?' w':'')+'" id="pay">💳 ادفع '+f(price)+' من رصيدي'+(S.active?' وجدّد':' وفعّل')+'</button>';
+  else h+='<div class="aa-warn">رصيدك ما يكفي. يحتاج '+f(price-S.available)+' بعد.</div><a class="aa-btn l" href="points.html">➕ اشحن رصيدي (كارت شحن)</a>';
+  h+='<div class="aa-note">يندفع من 🔵 رصيد الشراء أولاً، بعدين من 🟢 القابل للسحب. قبل الانتهاء بـ3 أيام يوصلك تذكير.</div>';
   $('box').innerHTML=h;
   document.querySelectorAll('.aa-opt').forEach(o=>o.onclick=()=>{sel=+o.dataset.m;load()});
   const pay=$('pay');if(pay)pay.onclick=async()=>{if(!confirm('ينخصم '+f(price)+' من رصيدك. نكمل؟'))return;pay.disabled=true;
     try{const r=await rpc('ha_app_buy',{p_app:APP,p_months:sel});await load('🎉 تفعّل لغاية '+d10(r.expires_at))}catch(e){alert(e.message);pay.disabled=false}};
-  const tr=$('trial');if(tr)tr.onclick=async()=>{tr.disabled=true;try{const r=await rpc('ha_app_trial',{p_app:APP});location.href=OPEN}catch(e){alert(e.message);tr.disabled=false}};
+  const tr=$('trial');if(tr)tr.onclick=async()=>{tr.disabled=true;try{await rpc('ha_app_trial',{p_app:APP});location.href=OPEN}catch(e){alert(e.message);tr.disabled=false}};
 }
 load();
 </script>
