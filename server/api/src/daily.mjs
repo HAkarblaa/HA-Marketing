@@ -22,6 +22,8 @@ export function startDailySummary() {
     if (h >= 11) await run('select public.ha_gen_notify_auto()', 'generator bills');
     // «حسابات متجري» و«مولدتي»: تذكير قبل انتهاء الاشتراك بـ3 أيام
     if (h >= 12) await run('select public.ha_app_remind()', 'app reminders');
+    // «📔 دفتري»: تذكير المواعيد والأدوية وأعياد الميلاد (كل 5 دقايق، الدالة تمنع التكرار)
+    await run('select public.ha_diary_tick()', 'diary reminders');
   };
   setInterval(tick, 5 * 60_000).unref();
   setTimeout(tick, 60_000).unref();
