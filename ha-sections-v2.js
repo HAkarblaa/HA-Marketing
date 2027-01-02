@@ -34,11 +34,12 @@ html body.sx-market section.hero button,html body.sx-market section.hero a{paddi
 `;
   document.head.appendChild(css);
   const SVC=[['🔌','كهربائي','#fff4d6'],['🚿','سباك','#e0f2fe'],['❄️','تبريد وتكييف','#e0f2fe'],['🎨','صباغ','#fde7f3'],['🪚','نجار','#fdeee3'],['🧱','بناء','#f1eee8'],['🪣','لباخ','#f1eee8'],['⬜','بلاط وسيراميك','#eef2f7'],['🪟','ألمنيوم وزجاج','#e0f2fe'],['🛠️','صيانة أجهزة','#eef6f3'],['📱','صيانة موبايلات','#e8f5e9'],['🖨️','صيانة طابعات','#e0ecff'],['🚚','نقل وتركيب','#fff1e6'],['🧹','تنظيف','#effaf5'],['🏠','صيانة منزلية','#effaf5'],['🔧','سلك مجاري','#eef2f7'],['⚒️','حداد','#f1eee8'],['💈','حلاق','#fde7f3']];
+  const svcCat=(n)=>/كهربائي|سباك|تبريد|مجاري/.test(n)?'🔌 كهرباء وماي وتبريد':/صباغ|نجار|بناء|لباخ|بلاط|ألمنيوم|حداد/.test(n)?'🧱 بناء وتشطيب':/صيانة (أجهزة|موبايلات|طابعات)/.test(n)?'📱 صيانة أجهزة':/نقل|تنظيف|منزلية/.test(n)?'🏠 البيت':'💈 شخصية';
   const svcLink=(n)=>'contact.html?service='+encodeURIComponent(n);
   function services(){const cats=document.querySelector('.ha-main .ha-cats');if(!cats||document.getElementById('sxAll'))return;
     const top=document.createElement('div');top.className='sx-h';top.innerHTML='⭐ الأكثر طلباً';cats.before(top);
     const box=document.createElement('section');box.id='sxAll';
-    box.innerHTML='<div class="sx-h">🧰 كل الخدمات <small>'+SVC.length+' خدمة</small></div><div class="sx-grid">'+SVC.map(([e,n,bg])=>`<a href="${svcLink(n)}" data-hm-keep style="--bg:${bg}"><span>${e}</span>${n}</a>`).join('')+`<a href="contact.html?service=${encodeURIComponent('خدمة أخرى')}" data-hm-keep style="--bg:#e7f6ef"><span>➕</span>خدمة أخرى</a></div>`;
+    box.innerHTML='<div class="sx-h">🧰 كل الخدمات <small>'+SVC.length+' خدمة</small></div><div class="sx-grid" id="sxGrid" data-cat-tiles>'+SVC.map(([e,n,bg])=>`<a href="${svcLink(n)}" data-hm-keep data-cat="${svcCat(n)}" style="--bg:${bg}"><span>${e}</span>${n}</a>`).join('')+`<a href="contact.html?service=${encodeURIComponent('خدمة أخرى')}" data-hm-keep style="--bg:#e7f6ef"><span>➕</span>خدمة أخرى</a></div>`;
     cats.after(box)}
   const SHOPS=[['📱','إلكترونيات','devices','#e0ecff'],['👗','ملابس','clothes','#fde7f3'],['🏠','المنزل والمطبخ','home_appliances','#fff4d6'],['💊','صيدليات','pharmacies','#e8f5e9'],['📚','مكتبات','library','#f1e8ff'],['🖨️','طابعات','printers','#e0f2fe']];
   function shop(){const sec=document.getElementById('haShopStores');if(!sec||document.getElementById('sxShopCats'))return;

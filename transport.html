@@ -16,7 +16,7 @@
 
 .tr-hero{background:linear-gradient(135deg,#ca8a04,#a16207);color:#fff;border-radius:22px;padding:14px 16px;margin-bottom:12px}
 .tr-hero b{display:block;font-size:17px}.tr-hero small{opacity:.92;font-size:12.5px}
-.tr-list{display:flex;flex-direction:column;gap:10px}
+.tr-list{display:flex;flex-direction:column;gap:10px}.tr-h{margin:14px 2px 8px;font-size:15px;color:#16302a}
 .tr{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e3ece8;border-radius:18px;padding:12px;box-shadow:0 6px 14px rgba(16,36,62,.05);text-decoration:none;color:#10243e}
 .tr i{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:28px;flex:none}
 .tr span{flex:1;min-width:0}.tr b{display:block;font-size:15px}.tr small{color:#64748b;font-size:12px}
@@ -31,13 +31,20 @@
 <main class="ps-wrap">
 
 <div class="tr-hero"><b>🚕 شنو تحتاج؟</b><small>اختار من تحت وخلصت</small></div>
-<div class="tr-list">
+<section data-cat-group data-cat-title="🚕 اطلب هسة"><h3 class="tr-h">🚕 اطلب هسة</h3><div class="tr-list">
   <a class="tr" href="taxi.html"><i style="background:#fef9c3">🚕</i><span><b>تكسي</b><small>اطلب سيارة توصلك لأي مكان</small></span><em>اطلب ←</em></a>
+  <a class="tr" href="taxi.html?type=tuktuk"><i style="background:#fee2e2">🛺</i><span><b>تكتك</b><small>مشوار قريب وأرخص</small></span><em>اطلب ←</em></a>
   <a class="tr" href="delivery.html"><i style="background:#ffedd5">🛵</i><span><b>مندوب توصيل (دلفري)</b><small>يوصّل غراضك وطلباتك لباب البيت</small></span><em>اطلب ←</em></a>
-  <a class="tr" href="transport-my-rides.html"><i style="background:#ede9fe">🧾</i><span><b>رحلاتي وطلباتي</b><small>تابع طلباتك السابقة والحالية</small></span><em>افتح ←</em></a>
+</div></section>
+<section data-cat-group data-cat-title="🧾 طلباتي"><h3 class="tr-h">🧾 طلباتي</h3><div class="tr-list">
+  <a class="tr" href="transport-my-rides.html"><i style="background:#ede9fe">🧾</i><span><b>رحلاتي وطلباتي</b><small>تابع طلباتك السابقة والحالية، واطلب نفس الرحلة</small></span><em>افتح ←</em></a>
   <a class="tr" href="transport-directory.html"><i style="background:#dcfce7">📒</i><span><b>دليل النقل</b><small>أرقام سواق ومكاتب قريبة منك</small></span><em>تصفح ←</em></a>
-</div>
-<a class="tr-drv" href="transport-registration.html">🚗 عندك سيارة؟ <b>سجّل كسائق أو مندوب ←</b></a>
+</div></section>
+<section data-cat-group data-cat-title="🚗 للسواق"><h3 class="tr-h">🚗 للسواق والمندوبين</h3><div class="tr-list">
+  <a class="tr" href="transport-registration.html"><i style="background:#e0f2fe">📝</i><span><b>سجّل كسائق أو مندوب</b><small>عندك سيارة أو تكتك أو ماطور؟ اشتغل ويانا</small></span><em>سجّل ←</em></a>
+  <a class="tr" href="driver.html"><i style="background:#dcfce7">🗺️</i><span><b>واجهة السائق</b><small>استقبل الطلبات وشغّل الخريطة</small></span><em>افتح ←</em></a>
+  <a class="tr" href="my-earnings.html"><i style="background:#fef3c7">💵</i><span><b>أرباحي</b><small>رحلاتك وفلوسك والعمولة</small></span><em>شوف ←</em></a>
+</div></section>
 
 </main>
 <div class="ps-toast" id="toast" hidden></div>

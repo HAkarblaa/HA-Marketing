@@ -300,12 +300,18 @@ html body #markAllBtn{background:#078a63!important;color:#fff!important;border:0
   </div>
 
   <div class="filters" id="filters">
-    <button class="filter active" data-filter="all">الكل</button>
-    <button class="filter" data-filter="unread">غير المقروء</button>
-    <button class="filter" data-filter="order">الطلبات</button>
+    <button class="filter active" data-filter="all">✨ الكل</button>
+    <button class="filter" data-filter="unread">🔵 غير المقروء</button>
+    <button class="filter" data-filter="order">📦 الطلبات</button>
+    <button class="filter" data-filter="money">💰 فلوسي</button>
+    <button class="filter" data-filter="family">👨‍👩‍👧 العائلة ودفتري</button>
+    <button class="filter" data-filter="study">📚 الدراسة</button>
+    <button class="filter" data-filter="games">🎮 الألعاب</button>
+    <button class="filter" data-filter="work">💼 شغلي</button>
     <button data-ha-messaging-hidden class="filter" data-filter="chat">المحادثات</button>
-    <button class="filter" data-filter="admin">الإدارة والتحديثات</button>
+    <button class="filter" data-filter="admin">📢 الإدارة والتحديثات</button>
   </div>
+  <style>#filters{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;gap:6px}#filters::-webkit-scrollbar{display:none}#filters .filter{flex:none!important;white-space:nowrap}#filters .filter.active{background:#078a63!important;color:#fff!important;border-color:#078a63!important}</style>
 
   <div id="list" class="list">
     <div class="loading">جاري تحميل الإشعارات...</div>
@@ -402,10 +408,18 @@ function notifType(n){return n.type||n.notice_type||n.kind||'general'}
 function notifSection(n){return n.section_key||n.department||''}
 function notifLink(n){return n.link||n.link_url||''}
 
+const NCAT={
+  money:/wallet|points|payout|gift|topup|ledger|my-accounts|فلوس|دينار|رصيد|محفظ|ربحت|نقاط|سحب/i,
+  family:/diary|circle|sos|birthday|عائل|مجموع|دفتري|موعد|دوا|عيد ميلاد/i,
+  study:/study|eclass|ministerial|exam|دراس|امتحان|الصف|محاضر|ملزم/i,
+  games:/game|ludo|domino|chess|dama|tournament|league|fleague|لعب|دوري|بطولة|مباراة/i,
+  work:/generator|gen-|my-clients|my-staff|store-pro|driver|provider|seller|biz|مولد|موظف|زبون|زبائن|سائق|متجر/i
+};
 function filteredRows(){
   if(currentFilter==='unread')return rows.filter(x=>!x.is_read);
   if(currentFilter==='order')return rows.filter(x=>['order','shop','service','taxi','delivery'].includes(notifType(x)));
   if(currentFilter==='chat')return rows.filter(x=>notifType(x)==='chat'||notifSection(x)==='chat');
+  if(NCAT[currentFilter])return rows.filter(x=>NCAT[currentFilter].test([notifType(x),notifSection(x),notifLink(x),x.title||'',notifBody(x)].join(' ')));
   if(currentFilter==='admin')return rows.filter(x=>['announcement','news','approval','rejection','admin_broadcast','general'].includes(notifType(x)));
   return rows;
 }
