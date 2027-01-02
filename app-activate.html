@@ -31,9 +31,9 @@
 <script src="ha-biz.js?v=20270101-1"></script>
 <script>
 const H=window.HABiz,{rpc}=H,$=id=>document.getElementById(id);
-const APP=(new URLSearchParams(location.search).get('app')==='gen')?'gen':'store';
-const OPEN=APP==='store'?'store-pro/index.html':'my-generator.html',ICON=APP==='store'?'🏪':'⚡';
-const DESC=APP==='store'?'نقطة بيع، مخزون، مبيعات، مشتريات، ديون، تقارير، طلبات التطبيق، وموظفين بصلاحيات':'جباية، ديون، إشعارات وفواتير للمشتركين، انضمام بالكود، موظفين، تقارير';
+const _A=new URLSearchParams(location.search).get('app'),APP=['gen','diary'].includes(_A)?_A:'store';
+const OPEN={store:'store-pro/index.html',gen:'my-generator.html',diary:'diary.html'}[APP],ICON={store:'🏪',gen:'⚡',diary:'📔'}[APP];
+const DESC={store:'نقطة بيع، مخزون، مبيعات، مشتريات، ديون، تقارير، طلبات التطبيق، وموظفين بصلاحيات',gen:'جباية، ديون، إشعارات وفواتير للمشتركين، انضمام بالكود، موظفين، تقارير',diary:'مواعيد وتذكيرات، أدوية، صحة، حساباتك وديونك، ملاحظات، أهداف، ومجموعات العائلة والأصدقاء (تقويم، قائمة البيت، مهام، ألبوم، وين صاروا)'}[APP];
 const f=n=>Number(n||0).toLocaleString('en-US')+' د.ع';
 const d10=t=>String(t||'').slice(0,10);
 let S=null,sel=1;
@@ -61,7 +61,7 @@ async function load(msg){
   if(S.available>=price)h+='<button class="aa-btn" id="pay">💳 ادفع '+f(price)+' من رصيدي'+(S.active?' وجدّد':' وفعّل')+'</button>';
   else h+='<div class="aa-warn">رصيدك ما يكفي. يحتاج '+f(price-S.available)+' بعد.</div><a class="aa-btn" href="points.html">➕ اشحن رصيدي (كارت شحن)</a>';
   if(S.trial_available&&!S.active)h+='<button class="aa-btn l" id="trial">🎁 جرّب '+S.trial_days+' أيام مجاناً</button>';
-  h+='<div class="aa-note">يندفع من 🔵 رصيد الشراء أولاً، بعدين من 🟢 القابل للسحب.<br>'+(APP==='store'?'الموظفين يشتغلون على اشتراكك، ما يدفعون.':'موظفينك يشتغلون على اشتراكك، ما يدفعون. ولو خلص تكدر تشوف بياناتك بس ما تضيف جديد.')+'<br>قبل الانتهاء بـ3 أيام يوصلك تذكير.</div>';
+  h+='<div class="aa-note">يندفع من 🔵 رصيد الشراء أولاً، بعدين من 🟢 القابل للسحب.<br>'+(APP==='diary'?'أهلك وأصدقائك بمجموعاتك يشتغلون على اشتراكك، ما يدفعون. ولو خلص تكدر تشوف بياناتك بس ما تضيف جديد. زر الطوارئ 🆘 يبقى شغال دائماً.':APP==='store'?'الموظفين يشتغلون على اشتراكك، ما يدفعون.':'موظفينك يشتغلون على اشتراكك، ما يدفعون. ولو خلص تكدر تشوف بياناتك بس ما تضيف جديد.')+'<br>قبل الانتهاء بـ3 أيام يوصلك تذكير.</div>';
   $('box').innerHTML=h;
   document.querySelectorAll('.aa-opt').forEach(o=>o.onclick=()=>{sel=+o.dataset.m;load()});
   const pay=$('pay');if(pay)pay.onclick=async()=>{if(!confirm('ينخصم '+f(price)+' من رصيدك. نكمل؟'))return;pay.disabled=true;

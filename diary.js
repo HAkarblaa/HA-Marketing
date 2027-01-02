@@ -581,9 +581,20 @@
     if (!CIRCLES.length && ['appts', 'notes'].indexOf(v) >= 0) { try { CIRCLES = (await rpc('ha_circles_mine')).circles || []; } catch (_) {} }
     ({ health: health, appts: function () { appts(); }, meds: meds, notes: notes, money: money, goals: goals, prayer: prayer, invites: home })[v] ? ({ health: health, appts: function () { appts(); }, meds: meds, notes: notes, money: money, goals: goals, prayer: prayer, invites: home })[v]() : home();
   }
+  // اشتراك دفتري (مثل متجري ومولدتي): الكتابة تحتاج اشتراك، أو مجموعة صاحبها مفعّل
+  async function plan() {
+    var S; try { S = await rpc('ha_app_state', { p_app: 'diary' }); } catch (_) { return; }
+    if (!S || S.error || S.free) return;
+    var b = $('dPlan'); if (!b) { b = document.createElement('div'); b.id = 'dPlan'; app.parentNode.insertBefore(b, app); }
+    var days = S.expires_at ? Math.ceil((new Date(S.expires_at) - Date.now()) / 864e5) : 0, go = '<a class="pill" href="app-activate.html?app=diary">';
+    if (S.active) { if (days > 3) { b.remove(); return; } b.className = 'dplan w'; b.innerHTML = '<span>⏰ اشتراك دفتري يخلص بعد ' + Math.max(0, days) + ' يوم</span>' + go + '🔁 جدّد</a>'; return; }
+    if (S.trial_available) { b.className = 'dplan t'; b.innerHTML = '<span>🎁 فعّل دفتري وجرّبه ' + S.trial_days + ' يوم مجاناً</span><button class="pill" id="dTrial">ابدأ</button>'; $('dTrial').onclick = async function () { try { await rpc('ha_app_trial', { p_app: 'diary' }); toast('🎉 تفعّل دفتري'); plan(); route(); } catch (e) { toast(errm(e)); } }; return; }
+    b.className = 'dplan x'; b.innerHTML = '<span>🔒 ' + (S.expires_at ? 'اشتراك دفتري خلص. تكدر تشوف بياناتك بس' : 'دفتري يحتاج تفعيل من رصيدك') + '</span>' + go + '💳 فعّل</a>';
+  }
   (async function () {
     var u = await H.me(); if (!u) return;
     ME = { id: u.id, name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || '' };
+    plan();
     var jc = new URLSearchParams(location.search).get('join');
     if (jc) { try { var r = await rpc('ha_circle_join', { p_code: jc }); if (r.id) { history.replaceState(null, '', 'diary.html#c=' + r.id); } } catch (_) {} }
     addEventListener('hashchange', route); route();
