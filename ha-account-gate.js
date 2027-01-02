@@ -490,7 +490,7 @@ function setAccess(ok){verified=ok===true;if(!verified){close();button?.remove()
 function mount(){
  if(!verified||!document.body||button)return;
  const page=location.pathname.split('/').pop(),home=page===''||page==='index.html',grid=home?document.querySelector('.ha-main #all.ha-cats'):null;
- if(home&&!grid&&document.readyState==='loading')return;
+ if(home&&!grid)return;
  button=document.createElement(grid?'a':'button');button.id='haSectionPrintEntry';
  if(grid){
   button.className='ha-cat ha-home-feature ha-section-print-home';button.href=new URL('image-print.html',printBase).href;button.setAttribute('data-search','طباعة طابعات بلوتوث واي فاي صور ملفات PDF');button.setAttribute('data-no-i18n','');
