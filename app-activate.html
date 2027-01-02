@@ -42,6 +42,11 @@ async function load(msg){
   try{S=await rpc('ha_app_state',{p_app:APP})}catch(e){$('box').innerHTML='<div class="ec-box">'+e.message+'</div>';return}
   $('ttl').textContent=ICON+' '+S.label;
   if(S.free){location.replace(OPEN);return}
+  // 2027-01-02: أول دخول = تجربة مجانية تبدأ وحدها، بدون صفحة قفل
+  if(!msg&&!S.active&&S.trial_available&&S.role==='owner'&&(APP!=='store'||S.eligible)){
+    $('box').innerHTML='<div class="aa-ok"><b>🎁 بدأت تجربتك المجانية '+S.trial_days+' أيام…</b></div>';
+    try{await rpc('ha_app_trial',{p_app:APP});location.replace(OPEN);return}catch(_){}
+  }
   let h=msg?'<div class="aa-ok"><b>'+msg+'</b></div>':'';
   if(S.role==='staff'||S.role==='staff_off'){
     h+='<div class="aa-hero"><div class="ic">👷</div><b>أنت موظف</b><small>'+(S.role==='staff_off'?'صاحب الشغل موقف حسابك.':S.active?'اشتراك صاحب الشغل فعّال.':'اشتراك صاحب الشغل خلص. خلّيه يجدد حتى ترجع تشتغل.')+'</small></div>'+(S.active&&S.role==='staff'?'<a class="aa-btn" href="'+OPEN+'">افتح '+S.label+'</a>':'')+'<a class="aa-btn l" href="index.html">الرئيسية</a>';

@@ -588,6 +588,7 @@
     var b = $('dPlan'); if (!b) { b = document.createElement('div'); b.id = 'dPlan'; app.parentNode.insertBefore(b, app); }
     var days = S.expires_at ? Math.ceil((new Date(S.expires_at) - Date.now()) / 864e5) : 0, go = '<a class="pill" href="app-activate.html?app=diary">';
     if (S.active) { if (days > 3) { b.remove(); return; } b.className = 'dplan w'; b.innerHTML = '<span>⏰ اشتراك دفتري يخلص بعد ' + Math.max(0, days) + ' يوم</span>' + go + '🔁 جدّد</a>'; return; }
+    if (S.trial_available) { try { var tr = await rpc('ha_app_trial', { p_app: 'diary' }); toast('🎁 بدأت تجربتك المجانية ' + S.trial_days + ' يوم'); return plan(); } catch (_) {} }
     if (S.trial_available) { b.className = 'dplan t'; b.innerHTML = '<span>🎁 فعّل دفتري وجرّبه ' + S.trial_days + ' يوم مجاناً</span><button class="pill" id="dTrial">ابدأ</button>'; $('dTrial').onclick = async function () { try { await rpc('ha_app_trial', { p_app: 'diary' }); toast('🎉 تفعّل دفتري'); plan(); route(); } catch (e) { toast(errm(e)); } }; return; }
     b.className = 'dplan x'; b.innerHTML = '<span>🔒 ' + (S.expires_at ? 'اشتراك دفتري خلص. تكدر تشوف بياناتك بس' : 'دفتري يحتاج تفعيل من رصيدك') + '</span>' + go + '💳 فعّل</a>';
   }
