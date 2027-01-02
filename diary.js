@@ -15,17 +15,180 @@
   var daysTo = function (d) { return Math.round((new Date(dStr(d)) - new Date(todayKey())) / 864e5); };
   var errm = function (e) { return H.err ? H.err(e) : (e && e.message) || 'خطأ'; };
 
+  // ================= بدون نت (2027-01-02) =================
+  // نسخة محلية من بيانات دفتري + طابور حركات. من يرجع النت تنرسل بالترتيب (كل إضافة إلها رقم _cid فما تنرسل مرتين)،
+  // والتعديل على نفس السطر: الأحدث يبقى، والثاني يطلعله تنبيه.
+  var OFF = { rows: {}, queue: [], rpc: {}, notes: [] }, OKEY = '', offline = !navigator.onLine, flushing = false, tmpN = 0;
+  function oload() { try { var x = JSON.parse(localStorage.getItem(OKEY) || 'null'); if (x) { OFF.rows = x.rows || {}; OFF.queue = x.queue || []; OFF.rpc = x.rpc || {}; } } catch (_) {} }
+  function osave() { if (!OKEY) return; try { localStorage.setItem(OKEY, JSON.stringify({ rows: OFF.rows, queue: OFF.queue, rpc: OFF.rpc })); } catch (_) { var ks = Object.keys(OFF.rows); if (ks.length > 800) { ks.sort(function (a, b) { return String(OFF.rows[a].updated_at).localeCompare(String(OFF.rows[b].updated_at)); }).slice(0, ks.length - 800).forEach(function (k) { if (!OFF.rows[k]._p) delete OFF.rows[k]; }); try { localStorage.setItem(OKEY, JSON.stringify({ rows: OFF.rows, queue: OFF.queue, rpc: OFF.rpc })); } catch (__) {} } } }
+  function isNet(e) { var m = String((e && (e.message || e.details)) || e || ''); return !navigator.onLine || (!(e && e.code) && /fetch|network|load failed|timeout|abort/i.test(m)); }
+  function uuid() { return (crypto.randomUUID && crypto.randomUUID()) || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+  function keep(rows) { (rows || []).forEach(function (r) { if (r && r.id != null && !(OFF.rows[r.id] && OFF.rows[r.id]._p)) OFF.rows[r.id] = r; }); osave(); return rows; }
+  function netBar() {
+    var b = $('dNet'); if (!b) { b = document.createElement('div'); b.id = 'dNet'; app.parentNode.insertBefore(b, app); }
+    var n = OFF.queue.length;
+    if (offline) { b.className = 'dnet off'; b.innerHTML = '<span>🔴 بدون نت — كلشي ينحفظ بموبايلك</span>' + (n ? '<b>⏳ ' + n + '</b>' : ''); return; }
+    if (n) { b.className = 'dnet w'; b.innerHTML = '<span>⏳ جاري الإرسال…</span><b>' + n + '</b>'; return; }
+    if (OFF.notes.length) { b.className = 'dnet on'; b.innerHTML = '<span>' + OFF.notes.map(esc).join('<br>') + '</span><button class="pill" id="dNetX">✖</button>'; $('dNetX').onclick = function () { OFF.notes = []; netBar(); }; return; }
+    b.className = ''; b.innerHTML = '';
+  }
+  function flashSent(n) { if (!n) return; var b = $('dNet'); if (!b || OFF.notes.length) return; b.className = 'dnet on'; b.innerHTML = '<span>🟢 رجع النت — انرسلت ' + n + ' ✅</span>'; setTimeout(netBar, 3500); }
+  // استعلام محلي بسيط يقلد supabase: eq, gte, lte, contains, order, limit
+  function local(kind) {
+    var F = [], O = [], L = 0, B = {
+      eq: function (c, v) { F.push(function (r) { return r[c] === v; }); return B; },
+      gte: function (c, v) { F.push(function (r) { return r[c] != null && String(r[c]) >= String(v); }); return B; },
+      lte: function (c, v) { F.push(function (r) { return r[c] != null && String(r[c]) <= String(v); }); return B; },
+      contains: function (c, v) { F.push(function (r) { var x = r[c]; if (Array.isArray(v)) return Array.isArray(x) && v.every(function (i) { return x.indexOf(i) >= 0; }); return x && Object.keys(v).every(function (k) { return x[k] === v[k]; }); }); return B; },
+      order: function (c, o) { O.push([c, !(o && o.ascending === false)]); return B; },
+      limit: function (n) { L = n; return B; }
+    };
+    B.run = function () {
+      var a = Object.keys(OFF.rows).map(function (k) { return OFF.rows[k]; }).filter(function (r) { return r.kind === kind && F.every(function (fn) { return fn(r); }); });
+      a.sort(function (x, y) { for (var i = 0; i < O.length; i++) { var c = O[i][0], u = x[c], v = y[c]; if (u === v) continue; if (u == null) return 1; if (v == null) return -1; var d = String(u) < String(v) ? -1 : 1; if (typeof u === 'boolean') d = (u ? 1 : 0) - (v ? 1 : 0); return O[i][1] ? d : -d; } return 0; });
+      return JSON.parse(JSON.stringify(L ? a.slice(0, L) : a));
+    };
+    return B;
+  }
+  function goOffline() { if (!offline) { offline = true; netBar(); } }
   function q(kind, extra) {
+    var runLocal = function () { var b = local(kind); if (extra) extra(b); return b.run(); };
+    if (offline) return Promise.resolve(runLocal());
     var r = db.from('ha_diary').select('*').eq('kind', kind);
     if (extra) r = extra(r);
-    return r.then(function (x) { if (x.error) throw x.error; return x.data || []; });
+    return r.then(function (x) {
+      if (x.error) { if (isNet(x.error)) { goOffline(); return runLocal(); } throw x.error; }
+      keep(x.data || []);
+      var pend = runLocal().filter(function (row) { return row._p; });
+      return pend.length ? pend.concat(x.data || []) : (x.data || []);
+    }, function (e) { if (isNet(e)) { goOffline(); return runLocal(); } throw e; });
   }
-  function ins(row) { return db.from('ha_diary').insert(row).select().single().then(function (x) { if (x.error) throw x.error; return x.data; }); }
-  function upd(id, patch) { return db.from('ha_diary').update(patch).eq('id', id).then(function (x) { if (x.error) throw x.error; }); }
-  function del(id) { return db.from('ha_diary').delete().eq('id', id).then(function (x) { if (x.error) throw x.error; }); }
+  function qpush(op) { op.t = new Date().toISOString(); OFF.queue.push(op); osave(); netBar(); }
+  function insLocal(row) {
+    var now = new Date().toISOString(), tid = 't' + Date.now() + '_' + (tmpN++);
+    var r = Object.assign({ id: tid, owner: ME.id, circles: [], people: [], can_edit: false, remind_all: false, remind_min: null, repeat: 'none', done: false, at: null, title: '', created_at: now, updated_at: now }, row, { _p: true });
+    r.data = Object.assign({}, row.data || {}, { _cid: uuid() });
+    OFF.rows[tid] = r; qpush({ op: 'ins', tid: tid }); return JSON.parse(JSON.stringify(r));
+  }
+  function ins(row) {
+    if (offline) return Promise.resolve(insLocal(row));
+    var body = Object.assign({}, row, { data: Object.assign({}, row.data || {}, { _cid: uuid() }) });
+    return db.from('ha_diary').insert(body).select().single().then(function (x) {
+      if (x.error) { if (isNet(x.error)) { goOffline(); return insLocal(row); } throw x.error; }
+      keep([x.data]); return x.data;
+    }, function (e) { if (isNet(e)) { goOffline(); return insLocal(row); } throw e; });
+  }
+  function updLocal(id, patch) {
+    var r = OFF.rows[id]; if (r) { Object.assign(r, patch, { updated_at: new Date().toISOString() }); if (patch.data) r.data = Object.assign({}, patch.data, { _cid: (r.data && r.data._cid) || patch.data._cid }); }
+    if (String(id)[0] === 't') { osave(); netBar(); return; }
+    var prev = OFF.queue.filter(function (o) { return o.op === 'upd' && o.id === id; })[0];
+    if (prev) { Object.assign(prev.patch, patch); osave(); return; }
+    qpush({ op: 'upd', id: id, patch: patch, base: r ? r._base || r.updated_at : null, title: r ? r.title : '' });
+    if (r) { r._p = true; osave(); }
+  }
+  function upd(id, patch) {
+    if (offline || String(id)[0] === 't') { updLocal(id, patch); return Promise.resolve(); }
+    return db.from('ha_diary').update(patch).eq('id', id).select().then(function (x) {
+      if (x.error) { if (isNet(x.error)) { goOffline(); return updLocal(id, patch); } throw x.error; }
+      keep(x.data || []);
+    }, function (e) { if (isNet(e)) { goOffline(); return updLocal(id, patch); } throw e; });
+  }
+  function delLocal(id) {
+    var r = OFF.rows[id]; delete OFF.rows[id];
+    if (String(id)[0] === 't') { OFF.queue = OFF.queue.filter(function (o) { return o.tid !== id; }); osave(); netBar(); return; }
+    OFF.queue = OFF.queue.filter(function (o) { return !(o.op === 'upd' && o.id === id); });
+    qpush({ op: 'del', id: id, title: r ? r.title : '' });
+  }
+  function del(id) {
+    if (offline || String(id)[0] === 't') { delLocal(id); return Promise.resolve(); }
+    return db.from('ha_diary').delete().eq('id', id).then(function (x) {
+      if (x.error) { if (isNet(x.error)) { goOffline(); return delLocal(id); } throw x.error; }
+      delete OFF.rows[id]; osave();
+    }, function (e) { if (isNet(e)) { goOffline(); return delLocal(id); } throw e; });
+  }
+  // RPC: القراءة تنحفظ آخر نتيجة، والكتابة المسموحة بدون نت (قائمة البيت، المهام، التصويت، نشر بالمجموعة) تنضاف للطابور
+  var RPC_READ = /^(ha_circles_mine|ha_circle_get|ha_circle_birthdays|ha_my_birthday_get|ha_circle_album|ha_app_state)$/;
+  var RPC_QUEUE = /^(ha_circle_post|ha_circle_toggle|ha_circle_vote)$/;
+  var rpc0 = rpc;
+  function rpcLocal(n, a) {
+    var k = n + JSON.stringify(a || {});
+    if (RPC_READ.test(n)) { if (OFF.rpc[k] !== undefined) return JSON.parse(JSON.stringify(OFF.rpc[k])); throw new Error('تحتاج نت لأول مرة'); }
+    if (RPC_QUEUE.test(n)) {
+      if (n === 'ha_circle_post') { var r = insLocal({ kind: a.p_kind, title: a.p_title, at: a.p_at || null, data: a.p_data || {}, circles: [a.p_id], can_edit: a.p_kind === 'shop' || a.p_kind === 'appt' }); OFF.queue = OFF.queue.filter(function (o) { return o.tid !== r.id; }); qpush({ op: 'rpc', n: n, a: a, tid: r.id }); return { id: r.id, offline: true }; }
+      if (n === 'ha_circle_toggle' && OFF.rows[a.p_item]) { OFF.rows[a.p_item].done = !OFF.rows[a.p_item].done; }
+      qpush({ op: 'rpc', n: n, a: a }); return { ok: true, offline: true };
+    }
+    throw new Error('هذا يحتاج نت 📶');
+  }
+  rpc = function (n, a) {
+    if (offline) { try { return Promise.resolve(rpcLocal(n, a)); } catch (e) { return Promise.reject(e); } }
+    return rpc0(n, a).then(function (d) { if (RPC_READ.test(n)) { OFF.rpc[n + JSON.stringify(a || {})] = d; osave(); } return d; }, function (e) {
+      if (isNet(e)) { goOffline(); try { return rpcLocal(n, a); } catch (x) { throw x; } } throw e;
+    });
+  };
+  async function flush() {
+    if (flushing || !OFF.queue.length || !navigator.onLine) return; flushing = true;
+    var sent = 0, map = {};
+    try {
+      while (OFF.queue.length) {
+        var o = OFF.queue[0], res;
+        try {
+          if (o.op === 'ins') {
+            var row = OFF.rows[o.tid]; if (!row) { OFF.queue.shift(); continue; }
+            var cid = row.data && row.data._cid, ex = await db.from('ha_diary').select('*').contains('data', { _cid: cid }).limit(1);
+            if (ex.error) throw ex.error;
+            if (ex.data && ex.data.length) res = ex.data[0];
+            else {
+              var body = {}; ['kind', 'title', 'at', 'data', 'circles', 'people', 'can_edit', 'remind_all', 'remind_min', 'repeat', 'done'].forEach(function (k) { body[k] = row[k]; });
+              var x = await db.from('ha_diary').insert(body).select().single(); if (x.error) throw x.error; res = x.data;
+            }
+            delete OFF.rows[o.tid]; OFF.rows[res.id] = res; map[o.tid] = res.id;
+            OFF.queue.forEach(function (z) { if (z.id === o.tid) z.id = res.id; });
+          } else if (o.op === 'upd') {
+            var cur = await db.from('ha_diary').select('*').eq('id', o.id).maybeSingle(); if (cur.error) throw cur.error;
+            if (!cur.data) { OFF.notes.push('ℹ️ «' + (o.title || 'سطر') + '» انحذف من غيرك، فتعديلك ما انطبق.'); delete OFF.rows[o.id]; }
+            else if (o.base && cur.data.updated_at > o.base && cur.data.updated_at > o.t) { OFF.notes.push('ℹ️ «' + (cur.data.title || o.title || 'سطر') + '» عدّله غيرك بعدك، فبقى تعديله.'); OFF.rows[o.id] = cur.data; }
+            else { var u = await db.from('ha_diary').update(o.patch).eq('id', o.id).select(); if (u.error) throw u.error; if (u.data && u.data[0]) OFF.rows[o.id] = u.data[0]; }
+          } else if (o.op === 'del') {
+            var d = await db.from('ha_diary').delete().eq('id', o.id); if (d.error) throw d.error;
+          } else if (o.op === 'rpc') {
+            var a = JSON.parse(JSON.stringify(o.a)); if (a.p_item && map[a.p_item]) a.p_item = map[a.p_item];
+            if (String(a.p_item || '')[0] === 't') { OFF.queue.shift(); continue; }
+            if (o.n === 'ha_circle_post' && o.tid) { var ck = OFF.rows[o.tid] && OFF.rows[o.tid].data._cid; a.p_data = Object.assign({}, a.p_data || {}, { _cid: ck }); var ex2 = await db.from('ha_diary').select('id').contains('data', { _cid: ck }).limit(1); if (!ex2.error && ex2.data && ex2.data.length) { delete OFF.rows[o.tid]; OFF.queue.shift(); sent++; continue; } }
+            await rpc0(o.n, a); if (o.tid) delete OFF.rows[o.tid];
+          }
+          OFF.queue.shift(); sent++; osave();
+        } catch (e) {
+          if (isNet(e)) { goOffline(); break; }
+          OFF.notes.push('⚠️ «' + (o.title || (OFF.rows[o.tid] || {}).title || 'حركة') + '» ما انرسلت: ' + errm(e));
+          if (o.tid) delete OFF.rows[o.tid]; OFF.queue.shift(); osave();
+        }
+      }
+    } finally { flushing = false; osave(); netBar(); }
+    if (sent) { flashSent(sent); await fullSync(); route(); }
+  }
+  async function fullSync() {
+    if (offline) return;
+    try {
+      var x = await db.from('ha_diary').select('*').order('updated_at', { ascending: false }).limit(1500);
+      if (x.error) return;
+      var keepP = {}; Object.keys(OFF.rows).forEach(function (k) { if (OFF.rows[k]._p) keepP[k] = OFF.rows[k]; });
+      OFF.rows = {}; (x.data || []).forEach(function (r) { OFF.rows[r.id] = r; });
+      Object.keys(keepP).forEach(function (k) { if (String(k)[0] === 't' || OFF.queue.some(function (o) { return o.id == k; })) OFF.rows[k] = keepP[k]; });
+      osave();
+    } catch (_) {}
+  }
+  function offlineInit() {
+    OKEY = 'ha_dry_off_' + ME.id; oload(); netBar();
+    addEventListener('online', function () { offline = false; netBar(); flush().then(function () { if (!OFF.queue.length) fullSync(); }); });
+    addEventListener('offline', function () { offline = true; netBar(); });
+    setInterval(function () { if (navigator.onLine && offline) { offline = false; netBar(); } if (OFF.queue.length) flush(); }, 20000);
+    if (!offline) { if (OFF.queue.length) flush(); else fullSync(); }
+  }
   function closeSheets() { document.querySelectorAll('.hb-sheet').forEach(function (s) { s.remove(); }); }
   function fab(fn) { var b = $('fab'); b.hidden = !fn; b.onclick = fn || null; }
 
+  var RID = function (v) { return /^\d+$/.test(String(v)) ? +v : v; };
   var CIRCLES = [];
   function shareChips(sel) {
     sel = sel || [];
@@ -142,7 +305,7 @@
     if (curMT === 'bp' || curMT === 'sugar') h += '<button class="btn l" id="rep">📄 تقرير للطبيب (طباعة / PDF)</button>';
     app.innerHTML = h;
     chipsPick(app, 'data-mt'); app.querySelector('[data-mt]').addEventListener('click', function () { curMT = chipVal(app, 'data-mt'); health(); });
-    app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف القياس؟')) return; await del(+b.dataset.del); health(); }; });
+    app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف القياس؟')) return; await del(RID(b.dataset.del)); health(); }; });
     var hs = $('hs'); if (hs) hs.onclick = async function () {
       var d = { height: +$('hh').value || null, goal: +$('hg').value || null };
       try { if (cfg) await upd(cfg.id, { data: d }); else await ins({ kind: 'cfg', title: 'health', data: d }); toast('✅ انحفظ'); health(); } catch (e) { toast(errm(e)); }
@@ -199,7 +362,7 @@
     }).join('');
     var box = circle ? $('ctab') : app;
     box.innerHTML = '<div class="card">' + (h || '<div class="mu" style="text-align:center">ماكو مواعيد جاية.</div>') + '</div>' + (circle ? '<button class="btn" id="addA">➕ موعد للمجموعة</button>' : '');
-    box.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف الموعد؟')) return; await del(+b.dataset.del); appts(circle); }; });
+    box.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف الموعد؟')) return; await del(RID(b.dataset.del)); appts(circle); }; });
     if (circle) $('addA').onclick = function () { addAppt(circle); }; else fab(function () { addAppt(null); });
   }
   function cname(id) { var c = CIRCLES.filter(function (x) { return x.id === id; })[0]; return c ? c.name : 'مجموعة'; }
@@ -238,8 +401,8 @@
     h += '<div class="sec">كل الأدوية</div><div class="card">' + (ms.map(function (m) { return '<div class="row"><span class="t">' + esc(m.title) + '<small>' + esc((m.data.times || []).join(' · ')) + (m.data.until ? ' · لغاية ' + m.data.until : '') + (m.done ? ' · موقوف' : '') + '</small></span><button class="pill l" data-stop="' + m.id + '">' + (m.done ? '▶️' : '⏸️') + '</button><button class="pill l" data-del="' + m.id + '">🗑️</button></div>'; }).join('') || '<div class="mu">—</div>') + '</div><div class="mu" style="text-align:center">يوصلك إشعار بوقت كل دوا</div>';
     app.innerHTML = h;
     app.querySelectorAll('[data-take]').forEach(function (b) { b.onclick = async function () { var p = b.dataset.take.split('|'); try { await ins({ kind: 'med_log', title: todayKey(), data: { med: +p[0], time: p[1] } }); meds(); } catch (e) { toast(errm(e)); } }; });
-    app.querySelectorAll('[data-stop]').forEach(function (b) { b.onclick = async function () { var m = ms.filter(function (x) { return x.id === +b.dataset.stop; })[0]; await upd(m.id, { done: !m.done }); meds(); }; });
-    app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف الدوا؟')) return; await del(+b.dataset.del); meds(); }; });
+    app.querySelectorAll('[data-stop]').forEach(function (b) { b.onclick = async function () { var m = ms.filter(function (x) { return x.id === RID(b.dataset.stop); })[0]; await upd(m.id, { done: !m.done }); meds(); }; });
+    app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف الدوا؟')) return; await del(RID(b.dataset.del)); meds(); }; });
     fab(function () {
       var w = sheet('<h3 style="margin:0 0 6px">➕ دوا جديد</h3><label class="l">الاسم</label><input class="in" id="mn" maxlength="80"><label class="l">الجرعة</label><input class="in" id="md" placeholder="حبة وحدة / 10 وحدات" maxlength="60">' +
         '<div class="chips" data-k style="margin-top:8px"><button data-v="pill" class="on">💊 حبوب</button><button data-v="inj">💉 إبرة</button><button data-v="syr">🧴 شراب</button></div>' +
@@ -268,7 +431,7 @@
         '</div>' + (n.circles.length ? '<div class="mu">👥 ' + esc(n.circles.map(cname).join('، ')) + '</div>' : '') + '</div>';
     }).join('') || '<div class="card mu" style="text-align:center">بعد ماكو ملاحظات. دوس ＋</div>';
     app.querySelectorAll('[data-n]').forEach(function (c) {
-      var n = ns.filter(function (x) { return x.id === +c.dataset.n; })[0];
+      var n = ns.filter(function (x) { return x.id === RID(c.dataset.n); })[0];
       var b = c.querySelector('[data-body]'); if (n.data.locked) b.onclick = function () { b.classList.remove('lock'); };
       c.querySelectorAll('[data-i]').forEach(function (it) { it.onclick = async function (e) { if (b.classList.contains('lock')) return; var items = n.data.items.slice(); items[+it.dataset.i].d = !items[+it.dataset.i].d; try { await upd(n.id, { data: Object.assign({}, n.data, { items: items }) }); notes(); } catch (er) { toast(errm(er)); } }; });
       var pin = c.querySelector('[data-pin]'); if (pin) pin.onclick = async function () { await upd(n.id, { data: Object.assign({}, n.data, { pinned: !n.data.pinned }) }); notes(); };
@@ -347,8 +510,8 @@
       var w = sheet('<h3 style="margin:0 0 6px">🎯 الميزانية الشهرية</h3>' + Object.keys(CATS).map(function (k) { return '<label class="l">' + CATS[k][0] + ' ' + CATS[k][1] + '</label><input class="in" type="number" data-b="' + k + '" value="' + (budgets[k] || '') + '">'; }).join('') + '<button class="btn" id="bgo">حفظ</button>');
       w.querySelector('#bgo').onclick = async function () { var b = {}; w.querySelectorAll('[data-b]').forEach(function (i) { if (+i.value) b[i.dataset.b] = +i.value; }); try { if (cfg) await upd(cfg.id, { data: Object.assign({}, cfg.data, { budgets: b }) }); else await ins({ kind: 'cfg', title: 'money', data: { budgets: b } }); w.remove(); money(); } catch (e) { toast(errm(e)); } };
     };
-    app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف الحركة؟')) return; await del(+b.dataset.del); money(); }; });
-    app.querySelectorAll('[data-pay]').forEach(function (b) { b.onclick = async function () { var d = debts.filter(function (x) { return x.id === +b.dataset.pay; })[0]; var v = +prompt('شكد انرجع / دفعت؟', (+d.data.amount || 0) - (+d.data.paid || 0)); if (!v) return; var paid = (+d.data.paid || 0) + v; await upd(d.id, { data: Object.assign({}, d.data, { paid: paid }), done: paid >= +d.data.amount }); try { await ins({ kind: 'fin', title: d.title, at: new Date().toISOString(), data: { type: d.data.dir === 'owe' ? 'pay' : 'rcv', amount: v, cat: 'debt', debt: d.id } }); } catch (_) {} money(); }; });
+    app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف الحركة؟')) return; await del(RID(b.dataset.del)); money(); }; });
+    app.querySelectorAll('[data-pay]').forEach(function (b) { b.onclick = async function () { var d = debts.filter(function (x) { return x.id === RID(b.dataset.pay); })[0]; var v = +prompt('شكد انرجع / دفعت؟', (+d.data.amount || 0) - (+d.data.paid || 0)); if (!v) return; var paid = (+d.data.paid || 0) + v; await upd(d.id, { data: Object.assign({}, d.data, { paid: paid }), done: paid >= +d.data.amount }); try { await ins({ kind: 'fin', title: d.title, at: new Date().toISOString(), data: { type: d.data.dir === 'owe' ? 'pay' : 'rcv', amount: v, cat: 'debt', debt: d.id } }); } catch (_) {} money(); }; });
     if ($('csv')) $('csv').onclick = function () { var csv = 'التاريخ,النوع,الباب,الوصف,المبلغ\n' + cur.map(function (r) { return [dStr(r.at), (FT[r.data.type] || FT.out)[1], r.data.cat || '', '"' + String(r.title || '').replace(/"/g, '""') + '"', r.data.amount].join(','); }).join('\n'); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'حساباتي-' + mk + '.csv'; a.click(); };
   }
   function waNum(p) { p = String(p || '').replace(/\D/g, ''); return p.startsWith('0') ? '964' + p.slice(1) : p; }
@@ -385,8 +548,8 @@
       return '<div class="card"><div class="row" style="border:0;padding:0"><b class="t" style="font-size:15px">' + esc(g.data.icon || '🎯') + ' ' + esc(g.title) + '</b><button class="pill l" data-del="' + g.id + '">🗑️</button></div><div class="mu">' + (p >= 100 ? '✅ تحقق! 🎉' : 'جمعت ' + f(g.data.saved) + ' من ' + f(g.data.target)) + '</div><div class="bar"><i style="width:' + p + '%"></i></div>' +
         (p < 100 && g.data.monthly ? '<div class="mu">إذا توفر ' + f(g.data.monthly) + ' بالشهر تخلص بعد ' + Math.ceil(left / g.data.monthly) + ' شهر</div>' : '') + (p < 100 ? '<button class="btn l" data-add="' + g.id + '">➕ ضيف فلوس</button>' : '') + '</div>';
     }).join('') || '<div class="card mu" style="text-align:center">سوّي هدف مثل «🚗 سيارة» أو «🕋 عمرة» وتابع شكد جمعت.</div>';
-    app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف الهدف؟')) return; await del(+b.dataset.del); goals(); }; });
-    app.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = async function () { var g = gs.filter(function (x) { return x.id === +b.dataset.add; })[0]; var v = +prompt('شكد تضيف؟'); if (!v) return; await upd(g.id, { data: Object.assign({}, g.data, { saved: (+g.data.saved || 0) + v }) }); goals(); }; });
+    app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('نحذف الهدف؟')) return; await del(RID(b.dataset.del)); goals(); }; });
+    app.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = async function () { var g = gs.filter(function (x) { return x.id === RID(b.dataset.add); })[0]; var v = +prompt('شكد تضيف؟'); if (!v) return; await upd(g.id, { data: Object.assign({}, g.data, { saved: (+g.data.saved || 0) + v }) }); goals(); }; });
     fab(function () {
       var w = sheet('<h3 style="margin:0 0 6px">🎯 هدف جديد</h3><label class="l">الهدف</label><input class="in" id="gn" placeholder="سيارة" maxlength="60"><div class="chips" data-k style="margin-top:8px">' + ['🎯', '🚗', '🏠', '🕋', '📱', '💍', '✈️', '🎓'].map(function (i, k) { return '<button data-v="' + i + '" class="' + (k ? '' : 'on') + '">' + i + '</button>'; }).join('') + '</div>' +
         '<div class="two"><div><label class="l">المبلغ المطلوب</label><input class="in" id="gt" type="number"></div><div><label class="l">جمعت لحد هسة</label><input class="in" id="gs" type="number" value="0"></div></div><label class="l">كم توفر بالشهر (اختياري)</label><input class="in" id="gm" type="number"><button class="btn" id="ggo">حفظ</button>');
@@ -454,7 +617,7 @@
       (it.map(function (x) { return '<div class="chk ' + (x.done ? 'dn' : '') + '" data-x="' + x.id + '"><i>' + (x.done ? '✓' : '') + '</i><span>' + esc(x.title) + '</span><small class="mu" style="margin-inline-start:auto">' + esc(memberName(x.owner)) + '</small></div>'; }).join('') || '<div class="mu" style="margin-top:8px">القائمة فارغة</div>') + '</div>' + (it.some(function (x) { return x.done; }) ? '<button class="btn l" id="sc">🧹 امسح الي انشرت</button>' : '');
     var add = async function () { var v = $('si').value.trim(); if (!v) return; try { await rpc('ha_circle_post', { p_id: G.id, p_kind: 'shop', p_title: v, p_data: {}, p_at: null }); cShop(); } catch (e) { toast(errm(e)); } };
     $('sa').onclick = add; $('si').onkeydown = function (e) { if (e.key === 'Enter') add(); };
-    $('ctab').querySelectorAll('[data-x]').forEach(function (c) { c.onclick = async function () { try { await rpc('ha_circle_toggle', { p_item: +c.dataset.x }); cShop(); } catch (e) { toast(errm(e)); } }; });
+    $('ctab').querySelectorAll('[data-x]').forEach(function (c) { c.onclick = async function () { try { await rpc('ha_circle_toggle', { p_item: RID(c.dataset.x) }); cShop(); } catch (e) { toast(errm(e)); } }; });
     var sc = $('sc'); if (sc) sc.onclick = async function () { for (var i = 0; i < it.length; i++) if (it[i].done && it[i].owner === ME.id) await del(it[i].id).catch(function () {}); cShop(); };
   }
   function memberName(uid) { var m = (G.members || []).filter(function (x) { return x.user_id === uid; })[0]; return m ? m.name : ''; }
@@ -464,7 +627,7 @@
     $('ctab').innerHTML = '<div class="card"><b style="font-size:13px">⭐ النجوم</b>' + act.map(function (m, i) { return '<div class="row"><span class="t">' + (i === 0 && m.stars ? '🥇 ' : '') + esc(m.name) + '</span><b>' + m.stars + ' ⭐</b></div>'; }).join('') +
       '<div class="mu" style="margin-top:6px">🎁 المكافأة: ' + esc(G.reward || 'ما محددة') + '</div>' + (G.role !== 'view' ? '<div class="two"><button class="btn l" id="rw">🎁 حدد المكافأة</button><button class="btn l" id="rz">🔄 صفّر النجوم</button></div>' : '') + '</div>' +
       '<div class="card">' + (it.map(function (x) { var a = x.data.assignee ? memberName(x.data.assignee) : ''; return '<div class="chk ' + (x.done ? 'dn' : '') + '" data-x="' + x.id + '"><i>' + (x.done ? '✓' : '') + '</i><span>' + esc(x.title) + (a ? ' — ' + esc(a) : '') + '</span><b style="margin-inline-start:auto;font-size:12px">' + (x.data.stars || 1) + ' ⭐</b></div>'; }).join('') || '<div class="mu">ماكو مهام</div>') + '</div>';
-    $('ctab').querySelectorAll('[data-x]').forEach(function (c) { c.onclick = async function () { try { await rpc('ha_circle_toggle', { p_item: +c.dataset.x }); circle(G.id, 'tasks'); } catch (e) { toast(errm(e)); } }; });
+    $('ctab').querySelectorAll('[data-x]').forEach(function (c) { c.onclick = async function () { try { await rpc('ha_circle_toggle', { p_item: RID(c.dataset.x) }); circle(G.id, 'tasks'); } catch (e) { toast(errm(e)); } }; });
     var rw = $('rw'); if (rw) rw.onclick = async function () { var v = prompt('شنو المكافأة؟ (مثلاً: أول واحد يوصل 20 ⭐ ياخذ طلعة)', G.reward || ''); if (v == null) return; await rpc('ha_circle_set_reward', { p_id: G.id, p_reward: v }); circle(G.id, 'tasks'); };
     var rz = $('rz'); if (rz) rz.onclick = async function () { if (!confirm('نصفّر نجوم الكل؟')) return; await rpc('ha_circle_reset_stars', { p_id: G.id }); circle(G.id, 'tasks'); };
   }
@@ -474,7 +637,7 @@
       var votes = p.data.votes || {}, n = Object.keys(votes).length, mine = votes[ME.id];
       return '<div class="card"><b style="font-size:14px">📊 ' + esc(p.title) + '</b><div class="mu">' + esc(memberName(p.owner)) + ' · ' + n + ' صوت</div>' + (p.data.options || []).map(function (o, i) { var c = Object.keys(votes).filter(function (k) { return votes[k] === i; }).length; return '<div class="chk ' + (mine === i ? 'dn' : '') + '" data-p="' + p.id + '" data-o="' + i + '"><i>' + (mine === i ? '✓' : '') + '</i><span style="flex:1">' + esc(o) + '<div class="bar"><i style="width:' + (n ? c / n * 100 : 0) + '%"></i></div></span><b>' + c + '</b></div>'; }).join('') + '</div>';
     }).join('') || '<div class="card mu" style="text-align:center">ماكو تصويت. دوس «📊 تصويت» فوك.</div>';
-    $('ctab').querySelectorAll('[data-p]').forEach(function (c) { c.onclick = async function () { try { await rpc('ha_circle_vote', { p_item: +c.dataset.p, p_option: +c.dataset.o }); cPolls(); } catch (e) { toast(errm(e)); } }; });
+    $('ctab').querySelectorAll('[data-p]').forEach(function (c) { c.onclick = async function () { try { await rpc('ha_circle_vote', { p_item: RID(c.dataset.p), p_option: +c.dataset.o }); cPolls(); } catch (e) { toast(errm(e)); } }; });
   }
   var TD = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
   async function cTT() {
@@ -495,7 +658,7 @@
     if (!it.length && !edit) h += '<div class="card mu" style="text-align:center">ماكو جدول بعد.</div>';
     $('ctab').innerHTML = h;
     $('ctab').querySelectorAll('[data-tt]').forEach(function (c) {
-      var t = it.filter(function (x) { return x.id === +c.dataset.tt; })[0];
+      var t = it.filter(function (x) { return x.id === RID(c.dataset.tt); })[0];
       var sv = c.querySelector('[data-save]'); if (sv) sv.onclick = async function () { var g = {}; c.querySelectorAll('input[data-d]').forEach(function (i) { (g[i.dataset.d] = g[i.dataset.d] || [])[+i.dataset.p] = i.value.trim(); }); try { await upd(t.id, { data: Object.assign({}, t.data, { grid: g }) }); toast('✅ انحفظ الجدول'); } catch (e) { toast(errm(e)); } };
       var dl = c.querySelector('[data-del]'); if (dl) dl.onclick = async function () { if (!confirm('نحذف الجدول؟')) return; await del(t.id).catch(function (e) { toast(errm(e)); }); cTT(); };
     });
@@ -595,7 +758,7 @@
   (async function () {
     var u = await H.me(); if (!u) return;
     ME = { id: u.id, name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || '' };
-    plan();
+    offlineInit(); plan();
     var jc = new URLSearchParams(location.search).get('join');
     if (jc) { try { var r = await rpc('ha_circle_join', { p_code: jc }); if (r.id) { history.replaceState(null, '', 'diary.html#c=' + r.id); } } catch (_) {} }
     addEventListener('hashchange', route); route();
