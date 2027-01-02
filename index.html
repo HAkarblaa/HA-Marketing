@@ -166,7 +166,7 @@ html body #haInv em{margin-inline-start:auto;font-style:normal;background:#f59e0
   <a class="tile t-trn" href="transport.html"><i>🚕</i><span><b>النقل</b><small>تكسي ومندوب توصيل</small></span></a>
   <a class="tile t-rent" href="rentals.html"><i>🏠</i><span><b>الإيجارات</b><small>بيوت، شقق، محلات وسيارات</small></span></a>
   <a class="tile t-spt" href="sports-center.html"><i>⚽</i><span><b>الرياضة</b><small>مباريات، توقعات، ملاعب وجم</small></span></a>
-  <a class="tile t-dry" href="diary.html"><i>📔</i><span><b>دفتري</b><small>مواعيد، صحة، فلوس وعائلتي</small></span></a>
+  <a class="tile t-dry" href="diary.html"><i>📔</i><span><b>دفتري</b><small id="drySum">مواعيد، صحة، فلوس وعائلتي</small></span></a>
 </div>
 <div class="sec s3" data-href="ha-contact.html" role="link" tabindex="0"><img src="ha-home-contact.webp" alt="">
   <div class="tx"><b>تواصل معنا</b><small>راسلنا، اتصل بينا، أو دز اقتراحك للإدارة</small></div>
@@ -285,6 +285,15 @@ html body #haInv em{margin-inline-start:auto;font-style:normal;background:#f59e0
       if(!ok){var b=await db.from('study_access_profiles').select('status').eq('user_id',me.id).eq('role_type','student').limit(1);ok=!!(b&&b.data&&b.data.some(function(x){return !/reject|رفض/i.test(x.status||'')}));}
       if(ok)$('study').hidden=false;
     }catch(_){}})();
+    // 2027-01-02: مربع دفتري يبين شنو عندك اليوم
+    (function(){var el=$('drySum');if(!el)return;try{var c=JSON.parse(localStorage.getItem('ha_dry_sum')||'null');if(c&&c.u===uid&&c.t)el.textContent=c.t}catch(_){}
+      var tk=new Date(Date.now()+3*36e5).toISOString().slice(0,10),d0=new Date(tk+'T00:00:00+03:00').toISOString(),d1=new Date(tk+'T23:59:59+03:00').toISOString();
+      Promise.all([q(db.from('ha_diary').select('id').eq('kind','appt').gte('at',d0).lte('at',d1)),q(db.from('ha_diary').select('id,data').eq('kind','med').eq('done',false).eq('owner',uid)),q(db.from('ha_diary').select('data').eq('kind','med_log').eq('owner',uid).eq('title',tk)),q(db.rpc('ha_circles_mine'))]).then(function(r){
+        var ap=(r[0]||[]).length,lg=r[2]||[],md=0;(r[1]||[]).forEach(function(m){((m.data&&m.data.times)||[]).forEach(function(t){if(!lg.some(function(l){return l.data&&l.data.med===m.id&&l.data.time===t}))md++})});
+        var iv=((r[3]&&r[3].invites)||[]).length,p=[];if(ap)p.push('📅 '+ap+(ap==1?' موعد':' مواعيد'));if(md)p.push('💊 '+md+' دوا');if(iv)p.push('📨 '+iv+' دعوة');
+        var t=p.length?p.join(' · '):'ما عندك شي اليوم ✨';el.textContent=t;try{localStorage.setItem('ha_dry_sum',JSON.stringify({u:uid,t:t}))}catch(_){}
+      });
+    })();
     q(db.rpc('ha_study_stats')).then(function(d){
       if(!d)return;
       var m=+d.today||0,goal=60;
